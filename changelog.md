@@ -36,3 +36,4 @@
   - a pipeline test for the echo rule;
   - the prereg's 90% bar moved to grounded-correct (docs/prereg.md, PRD, `PREREG_VALUES`); the scorer (`vrag-evalkit-3`) reports citation accuracy, exact evidence match and grounded-correct.
   Breaks: 62 of 62 caught.
+- 2026-12-06: grounded-correct also requires a passing citation check and no distractor or negated-fact claim; negation covers "X or Y" pairs. Breaks: 65 of 65 caught.

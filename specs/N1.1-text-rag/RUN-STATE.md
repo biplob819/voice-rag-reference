@@ -35,3 +35,7 @@
   - **Echo rule:** a pipeline test requires ECHO for an echoed answer, so it fails if rag.py stops passing the question.
   - **Owner decision D-10 (2026-12-05):** the 90% prereg bar is grounded-correct (correct and citing a passage with the gold evidence). docs/prereg.md, the PRD quote and `PREREG_VALUES` were changed deliberately. The scorer (`vrag-evalkit-3`) reports citation accuracy, exact evidence match and grounded-correct. An answer-blind "echo plus one passage word, cite the top passage" cheat scores 0/100 grounded-correct, against 92/100 citation-accurate.
 - 2026-12-06: breaks re-run with 11 new ones (negation guard, "rather than", negated claims, prefix check, unprefixed data, grounded without evidence or without correctness, loose exact match, prereg key, the echo rule in rag.py, prereg text): 62 of 62 caught. One new break (negated claims) was missed at first and closed with two cases.
+- 2026-12-06: final re-check of 51733eb found one hole, closed with failing tests first:
+  - Grounded-correct ignored the citation check. Three k8s-009 answers failing it (NUMBER_MISSING, UNCITED_CLAIM, TOO_MANY_CITATIONS) scored True. It now also requires the check to pass and no distractor or negated-fact claim.
+  - Negation now covers a coordinated "X or Y" pair, so "It does not wait or skip; by default it allows the runs to overlap" passes for k8s-020. The 4-way sweep still rejects every negated key fact.
+  - Breaks: 65 of 65 caught (3 new: no citation check, no distractor-claim term, no coordination).

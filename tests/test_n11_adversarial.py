@@ -111,6 +111,7 @@ RIGHT = [
     ("k8s-010", "They run one after the other, and each must succeed before the next starts."),
     ("k8s-021", "They are numbered 0 to N-1."),
     ("k8s-082", "No. The persistent volumes are kept, so you can copy the data off."),
+    ("k8s-020", "It does not wait or skip; by default it allows the runs to overlap."),
 ]
 
 
@@ -119,6 +120,24 @@ def test_correct_paraphrases_pass(qid, answer):
     r = _judge(qid, _cited(answer))
     assert r["correct"] is True, (qid, answer)
     assert r["citation_ok"] is True, (qid, answer, r["citation_problems"])
+
+
+@pytest.mark.parametrize("answer", [
+    "The backoff limit defaults to 6 or 8 [P1].",                       # NUMBER_MISSING
+    "The backoff limit defaults to 6 [P1]. After that the Job is retried forever.",  # UNCITED_CLAIM
+    "The backoff limit defaults to 6 [P1][P2][P3][P4][P5].",            # TOO_MANY_CITATIONS
+])
+def test_grounded_correct_requires_a_passing_citation_check(answer):
+    r = _judge("k8s-009", answer, others=4)
+    assert r["citation_check_ok"] is False, r["citation_problems"]
+    assert r["grounded_correct"] is False, (answer, r)
+
+
+def test_grounded_correct_rejects_a_cited_distractor_claim():
+    # Correct overall and the check passes, but the second cited claim negates the key fact.
+    r = _judge("k8s-003", "The default is Always [P1]. It is not Always for every Pod [P1].")
+    assert r["correct"] and r["citation_check_ok"] and r["evidence_match"], r
+    assert r["grounded_correct"] is False
 
 
 def test_echo_plus_one_word_citing_the_top_passage_is_not_grounded_correct():

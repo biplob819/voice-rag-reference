@@ -182,10 +182,10 @@
 - **Metrics:** the scorer (rubric `vrag-evalkit-3`) reports three:
   - citation accuracy (D-9);
   - exact evidence match: a cited passage holds a gold evidence span verbatim;
-  - grounded-correct: the answer is correct and has an exact evidence match.
+  - grounded-correct: the answer is correct, has an exact evidence match, passes the citation check, and no cited claim states a distractor or negates a key fact (tightened 2026-12-06 after the final re-check).
   Only grounded-correct is judged against the 90% bar. The PRD and `PREREG_VALUES` in `tests/test_w01_scaffold.py` were changed on purpose to match.
 - **Negation (builder, under this direction):**
-  - A key fact or distractor counts as stated only outside a negation. A match right after "not", "never", "no longer", "nor", "rather than" or "instead of" (with at most one word between) does not count.
+  - A key fact or distractor counts as stated only outside a negation. A match right after "not", "never", "no longer", "nor", "rather than" or "instead of" (with at most one word between) does not count. The negation also covers a coordinated pair ("does not wait or skip"). Limit: a negation further back, or over a longer list, is not seen.
   - A cited claim that negates a key fact counts as a distractor claim.
   - The loader test negates every key fact of every question four ways and requires each variant to be rejected.
   - Entries with regex syntax must carry the `re:` prefix; the loader rejects them otherwise.

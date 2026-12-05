@@ -12,7 +12,8 @@ Citation accuracy: the citation check passes (D-4/D-9), the answer did not absta
 own contains an evidence span or all the key facts (any page counts, not only the gold page), and no cited claim
 states a distractor.
 Exact evidence match: a cited passage holds one of the gold evidence spans verbatim.
-Grounded-correct: correct and an exact evidence match. The prereg's 90% bar applies to this one (D-10).
+Grounded-correct: correct, an exact evidence match, the citation check passes, and no cited claim states a
+distractor or negates a key fact. The prereg's 90% bar applies to this one (D-10).
 Retrieval hit at k: one of the k passages given to the LLM contains an evidence span.
 """
 from __future__ import annotations
@@ -62,8 +63,9 @@ def _pattern(spec: str) -> re.Pattern:
 
 
 # A match right after "not", "never", "rather than", "instead of" (one word may sit in between, as in
-# "not stored X") is negated: "does not allow" does not state "allow", "JSON rather than text" does not state "text".
-NEGATED = re.compile(r"(?:\bnot|n't|\bnever|\bno longer|\bnor|\brather than|\binstead of)\s+(?:[\w'-]+\s+)?$")
+# "not stored X", and the negation covers a coordinated pair, as in "not wait or skip") is negated: "does not allow" does not state "allow", "JSON rather than text" does not state "text".
+NEGATED = re.compile(r"(?:\bnot|n't|\bnever|\bno longer|\bnor|\brather than|\binstead of)\s+"
+                     r"(?:[\w'-]+,?\s+(?:or|nor)\s+)?(?:[\w'-]+\s+)?$")
 REGEX_SYNTAX = set("\\()[]{}|?*+^$")
 
 
@@ -252,7 +254,7 @@ def _scores(q: dict, answer: str, report) -> dict:
         "correct": correct,
         "citation_ok": report.ok and not report.abstained and evidence_cited and not distractor_claim,
         "evidence_match": evidence_match,
-        "grounded_correct": correct and evidence_match,
+        "grounded_correct": correct and evidence_match and report.ok and not distractor_claim,
         "citation_check_ok": report.ok,
         "citation_problems": [f"{p.code}: {p.detail}" for p in report.problems],
         "evidence_cited": evidence_cited,
