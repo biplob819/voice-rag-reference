@@ -62,10 +62,12 @@ def _pattern(spec: str) -> re.Pattern:
     return re.compile(rf"(?<![a-z0-9]){re.escape(normalize(spec))}(?![a-z0-9])")
 
 
-# A match right after "not", "never", "rather than", "instead of" (one word may sit in between, as in
-# "not stored X", and the negation covers a coordinated pair, as in "not wait or skip") is negated: "does not allow" does not state "allow", "JSON rather than text" does not state "text".
+# A match right after "not", "never", "rather than", "instead of" is negated: "does not allow" does not state
+# "allow", "JSON rather than text" does not state "text". Either one word may sit in between ("not stored X"), or
+# the negation covers a bare coordinated pair ("not wait or skip"). It never runs past a comma or a new clause:
+# "not wait, or it skips" and "not really, or it defaults to Always" still state their second claim.
 NEGATED = re.compile(r"(?:\bnot|n't|\bnever|\bno longer|\bnor|\brather than|\binstead of)\s+"
-                     r"(?:[\w'-]+,?\s+(?:or|nor)\s+)?(?:[\w'-]+\s+)?$")
+                     r"(?:[\w'-]+\s+(?:or|nor)\s+|[\w'-]+\s+)?$")
 REGEX_SYNTAX = set("\\()[]{}|?*+^$")
 
 

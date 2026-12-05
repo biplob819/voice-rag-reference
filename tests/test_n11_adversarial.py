@@ -169,3 +169,18 @@ def test_each_cited_passage_is_judged_on_its_own():
     r = _judge("k8s-003", "The default is Always [P1][P2].")
     assert r["citation_check_ok"] is True
     assert r["correct"] is True and r["citation_ok"] is False
+
+
+@pytest.mark.parametrize(("text", "spec"), [
+    ("It does not wait, or it skips the run.", "re:skips?"),          # a new clause after "or" is not negated
+    ("Not really, or it defaults to Always.", "re:defaults? to always"),
+])
+def test_negation_does_not_run_past_a_new_clause(text, spec):
+    from vrag.evaluate import states
+    assert states(text, spec), (text, spec)
+
+
+def test_a_new_clause_after_a_negation_still_counts_as_a_wrong_claim():
+    # Verifier case on k8s-062: the second claim states the distractor after "Not really, or".
+    r = _judge("k8s-062", "The policy is IfNotPresent [P1]. Not really, or it defaults to Always [P1].")
+    assert r["grounded_correct"] is False, r

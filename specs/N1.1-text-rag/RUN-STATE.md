@@ -39,3 +39,7 @@
   - Grounded-correct ignored the citation check. Three k8s-009 answers failing it (NUMBER_MISSING, UNCITED_CLAIM, TOO_MANY_CITATIONS) scored True. It now also requires the check to pass and no distractor or negated-fact claim.
   - Negation now covers a coordinated "X or Y" pair, so "It does not wait or skip; by default it allows the runs to overlap" passes for k8s-020. The 4-way sweep still rejects every negated key fact.
   - Breaks: 65 of 65 caught (3 new: no citation check, no distractor-claim term, no coordination).
+
+## Verification of the CPU part (2026-12-06)
+- Verifier rounds: FAIL (cd22979: gameable citation and correctness metrics, D-2 leaks, missed L-2 breaks) → builder D-9 rework (b1d19cd) → FAIL (negated wrong answers, unprefixed regex distractors, echo rule unguarded, lenient citation metric; owner chose grounded-correct for the 90% bar, D-10) → 51733eb → FAIL (grounded-correct ignored the citation check) → dd815a3 → PASS with one low finding (negation scope ran past a new clause), fixed by the engineering manager with failing tests first.
+- 118 tests, ruff clean. VR-01 stays `building`: its measured baseline waits for the voice-rag GPU turn (after inference-bench and train-to-serve), with an L-9 pre-run review. The tag `n11-measured-v1` is created at that review, freezing the question set and code the notebook clones.
