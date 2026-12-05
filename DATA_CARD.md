@@ -5,7 +5,8 @@ Licences checked against each source page on 2026-12-05, before any download. We
 ## Datasets
 | Name | Source URL | Licence | Date pulled | Filtering |
 | --- | --- | --- | --- | --- |
-| Kubernetes documentation (content/en/docs: concepts, tasks, tutorials) | https://github.com/kubernetes/website | CC-BY-4.0 (https://github.com/kubernetes/website/blob/main/LICENSE) | not pulled yet; snapshot commit pinned at N1.1 | English only; `reference/` excluded unless a question needs it |
+| Kubernetes documentation (content/en/docs: concepts, tasks, tutorials) | https://github.com/kubernetes/website | CC-BY-4.0 (https://github.com/kubernetes/website/blob/main/LICENSE) | snapshot commit 31bcbb60202f8148265e25efcbba08bf9c0596b5 (main on 2026-12-05), pinned at N1.1; fetched with `python -m vrag.corpus snapshot` into gitignored `data/corpus/` (D-6) | English only; `reference/` excluded unless a question needs it |
+| Text question set v1 (`data/questions/k8s_text_v1.jsonl`; authored for this repo) | https://github.com/biplob819/voice-rag-reference | Apache-2.0 + CC-BY-4.0 | authored 2026-12-05 | 40 questions written for this repo, each grounded in one page at the pinned commit; the questions are Apache-2.0, the short verbatim `gold_quote` excerpts are Kubernetes documentation text under CC-BY-4.0 (attribution: The Kubernetes Authors) |
 
 ## Models
 | Model | Source | Licence | Weights redistributed? |
@@ -13,7 +14,8 @@ Licences checked against each source page on 2026-12-05, before any download. We
 | nvidia/parakeet-tdt-0.6b-v2 (ASR) | https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2 | CC-BY-4.0 | No |
 | nvidia/llama-nemotron-embed-1b-v2 (embed NIM) | https://huggingface.co/nvidia/llama-nemotron-embed-1b-v2 | NVIDIA Open Model License + Llama 3.2 Community Licence ("Built with Llama") | No |
 | nvidia/llama-nemotron-rerank-1b-v2 (rerank NIM) | https://huggingface.co/nvidia/llama-nemotron-rerank-1b-v2 | OpenMDW-1.1 + "Built with Llama" | No |
-| nvidia/Nemotron-3.5-Bolt-E4B (LLM NIM; candidate, card body read at N1.1) | https://huggingface.co/nvidia/Nemotron-3.5-Bolt-E4B | OpenMDW-1.1 (HF metadata) | No |
+| nvidia/Nemotron-3.5-Bolt-E4B (LLM; candidate. Card body read 2026-12-05: OpenMDW-1.1, Gemma 4 base under Apache-2.0; 8B total / 4B effective params in BF16, about 16 GB, so it does not fit one T4 in fp16; thinking on by default. Owner to choose, D-7) | https://huggingface.co/nvidia/Nemotron-3.5-Bolt-E4B | OpenMDW-1.1 (https://github.com/OpenMDW/OpenMDW/blob/main/1.1/LICENSE.OpenMDW-1.1) | No |
+| Qwen/Qwen3-4B-Instruct-2507 (LLM; draft alternative proposed at N1.1, not chosen: 4B params, about 8 GB in fp16, fits one T4 next to embed and rerank; no thinking mode. Owner to choose, D-7) | https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507 | Apache-2.0 (HF metadata) | No |
 | hexgrad/Kokoro-82M (TTS fallback) | https://huggingface.co/hexgrad/Kokoro-82M | Apache-2.0 | No |
 | nvidia/magpie_tts_multilingual_357m (Riva TTS, if the hosted free tier works) | https://huggingface.co/nvidia/magpie_tts_multilingual_357m | NVIDIA Open Model License | No |
 

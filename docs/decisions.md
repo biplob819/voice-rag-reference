@@ -42,6 +42,68 @@
 **Why it loses:** Publishing NIM numbers without permission breaks the licence in a public repo. The architecture still maps 1:1 onto NIM, because the same models sit behind the same OpenAI-compatible interfaces.
 **Reopen if:** NVIDIA gives written permission to publish NIM benchmark results.
 
+## D-4: The citation check is a fixed lexical rule over labelled passages
+
+**Date:** 2026-12-05 · **Decided by:** builder (engineering call at N1.1), for the engineering-manager or owner to confirm or overrule
+
+**Context:** VR-01 needs a citation check: every cited chunk must exist, and the answer's claims must be supported by the text they cite. The check must be deterministic, so the prereg's seeded rerun (within 2 percentage points) tests the pipeline and not the checker.
+**Decision:** Implemented in `src/vrag/cite.py`; the truth table is `tests/test_n11_cite.py`.
+- The LLM sees passages labelled `[P1]..[Pk]` and cites them in square brackets. The pipeline maps labels back to chunk ids.
+- A claim is a sentence or list item. Citations written after its full stop belong to it.
+- The exact sentence "The provided documents do not answer this question." is an abstention. It passes the check, but it scores as neither correct nor citation-accurate (D-5).
+- Otherwise an answer passes only if all of these hold:
+  1. Every cited label resolves to a retrieved passage whose chunk id exists in the index (else `UNKNOWN_ID`).
+  2. At least one claim is cited (else `NO_CITATIONS`), and every claim is cited (else `UNCITED_CLAIM`).
+  3. Every number-bearing word in a claim appears in the text it cites (else `NUMBER_MISSING`).
+  4. At least 60% of the claim's content words appear in the text it cites, after lowercasing, removing stopwords and folding plurals (else `UNSUPPORTED`).
+**Strongest argument against:** Word overlap is a proxy for support. A faithful paraphrase can fail it, and a claim that negates its source ("is not encrypted" against "is encrypted") can pass it.
+**Why it loses:** An LLM or NLI judge would need a second model the owner has not chosen. It would add a model call per claim and its own run-to-run noise. The lexical rule is free, reproducible and auditable per claim, and the number rule catches the commonest grounding error in these docs (ports, sizes, defaults). Answer correctness is scored separately (D-5), so a negation that slips past the check still fails correctness.
+**Reopen if:** A manual review of the measured baseline finds that more than 10% of correct, faithful answers fail as `UNSUPPORTED`, or the owner wants a model-based support judge.
+
+## D-5: EvalKit-style scorer: key facts for correctness, gold page for citation accuracy
+
+**Date:** 2026-12-05 · **Decided by:** builder (engineering call at N1.1), for the engineering-manager or owner to confirm or overrule
+
+**Context:** The PRD and Tech Spec name EvalKit for answer correctness and citation accuracy, but no EvalKit package exists in this workspace or on its dependency list. The prereg thresholds (correctness at least 80%, citation accuracy at least 90%) need a fixed, versioned rubric before the measured run.
+**Decision:** `src/vrag/evaluate.py` implements the rubric as `vrag-evalkit-1`. Every summary records the rubric version.
+- **Answer correctness:** each question carries key-fact groups. An answer is correct when every group has at least one alternative in it (case-insensitive, on word boundaries, so "6" does not match "16"). An abstention is not correct.
+- **Citation accuracy:** the citation check passes (D-4), the answer did not abstain, and at least one cited chunk comes from the question's gold page.
+- **Retrieval hit at k:** a chunk of the gold page is among the passages given to the LLM. The summary also reports hit at the first-stage search depth.
+- **Question set:** each question records the question, the gold page path, a gold answer, the key facts and a verbatim `gold_quote` from the page. The loader requires every key fact to appear in its quote and in its gold answer. `verify-questions` checks every quote against the pinned snapshot.
+**Strongest argument against:** Key facts can pass an answer that states the fact alongside a wrong claim, and can fail a correct paraphrase that the alternatives do not list.
+**Why it loses:** The rubric is deterministic and auditable per question. Wrong extra claims are what the citation check is for. Alternatives can be added to the question set without changing the code.
+**Reopen if:** The owner points to an EvalKit release to use instead (swap it in behind `score_turn`, keeping the rubric version in the results), or a manual review of the baseline disagrees with the key-fact verdict on more than 5% of questions.
+
+## D-6: Corpus pinned to kubernetes/website 31bcbb6; snapshot not committed; chunks by heading with Hugo anchors
+
+**Date:** 2026-12-05 · **Decided by:** builder (engineering call at N1.1, inside the owner's data choice in DATA_CARD.md)
+
+**Context:** DATA_CARD left the snapshot commit to N1.1. Citations must resolve to a page and a section.
+**Decision:**
+- **Pin and scope:** `src/vrag/corpus.py` pins commit `31bcbb60202f8148265e25efcbba08bf9c0596b5` (main on 2026-12-05). It fetches only `content/en/docs/{concepts,tasks,tutorials}` (sparse, blobless, depth 1). That was 457 pages on 2026-12-05.
+- **Manifest:** each snapshot writes a manifest with the commit, the licence (CC-BY-4.0) and a sha256 per file. It refuses any other checked-out commit.
+- **Not committed:** the snapshot lives in gitignored `data/corpus/`.
+- **Chunks:** the chunker splits pages at headings and keeps the source path, heading path and Hugo anchor (custom `{#id}` first, then the goldmark slug, with `-1`, `-2` for repeats). `{{% heading "whatsnext" %}}` and similar become their English text from the site's i18n file. Sections are cut into parts of at most 1,500 characters at paragraph breaks. On the pinned snapshot this gives 5,323 chunks with unique ids.
+**Strongest argument against:** Committing the snapshot would make runs independent of GitHub.
+**Why it loses:** The pin plus the per-file hashes give the same reproducibility, without 6 MB of third-party text in the repo. The question set commits only short quotes, with attribution (DATA_CARD).
+**Reopen if:** The pinned commit stops being fetchable, or a question needs `reference/`.
+
+## D-7: Open weights by default; hosted LLM only behind an explicit flag; the LLM choice stays with the owner
+
+**Date:** 2026-12-05 · **Decided by:** builder (implements D-2 and D-3). The LLM itself is left open for the owner.
+
+**Context:** D-2 and D-3 bind the backends. DATA_CARD lists nvidia/Nemotron-3.5-Bolt-E4B as the candidate LLM, with its card body to be read at N1.1.
+**Decision:**
+- **Backends:** `--backend local` runs the DATA_CARD embed and rerank weights directly (sentence-transformers and transformers, fp16 on T4) and an OpenAI-compatible LLM server on open weights (vLLM in the Kaggle notebook). `--backend hosted` swaps only the LLM for build.nvidia.com. Its results are labelled "hosted, network included", its key comes from `NVIDIA_API_KEY`, and its answers and response cache go only under gitignored `cache/hosted/`. A guard refuses any other path, and `tests/test_n11_hosted.py` breaks each piece to prove it.
+- **Key hygiene:** keys are read at call time and never stored, logged or included in an error.
+- **The LLM is the owner's choice:** the Kaggle notebook refuses to run while `LLM_MODEL` is empty.
+- **Draft candidates, with licences checked on 2026-12-05 and recorded in DATA_CARD:**
+  - nvidia/Nemotron-3.5-Bolt-E4B: OpenMDW-1.1. It has 8B total parameters, about 16 GB in BF16, so it does not fit one T4 in fp16, and thinking is on by default.
+  - Qwen/Qwen3-4B-Instruct-2507: Apache-2.0, about 8 GB in fp16, no thinking mode. Proposed as the draft alternative.
+**Strongest argument against:** Leaving the LLM open blocks the measured run until the owner decides.
+**Why it loses:** The choice is the owner's under the project rules, and the CPU part does not need it.
+**Reopen if:** The owner names the LLM. Record it here, set it in the notebook, and run the pre-run review (L-9).
+
 ## Owner-written decisions
 
 The owner writes these entries himself, in his own words, once the evidence exists. Build sessions leave them alone and never draft them.

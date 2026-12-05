@@ -1,0 +1,151 @@
+"""LLM side: the citation prompt, an OpenAI-compatible chat client, the hosted preset and test fakes.
+
+The API key is read from the environment at call time and never stored, logged or put in an error.
+"""
+from __future__ import annotations
+
+import json
+import logging
+import os
+import re
+import urllib.error
+import urllib.request
+from collections.abc import Sequence
+from pathlib import Path
+
+from vrag.cite import ABSTAIN, split_sentences
+from vrag.hosted import HOSTED_LABEL, REPO_ROOT, HostedCache
+from vrag.retrieve import Passage
+from vrag.text import content_tokens
+
+log = logging.getLogger(__name__)
+
+OPEN_WEIGHTS_LABEL = "open weights, self-run"
+FAKE_LABEL = "fake (simulated)"
+HOSTED_BASE_URL = "https://integrate.api.nvidia.com/v1"
+THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
+
+SYSTEM_PROMPT = (
+    "You answer questions about the Kubernetes documentation using only the passages provided.\n"
+    "Rules:\n"
+    "- Every sentence of your answer must end with the label of each passage that supports it, in square "
+    "brackets, for example [P2] or [P1][P3].\n"
+    "- Use only labels that appear in the passages. Do not cite anything else.\n"
+    "- Copy numbers, field names and commands exactly as the passages write them.\n"
+    "- Keep the answer short: one to three sentences.\n"
+    f"- If the passages do not contain the answer, reply exactly: {ABSTAIN}"
+)
+
+
+class LLMError(RuntimeError):
+    pass
+
+
+def build_messages(question: str, passages: Sequence[Passage]) -> list[dict]:
+    blocks = [f"[{p.label}] (source: {p.chunk.id})\n{p.chunk.display_text}" for p in passages]
+    user = "Passages:\n\n" + "\n\n".join(blocks) + f"\n\nQuestion: {question}\nAnswer:"
+    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
+
+
+def _redact(text: str, secret: str | None) -> str:
+    return text.replace(secret, "***") if secret else text
+
+
+class OpenAICompatClient:
+    """POST {base_url}/chat/completions. Greedy (temperature 0) and seeded by default for the rerun check."""
+
+    def __init__(self, base_url: str, model: str, api_key_env: str | None = None, label: str = OPEN_WEIGHTS_LABEL,
+                 temperature: float = 0.0, seed: int = 0, max_tokens: int = 512, timeout: float = 120.0,
+                 extra_body: dict | None = None, cache: HostedCache | None = None):
+        self.base_url = base_url.rstrip("/")
+        self.model, self.api_key_env, self.label = model, api_key_env, label
+        self.temperature, self.seed, self.max_tokens, self.timeout = temperature, seed, max_tokens, timeout
+        self.extra_body = dict(extra_body or {})
+        self.cache = cache
+        self.last_usage: dict | None = None
+
+    def __repr__(self) -> str:
+        return (f"OpenAICompatClient(base_url={self.base_url!r}, model={self.model!r}, label={self.label!r}, "
+                f"api_key_env={self.api_key_env!r})")
+
+    def _api_key(self) -> str | None:
+        if self.api_key_env is None:
+            return None
+        key = os.environ.get(self.api_key_env)
+        if not key:
+            raise LLMError(f"{self.api_key_env} is not set")
+        return key
+
+    def complete(self, messages: list[dict]) -> str:
+        body = {"model": self.model, "messages": messages, "temperature": self.temperature, "seed": self.seed,
+                "max_tokens": self.max_tokens, **self.extra_body}
+        if self.cache is not None and (hit := self.cache.get(body)) is not None:
+            log.debug("cache hit for %s", self.model)
+            return hit
+        key = self._api_key()
+        url = f"{self.base_url}/chat/completions"
+        headers = {"Content-Type": "application/json"}
+        if key:
+            headers["Authorization"] = f"Bearer {key}"
+        log.debug("POST %s model=%s", url, self.model)
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                data = json.loads(resp.read())
+        except urllib.error.HTTPError as exc:
+            detail = exc.read()[:300].decode("utf-8", "replace")
+            raise LLMError(_redact(f"HTTP {exc.code} from {url}: {detail}", key)) from None
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            raise LLMError(_redact(f"request to {url} failed: {exc}", key)) from None
+        try:
+            content = data["choices"][0]["message"]["content"] or ""
+        except (KeyError, IndexError, TypeError):
+            raise LLMError(_redact(f"unexpected response from {url}: {str(data)[:300]}", key)) from None
+        self.last_usage = data.get("usage")
+        content = THINK.sub("", content).strip()  # reasoning models: keep only the final answer
+        if self.cache is not None:
+            self.cache.put(body, content)
+        return content
+
+
+def hosted_client(model: str, root: Path = REPO_ROOT, **kwargs) -> OpenAICompatClient:
+    """build.nvidia.com endpoint: comparison only, labelled, responses cached under cache/hosted/ (D-2, D-3)."""
+    return OpenAICompatClient(HOSTED_BASE_URL, model, api_key_env="NVIDIA_API_KEY", label=HOSTED_LABEL,
+                              cache=HostedCache(root), **kwargs)
+
+
+_PASSAGE = re.compile(r"^\[(P\d+)\] \(source: [^)\n]*\)\n(.*?)(?=^\[P\d+\] \(source:|^Question:)", re.DOTALL | re.MULTILINE)
+
+
+class ExtractiveFakeLLM:
+    """Deterministic test LLM: answers with the passage sentence that best overlaps the question, cited."""
+
+    label = FAKE_LABEL
+
+    def complete(self, messages: list[dict]) -> str:
+        user = messages[-1]["content"]
+        question = user.split("Question:", 1)[1].split("\n", 1)[0]
+        q = content_tokens(question)
+        best = (0.0, "", "")
+        for label, block in _PASSAGE.findall(user):
+            body = block.split("\n", 1)[1] if "\n" in block else ""
+            body = "\n".join(" ".join(para.split()) for para in re.split(r"\n\s*\n", body))  # unwrap lines
+            for sentence in split_sentences(body):
+                score = len(q & content_tokens(sentence)) / len(q) if q else 0.0
+                if score > best[0]:
+                    best = (score, label, sentence)
+        if not best[1]:
+            return ABSTAIN
+        return f"{best[2].rstrip('.')} [{best[1]}]."
+
+
+class ScriptedFakeLLM:
+    """Returns a fixed answer (for testing what the check does with a bad one)."""
+
+    label = FAKE_LABEL
+
+    def __init__(self, answer: str):
+        self.answer = answer
+
+    def complete(self, messages: list[dict]) -> str:
+        return self.answer

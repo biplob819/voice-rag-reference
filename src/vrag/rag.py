@@ -1,0 +1,44 @@
+"""Text pipeline: retrieve, rerank, generate with citations, check the citations; one span per stage."""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from vrag.cite import CitationReport, Problem, check_citations
+from vrag.llm import LLMError, build_messages
+from vrag.retrieve import Passage, Retriever
+from vrag.trace import span
+
+
+@dataclass
+class RagAnswer:
+    question: str
+    answer: str
+    passages: list[Passage]
+    search_ids: list[str]
+    report: CitationReport
+    spans: list[dict] = field(default_factory=list)
+    error: str | None = None
+
+
+class TextRAG:
+    def __init__(self, retriever: Retriever, llm, known_ids: set[str] | None = None):
+        self.retriever, self.llm = retriever, llm
+        self.known_ids = known_ids if known_ids is not None else set(retriever.by_id)
+
+    def answer(self, question: str, trace_id: str = "t0") -> RagAnswer:
+        spans: list[dict] = []
+        passages, search_ids = self.retriever.search(question, spans=spans)
+        error = None
+        try:
+            with span(spans, "llm"):
+                text = self.llm.complete(build_messages(question, passages))
+        except LLMError as exc:  # recorded as a failed turn, never dropped
+            text, error = "", str(exc)
+        with span(spans, "cite"):
+            report = check_citations(text, {p.label: (p.chunk.id, p.chunk.display_text) for p in passages},
+                                     self.known_ids)
+        if error:
+            report.problems.append(Problem("LLM_ERROR", error))
+        for s in spans:
+            s["trace_id"] = trace_id
+        return RagAnswer(question, text, passages, search_ids, report, spans, error)

@@ -13,3 +13,10 @@
 - 2026-12-05: L-7: `conftest` gate pins every conftest.py by sha256; CI `runs-on` pinned; stricter licence notes.
 - 2026-12-05: L-8: pytest plugin autoload off in every test command; pytest11 entry points banned.
 - 2026-12-05: L-9 (pre-run review of GPU nodes; engine features set explicitly).
+
+## [N1.1] Text RAG with citation check (CPU part)
+
+- 2026-12-05: `vrag` text pipeline on CPU, with fakes for tests: corpus snapshot at a pinned kubernetes/website commit (D-6), heading chunker with Hugo anchors, embed/store/rerank interfaces, open-weight backends loaded lazily (`gpu` extra), OpenAI-compatible LLM client, citation check (D-4), EvalKit-style scorer (D-5), per-stage spans.
+- 2026-12-05: hosted backend only behind `--backend hosted`, labelled "hosted, network included", with answers kept in gitignored `cache/hosted/` (D-2, D-7). API keys come from the environment and are never logged.
+- 2026-12-05: 45 questions authored for this repo over 42 doc pages, each with a verbatim gold quote checked against the pinned snapshot. Kaggle notebook drafted for the measured baseline (not run; the LLM is the owner's choice, D-7).
+- 2026-12-05: VR-01 proofs recorded (logical, contract, safety). Each was shown to fail under 20 deliberate breaks. The row stays `building` until the measured baseline.

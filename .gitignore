@@ -15,3 +15,7 @@ results/cache/
 checkpoints/
 wandb/
 .DS_Store
+# Hosted-endpoint outputs are never committed (D-2: NVIDIA API Trial Terms §4.2)
+cache/hosted/
+# Docs snapshot (pinned commit in src/vrag/corpus.py and DATA_CARD.md; D-6)
+data/corpus/
