@@ -22,9 +22,9 @@ A support or field team wants to ask a voice assistant questions about its own d
 5. **Package it for a customer.** A one-page reference architecture, a deployment guide (docker compose), and a 60-minute workshop deck with exercises.
 
 ## Success thresholds (written in docs/prereg.md before the first run)
-- End-to-end voice-to-voice latency p50 under [X] seconds.
-- Answer correctness at least [Y]% and citation accuracy at least [Z]% on the question set.
-- ASR word error rate under [W]% on the recorded questions.
+- End-to-end voice-to-voice latency p50 under 2.5 seconds (prereg).
+- Answer correctness at least 80% and citation accuracy at least 90% (prereg) on the question set.
+- ASR word error rate under 8% (prereg) on the recorded questions.
 - If a threshold fails, the page says so.
 
 ## Scope
@@ -38,7 +38,7 @@ A support or field team wants to ask a voice assistant questions about its own d
 **Cut (say so on the page)**
 - Production telephony.
 - Multi-language support beyond English (listed as later).
-- Self-hosting NIM containers unless the developer licence allows it; hosted endpoints otherwise.
+- Self-hosting NIM containers: the licence forbids publishing their benchmark results (NSLA §8.9; D-3). Open-weight models run directly instead; hosted endpoints are timed only as a labelled comparison.
 - Real customer data: open documents only.
 
 **Later**
@@ -64,7 +64,7 @@ A static site on GitHub Pages:
 ## Evals
 - EvalKit scores answers and citations with a fixed rubric.
 - WER computed against the reference transcripts.
-- A seeded rerun reproduces the quality metrics within the stated spread.
+- A seeded rerun reproduces the quality metrics within 2 percentage points (prereg).
 
 ## Metrics on the page
 End-to-end latency (p50, p95), latency per stage, WER, retrieval hit rate at k, reranker gain, answer correctness, citation accuracy, cost per 1,000 questions at the hosted prices used (dated).

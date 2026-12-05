@@ -1,11 +1,42 @@
 # Data card
 
-Filled at W0.1 (licences checked before any download).
+Licences checked against each source page on 2026-12-05, before any download. Weights are never committed.
 
 ## Datasets
 | Name | Source URL | Licence | Date pulled | Filtering |
 | --- | --- | --- | --- | --- |
+| Kubernetes documentation (content/en/docs: concepts, tasks, tutorials) | https://github.com/kubernetes/website | CC-BY-4.0 (https://github.com/kubernetes/website/blob/main/LICENSE) | not pulled yet; snapshot commit pinned at N1.1 | English only; `reference/` excluded unless a question needs it |
 
 ## Models
 | Model | Source | Licence | Weights redistributed? |
 | --- | --- | --- | --- |
+| nvidia/parakeet-tdt-0.6b-v2 (ASR) | https://huggingface.co/nvidia/parakeet-tdt-0.6b-v2 | CC-BY-4.0 | No |
+| nvidia/llama-nemotron-embed-1b-v2 (embed NIM) | https://huggingface.co/nvidia/llama-nemotron-embed-1b-v2 | NVIDIA Open Model License + Llama 3.2 Community Licence ("Built with Llama") | No |
+| nvidia/llama-nemotron-rerank-1b-v2 (rerank NIM) | https://huggingface.co/nvidia/llama-nemotron-rerank-1b-v2 | OpenMDW-1.1 + "Built with Llama" | No |
+| nvidia/Nemotron-3.5-Bolt-E4B (LLM NIM; candidate, card body read at N1.1) | https://huggingface.co/nvidia/Nemotron-3.5-Bolt-E4B | OpenMDW-1.1 (HF metadata) | No |
+| hexgrad/Kokoro-82M (TTS fallback) | https://huggingface.co/hexgrad/Kokoro-82M | Apache-2.0 | No |
+| nvidia/magpie_tts_multilingual_357m (Riva TTS, if the hosted free tier works) | https://huggingface.co/nvidia/magpie_tts_multilingual_357m | NVIDIA Open Model License | No |
+
+## Service terms
+Checked on 2026-12-05 against the documents linked below. This is a reading of the terms, not legal advice.
+- **Hosted endpoints** (build.nvidia.com, integrate.api.nvidia.com) are covered by the NVIDIA API Trial Terms of Service, v. 19 Sep 2025: https://assets.ngc.nvidia.com/products/api-catalog/legal/NVIDIA%20API%20Trial%20Terms%20of%20Service.pdf
+  - Use is for trial and evaluation only, not production (§1.2).
+  - §4.2 forbids distributing or making available any Generated Content.
+  - §4.12 forbids using outputs to build competing services.
+  - The terms contain no clause on publishing benchmarks.
+  - Rate limits are unpublished, so eval responses are cached.
+  - Under D-2, hosted answers, transcripts and audio are never committed or shown. Only aggregate numbers from hosted runs are published, labelled "hosted, network included".
+- **Self-hosted NIM containers** are covered by the NVIDIA Software License Agreement (last modified 2026-05-07): https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-software-license-agreement/
+  - §8.9 forbids disclosing benchmark or performance results without NVIDIA's written permission, except for the products on NVIDIA's benchmarking list (https://docs.nvidia.com/nvidia-containers-benchmarking.pdf). NIM and Riva are not on that list.
+  - Under D-3, no NIM-container numbers are published.
+- **Developer use of NIM** is covered by the Product Specific Terms for NVIDIA AI Products (last modified 2026-04-15): https://www.nvidia.com/en-us/agreements/enterprise-software/product-specific-terms-for-ai-products/
+  - Use is for internal evaluation, development and testing, not production.
+  - The NIM FAQ (https://docs.api.nvidia.com/nim/docs/product) allows free use on up to 16 GPUs for Developer Program members.
+- **Speech NIM** (the current Riva ASR/TTS containers) falls under the same NSLA plus the Product Specific Terms: https://docs.nvidia.com/nim/speech/latest/resources/eula.html
+  - Its model licence (the AI Foundation Models Community License) could not be fetched, so it is UNVERIFIED.
+- **Legacy Riva** is covered by the NVIDIA Riva License Agreement, v. 30 Mar 2022: https://developer.download.nvidia.com/assets/riva/NVIDIA_Riva_License_Agreement_30Mar2022.pdf
+  - The community tier caps use at 1,000 ASR hours and 25M TTS characters per day.
+  - This repo does not use Riva containers (D-3).
+- **Open-weight models** run directly (NeMo or Hugging Face, no NIM container) under their own model licences (Models table above). For NVIDIA's own models that is mainly the NVIDIA Open Model License: https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-license/
+  - Its §2.4 says NVIDIA claims no ownership of outputs.
+  - Under D-2, every publicly shown answer, transcript or audio clip comes from these models.

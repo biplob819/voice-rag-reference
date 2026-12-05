@@ -1,6 +1,6 @@
 cap_id	node	status	proof	note
-HAR-01	W0.1	spec		Harness scripts installed and their self-tests pass
-VR-00	W0.1	spec		PRD, Tech Spec, LICENSE and docs/prereg.md committed before any measured run
+HAR-01	W0.1	green	logical=tests/test_w01_harness.py›"test_harness_self_tests_pass"; contract=tests/test_w01_harness.py›"test_pre_push_hook_runs_the_gates"; safety=tests/test_w01_harness.py›"test_secret_scan_finds_nothing_in_the_repo"	Harness scripts installed and their self-tests pass
+VR-00	W0.1	green	logical=tests/test_w01_scaffold.py›"test_data_card_names_dataset_and_models_with_licences"; contract=tests/test_w01_harness.py›"test_ci_runs_ruff_and_pytest_on_every_push"; safety=tests/test_w01_scaffold.py›"test_prereg_states_the_owner_thresholds"	PRD, Tech Spec, LICENSE and docs/prereg.md committed before any measured run
 VR-01	N1.1	not-started		Text RAG with citation check: NeMo Retriever embed + rerank, NIM LLM, citation check, EvalKit baseline
 VR-02	N2.1	not-started		Voice loop: Parakeet ASR and TTS; voice-to-voice demo; WER; per-stage spans
 VR-03	N3.1	not-started		Optimisations: At least 3 changes, each measured before → after

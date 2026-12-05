@@ -2,6 +2,8 @@
 
 Companion to the Voice RAG on the NVIDIA stack PRD. Repo: biplob819/voice-rag-reference. Package: `vrag`. Depends on `ibench` (pinned) for schemas and site components.
 
+> **Licensing constraint (D-2, D-3, 2026-12-05):** the measured pipeline runs open-weight models directly, not NIM or Riva containers, because NSLA §8.9 forbids publishing their performance results. Hosted endpoints are timed only as a labelled comparison, and their outputs are never published. NIM below means "the model behind a NIM-compatible OpenAI-style interface".
+
 ## 1. Architecture
 
 ```
