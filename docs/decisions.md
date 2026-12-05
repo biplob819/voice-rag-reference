@@ -103,6 +103,74 @@
 **Strongest argument against:** Leaving the LLM open blocks the measured run until the owner decides.
 **Why it loses:** The choice is the owner's under the project rules, and the CPU part does not need it.
 **Reopen if:** The owner names the LLM. Record it here, set it in the notebook, and run the pre-run review (L-9).
+**Status:** the owner named the LLM on 2026-12-05 (D-8); hosted labelling was tightened by D-9.
+
+## D-8: LLM is Qwen/Qwen3-4B-Instruct-2507; the question set grows to 100 before any measured run (owner, 2026-12-05)
+
+**Date:** 2026-12-05 · **Decided by:** owner (answers given in session on 2026-12-05; recorded by the builder)
+
+**Context:** D-7 left the LLM to the owner, and the N1.1 question set had 45 questions.
+**Decision:**
+- **LLM:** Qwen/Qwen3-4B-Instruct-2507 on open weights (served by vLLM in the Kaggle notebook). The builder checked its licence on 2026-12-05: Apache-2.0, from the model's LICENSE file (https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/LICENSE) and its Hugging Face metadata. It is about 8 GB in fp16 and has no thinking mode.
+- **Excluded:** nvidia/Nemotron-3.5-Bolt-E4B is about 16 GB in BF16, so it does not fit one T4 in fp16 (DATA_CARD, Excluded).
+- **Question set:** 100 questions before any measured run (55 more than at N1.1), authored for this repo. Every gold quote matches the pinned snapshot, the questions spread across pages and topics, and no question duplicates or leaks another. The format is D-9's.
+- **D-4 and D-5 stay builder decisions.** A verifier reviewed them; D-9 records the amendments that followed.
+**Strongest argument against:** A 4B model may fall short of the prereg's 80% correctness, where a larger model would not.
+**Why it loses:** It fits one free T4 next to the embed and rerank models, the licence allows publishing its outputs, and the prereg publishes the result pass or fail.
+**Reopen if:** The owner changes the LLM or the set size. The notebook's `LLM_MODEL` and this entry change together, and the pre-run review (L-9) is redone.
+
+## D-9: Structured gold per question, per-passage citation judging, host-based hosted labelling, T4 precision guard (amends D-4 and D-5)
+
+**Date:** 2026-12-05 · **Decided by:** engineering manager (direction after the N1.1 verifier FAIL), implemented by the builder before any measured run. The D-4 and D-5 entries above are kept as written; where they disagree with this entry, this entry wins.
+
+**Context:** The verifier found that, under D-4/D-5:
+- wrong claims passed the lexical check ("restartPolicy is Never", "Secrets stored encrypted");
+- correct paraphrases failed it;
+- correctness could be gamed by listing every option, or by a stray word;
+- echoing the question while citing every passage scored well;
+- the hosted label depended on the preset, not on where the request went.
+**Decision:**
+- **Question format (rubric `vrag-evalkit-2`):**
+  - `key_facts`: 1 to 3 per question, all required. Each is a multi-word phrase, or a `re:` regex over the normalised answer, and negations are part of the fact (for example "not encrypted").
+  - `distractors`: phrases or regexes whose presence makes an answer wrong (the other enum values, swapped numbers and names).
+  - `evidence`: one or more exact spans of the gold page, each at least 4 words. `verify-questions` checks each span against the pinned snapshot, and checks that it sits inside one chunk.
+  - Every question carries `evidence_source` (its kubernetes.io URL) and `evidence_licence` (CC-BY-4.0).
+- **Checks on every question:**
+  - each key fact appears in the evidence;
+  - the gold answer states every key fact and no distractor;
+  - no key fact appears in the question itself, so an echo cannot pass;
+  - the question does not copy its evidence: no shared run of 3 content words, and at most 60% of its content words in the evidence.
+- **Checks across the set:** no duplicate or near-duplicate questions (content-word Jaccard of 0.7 or more), and no question whose own text satisfies another question's key facts.
+- **Answer correctness:** every key fact and no distractor appears in the answer. An abstention is not correct.
+- **Citation accuracy:**
+  - The citation check passes and the answer did not abstain.
+  - Every cited passage, judged on its own (not the union of passages), contains an evidence span or all the key facts. Any page that holds the evidence counts, not only the gold page.
+  - No cited claim states a distractor.
+- **Retrieval hit at k:** a passage given to the LLM contains an evidence span (or all the key facts).
+- **Citation check (replaces D-4 rule 4):**
+  - At most 3 citations per claim (`TOO_MANY_CITATIONS`).
+  - A claim with no content words beyond the question's own is `ECHO`.
+  - Each cited passage must contain the claim's numbers (`NUMBER_MISSING`) and at least one of the claim's own content words (`IRRELEVANT_CITATION`). Words of 5 or more letters also match inside a passage word, so "encrypted" finds "unencrypted".
+  - The 60% overlap bar is gone. "no" and "not" are not stopwords.
+  - A bare "Yes." or "No." joins the claim after it.
+  - The check stays gold-free. Wrong-but-relevant claims are caught by the distractors and the evidence rule in the scorer.
+- **Hosted labelling (tightens D-7):**
+  - The client labels itself from the URL's host. Any host that is not localhost or a loopback or private address, and any `*.nvidia.com` host, is "hosted, network included".
+  - A hosted client always caches under `<root>/cache/hosted/`.
+  - A root inside the repo other than the repo root is refused.
+  - The gitignore pattern is `**/cache/hosted/`.
+  - The CLI's hosted branch goes through `hosted_client`. A CLI-level test runs it against a fake hosted server and fails if any answer text lands outside `cache/hosted/`.
+- **T4 precision guard:**
+  - At load, each embed and rerank model runs probe inputs in fp16 and in fp32.
+  - It falls back to fp32 on NaN or Inf, or when the two disagree (embeddings: minimum cosine below 0.99; rerank: Pearson below 0.98, or a different top passage).
+  - The precision used goes into config.json.
+- **Notebook:** clones a tag, never a branch, and adds a `--no-rerank` run so the reranker's gain is reported.
+**Strongest argument against:** Hand-written facts and distractors are only as good as their author. A correct answer phrased outside the alternatives still fails, and a wrong claim the distractors do not anticipate still passes.
+**Why it loses:**
+- Each verdict is deterministic and auditable against the question row.
+- The adversarial tests (`tests/test_n11_adversarial.py`) pin the known failure cases on the real question set.
+- A model-based judge would need a second model the owner has not chosen.
+**Reopen if:** A manual review of the measured baseline disagrees with the verdict on more than 5% of questions, or the owner chooses a model-based judge.
 
 ## Owner-written decisions
 

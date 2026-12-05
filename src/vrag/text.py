@@ -6,9 +6,15 @@ import re
 WORD = re.compile(r"[a-z0-9]+")
 # Citation markers as the LLM writes them: [P1], [P1][P2], [P1, P2].
 MARKER = re.compile(r"\[\s*(P\d+(?:\s*,\s*P\d+)*)\s*\]")
-STOPWORDS = frozenset(
-    ["a", "an", "and", "are", "as", "at", "be", "been", "being", "but", "by", "can", "could", "did", "do", "does", "for", "from", "had", "has", "have", "how", "i", "if", "in", "into", "is", "it", "its", "it's", "may", "might", "more", "most", "must", "no", "not", "of", "on", "or", "our", "over", "shall", "should", "so", "such", "than", "that", "the", "their", "them", "then", "there", "these", "they", "this", "those", "to", "under", "up", "us", "was", "we", "were", "what", "when", "where", "which", "while", "who", "whom", "why", "will", "with", "would", "you", "your"]
-)
+# "no" and "not" are content words, never stopwords: they flip a claim (D-9).
+STOPWORDS = frozenset([
+    "a", "an", "and", "are", "as", "at", "be", "been", "being", "but", "by", "can", "could", "did", "do",
+    "does", "for", "from", "had", "has", "have", "how", "i", "if", "in", "into", "is", "it", "its", "it's",
+    "may", "might", "more", "most", "must", "of", "on", "or", "our", "over", "shall", "should", "so",
+    "such", "than", "that", "the", "their", "them", "then", "there", "these", "they", "this", "those",
+    "to", "under", "up", "us", "was", "we", "were", "what", "when", "where", "which", "while", "who",
+    "whom", "why", "will", "with", "would", "you", "your",
+])
 
 
 def stem(word: str) -> str:

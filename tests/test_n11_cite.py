@@ -1,7 +1,5 @@
-"""N1.1 citation check (D-4): hand-made pass and fail cases for every rule."""
-import pytest
-
-from vrag.cite import ABSTAIN, SUPPORT_MIN, check_citations, split_claims, support
+"""N1.1 citation check (D-4 as amended by D-9): hand-made pass and fail cases for every rule."""
+from vrag.cite import ABSTAIN, MAX_CITATIONS, check_citations, split_claims
 
 RETRIEVED = {
     "P1": ("concepts/workloads/pods/pod-lifecycle.md#restart-policy",
@@ -11,58 +9,65 @@ RETRIEVED = {
            ("Service > NodePort\nThe control plane allocates a port from a range specified by "
             "--service-node-port-range flag (default: 30000-32767).")),
     "P3": ("concepts/x.md#greek", "X > Greek\nalpha beta gamma"),
+    "P5": ("concepts/architecture/nodes.md#node", "Nodes > Node\nEach node runs a kubelet under one policy."),
+    "P4": ("concepts/configuration/secret.md#caution",
+           ("Secrets\nKubernetes Secrets are, by default, stored unencrypted in the API server's underlying data "
+            "store (etcd).")),
 }
 KNOWN = {cid for cid, _ in RETRIEVED.values()} | {"concepts/storage/volumes.md#emptydir"}
+Q_RESTART = "What value does a Pod's restartPolicy field take if you set nothing?"
+Q_PORT = "Which ports does the control plane hand out to NodePort Services?"
+Q_SECRET = "How does etcd hold Secret data by default?"
 
 CASES = [
-    # (name, answer, ok, problem codes)
-    ("supported single claim", "The default restart policy of a Pod is Always [P1].", True, []),
-    ("two claims, two sources", ("The default restartPolicy value is Always [P1]. A NodePort comes from the "
-                                 "range 30000-32767 by default [P2]."), True, []),
-    ("citation after the full stop", "The default restart policy value is Always. [P1]", True, []),
-    ("one claim citing two passages", ("The restartPolicy default is Always and NodePort ports default to "
-                                       "30000-32767 [P1][P2]."), True, []),
-    ("exact abstention", ABSTAIN, True, []),
-    ("label not in the prompt", "The default restart policy is Always [P7].", False, ["UNKNOWN_ID"]),
-    ("no citations at all", "The default restart policy is Always.", False, ["NO_CITATIONS"]),
-    ("one claim left uncited", "The default restart policy is Always [P1]. NodePort uses 30000-32767.",
-     False, ["UNCITED_CLAIM"]),
-    ("number not in the cited text", "A NodePort comes from the range 30000-40000 by default [P2].",
-     False, ["NUMBER_MISSING"]),
-    ("number from the wrong passage", "The default restart policy allows 30000 restarts [P1].", False,
+    # (name, question, answer, ok, problem codes)
+    ("supported single claim", Q_RESTART, "It defaults to Always [P1].", True, []),
+    ("two claims, two sources", Q_RESTART,
+     "The default value is Always [P1]. NodePorts come from 30000-32767 by default [P2].", True, []),
+    ("citation after the full stop", Q_RESTART, "The default value is Always. [P1]", True, []),
+    ("exact abstention", Q_RESTART, ABSTAIN, True, []),
+    ("negated paraphrase still finds its passage", Q_SECRET, "Secrets are not encrypted there [P4].", True, []),
+    ("plain-language paraphrase", Q_SECRET, "It keeps them in plain text, in its data store [P4].", True, []),
+    ("plural in the claim, singular in the passage", "Which agent is on every machine?", "Kubelets run there [P5].",
+     True, []),
+    ("-ies plural folds to -y", "What governs the kubelet on each node?", "Policies do [P5].", True, []),
+    ("label not in the prompt", Q_RESTART, "The default is Always [P7].", False, ["UNKNOWN_ID"]),
+    ("no citations at all", Q_RESTART, "The default is Always.", False, ["NO_CITATIONS"]),
+    ("one claim left uncited", Q_RESTART, "The default is Always [P1]. NodePort uses 30000-32767.", False,
+     ["UNCITED_CLAIM"]),
+    ("number not in the cited text", Q_PORT, "They come from 30000-40000 by default [P2].", False,
      ["NUMBER_MISSING"]),
-    ("claim not supported by its citation", "Secrets are stored unencrypted in etcd by default [P1].", False,
-     ["UNSUPPORTED"]),
-    ("supported text, wrong passage cited", "The NodePort range defaults to 30000-32767 [P1].", False,
-     ["NUMBER_MISSING", "UNSUPPORTED"]),
-    ("support exactly at the 0.6 bar", "Alpha beta gamma delta epsilon [P3].", True, []),
-    ("support 0.4, under the bar", "Alpha beta delta epsilon zeta [P3].", False, ["UNSUPPORTED"]),
-    ("support 0.5, under the bar", "Alpha beta delta epsilon [P3].", False, ["UNSUPPORTED"]),
-    ("abstention in lower case", ABSTAIN.lower(), False, ["NO_CITATIONS"]),
-    ("abstention with extra words", ABSTAIN + " Sorry.", False, ["NO_CITATIONS"]),
-    ("empty answer", "  ", False, ["EMPTY"]),
+    ("each passage judged alone: the number is only in one of them", Q_RESTART,
+     "The default is Always and NodePorts use 30000-32767 [P1][P2].", False, ["NUMBER_MISSING"]),
+    ("a cited passage that has nothing to do with the claim", Q_RESTART,
+     "The default restart behaviour is Always [P1][P3].", False, ["IRRELEVANT_CITATION"]),
+    # Wrong but word-relevant: the gold-free check cannot see it; the scorer's distractors do (test_n11_adversarial).
+    ("wrong claim on a relevant passage", Q_SECRET, "Secrets are not stored in etcd [P4].", True, []),
+    ("echo of the question, cited", Q_RESTART, "What value does a Pod's restartPolicy field take [P1].", False,
+     ["ECHO"]),
+    ("too many citations", Q_RESTART, "The default is Always [P1][P2][P3][P4].", False, ["TOO_MANY_CITATIONS"]),
+    ("abstention in lower case", Q_RESTART, ABSTAIN.lower(), False, ["NO_CITATIONS"]),
+    ("abstention with extra words", Q_RESTART, ABSTAIN + " Sorry.", False, ["NO_CITATIONS"]),
+    ("empty answer", Q_RESTART, "  ", False, ["EMPTY"]),
 ]
 
 
 def test_citation_check_truth_table():
-    for name, answer, ok, codes in CASES:
-        report = check_citations(answer, RETRIEVED, KNOWN)
+    assert MAX_CITATIONS == 3
+    for name, question, answer, ok, codes in CASES:
+        report = check_citations(answer, RETRIEVED, KNOWN, question=question)
         assert report.ok is ok, (name, report.problems)
         assert sorted({p.code for p in report.problems}) == sorted(codes), (name, report.problems)
-    good = check_citations(CASES[1][1], RETRIEVED, KNOWN)
+    good = check_citations(CASES[1][2], RETRIEVED, KNOWN, question=Q_RESTART)
     assert good.cited_ids == [RETRIEVED["P1"][0], RETRIEVED["P2"][0]]
-    assert set(good.cited_ids) <= {cid for cid, _ in RETRIEVED.values()}
+    assert [len(c.cited) for c in good.claims] == [1, 1], "each claim keeps its own cited passages"
     assert check_citations(ABSTAIN, RETRIEVED, KNOWN).abstained is True
     stale = {"P1": ("concepts/gone.md#old", RETRIEVED["P1"][1])}  # retrieved, but no longer in the index
-    report = check_citations("The default restart policy is Always [P1].", stale, KNOWN)
+    report = check_citations("The default is Always [P1].", stale, KNOWN, question=Q_RESTART)
     assert not report.ok and [p.code for p in report.problems] == ["UNKNOWN_ID"]
-
-
-def test_cited_chunk_must_exist_in_the_index():
-    """A label that resolves to a chunk id the index does not hold is an unknown id, even if retrieved."""
-    stale = {"P1": ("concepts/gone.md#old", RETRIEVED["P1"][1])}
-    report = check_citations("The default restart policy is Always [P1].", stale, KNOWN)
-    assert not report.ok and [p.code for p in report.problems] == ["UNKNOWN_ID"]
+    # "not" is a content word: without it the negated claim below would look like an echo of the question.
+    report = check_citations("Is it not encrypted [P4].", RETRIEVED, KNOWN, question="Is it encrypted?")
+    assert [p.code for p in report.problems] == ["IRRELEVANT_CITATION"]
 
 
 def test_claims_split_and_trailing_citations_attach_to_their_sentence():
@@ -70,20 +75,6 @@ def test_claims_split_and_trailing_citations_attach_to_their_sentence():
     assert [c.labels for c in claims] == [["P1"], ["P2", "P3"], ["P1", "P2"]]
     assert claims[0].text == "First claim here."
     assert split_claims("Use kubectl version 1.31 [P1].")[0].labels == ["P1"]  # the 1.31 is not a split point
-
-
-def test_abstention_must_be_exact():
-    assert check_citations(ABSTAIN.lower(), RETRIEVED, KNOWN).ok is False
-    assert check_citations(ABSTAIN + " Sorry.", RETRIEVED, KNOWN).ok is False
-    assert check_citations("", RETRIEVED, KNOWN).ok is False
-
-
-def test_support_threshold_edges():
-    assert SUPPORT_MIN == 0.6
-    cited = "alpha beta gamma"
-    assert support("alpha beta gamma delta epsilon", cited) == pytest.approx(0.6)
-    report = check_citations("alpha beta gamma delta epsilon [P1].", {"P1": ("x#a", cited)}, {"x#a"})
-    assert report.ok, report.problems
-    report = check_citations("alpha beta delta epsilon zeta [P1].", {"P1": ("x#a", cited)}, {"x#a"})
-    assert [p.code for p in report.problems] == ["UNSUPPORTED"]
-    assert support("Pods restart", "pod restarts") == 1.0  # plural folding on both sides
+    assert split_claims("- one [P1]\n- two [P2]")[1].labels == ["P2"]
+    yes = split_claims("No. The default is Always [P1].")
+    assert [(c.text, c.labels) for c in yes] == [("No. The default is Always.", ["P1"])], "a bare no joins the next claim"

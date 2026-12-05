@@ -4,17 +4,19 @@ The API key is read from the environment at call time and never stored, logged o
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import logging
 import os
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
 from collections.abc import Sequence
 from pathlib import Path
 
 from vrag.cite import ABSTAIN, split_sentences
-from vrag.hosted import HOSTED_LABEL, REPO_ROOT, HostedCache
+from vrag.hosted import HOSTED_LABEL, REPO_ROOT, HostedCache, guard_hosted_path
 from vrag.retrieve import Passage
 from vrag.text import content_tokens
 
@@ -29,7 +31,8 @@ SYSTEM_PROMPT = (
     "You answer questions about the Kubernetes documentation using only the passages provided.\n"
     "Rules:\n"
     "- Every sentence of your answer must end with the label of each passage that supports it, in square "
-    "brackets, for example [P2] or [P1][P3].\n"
+    "brackets, for example [P2] or [P1][P3]. Cite at most 3 passages per sentence, and only passages that "
+    "support that sentence on their own.\n"
     "- Use only labels that appear in the passages. Do not cite anything else.\n"
     "- Copy numbers, field names and commands exactly as the passages write them.\n"
     "- Keep the answer short: one to three sentences.\n"
@@ -51,16 +54,39 @@ def _redact(text: str, secret: str | None) -> str:
     return text.replace(secret, "***") if secret else text
 
 
-class OpenAICompatClient:
-    """POST {base_url}/chat/completions. Greedy (temperature 0) and seeded by default for the rerun check."""
+def is_hosted_url(url: str) -> bool:
+    """Hosted unless the host is localhost or a loopback or private address; *.nvidia.com is always hosted (D-9)."""
+    host = (urllib.parse.urlsplit(url).hostname or "").lower().rstrip(".")
+    if host == "nvidia.com" or host.endswith(".nvidia.com"):
+        return True
+    if host == "localhost":
+        return False
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return True  # any other name could resolve anywhere: treat it as hosted
+    return not (ip.is_loopback or ip.is_private)
 
-    def __init__(self, base_url: str, model: str, api_key_env: str | None = None, label: str = OPEN_WEIGHTS_LABEL,
+
+class OpenAICompatClient:
+    """POST {base_url}/chat/completions. Greedy (temperature 0) and seeded by default for the rerun check.
+
+    The label comes from the URL, not from the caller: any non-local host is "hosted, network included",
+    and a hosted client always caches under <root>/cache/hosted/ (D-2, D-9).
+    """
+
+    def __init__(self, base_url: str, model: str, api_key_env: str | None = None, hosted: bool = False,
                  temperature: float = 0.0, seed: int = 0, max_tokens: int = 512, timeout: float = 120.0,
-                 extra_body: dict | None = None, cache: HostedCache | None = None):
+                 extra_body: dict | None = None, cache: HostedCache | None = None, root: Path = REPO_ROOT):
         self.base_url = base_url.rstrip("/")
-        self.model, self.api_key_env, self.label = model, api_key_env, label
+        self.model, self.api_key_env = model, api_key_env
+        self.hosted = hosted or is_hosted_url(self.base_url)
+        self.label = HOSTED_LABEL if self.hosted else OPEN_WEIGHTS_LABEL
         self.temperature, self.seed, self.max_tokens, self.timeout = temperature, seed, max_tokens, timeout
         self.extra_body = dict(extra_body or {})
+        if self.hosted:
+            cache = cache if cache is not None else HostedCache(root)
+            guard_hosted_path(cache.directory, root)
         self.cache = cache
         self.last_usage: dict | None = None
 
@@ -108,10 +134,10 @@ class OpenAICompatClient:
         return content
 
 
-def hosted_client(model: str, root: Path = REPO_ROOT, **kwargs) -> OpenAICompatClient:
+def hosted_client(model: str, root: Path = REPO_ROOT, base_url: str = HOSTED_BASE_URL,
+                  **kwargs) -> OpenAICompatClient:
     """build.nvidia.com endpoint: comparison only, labelled, responses cached under cache/hosted/ (D-2, D-3)."""
-    return OpenAICompatClient(HOSTED_BASE_URL, model, api_key_env="NVIDIA_API_KEY", label=HOSTED_LABEL,
-                              cache=HostedCache(root), **kwargs)
+    return OpenAICompatClient(base_url, model, api_key_env="NVIDIA_API_KEY", hosted=True, root=root, **kwargs)
 
 
 _PASSAGE = re.compile(r"^\[(P\d+)\] \(source: [^)\n]*\)\n(.*?)(?=^\[P\d+\] \(source:|^Question:)", re.DOTALL | re.MULTILINE)

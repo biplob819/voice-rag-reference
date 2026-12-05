@@ -12,3 +12,7 @@ A voice-to-voice RAG assistant on NVIDIA's stack (Parakeet ASR, NeMo Retriever, 
 Small-scale and hands-on by design: single node, one or two small GPUs, synthetic load. Anything simulated is labelled simulated.
 
 Licence: Apache-2.0.
+
+## Third-party content
+
+The retrieval corpus and the `evidence` excerpts in `data/questions/` come from the Kubernetes documentation (https://kubernetes.io/docs/, source: https://github.com/kubernetes/website), by The Kubernetes Authors, licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/). The excerpts are short and verbatim; each question names its source page. The corpus itself is fetched at a pinned commit and not committed. Details are in [DATA_CARD.md](DATA_CARD.md).

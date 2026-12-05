@@ -18,7 +18,18 @@ class HostedOutputError(RuntimeError):
     """Raised when hosted output would be written outside cache/hosted/."""
 
 
+def check_root(root: Path) -> Path:
+    """A root inside this repo must be the repo root itself: <repo>/results/cache/hosted/ would be committed."""
+    r = Path(root).resolve()
+    repo = REPO_ROOT.resolve()
+    if r != repo and r.is_relative_to(repo):
+        raise HostedOutputError(f"root {root} is inside the repo but is not its root; hosted output goes to "
+                                f"{repo / HOSTED_DIR} only (D-2)")
+    return r
+
+
 def hosted_dir(root: Path = REPO_ROOT) -> Path:
+    check_root(root)
     return Path(root) / HOSTED_DIR
 
 

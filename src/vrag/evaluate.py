@@ -1,13 +1,16 @@
-"""EvalKit-style scoring for the text pipeline (D-5) and the run writer (D-2).
+"""EvalKit-style scoring for the text pipeline (D-5, amended by D-9) and the run writer (D-2).
 
     python -m vrag.evaluate run --backend fake|local|hosted --docs <content/en/docs> --questions <jsonl> --out <dir>
     python -m vrag.evaluate verify-questions --questions <jsonl> --docs <content/en/docs>
 
-Answer correctness: every key-fact group of the question has at least one alternative in the answer
-(case-insensitive, on word boundaries); an abstention is not correct.
-Citation accuracy: the citation check passes (D-4), the answer did not abstain, and at least one cited chunk
-comes from the question's gold page.
-Retrieval hit at k: a chunk of the gold page is among the k passages given to the LLM.
+Each question carries structured gold (D-9): `key_facts` (1-3 phrases or `re:` regexes, all required),
+`distractors` (phrases or regexes whose presence makes an answer wrong) and `evidence` (exact spans of the docs).
+
+Answer correctness: every key fact and no distractor appears in the answer; an abstention is not correct.
+Citation accuracy: the citation check passes (D-4/D-9), the answer did not abstain, every cited passage on its
+own contains an evidence span or all the key facts (any page counts, not only the gold page), and no cited claim
+states a distractor.
+Retrieval hit at k: one of the k passages given to the LLM contains an evidence span.
 """
 from __future__ import annotations
 
@@ -18,41 +21,130 @@ import json
 import re
 import subprocess
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from pathlib import Path
 
+from vrag.cite import check_citations
 from vrag.corpus import SECTIONS
 from vrag.hosted import HOSTED_LABEL, REPO_ROOT, guard_hosted_path, hosted_dir
-from vrag.ingest import clean_markdown
-from vrag.text import normalize
 
-RUBRIC_VERSION = "vrag-evalkit-1"
+HOSTED_BASE_URL = "https://integrate.api.nvidia.com/v1"  # same as vrag.llm.HOSTED_BASE_URL (kept import-light)
+from vrag.ingest import DOCS_URL, chunk_markdown, clean_markdown
+from vrag.text import normalize, tokens
+
+RUBRIC_VERSION = "vrag-evalkit-2"
 PROVENANCE = "authored for this repo"
-QUESTION_FIELDS = ("id", "question", "gold_path", "gold_answer", "key_facts", "gold_quote", "provenance")
+EVIDENCE_LICENCE = "CC-BY-4.0"
+QUESTION_FIELDS = ("id", "question", "gold_path", "gold_answer", "key_facts", "distractors", "evidence",
+                   "evidence_source", "evidence_licence", "provenance")
 TURN_FIELDS = ("trace_id", "question_id", "transcript", "wer", "retrieved_ids", "cited_ids", "answer", "correct",
                "citation_ok", "config_id")
 # The owner's prereg thresholds (docs/prereg.md), compared only for real (not simulated) runs.
 PREREG = {"answer_correctness": 0.80, "citation_accuracy": 0.90}
+MAX_KEY_FACTS = 3
+COPY_SHINGLE = 3       # a question may not share a run of 3 content words with its evidence
+COPY_OVERLAP = 0.6     # ... nor have more than 60% of its content words in the evidence
+NEAR_DUPLICATE = 0.7   # two questions with a content-word Jaccard of 0.7 or more are duplicates
 
 
 class QuestionSetError(ValueError):
     pass
 
 
-def answer_correct(answer: str, key_facts: Sequence[Sequence[str]]) -> bool:
-    if not key_facts:
+def _pattern(spec: str) -> re.Pattern:
+    if spec.startswith("re:"):
+        return re.compile(spec[3:], re.IGNORECASE)
+    return re.compile(rf"(?<![a-z0-9]){re.escape(normalize(spec))}(?![a-z0-9])")
+
+
+def matches(text: str, spec: str) -> bool:
+    """A phrase matches on word boundaries after normalising; `re:` specs are regexes over the normalised text."""
+    return bool(_pattern(spec).search(normalize(text)))
+
+
+def answer_correct(answer: str, key_facts: Sequence[str], distractors: Sequence[str] = ()) -> bool:
+    if not key_facts or not normalize(answer):
         return False
-    text = normalize(answer)
-    for group in key_facts:
-        if not any(re.search(rf"(?<![a-z0-9]){re.escape(normalize(alt))}(?![a-z0-9])", text)
-                   for alt in group if normalize(alt)):
-            return False
-    return True
+    return all(matches(answer, f) for f in key_facts) and not any(matches(answer, d) for d in distractors)
+
+
+def _quote_norm(text: str) -> str:
+    return normalize(clean_markdown(text).replace("**", "").replace("_", " "))
+
+
+def has_evidence(passage: str, q: dict) -> bool:
+    """A passage supports the question's answer if it holds an evidence span, or every key fact."""
+    t = _quote_norm(passage)
+    return any(_quote_norm(e) in t for e in q["evidence"]) or all(matches(passage, f) for f in q["key_facts"])
+
+
+def _shingles(words: list[str], n: int) -> set[tuple[str, ...]]:
+    return {tuple(words[i:i + n]) for i in range(len(words) - n + 1)}
+
+
+def copies_evidence(question: str, evidence: Sequence[str]) -> str | None:
+    q = tokens(question)
+    ev = [tokens(e) for e in evidence]
+    shared = _shingles(q, COPY_SHINGLE) & set().union(*(_shingles(e, COPY_SHINGLE) for e in ev))
+    if shared:
+        return f"shares {' '.join(min(shared))!r} with its evidence"
+    qs, es = set(q), set().union(*map(set, ev))
+    if qs and len(qs & es) / len(qs) > COPY_OVERLAP:
+        return f"{len(qs & es)}/{len(qs)} of its content words are in its evidence"
+    return None
+
+
+def _row_problems(r: dict) -> list[str]:
+    qid = r["id"]
+    problems = []
+    if any(not isinstance(r[f], str) or not r[f].strip()
+           for f in QUESTION_FIELDS if f not in ("key_facts", "distractors", "evidence")):
+        return [f"{qid}: text fields must be non-empty strings"]
+    for f in ("key_facts", "distractors", "evidence"):
+        if not isinstance(r[f], list) or not r[f] or not all(isinstance(x, str) and x.strip() for x in r[f]):
+            return [f"{qid}: {f} must be a non-empty list of non-empty strings"]
+    if r["provenance"] != PROVENANCE:
+        problems.append(f"{qid}: provenance must be {PROVENANCE!r}")
+    if r["evidence_licence"] != EVIDENCE_LICENCE:
+        problems.append(f"{qid}: evidence_licence must be {EVIDENCE_LICENCE}")
+    gp = r["gold_path"]
+    if gp.split("/")[0] not in SECTIONS or not gp.endswith(".md") or ".." in gp.split("/"):
+        problems.append(f"{qid}: gold_path {gp!r} must be a .md page under {', '.join(SECTIONS)}")
+    page = gp.removesuffix(".md").removesuffix("_index").rstrip("/")
+    if r["evidence_source"] != f"{DOCS_URL}{page}/":
+        problems.append(f"{qid}: evidence_source must be {DOCS_URL}{page}/")
+    if len(r["key_facts"]) > MAX_KEY_FACTS:
+        problems.append(f"{qid}: at most {MAX_KEY_FACTS} key facts")
+    for spec in r["key_facts"] + r["distractors"]:
+        if spec.startswith("re:"):
+            try:
+                re.compile(spec[3:])
+            except re.error as exc:
+                problems.append(f"{qid}: bad regex {spec!r}: {exc}")
+                return problems
+    for f in r["key_facts"]:
+        if not f.startswith("re:") and len(normalize(f).split()) < 2:
+            problems.append(f"{qid}: key fact {f!r} must be a multi-word phrase or a re: regex")
+    if any(len(e.split()) < 4 for e in r["evidence"]):
+        problems.append(f"{qid}: each evidence span needs at least 4 words")
+    joined = " ".join(r["evidence"])
+    for f in r["key_facts"]:
+        if not matches(joined, f):
+            problems.append(f"{qid}: key fact {f!r} is not in its evidence")
+        if matches(r["question"], f):
+            problems.append(f"{qid}: key fact {f!r} is in the question itself, so an echo would pass")
+    if not answer_correct(r["gold_answer"], r["key_facts"], r["distractors"]):
+        problems.append(f"{qid}: gold_answer must state every key fact and no distractor")
+    copied = copies_evidence(r["question"], r["evidence"])
+    if copied:
+        problems.append(f"{qid}: question copies its evidence ({copied})")
+    return problems
 
 
 def question_problems(rows: Sequence[dict]) -> list[str]:
     problems: list[str] = []
-    seen: set[str] = set()
+    seen: dict[str, str] = {}
+    good: list[dict] = []
     for n, r in enumerate(rows, start=1):
         qid = r.get("id", f"row {n}")
         missing = [f for f in QUESTION_FIELDS if f not in r]
@@ -61,26 +153,20 @@ def question_problems(rows: Sequence[dict]) -> list[str]:
             continue
         if qid in seen:
             problems.append(f"{qid}: duplicate id")
-        seen.add(qid)
-        if any(not isinstance(r[f], str) or not r[f].strip() for f in QUESTION_FIELDS if f != "key_facts"):
-            problems.append(f"{qid}: text fields must be non-empty strings")
-            continue
-        if r["provenance"] != PROVENANCE:
-            problems.append(f"{qid}: provenance must be {PROVENANCE!r}")
-        gp = r["gold_path"]
-        if gp.split("/")[0] not in SECTIONS or not gp.endswith(".md") or ".." in gp.split("/"):
-            problems.append(f"{qid}: gold_path {gp!r} must be a .md page under {', '.join(SECTIONS)}")
-        facts = r["key_facts"]
-        if (not isinstance(facts, list) or not facts
-                or not all(isinstance(g, list) and g and all(isinstance(a, str) and a.strip() for a in g)
-                           for g in facts)):
-            problems.append(f"{qid}: key_facts must be a non-empty list of non-empty lists of strings")
-            continue
-        for group in facts:
-            if not answer_correct(r["gold_quote"], [group]):
-                problems.append(f"{qid}: key fact {group} is not in its gold_quote")
-        if not answer_correct(r["gold_answer"], facts):
-            problems.append(f"{qid}: gold_answer does not state every key fact")
+        seen[qid] = r["question"]
+        row = _row_problems(r)
+        problems += row
+        if not row:
+            good.append(r)
+    for i, a in enumerate(good):
+        ta = set(tokens(a["question"]))
+        for b in good[i + 1:]:
+            tb = set(tokens(b["question"]))
+            if ta and tb and len(ta & tb) / len(ta | tb) >= NEAR_DUPLICATE:
+                problems.append(f"{a['id']} and {b['id']}: duplicate questions")
+            for x, y in ((a, b), (b, a)):
+                if all(matches(y["question"], f) for f in x["key_facts"]):
+                    problems.append(f"{y['id']} leaks the answer to {x['id']}")
     return problems
 
 
@@ -92,30 +178,50 @@ def load_questions(path: Path) -> list[dict]:
     return rows
 
 
-def _quote_norm(text: str) -> str:
-    return normalize(clean_markdown(text).replace("**", "").replace("_", " "))
-
-
 def verify_questions(rows: Sequence[dict], docs_root: Path) -> list[str]:
-    """Every gold page exists in the snapshot and holds its gold quote (whitespace, case, markup ignored)."""
+    """Every evidence span is on its gold page in the snapshot, and whole inside one chunk of that page
+    (so a cited chunk can contain it). Whitespace, case and markup are ignored."""
     problems = []
     for r in rows:
         page = Path(docs_root) / r["gold_path"]
         if not page.is_file():
             problems.append(f"{r['id']}: {r['gold_path']} is not in the snapshot")
-        elif _quote_norm(r["gold_quote"]) not in _quote_norm(page.read_text(encoding="utf-8")):
-            problems.append(f"{r['id']}: gold_quote not found on {r['gold_path']}")
+            continue
+        text = page.read_text(encoding="utf-8")
+        page_norm = _quote_norm(text)
+        chunks = [_quote_norm(c.display_text) for c in chunk_markdown(r["gold_path"], text)]
+        for e in r["evidence"]:
+            en = _quote_norm(e)
+            if en not in page_norm:
+                problems.append(f"{r['id']}: evidence not found on {r['gold_path']}: {e[:60]!r}")
+            elif not any(en in c for c in chunks):
+                problems.append(f"{r['id']}: evidence spans a chunk boundary on {r['gold_path']}: {e[:60]!r}")
     return problems
 
 
-def _page(chunk_id: str) -> str:
-    return chunk_id.split("#", 1)[0]
+def judge(q: dict, answer: str, retrieved: Mapping[str, tuple[str, str]], known_ids: set[str]) -> dict:
+    """Score one answer against one question's gold, given the passages the LLM saw (label -> (id, text))."""
+    report = check_citations(answer, retrieved, known_ids, question=q["question"])
+    return _scores(q, answer, report)
+
+
+def _scores(q: dict, answer: str, report) -> dict:
+    cited = [(c, passage) for c in report.claims for _, passage in c.cited]
+    evidence_cited = bool(cited) and all(has_evidence(passage, q) for _, passage in cited)
+    distractor_claim = any(matches(c.text, d) for c, _ in cited for d in q["distractors"])
+    return {
+        "correct": (not report.abstained) and answer_correct(answer, q["key_facts"], q["distractors"]),
+        "citation_ok": report.ok and not report.abstained and evidence_cited and not distractor_claim,
+        "citation_check_ok": report.ok,
+        "citation_problems": [f"{p.code}: {p.detail}" for p in report.problems],
+        "evidence_cited": evidence_cited,
+        "abstained": report.abstained,
+        "cited_ids": list(report.cited_ids),
+    }
 
 
 def score_turn(q: dict, res, config: dict) -> dict:
-    report = res.report
-    gold = q["gold_path"]
-    gold_cited = any(_page(c) == gold for c in report.cited_ids)
+    scores = _scores(q, res.answer, res.report)
     return {
         "trace_id": res.spans[0]["trace_id"] if res.spans else f"{config['config_id']}-{q['id']}",
         "question_id": q["id"],
@@ -123,16 +229,10 @@ def score_turn(q: dict, res, config: dict) -> dict:
         "transcript": q["question"],  # text mode: the transcript is the typed question (N2.1 adds ASR)
         "wer": None,
         "retrieved_ids": [p.chunk.id for p in res.passages],
-        "cited_ids": list(report.cited_ids),
         "answer": res.answer,
-        "correct": (not report.abstained) and answer_correct(res.answer, q["key_facts"]),
-        "citation_ok": report.ok and not report.abstained and gold_cited,
-        "citation_check_ok": report.ok,
-        "citation_problems": [f"{p.code}: {p.detail}" for p in report.problems],
-        "gold_retrieved": any(p.chunk.source_path == gold for p in res.passages),
-        "gold_in_search": any(_page(c) == gold for c in res.search_ids),
-        "gold_cited": gold_cited,
-        "abstained": report.abstained,
+        **scores,
+        "evidence_retrieved": any(has_evidence(p.chunk.display_text, q) for p in res.passages),
+        "evidence_in_search": any(has_evidence(c.display_text, q) for c in res.search_chunks),
         "error": res.error,
         "config_id": config["config_id"],
         "label": config["label"],
@@ -166,8 +266,8 @@ def summarize(turns: Sequence[dict], config: dict) -> dict:
         "answer_correctness": _rate(turns, "correct"),
         "citation_accuracy": _rate(turns, "citation_ok"),
         "citation_check_pass_rate": _rate(turns, "citation_check_ok"),
-        "retrieval_hit_at_k": _rate(turns, "gold_retrieved"),
-        "retrieval_hit_at_search_k": _rate(turns, "gold_in_search"),
+        "retrieval_hit_at_k": _rate(turns, "evidence_retrieved"),
+        "retrieval_hit_at_search_k": _rate(turns, "evidence_in_search"),
         "abstained": sum(bool(t["abstained"]) for t in turns),
     }
     if not s["simulated"]:
@@ -235,8 +335,10 @@ def _build(args) -> tuple[object, dict]:
 
     chunks = chunk_corpus(args.docs, max_chars=args.max_chars)
     extra = json.loads(args.llm_extra_body) if args.llm_extra_body else None
-    if args.backend == "fake":
-        embedder, store, reranker, llm = HashingEmbedder(), InMemoryStore(), OverlapReranker(), ExtractiveFakeLLM()
+    retrieval = args.retrieval or ("fake" if args.backend == "fake" else "open-weights")
+    if retrieval == "fake":
+        embedder, store = HashingEmbedder(), InMemoryStore()
+        reranker = None if args.no_rerank else OverlapReranker()
     else:
         from vrag.backends import NemotronEmbedder, NemotronReranker, NumpyStore
 
@@ -244,14 +346,17 @@ def _build(args) -> tuple[object, dict]:
         reranker = None if args.no_rerank else NemotronReranker(args.rerank_model, device=args.rerank_device,
                                                                 dtype=args.dtype)
         store = NumpyStore()
+    if args.backend == "fake":
+        llm = ExtractiveFakeLLM()
+    else:
         if not args.llm_model:
             raise SystemExit("--llm-model is required for the local and hosted backends")
         if args.backend == "hosted":
-            llm = hosted_client(args.llm_model, root=args.root, seed=args.seed, max_tokens=args.max_tokens,
-                                extra_body=extra)
-        else:
+            llm = hosted_client(args.llm_model, root=args.root, base_url=args.hosted_base_url, seed=args.seed,
+                                max_tokens=args.max_tokens, extra_body=extra)
+        else:  # a non-local --llm-base-url is labelled hosted by the client itself (D-9)
             llm = OpenAICompatClient(args.llm_base_url, args.llm_model, api_key_env=args.llm_api_key_env,
-                                     seed=args.seed, max_tokens=args.max_tokens, extra_body=extra)
+                                     seed=args.seed, max_tokens=args.max_tokens, extra_body=extra, root=args.root)
     retriever = Retriever(chunks, embedder, store, reranker, k_search=args.k_search, k_final=args.k_final)
     retriever.index()
     run_id = args.run_id or args.out.name
@@ -260,9 +365,12 @@ def _build(args) -> tuple[object, dict]:
         "config_id": args.config_id,
         "backend": args.backend,
         "label": llm.label,
-        "simulated": args.backend == "fake",
+        "simulated": args.backend == "fake" or retrieval == "fake",
+        "retrieval": retrieval,
         "embed_model": getattr(embedder, "name", type(embedder).__name__),
+        "embed_precision": getattr(embedder, "precision", None),
         "rerank_model": getattr(reranker, "name", None) if reranker else None,
+        "rerank_precision": getattr(reranker, "precision", None) if reranker else None,
         "llm_model": args.llm_model if args.backend != "fake" else "fake-extractive",
         "llm_base_url": getattr(llm, "base_url", None),
         "llm_extra_body": extra,
@@ -296,12 +404,16 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--k-search", type=int, default=20)
     r.add_argument("--k-final", type=int, default=5)
     r.add_argument("--max-chars", type=int, default=1500)
+    r.add_argument("--retrieval", choices=("fake", "open-weights"),
+                   help="default: fake for --backend fake, else the open-weight embed and rerank models")
+    r.add_argument("--hosted-base-url", default=HOSTED_BASE_URL, help="hosted backend endpoint (labelled hosted)")
     r.add_argument("--embed-model", default="nvidia/llama-nemotron-embed-1b-v2")
     r.add_argument("--rerank-model", default="nvidia/llama-nemotron-rerank-1b-v2")
     r.add_argument("--no-rerank", action="store_true")
     r.add_argument("--embed-device", default="cuda:0")
     r.add_argument("--rerank-device", default="cuda:0")
-    r.add_argument("--dtype", default="float16", help="float16 on T4 (no bfloat16 on Turing)")
+    r.add_argument("--dtype", default="float16",
+                   help="float16 on T4 (no bfloat16 on Turing); falls back to float32 on NaN or a parity miss")
     r.add_argument("--llm-base-url", default="http://127.0.0.1:8000/v1")
     r.add_argument("--llm-model")
     r.add_argument("--llm-api-key-env", help="env var holding a key for the local server, if it needs one")

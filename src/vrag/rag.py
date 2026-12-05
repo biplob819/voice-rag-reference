@@ -16,6 +16,7 @@ class RagAnswer:
     passages: list[Passage]
     search_ids: list[str]
     report: CitationReport
+    search_chunks: list = field(default_factory=list)
     spans: list[dict] = field(default_factory=list)
     error: str | None = None
 
@@ -36,9 +37,10 @@ class TextRAG:
             text, error = "", str(exc)
         with span(spans, "cite"):
             report = check_citations(text, {p.label: (p.chunk.id, p.chunk.display_text) for p in passages},
-                                     self.known_ids)
+                                     self.known_ids, question=question)
         if error:
             report.problems.append(Problem("LLM_ERROR", error))
         for s in spans:
             s["trace_id"] = trace_id
-        return RagAnswer(question, text, passages, search_ids, report, spans, error)
+        search_chunks = [self.retriever.by_id[i] for i in search_ids]
+        return RagAnswer(question, text, passages, search_ids, report, search_chunks, spans, error)

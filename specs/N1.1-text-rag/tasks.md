@@ -3,14 +3,16 @@
 ## CPU part (this build)
 1. Write the failing tests: chunker (anchors, determinism, paths), corpus snapshot (offline, fake git), citation check truth table, scorer, question-set shape, pipeline end to end with fakes, hosted isolation and key hygiene, notebook shape.
 2. Build corpus, ingest, retrieve, backends, llm, cite, evaluate and rag until they pass.
-3. Author 45 questions grounded in pages at the pinned commit; verify every gold quote against a real snapshot (`python -m vrag.evaluate verify-questions`).
+3. Author the questions grounded in pages at the pinned commit (45 first; 100 after the owner's answer, D-8, in the D-9 format); verify every evidence span against a real snapshot (`python -m vrag.evaluate verify-questions`).
 4. Draft `notebooks/kaggle/n11_text_rag_baseline.ipynb` (not run).
 5. Break the code under each VR-01 proof, confirm the proof fails, restore.
-6. Run `python3 harness/node_converge.py N1.1` until it passes; record D-4..D-7, changelog `[N1.1]`, RUN-STATE.
+6. Run `python3 harness/node_converge.py N1.1` until it passes; record D-4..D-9, changelog `[N1.1]`, RUN-STATE.
+6a. Verifier FAIL follow-up (D-9): structured gold, per-passage citation judging, adversarial tests, host-based hosted labelling, T4 precision guard, notebook on a tag with a `--no-rerank` run; mutation checks re-run.
+6b. Deferred to N2.1: the turns and spans schemas from pinned `ibench`. N1.1 writes its own `turns.jsonl` and `spans.jsonl` with the Tech Spec's fields; N2.1 switches them to the ibench schemas once ibench is pinned.
 
 ## Measured part (GPU turn, after the owner's go)
-7. Owner picks the open LLM (DATA_CARD candidates; D-7) and confirms the question set size for the baseline.
-8. Grow the question set from 45 toward the PRD's 100-200: about 15 more per section group (workloads, networking, storage, configuration and security, scheduling, tasks, tutorials), same schema and provenance, every quote verified against the pinned snapshot, frozen and committed before the measured run.
-9. Pre-run review of the notebook on the real stack (L-9): CUDA build of vLLM, fp16 on Turing for the Nemotron embed and rerank models, prefix caching set explicitly.
-10. Run the notebook on Kaggle T4 (baseline + seeded rerun); log the session in docs/compute-log.md; commit `results/raw/<run_id>/`.
+7. Done 2026-12-05 (D-8): the owner picked Qwen/Qwen3-4B-Instruct-2507 and set the baseline question set at 100.
+8. Done in the CPU part: 100 questions over 96 pages, every evidence span verified against the pinned snapshot. Freeze it by tagging the commit the notebook clones (`REPO_TAG`), on the owner's push.
+9. Pre-run review of the notebook on the real stack (L-9): CUDA build of vLLM, fp16 on Turing for the Nemotron embed and rerank models (the load-time parity check falls back to fp32; D-9), prefix caching set explicitly.
+10. Run the notebook on Kaggle T4 (baseline, seeded rerun, and a `--no-rerank` run for the reranker's gain); log the session in docs/compute-log.md; commit `results/raw/<run_id>/`.
 11. Compare with prereg; verifier pass; flip VR-01 green with its proofs.

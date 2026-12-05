@@ -5,14 +5,88 @@ inside the constructors, so CI (no `gpu` extra) never needs them. Install with `
 or use the libraries Kaggle ships (see notebooks/kaggle/n11_text_rag_baseline.ipynb).
 
 T4 note: the T4 (Turing) has no bfloat16, so the models load in float16 by default. NVIDIA lists Ampere and
-newer as tested; fp16 on Turing is checked in the pre-run review (L-9) before the measured run.
+newer as tested, so each model checks itself at load (D-9): it runs a few probe inputs in float16 and in
+float32, and falls back to float32 if float16 gives NaN or Inf, or disagrees with float32 (embeddings: minimum
+cosine under EMBED_MIN_COSINE; rerank scores: Pearson under RERANK_MIN_PEARSON or a different top passage).
+The outcome is kept in `.precision` and written to config.json.
 """
 from __future__ import annotations
 
-from collections.abc import Sequence
+import math
+from collections.abc import Callable, Sequence
 
 EMBED_MODEL = "nvidia/llama-nemotron-embed-1b-v2"
 RERANK_MODEL = "nvidia/llama-nemotron-rerank-1b-v2"
+
+
+EMBED_MIN_COSINE = 0.99
+RERANK_MIN_PEARSON = 0.98
+PROBE_TEXTS = [
+    "Kubernetes Secrets are, by default, stored unencrypted in the API server's underlying data store (etcd).",
+    "The kubelet restarts containers according to the Pod's restartPolicy; the default value is Always.",
+    "kubectl drain safely evicts all of your pods from a node before you perform maintenance on the node.",
+    "A NodePort Service allocates a port from the range 30000-32767 on every node.",
+]
+PROBE_QUERY = "Where are Secrets stored and are they encrypted?"
+
+
+def finite(rows) -> bool:
+    flat = [x for r in rows for x in (r if isinstance(r, (list, tuple)) else [r])]
+    return all(math.isfinite(x) for x in flat)
+
+
+def min_cosine(a: Sequence[Sequence[float]], b: Sequence[Sequence[float]]) -> float:
+    def cos(u, v):
+        nu, nv = math.sqrt(sum(x * x for x in u)), math.sqrt(sum(x * x for x in v))
+        return sum(x * y for x, y in zip(u, v, strict=True)) / (nu * nv) if nu and nv else 0.0
+    return min(cos(u, v) for u, v in zip(a, b, strict=True))
+
+
+def pearson(a: Sequence[float], b: Sequence[float]) -> float:
+    n = len(a)
+    ma, mb = sum(a) / n, sum(b) / n
+    cov = sum((x - ma) * (y - mb) for x, y in zip(a, b, strict=True))
+    va, vb = sum((x - ma) ** 2 for x in a), sum((y - mb) ** 2 for y in b)
+    return cov / math.sqrt(va * vb) if va and vb else 0.0
+
+
+def embed_agreement(low, ref) -> float:
+    return min_cosine(low, ref)
+
+
+def rerank_agreement(low, ref) -> float:
+    same_top = max(range(len(low)), key=low.__getitem__) == max(range(len(ref)), key=ref.__getitem__)
+    return pearson(low, ref) if same_top else 0.0
+
+
+def pick_precision(load: Callable[[str], object], run: Callable[[object], list], requested: str,
+                   agreement: Callable[[list, list], float], minimum: float,
+                   release: Callable[[object], None] = lambda m: None) -> tuple[object, dict]:
+    """Load in `requested`; for a half-precision request also load float32 and compare on the probes.
+    Returns (model, report); the model is the float32 one if half precision gave NaN/Inf or disagreed."""
+    model = load(requested)
+    out = run(model)
+    report = {"requested": requested, "used": requested, "finite": finite(out), "agreement": None,
+              "minimum": minimum, "fallback": False}
+    if requested == "float32":
+        return model, report
+    ref_model = load("float32")
+    ref = run(ref_model)
+    report["agreement"] = round(agreement(out, ref), 6) if report["finite"] else None
+    if report["finite"] and report["agreement"] >= minimum:
+        release(ref_model)
+        return model, report
+    release(model)
+    report.update(used="float32", fallback=True)
+    return ref_model, report
+
+
+def _release(model) -> None:
+    import torch
+
+    del model
+    if torch.cuda.is_available():
+        torch.cuda.empty_cache()
 
 
 def _dtype(name: str):
@@ -31,9 +105,18 @@ class NemotronEmbedder:
 
         self.name = model
         self.batch_size = batch_size
-        self._model = SentenceTransformer(model, trust_remote_code=True, device=device,
-                                          model_kwargs={"torch_dtype": _dtype(dtype)})
-        self._model.max_seq_length = max_length
+
+        def load(name: str):
+            m = SentenceTransformer(model, trust_remote_code=True, device=device,
+                                    model_kwargs={"torch_dtype": _dtype(name)})
+            m.max_seq_length = max_length
+            return m
+
+        def run(m) -> list:
+            return m.encode_document(PROBE_TEXTS, normalize_embeddings=True, convert_to_numpy=True,
+                                     show_progress_bar=False).astype("float64").tolist()
+
+        self._model, self.precision = pick_precision(load, run, dtype, embed_agreement, EMBED_MIN_COSINE, _release)
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
         out = self._model.encode_document(list(texts), batch_size=self.batch_size, normalize_embeddings=True,
@@ -60,25 +143,36 @@ class NemotronReranker:
         self._tok = AutoTokenizer.from_pretrained(model, trust_remote_code=True, padding_side="left")
         if self._tok.pad_token is None:
             self._tok.pad_token = self._tok.eos_token
-        self._model = AutoModelForSequenceClassification.from_pretrained(
-            model, trust_remote_code=True, torch_dtype=_dtype(dtype)).eval()
-        if self._model.config.pad_token_id is None:
-            self._model.config.pad_token_id = self._tok.eos_token_id
-        self._model = self._model.to(device)
+
+        def load(name: str):
+            m = AutoModelForSequenceClassification.from_pretrained(
+                model, trust_remote_code=True, torch_dtype=_dtype(name)).eval()
+            if m.config.pad_token_id is None:
+                m.config.pad_token_id = self._tok.eos_token_id
+            return m.to(device)
+
+        def run(m) -> list:
+            return self._scores(m, PROBE_QUERY, PROBE_TEXTS)
+
+        self._model, self.precision = pick_precision(load, run, dtype, rerank_agreement, RERANK_MIN_PEARSON,
+                                                     _release)
 
     @staticmethod
     def prompt(query: str, passage: str) -> str:
         return f"question:{query} \n \n passage:{passage}"
 
-    def rerank(self, query: str, texts: Sequence[str]) -> list[float]:
+    def _scores(self, model, query: str, texts: Sequence[str]) -> list[float]:
         scores: list[float] = []
         for i in range(0, len(texts), self.batch_size):
             batch = [self.prompt(query, t) for t in texts[i:i + self.batch_size]]
             enc = self._tok(batch, padding=True, truncation=True, max_length=self.max_length, return_tensors="pt")
             enc = {k: v.to(self.device) for k, v in enc.items()}
             with self._torch.inference_mode():
-                scores.extend(self._model(**enc).logits.view(-1).float().cpu().tolist())
+                scores.extend(model(**enc).logits.view(-1).float().cpu().tolist())
         return scores
+
+    def rerank(self, query: str, texts: Sequence[str]) -> list[float]:
+        return self._scores(self._model, query, texts)
 
 
 class NumpyStore:

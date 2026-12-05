@@ -20,3 +20,13 @@
 - 2026-12-05: hosted backend only behind `--backend hosted`, labelled "hosted, network included", with answers kept in gitignored `cache/hosted/` (D-2, D-7). API keys come from the environment and are never logged.
 - 2026-12-05: 45 questions authored for this repo over 42 doc pages, each with a verbatim gold quote checked against the pinned snapshot. Kaggle notebook drafted for the measured baseline (not run; the LLM is the owner's choice, D-7).
 - 2026-12-05: VR-01 proofs recorded (logical, contract, safety). Each was shown to fail under 20 deliberate breaks. The row stays `building` until the measured baseline.
+- 2026-12-05: owner's answers (D-8): LLM Qwen/Qwen3-4B-Instruct-2507 (Apache-2.0), set in the notebook; Nemotron Bolt excluded (about 16 GB BF16, too big for one T4 in FP16); question set grown to 100.
+- 2026-12-05: verifier FAIL follow-up (D-9, amends D-4/D-5):
+  - structured gold per question (key facts, distractors, evidence spans), with checks for copying, duplicates, leaks and echoes;
+  - citation accuracy judged per cited passage, citations capped at 3 per claim;
+  - adversarial tests on the real question set;
+  - hosted label taken from the URL host, hosted roots guarded, `**/cache/hosted/`, and a CLI-level hosted test;
+  - fp16-vs-fp32 parity and NaN fallback for the T4;
+  - the notebook clones a tag and adds a `--no-rerank` run;
+  - CC-BY-4.0 attribution in the README and on every question row.
+  Breaks re-run on the new code: 51 of 51 caught.
