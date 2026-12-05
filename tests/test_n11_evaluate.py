@@ -29,28 +29,78 @@ def test_key_facts_and_distractors_decide_correctness():
     assert not answer_correct("", facts)
 
 
-def _turn(correct, citation_ok, retrieved, abstained=False):
+def _turn(correct, citation_ok, retrieved, abstained=False, evidence_match=None):
+    match = citation_ok if evidence_match is None else evidence_match
     return {"correct": correct, "citation_ok": citation_ok, "evidence_retrieved": retrieved,
             "abstained": abstained, "citation_check_ok": citation_ok or abstained, "evidence_cited": citation_ok,
-            "evidence_in_search": retrieved}
+            "evidence_in_search": retrieved, "evidence_match": match, "grounded_correct": correct and match}
 
 
 def test_summary_metrics():
-    turns = [_turn(True, True, True), _turn(True, False, True), _turn(False, False, False),
-             _turn(False, False, False, abstained=True)]
+    turns = [_turn(True, True, True), _turn(True, False, True, evidence_match=True), _turn(False, False, False),
+             _turn(False, False, False, abstained=True), _turn(True, False, True, evidence_match=False)]
     s = summarize(turns, {"config_id": "c1", "label": "fake (simulated)", "simulated": True})
-    assert s["n_questions"] == 4
-    assert s["answer_correctness"] == pytest.approx(0.5)
-    assert s["citation_accuracy"] == pytest.approx(0.25)
-    assert s["retrieval_hit_at_k"] == pytest.approx(0.5)
+    assert s["n_questions"] == 5
+    assert s["answer_correctness"] == pytest.approx(0.6)
+    assert s["citation_accuracy"] == pytest.approx(0.2)
+    assert s["exact_evidence_match"] == pytest.approx(0.4)
+    assert s["grounded_correct"] == pytest.approx(0.4)
+    assert s["retrieval_hit_at_k"] == pytest.approx(0.6)
     assert s["abstained"] == 1
-    assert s["rubric_version"] == evaluate.RUBRIC_VERSION == "vrag-evalkit-2"
+    assert s["rubric_version"] == evaluate.RUBRIC_VERSION == "vrag-evalkit-3"
     assert s["simulated"] is True and "prereg" not in s
     real = summarize(turns, {"config_id": "c1", "label": "open weights, self-run", "simulated": False})
-    assert real["prereg"] == {"answer_correctness_min": 0.8, "citation_accuracy_min": 0.9,
-                              "answer_correctness_pass": False, "citation_accuracy_pass": False}
+    # The owner's prereg (D-10): the 90% bar is judged on grounded-correct, not on citation accuracy.
+    assert real["prereg"] == {"answer_correctness_min": 0.8, "grounded_correct_min": 0.9,
+                              "answer_correctness_pass": False, "grounded_correct_pass": False}
     with pytest.raises(ValueError):
         summarize([], {"config_id": "c1", "label": "x", "simulated": True})
+
+
+def test_grounded_correct_needs_a_correct_answer_citing_the_exact_evidence():
+    q = load_questions(FIXTURE / "questions.jsonl")[0]
+    gold = (q["gold_path"] + "#a", "Title\n" + q["evidence"][0])
+    other = ("concepts/x.md#b", "The fixture default restart policy has a value of Always for every Pod.")
+    known = {gold[0], other[0]}
+    ok = evaluate.judge(q, "The default is Always [P1].", {"P1": gold}, known)
+    assert ok["correct"] and ok["evidence_match"] and ok["grounded_correct"]
+    # Correct, and the cited passage holds the key facts, but not the gold evidence: not grounded-correct.
+    loose = evaluate.judge(q, "The default is Always [P1].", {"P1": other}, known)
+    assert loose["correct"] and loose["citation_ok"] and not loose["evidence_match"] and not loose["grounded_correct"]
+    wrong = evaluate.judge(q, "The default is Never [P1].", {"P1": gold}, known)
+    assert wrong["evidence_match"] and not wrong["grounded_correct"]
+
+
+def test_entries_with_regex_syntax_must_carry_the_re_prefix():
+    g = _fixture_rows()[0]
+    for field in ("key_facts", "distractors"):
+        for spec in (r"(?<!not )\bnever\b", r"\bnever\b", "never|onfailure", "never (ever)"):
+            problems = question_problems([dict(g, **{field: [spec] + g[field][1:]})])
+            assert any("re:" in p for p in problems), (field, spec, problems)
+    assert question_problems([dict(g, distractors=["30 seconds", "kube-system", "/dev/termination-log"])]) == []
+
+
+def _negated_variants(answer, spec):
+    """Every match of a key fact in the answer, negated ('not X') or swapped out ('something else rather than X')."""
+    pat = evaluate._pattern(spec)
+    text = evaluate.normalize(answer)
+    spans = [m.span() for m in pat.finditer(text)]
+    assert spans, (spec, answer)
+    for neg in ("not ", "never ", "something else rather than ", "something else instead of "):
+        out = text
+        for start, _ in reversed(spans):
+            out = out[:start] + neg + out[start:]
+        yield out
+
+
+def test_negated_key_facts_are_rejected_for_every_question():
+    passed = []
+    for q in load_questions(QUESTIONS):
+        for fact in q["key_facts"]:
+            for variant in _negated_variants(q["gold_answer"], fact):
+                if answer_correct(variant, q["key_facts"], q["distractors"]):
+                    passed.append((q["id"], variant))
+    assert passed == []
 
 
 def _fixture_rows():
@@ -72,7 +122,7 @@ def test_question_loader_rejects_bad_rows(tmp_path):
         "too many facts": [dict(g, key_facts=["re:a", "re:l", "re:w", "re:y"])],
         "no distractors": [dict(g, distractors=[])],
         "bad regex": [dict(g, key_facts=["re:(always"])],
-        "gold answer states a distractor": [dict(g, gold_answer="Always, not Never.")],
+        "gold answer states a distractor": [dict(g, gold_answer="Always or Never.")],
         "fact in the question (echo passes)": [dict(g, question="Should I expect Always here?")],
         "question copies its evidence": [dict(g, question="If you leave the field out, what is the fixture default?")],
         "short evidence": [dict(g, evidence=["is Always"])],

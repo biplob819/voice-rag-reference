@@ -8,8 +8,14 @@ NAME = "Voice RAG Reference"
 # Canonical Apache-2.0 text (apache.org LICENSE-2.0 as committed at W0.1); any edit or truncation fails.
 LICENSE_SHA256 = "3f1af09c42387801d84b495627e52026fc78420e8c66ddc3efd5ed065b3cfb9d"
 # The owner's thresholds, as committed. Each must appear verbatim in docs/prereg.md and the PRD must quote them.
-PREREG_VALUES = ['under 2.5 seconds', 'correctness at least 80%', 'citation accuracy at least 90%', 'under 8%', 'within 2 percentage points']
-PRD_VALUES = ['under 2.5 seconds (prereg)', 'at least 80% and citation accuracy at least 90% (prereg)', 'under 8% (prereg)', 'within 2 percentage points (prereg)']
+# Updated deliberately on 2026-12-06 for the owner's decision of 2026-12-05 (D-10): the 90% bar is grounded-correct.
+PREREG_VALUES = ['under 2.5 seconds', 'correctness at least 80%',
+                 'grounded-correct (correct and citing a passage that contains the gold evidence) at least 90%',
+                 'answer correctness and grounded-correct within 2 percentage points', 'under 8%',
+                 'within 2 percentage points']
+PRD_VALUES = ['under 2.5 seconds (prereg)',
+              'at least 80% and grounded-correct (correct and citing a passage that contains the gold evidence) at least 90% (prereg)',
+              'under 8% (prereg)', 'within 2 percentage points (prereg)']
 # Unfilled slots: [anything short] (not a markdown link), <X>, {X}, X%, ___, (date), TBD, TODO.
 PLACEHOLDER = re.compile(r"\[[^\]\n]{0,15}\](?!\()|<[A-Za-z?]+>|\{[A-Za-z?]+\}|\bX+(?:\.X+)?%|_{3,}|\(date\)|\bTBD\b|\bTODO\b")
 REQUIRED = [f"{NAME} PRD.md", f"{NAME} Tech Spec.md", "LICENSE", "DATA_CARD.md", "docs/prereg.md",

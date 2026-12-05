@@ -24,7 +24,8 @@ def _turns(label):
     return [{"trace_id": f"t{i}", "question_id": f"q{i}", "question": "q?", "transcript": "q?", "wer": None,
              "retrieved_ids": ["a#b"], "cited_ids": ["a#b"], "answer": f"{ANSWER} ({i})", "correct": True,
              "citation_ok": True, "citation_check_ok": True, "citation_problems": [], "evidence_retrieved": True,
-             "evidence_cited": True, "evidence_in_search": True, "abstained": False, "config_id": "c", "label": label}
+             "evidence_cited": True, "evidence_in_search": True, "evidence_match": True, "grounded_correct": True,
+             "abstained": False, "config_id": "c", "label": label}
             for i in range(3)]
 
 

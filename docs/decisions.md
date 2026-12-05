@@ -172,6 +172,27 @@
 - A model-based judge would need a second model the owner has not chosen.
 **Reopen if:** A manual review of the measured baseline disagrees with the verdict on more than 5% of questions, or the owner chooses a model-based judge.
 
+## D-10: The prereg's 90% bar applies to grounded-correct (owner, 2026-12-05)
+
+**Date:** 2026-12-05 · **Decided by:** owner (recorded by the builder on 2026-12-06, before any measured run)
+
+**Context:** The N1.1 re-check showed that citation accuracy alone can be gamed: an answer that echoes the question, adds one word from the top passage and cites that passage looks citation-accurate without answering. It also showed that negated answers ("does not allow overlap", "JSON rather than text") were scored as correct.
+**Decision:**
+- **Prereg (docs/prereg.md):** "Answer correctness at least 80% and grounded-correct (correct and citing a passage that contains the gold evidence) at least 90% on the question set." The seeded-rerun item names answer correctness and grounded-correct.
+- **Metrics:** the scorer (rubric `vrag-evalkit-3`) reports three:
+  - citation accuracy (D-9);
+  - exact evidence match: a cited passage holds a gold evidence span verbatim;
+  - grounded-correct: the answer is correct and has an exact evidence match.
+  Only grounded-correct is judged against the 90% bar. The PRD and `PREREG_VALUES` in `tests/test_w01_scaffold.py` were changed on purpose to match.
+- **Negation (builder, under this direction):**
+  - A key fact or distractor counts as stated only outside a negation. A match right after "not", "never", "no longer", "nor", "rather than" or "instead of" (with at most one word between) does not count.
+  - A cited claim that negates a key fact counts as a distractor claim.
+  - The loader test negates every key fact of every question four ways and requires each variant to be rejected.
+  - Entries with regex syntax must carry the `re:` prefix; the loader rejects them otherwise.
+**Strongest argument against:** Grounded-correct requires the exact span, so a correct answer that cites a different passage that also states the fact fails it. That is stricter than citation accuracy.
+**Why it loses:** The bar is meant to show the answer came from the gold evidence, and citation accuracy, which accepts any passage stating the key facts, is still reported next to it.
+**Reopen if:** The owner changes the bar, or a manual review of the baseline finds that more than 5% of correct answers cite a non-gold passage that fully supports them.
+
 ## Owner-written decisions
 
 The owner writes these entries himself, in his own words, once the evidence exists. Build sessions leave them alone and never draft them.

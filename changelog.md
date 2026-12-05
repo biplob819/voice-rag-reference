@@ -30,3 +30,9 @@
   - the notebook clones a tag and adds a `--no-rerank` run;
   - CC-BY-4.0 attribution in the README and on every question row.
   Breaks re-run on the new code: 51 of 51 caught.
+- 2026-12-06: re-check fixes and owner decision D-10:
+  - negation-aware key facts and distractors, with a loader sweep over every key fact;
+  - the `re:` prefix fixed on five distractors, and enforced by the loader;
+  - a pipeline test for the echo rule;
+  - the prereg's 90% bar moved to grounded-correct (docs/prereg.md, PRD, `PREREG_VALUES`); the scorer (`vrag-evalkit-3`) reports citation accuracy, exact evidence match and grounded-correct.
+  Breaks: 62 of 62 caught.

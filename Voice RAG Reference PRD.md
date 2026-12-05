@@ -23,7 +23,7 @@ A support or field team wants to ask a voice assistant questions about its own d
 
 ## Success thresholds (written in docs/prereg.md before the first run)
 - End-to-end voice-to-voice latency p50 under 2.5 seconds (prereg).
-- Answer correctness at least 80% and citation accuracy at least 90% (prereg) on the question set.
+- Answer correctness at least 80% and grounded-correct (correct and citing a passage that contains the gold evidence) at least 90% (prereg) on the question set. Citation accuracy and the exact-evidence-match rate are reported next to it.
 - ASR word error rate under 8% (prereg) on the recorded questions.
 - If a threshold fails, the page says so.
 

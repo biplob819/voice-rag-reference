@@ -87,6 +87,9 @@ def test_text_rag_returns_checked_cited_answer_and_eval_scores():
     # A faithful citation of a passage without the evidence passes the check but is not citation-accurate.
     turn = one(CiteFirstNonGold(questions[0]["gold_path"]))
     assert turn["citation_check_ok"] is True and turn["evidence_cited"] is False and turn["citation_ok"] is False
+    # An echo of the question, cited to one passage, fails the check as ECHO: the pipeline passes the question on.
+    echo = one(ScriptedFakeLLM(questions[0]["question"].rstrip("?") + " [P1]."))
+    assert echo["citation_check_ok"] is False and any(p.startswith("ECHO") for p in echo["citation_problems"]), echo
     # Echoing the question and citing everything scores zero on both metrics.
     echo, _ = run_eval(questions, _rag(EchoCiteAll()), CONFIG)
     assert summarize(echo, CONFIG)["answer_correctness"] == 0.0

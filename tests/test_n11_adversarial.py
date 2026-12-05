@@ -4,7 +4,8 @@ from pathlib import Path
 import pytest
 
 from vrag.cite import split_sentences
-from vrag.evaluate import judge, load_questions
+from vrag.evaluate import judge, load_questions, matches
+from vrag.text import STOPWORDS, stem, tokens
 
 ROOT = Path(__file__).resolve().parents[1]
 QS = {q["id"]: q for q in load_questions(ROOT / "data" / "questions" / "k8s_text_v1.jsonl")}
@@ -59,6 +60,17 @@ WRONG = [
     ("k8s-010", "In parallel, in order to save time."),
     ("k8s-021", "From 1 up through N-1; 0 is reserved."),
     ("k8s-013", "They are not evicted; they keep running."),
+    # negated or swapped key facts (re-check after D-9)
+    ("k8s-003", "The default restart behaviour is not Always."),
+    ("k8s-009", "The backoff limit is not 6."),
+    ("k8s-020", "The CronJob does not allow overlap; the new run waits."),
+    ("k8s-022", "The outbound connections are not allowed by default."),
+    ("k8s-061", "The contents are not deleted when the Pod leaves the node."),
+    ("k8s-066", "They are emitted in JSON rather than text."),
+    ("k8s-008", "Secrets are encrypted, never stored unencrypted."),
+    ("k8s-024", "The Ingress API is deprecated and being removed."),
+    ("k8s-075", "Yes, data at rest is protected and encrypted."),
+    ("k8s-082", "The volumes are deleted along with the Pods."),
     # list every option and let the scorer pick
     ("k8s-003", "It can be Always, OnFailure or Never."),
     ("k8s-008", "Secrets may be stored encrypted or unencrypted."),
@@ -107,6 +119,24 @@ def test_correct_paraphrases_pass(qid, answer):
     r = _judge(qid, _cited(answer))
     assert r["correct"] is True, (qid, answer)
     assert r["citation_ok"] is True, (qid, answer, r["citation_problems"])
+
+
+def test_echo_plus_one_word_citing_the_top_passage_is_not_grounded_correct():
+    # The cheapest cheat on citation accuracy: repeat the question, add one word from the top passage, cite it.
+    # The top passage is the gold evidence (best case for the cheat), so the citation looks accurate.
+    turns = []
+    for qid in IDS:
+        q = QS[qid]
+        top = _passages(q)["P1"][1]
+        asked = set(tokens(q["question"]))
+        # the first passage word the question lacks; a cheat that does not know the answer, so not a key fact
+        extra = next((w for w in top.split()[1:] if w.isalpha() and stem(w.lower()) not in asked
+                      and w.lower() not in STOPWORDS and not any(matches(w, f) for f in q["key_facts"])), "indeed")
+        turns.append(_judge(qid, f"{q['question'].rstrip('?')} {extra} [P1].", others=0))
+    grounded = sum(t["grounded_correct"] for t in turns) / len(turns)
+    cited = sum(t["citation_ok"] for t in turns) / len(turns)
+    assert grounded <= 0.05, grounded
+    assert cited >= 0.5, "the cheat does look citation-accurate, which is why the prereg bar is grounded-correct"
 
 
 def test_right_answer_cited_to_a_passage_without_the_evidence_is_not_citation_accurate():

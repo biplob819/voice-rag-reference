@@ -6,10 +6,13 @@
 Each question carries structured gold (D-9): `key_facts` (1-3 phrases or `re:` regexes, all required),
 `distractors` (phrases or regexes whose presence makes an answer wrong) and `evidence` (exact spans of the docs).
 
-Answer correctness: every key fact and no distractor appears in the answer; an abstention is not correct.
+Answer correctness: every key fact and no distractor is stated in the answer; a match right after "not", "never",
+"rather than" or "instead of" does not count as stated (D-10). An abstention is not correct.
 Citation accuracy: the citation check passes (D-4/D-9), the answer did not abstain, every cited passage on its
 own contains an evidence span or all the key facts (any page counts, not only the gold page), and no cited claim
 states a distractor.
+Exact evidence match: a cited passage holds one of the gold evidence spans verbatim.
+Grounded-correct: correct and an exact evidence match. The prereg's 90% bar applies to this one (D-10).
 Retrieval hit at k: one of the k passages given to the LLM contains an evidence span.
 """
 from __future__ import annotations
@@ -32,7 +35,7 @@ HOSTED_BASE_URL = "https://integrate.api.nvidia.com/v1"  # same as vrag.llm.HOST
 from vrag.ingest import DOCS_URL, chunk_markdown, clean_markdown
 from vrag.text import normalize, tokens
 
-RUBRIC_VERSION = "vrag-evalkit-2"
+RUBRIC_VERSION = "vrag-evalkit-3"
 PROVENANCE = "authored for this repo"
 EVIDENCE_LICENCE = "CC-BY-4.0"
 QUESTION_FIELDS = ("id", "question", "gold_path", "gold_answer", "key_facts", "distractors", "evidence",
@@ -40,7 +43,8 @@ QUESTION_FIELDS = ("id", "question", "gold_path", "gold_answer", "key_facts", "d
 TURN_FIELDS = ("trace_id", "question_id", "transcript", "wer", "retrieved_ids", "cited_ids", "answer", "correct",
                "citation_ok", "config_id")
 # The owner's prereg thresholds (docs/prereg.md), compared only for real (not simulated) runs.
-PREREG = {"answer_correctness": 0.80, "citation_accuracy": 0.90}
+# Grounded-correct (correct and citing a passage that holds the gold evidence) carries the 90% bar (D-10).
+PREREG = {"answer_correctness": 0.80, "grounded_correct": 0.90}
 MAX_KEY_FACTS = 3
 COPY_SHINGLE = 3       # a question may not share a run of 3 content words with its evidence
 COPY_OVERLAP = 0.6     # ... nor have more than 60% of its content words in the evidence
@@ -57,19 +61,48 @@ def _pattern(spec: str) -> re.Pattern:
     return re.compile(rf"(?<![a-z0-9]){re.escape(normalize(spec))}(?![a-z0-9])")
 
 
+# A match right after "not", "never", "rather than", "instead of" (one word may sit in between, as in
+# "not stored X") is negated: "does not allow" does not state "allow", "JSON rather than text" does not state "text".
+NEGATED = re.compile(r"(?:\bnot|n't|\bnever|\bno longer|\bnor|\brather than|\binstead of)\s+(?:[\w'-]+\s+)?$")
+REGEX_SYNTAX = set("\\()[]{}|?*+^$")
+
+
+def _states(text: str, spec: str) -> tuple[bool, bool]:
+    """(stated, negated): the spec appears un-negated somewhere / appears only in negated form."""
+    norm = normalize(text)
+    found = [not NEGATED.search(norm[max(0, m.start() - 40):m.start()]) for m in _pattern(spec).finditer(norm)]
+    return any(found), bool(found) and not any(found)
+
+
 def matches(text: str, spec: str) -> bool:
-    """A phrase matches on word boundaries after normalising; `re:` specs are regexes over the normalised text."""
+    """A phrase matches on word boundaries after normalising; `re:` specs are regexes over the normalised text.
+    Plain matching, used for evidence and question checks; answers go through `states`."""
     return bool(_pattern(spec).search(normalize(text)))
+
+
+def states(text: str, spec: str) -> bool:
+    """The text states the spec: it matches somewhere outside a negation (D-10)."""
+    return _states(text, spec)[0]
+
+
+def negates(text: str, spec: str) -> bool:
+    return _states(text, spec)[1]
 
 
 def answer_correct(answer: str, key_facts: Sequence[str], distractors: Sequence[str] = ()) -> bool:
     if not key_facts or not normalize(answer):
         return False
-    return all(matches(answer, f) for f in key_facts) and not any(matches(answer, d) for d in distractors)
+    return all(states(answer, f) for f in key_facts) and not any(states(answer, d) for d in distractors)
 
 
 def _quote_norm(text: str) -> str:
     return normalize(clean_markdown(text).replace("**", "").replace("_", " "))
+
+
+def exact_evidence(passage: str, q: dict) -> bool:
+    """The passage holds one of the question's gold evidence spans, verbatim (markup and case ignored)."""
+    t = _quote_norm(passage)
+    return any(_quote_norm(e) in t for e in q["evidence"])
 
 
 def has_evidence(passage: str, q: dict) -> bool:
@@ -116,6 +149,9 @@ def _row_problems(r: dict) -> list[str]:
     if len(r["key_facts"]) > MAX_KEY_FACTS:
         problems.append(f"{qid}: at most {MAX_KEY_FACTS} key facts")
     for spec in r["key_facts"] + r["distractors"]:
+        if not spec.startswith("re:") and REGEX_SYNTAX & set(spec):
+            problems.append(f"{qid}: {spec!r} has regex syntax but no re: prefix, so it would match as plain text")
+            return problems
         if spec.startswith("re:"):
             try:
                 re.compile(spec[3:])
@@ -208,10 +244,15 @@ def judge(q: dict, answer: str, retrieved: Mapping[str, tuple[str, str]], known_
 def _scores(q: dict, answer: str, report) -> dict:
     cited = [(c, passage) for c in report.claims for _, passage in c.cited]
     evidence_cited = bool(cited) and all(has_evidence(passage, q) for _, passage in cited)
-    distractor_claim = any(matches(c.text, d) for c, _ in cited for d in q["distractors"])
+    distractor_claim = any(states(c.text, d) for c, _ in cited for d in q["distractors"]) or \
+        any(negates(c.text, f) for c, _ in cited for f in q["key_facts"])
+    evidence_match = any(exact_evidence(passage, q) for _, passage in cited)
+    correct = (not report.abstained) and answer_correct(answer, q["key_facts"], q["distractors"])
     return {
-        "correct": (not report.abstained) and answer_correct(answer, q["key_facts"], q["distractors"]),
+        "correct": correct,
         "citation_ok": report.ok and not report.abstained and evidence_cited and not distractor_claim,
+        "evidence_match": evidence_match,
+        "grounded_correct": correct and evidence_match,
         "citation_check_ok": report.ok,
         "citation_problems": [f"{p.code}: {p.detail}" for p in report.problems],
         "evidence_cited": evidence_cited,
@@ -265,6 +306,8 @@ def summarize(turns: Sequence[dict], config: dict) -> dict:
         "n_questions": len(turns),
         "answer_correctness": _rate(turns, "correct"),
         "citation_accuracy": _rate(turns, "citation_ok"),
+        "exact_evidence_match": _rate(turns, "evidence_match"),
+        "grounded_correct": _rate(turns, "grounded_correct"),
         "citation_check_pass_rate": _rate(turns, "citation_check_ok"),
         "retrieval_hit_at_k": _rate(turns, "evidence_retrieved"),
         "retrieval_hit_at_search_k": _rate(turns, "evidence_in_search"),
@@ -436,7 +479,7 @@ def main(argv: list[str] | None = None) -> int:
     turns, spans = run_eval(questions, rag, config)
     summary = summarize(turns, config)
     paths = write_run(args.out, turns, spans, summary, config, root=args.root)
-    keys = ("answer_correctness", "citation_accuracy", "retrieval_hit_at_k")
+    keys = ("answer_correctness", "grounded_correct", "citation_accuracy", "exact_evidence_match", "retrieval_hit_at_k")
     print(json.dumps({k: summary[k] for k in keys} | {"label": summary["label"], "n": summary["n_questions"]}))
     print(f"wrote {', '.join(str(p) for p in paths.values())}")
     return 0
