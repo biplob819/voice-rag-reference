@@ -28,3 +28,17 @@ Does not deliver: ASR, TTS, the FastAPI orchestrator, the agent step, any NIM co
 - Correctness uses per-question key facts and distractors (D-9): an answer is correct when it states every key fact and no distractor. Citation accuracy needs every cited passage to hold an evidence span or the key facts. Rejected alternative: exact match on the gold answer, which fails every paraphrase.
 - Exact vector search over the chunk matrix (pure Python for fakes, numpy for the real run). At a few thousand chunks this is fast enough; FAISS can come in N3.1 if retrieval time matters.
 - Heavy ML dependencies sit in the optional `gpu` extra and are imported inside the backend constructors, so `uv sync` in CI installs none of them.
+
+## Metrics on errors, timeouts and retries
+Added 2026-12-07 (lesson L-16, carried over from gpu-cluster-scheduler). The LLM call is made once per question: no retry, a 120-second timeout (`OpenAICompatClient.timeout`), and the same seed. Any `LLMError` (timeout, connection failure, HTTP error, malformed response) is caught in `TextRAG.answer` and recorded; any other exception stops the run, so a bug never becomes a quiet failed turn.
+
+An errored turn keeps its place in every denominator. It is never dropped and never retried, and the summary always has `n_questions` equal to the size of the question set. It has an empty answer, `error` set to the message, and an `LLM_ERROR` problem next to `EMPTY`. Per metric:
+- `answer_correctness`: not correct (an empty answer states no key fact).
+- `citation_accuracy`: not accurate.
+- `exact_evidence_match`: no match (nothing is cited).
+- `grounded_correct`: not grounded-correct.
+- `citation_check_pass_rate`: the check fails.
+- `retrieval_hit_at_k` and `retrieval_hit_at_search_k`: still measured, because retrieval runs before the LLM call. They can be true on an errored turn.
+- `abstained`: not counted; an error is not an abstention.
+- Spans: the `llm` span has `ok: false`; `embed`, `search`, `rerank` and `cite` are still recorded.
+- Seeded rerun: errors are not paired between the baseline and the rerun, so a transient error in one of them can move the two runs apart. The landing tool (`vrag.land`) prints how many turns of each run errored, and a run where every turn errored is flagged as a probable server failure. It still lands (published pass or fail).

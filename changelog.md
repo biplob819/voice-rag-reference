@@ -38,3 +38,4 @@
   Breaks: 62 of 62 caught.
 - 2026-12-06: grounded-correct also requires a passing citation check and no distractor or negated-fact claim; negation covers "X or Y" pairs. Breaks: 65 of 65 caught.
 - 2026-12-07: results-landing tool `python -m vrag.land` / `make land ZIP=...` (D-11): checks the Kaggle zip as untrusted input against the contract (100 questions, rubric, grounded-correct fields, provenance, `failed_step`), refuses hosted output (D-2), lands into `results/raw/` without overwriting, and prints the compute-log row and the next commands. Failed runs land labelled partial.
+- 2026-12-07: lessons L-10 to L-13 carried over from gpu-cluster-scheduler (published claims have tests, single-key mutation counts, reviewer numbers reproduced, metrics on errors); the spec now says what each metric does on an LLM error, a timeout or a retry.

@@ -94,3 +94,35 @@ It also found:
 **Control:**
 - Every GPU node gets a pre-run review before the owner spends GPU hours.
 - Engine features the run records (prefix cache, quantisation) are set explicitly in both directions, never left to the engine's defaults.
+
+## L-10: A decision promised an output that was never published (carried over from gpu-cluster-scheduler L-13)
+
+**What happened:** In gpu-cluster-scheduler, a decision and the N3.1 spec said a down-time split was published. It was not in any run summary, set summary, verdict file or README line until the N3.1 verifier found the gap.
+**Why:** The promise was written while the model was designed. Tests checked the outputs that the code produced, not the claims made in the prose, so nothing linked the two.
+**Control:**
+- Every "is published", "shows" or "is reported" claim in a decision or spec gets a test that finds it in the outputs: the field in the committed results and, where the claim says so, the line in the README. Here: `tests/test_n11_claims.py` (summary and config fields), and `tests/test_n11_land.py` for what a landed run must contain.
+- When such a claim is reworded, the test changes in the same commit.
+
+## L-11: A mutation count was claimed for a guard that had an untested key (carried over from gpu-cluster-scheduler L-14)
+
+**What happened:** In gpu-cluster-scheduler, N3.1's RUN-STATE said "64 of 64 mutations caught". Dropping only `inqueue` from a refusal set (`running`, `pending`, `inqueue`, `unknown`) survived the full suite, because the listed mutation had dropped three keys at once and any one of them caught it.
+**Why:** The mutations were written per guard, not per key. A mutation that removes several keys is caught by any one of them, so it hides the keys that have no test.
+**Control:**
+- A mutation count is claimed only after a single-key mutation for every key in every refusal set (every tuple, set or alternation a guard loops over).
+- The parametrised refusal tests list one case per key, as in `tests/test_n11_land.py::test_model_weights_are_refused` (one case per weight suffix).
+
+## L-12: A reviewer's numbers went into the repo without being reproduced (carried over from gpu-cluster-scheduler L-15)
+
+**What happened:** In gpu-cluster-scheduler, the first N3.1 review said a rule changes no committed number; it moved one job. The same review's placement counts could not be reproduced and were quoted in the README. A re-review's explanation of long admission waits did not hold either.
+**Why:** Numbers from a reviewer were treated as checked because a reviewer wrote them.
+**Control:**
+- A reviewer's number, count or explanation goes into the repo only after the builder reproduces it from committed data with a test. Here, for example, the question spread in RUN-STATE (96 pages, 31 topic folders) is pinned by `tests/test_n11_claims.py::test_the_question_spread_quoted_in_run_state_is_what_the_file_holds`, and the echo-cheat figures (0 of 100 grounded-correct, 92 of 100 citation-accurate) by `tests/test_n11_adversarial.py::test_echo_plus_one_word_citing_the_top_passage_is_not_grounded_correct`.
+- A number that cannot be reproduced is left out, and the report says so.
+
+## L-13: A per-question metric was silent about errors and retries (carried over from gpu-cluster-scheduler L-16)
+
+**What happened:** In gpu-cluster-scheduler, a per-job metric was defined for one attempt per pod. When jobs ran more than once, the code stopped counting at the first full placement, and a test pinned that gap as intended behaviour. The median moved from 0.35 to 0.81 GPU-h once it was corrected.
+**Why:** The formula assumed one attempt, and nothing asked what the metric does for a retried, preempted or re-admitted job.
+**Control:**
+- Every per-question metric states, in the spec, what it does on an LLM error, a timeout or a retry (N1.1 spec, "Metrics on errors, timeouts and retries"), and `tests/test_n11_claims.py::test_the_spec_states_what_every_metric_does_on_an_error` fails when a metric appears in the summary that the section does not name.
+- A test per path (error, timeout, HTTP error, bad body, no retry, all calls failing) checks the metrics, as in `tests/test_n11_claims.py`.

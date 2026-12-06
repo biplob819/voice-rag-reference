@@ -156,6 +156,8 @@ def test_echo_plus_one_word_citing_the_top_passage_is_not_grounded_correct():
     cited = sum(t["citation_ok"] for t in turns) / len(turns)
     assert grounded <= 0.05, grounded
     assert cited >= 0.5, "the cheat does look citation-accurate, which is why the prereg bar is grounded-correct"
+    # RUN-STATE and D-10 quote these two numbers: 0/100 grounded-correct against 92/100 citation-accurate (L-15)
+    assert (sum(t["grounded_correct"] for t in turns), sum(t["citation_ok"] for t in turns), len(turns)) == (0, 92, 100)
 
 
 def test_right_answer_cited_to_a_passage_without_the_evidence_is_not_citation_accurate():
