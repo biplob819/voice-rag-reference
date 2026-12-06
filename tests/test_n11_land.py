@@ -1,0 +1,1190 @@
+"""N1.1: the results-landing tool (vrag.land) checks an untrusted Kaggle zip against the contract, then lands it.
+
+Every guard has a test that makes it fire with one bad thing in an otherwise valid zip (L-2, L-14). The fixture
+zips are made up (tests/n11_land_fixtures.py); nothing here is a measured result.
+"""
+import hashlib
+import json
+import shutil
+import stat
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+from n11_land_fixtures import (
+    REVISION,
+    ROOT,
+    RUN,
+    TAG,
+    Bundle,
+    make_repo,
+    questions,
+    write_zip,
+)
+
+from vrag import evaluate
+from vrag import land as land_mod
+from vrag.hosted import HOSTED_LABEL
+from vrag.land import EXPECTED_EMBED, EXPECTED_LLM, EXPECTED_RERANK
+
+
+@pytest.fixture(scope="module")
+def base_repo(tmp_path_factory):
+    return make_repo(tmp_path_factory.mktemp("base"))
+
+
+_EXPECTED_CACHE: dict = {}
+
+
+@pytest.fixture(autouse=True)
+def _resolve_the_shared_repo_once(base_repo, monkeypatch):
+    """Each distinct (sha, tag) is resolved by the real function once for the shared repo (git forks are slow when the
+    machine is busy); private copies of the repo always go through the real function."""
+    real = land_mod.resolve_expected
+
+    def cached(repo, expect_sha, tag, rep):
+        if Path(repo) != base_repo[0]:
+            return real(repo, expect_sha, tag, rep)
+        key = (expect_sha, tag)
+        if key not in _EXPECTED_CACHE:
+            fresh = land_mod.Report()
+            _EXPECTED_CACHE[key] = (real(repo, expect_sha, tag, fresh), list(fresh.problems))
+        exp, problems = _EXPECTED_CACHE[key]
+        rep.problems.extend(problems)
+        return exp
+
+    monkeypatch.setattr(land_mod, "resolve_expected", cached)
+
+
+@pytest.fixture
+def env(base_repo, tmp_path):
+    """The shared, read-only repo; results land in tmp_path/raw. env = (repo, sha, tmp, raw)."""
+    return base_repo[0], base_repo[1], tmp_path, tmp_path / "raw"
+
+
+@pytest.fixture
+def private(base_repo, tmp_path):
+    """Own copy of the repo, for tests that edit it or land into its results/raw. Same tuple as env."""
+    repo = tmp_path / "repo"
+    shutil.copytree(base_repo[0], repo)
+    return repo, base_repo[1], tmp_path, repo / "results" / "raw"
+
+
+def attempt(env, bundle=None, entries=None, symlinks=None, **kw):
+    repo, sha, tmp, raw = env
+    z = tmp / "n11_results.zip"
+    if entries is not None or symlinks is not None:
+        write_zip(z, entries if entries is not None else (bundle or Bundle(sha)).entries(), symlinks)
+    else:
+        (bundle or Bundle(sha)).write_zip(z)
+    kw.setdefault("tag", TAG)
+    kw.setdefault("raw", None if raw == repo / "results" / "raw" else raw)
+    return land_mod.land(z, repo, **kw)
+
+
+def has(res, *needles):
+    return any(all(n in p for n in needles) for p in res.report.problems)
+
+
+def refused(res, env):
+    return bool(res.report.problems) and not env[3].exists()
+
+
+def tmp_dirs_left(tmp):
+    return [p for p in tmp.iterdir() if p.name.startswith("vrag-land-")]
+
+
+# ---------- the happy paths ----------
+
+
+def test_a_valid_zip_passes_and_lands_where_the_tests_look(private):
+    repo, sha, _, raw = private
+    res = attempt(private)
+    assert res.report.problems == []
+    assert res.status == "complete" and res.run == RUN
+    assert raw == repo / "results" / "raw"  # the default destination, which the contract tests read
+    for rep in ("r0", "r1", "norerank"):
+        for name in ("config.json", "summary.json", "turns.jsonl", "spans.jsonl"):
+            assert (raw / f"{RUN}-{rep}" / name).is_file()
+    assert (raw / f"{RUN}-session.json").is_file() and (raw / f"{RUN}-vllm.log").is_file()
+    record = json.loads((raw / f"{RUN}-landing.json").read_text())
+    assert record["status"] == "complete" and record["expected_git_sha"] == sha and record["failed_step"] is None
+    assert record["zip_sha256"] == hashlib.sha256((private[2] / "n11_results.zip").read_bytes()).hexdigest()
+    b = Bundle(sha)  # what landed is byte for byte what the zip held
+    assert (raw / f"{RUN}-r0" / "turns.jsonl").read_bytes() == b.files[f"{RUN}-r0/turns.jsonl"]
+
+
+def test_a_failed_run_lands_labelled_partial(env):
+    _repo, sha, _, raw = env
+    b = Bundle(sha, failed_step="generate", reps=("r0",))  # died after the baseline
+    res = attempt(env, b)
+    assert res.report.problems == [] and res.status == "partial"
+    record = json.loads((raw / f"{RUN}-landing.json").read_text())
+    assert record["status"] == "partial" and record["failed_step"] == "generate" and record["error"]
+    assert "PARTIAL" in land_mod.compute_log_row(res) and "generate" in land_mod.compute_log_row(res)
+    assert not (raw / f"{RUN}-r1").exists()
+
+
+def test_a_failed_run_with_no_run_folders_at_all_still_lands(env):
+    res = attempt(env, Bundle(env[1], failed_step="setup", reps=()))
+    assert res.report.problems == [] and res.status == "partial"
+
+
+def test_partial_still_checks_the_folders_that_exist(env):
+    b = Bundle(env[1], failed_step="generate", reps=("r0",))
+    b.edit_turns("r0", lambda rows: rows.pop())
+    assert has(attempt(env, b), "question(s) missing")
+
+
+def test_partial_with_a_half_written_run_folder_is_refused(env):
+    b = Bundle(env[1], failed_step="generate")
+    del b.files[f"{RUN}-r1/spans.jsonl"]
+    assert has(attempt(env, b), f"{RUN}-r1 lacks spans.jsonl")
+
+
+def test_a_zip_with_no_run_files_is_refused(env):
+    z = env[2] / "n11_results.zip"
+    write_zip(z, {})
+    res = land_mod.land(z, env[0], tag=TAG, raw=env[3])
+    assert res.report.problems == ["zip: no run files"] and refused(res, env)
+
+
+def test_a_missing_run_is_refused_when_nothing_failed(env):
+    b = Bundle(env[1], reps=("r0", "r1"))
+    assert has(attempt(env, b), "norerank is missing")
+
+
+def test_failed_step_must_be_present_and_explained(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.pop("failed_step"))
+    assert has(attempt(env, b), "failed_step is missing")
+    b = Bundle(env[1], failed_step="generate")
+    b.edit(f"{RUN}-session.json", lambda s: s.pop("error"))
+    assert has(attempt(env, b), "error must say what failed")
+    for blank in ("", "   "):
+        b = Bundle(env[1])
+        b.edit(f"{RUN}-session.json", lambda s, blank=blank: s.update(failed_step=blank))
+        res = attempt(env, b)
+        assert has(res, "failed_step must be null or a step name") and res.status == "complete", repr(blank)
+
+
+# ---------- per-question records ----------
+
+
+def test_missing_questions_are_named(env):
+    b = Bundle(env[1])
+    b.edit_turns("r1", lambda rows: [rows.pop(5) for _ in range(3)])
+    res = attempt(env, b)
+    assert has(res, f"{RUN}-r1/turns.jsonl", "3 question(s) missing", "k8s-006") and has(res, "97 turns")
+    assert refused(res, env)
+
+
+def test_extra_and_duplicate_ids_are_refused(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[-1].update(question_id="k8s-999"))
+    res = attempt(env, b)
+    assert has(res, "id(s) not in the question set", "k8s-999") and has(res, "question(s) missing", "k8s-100")
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows.append(dict(rows[0])))
+    res = attempt(env, b)
+    assert has(res, "duplicate question id", "k8s-001") and has(res, "101 turns")
+
+
+def test_a_turn_line_that_is_not_an_object_is_a_problem_not_a_crash(env):
+    b = Bundle(env[1])
+    b.files[f"{RUN}-r0/turns.jsonl"] += b"[1, 2]\n"
+    res = attempt(env, b)
+    assert has(res, "turns.jsonl: line 101 is not an object")
+
+
+def test_turns_without_ids_do_not_crash_the_check(env):
+    b = Bundle(env[1])
+
+    def mangle(rows):
+        del rows[0]["question_id"], rows[1]["question_id"]
+        rows[2].update(question_id=rows[3]["question_id"])  # a duplicate string id next to two missing ones
+
+    b.edit_turns("r0", mangle)
+    res = attempt(env, b)
+    assert has(res, "duplicate question id") and has(res, "question_id must be a string")
+
+
+def test_every_turn_field_is_required_and_typed(env):
+    for key in ("trace_id", "question_id", "question", "transcript", "answer", "config_id", "label", "retrieved_ids",
+                "cited_ids", "citation_problems", "correct", "citation_ok", "evidence_match", "grounded_correct",
+                "citation_check_ok", "evidence_cited", "abstained", "evidence_retrieved", "evidence_in_search", "wer",
+                "error"):
+        b = Bundle(env[1])
+        b.edit_turns("r0", lambda rows, key=key: rows[3].pop(key))
+        assert attempt(env, b).report.problems, f"dropping {key} was not noticed"
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[0].update(grounded_correct="yes"))
+    assert has(attempt(env, b), "k8s-001: grounded_correct must be true or false")
+
+
+def test_question_text_must_be_the_one_in_the_set(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[2].update(question="Something else?", transcript="Something else?"))
+    assert has(attempt(env, b), "question text is not the one in the question set")
+
+
+def test_turns_must_carry_the_runs_label_and_config(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[2].update(config_id="other"))
+    assert has(attempt(env, b), "config_id or label differs")
+
+
+def test_retrieved_ids_are_bounded_by_k_final(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[4].update(retrieved_ids=[]))
+    assert has(attempt(env, b), "0 retrieved ids")
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[4].update(retrieved_ids=list("abcdef")))
+    assert has(attempt(env, b), "6 retrieved ids")
+
+
+@pytest.mark.parametrize("edit, needle", [
+    # each case breaks exactly one rule: the other flags are set so that no second rule can also fire
+    ({"grounded_correct": True, "correct": False, "evidence_match": True, "citation_check_ok": True}, "grounded_correct without"),
+    ({"grounded_correct": True, "correct": True, "evidence_match": False, "citation_check_ok": True}, "grounded_correct without"),
+    ({"grounded_correct": True, "correct": True, "evidence_match": True, "citation_check_ok": False}, "grounded_correct without"),
+    ({"correct": True, "abstained": True}, "correct although abstained"),
+    ({"citation_ok": True, "citation_check_ok": False, "abstained": False}, "citation_ok without"),
+    ({"citation_ok": True, "citation_check_ok": True, "abstained": True}, "citation_ok without"),
+    ({"error": "HTTP 500", "correct": True}, "LLM error turn is scored as a success"),
+    ({"error": "HTTP 500", "grounded_correct": True}, "LLM error turn is scored as a success"),
+    ({"error": "HTTP 500", "citation_ok": True}, "LLM error turn is scored as a success"),
+    ({"error": "HTTP 500", "citation_check_ok": True}, "LLM error turn is scored as a success"),
+])
+def test_scores_must_agree_with_each_other(env, edit, needle):
+    b = Bundle(env[1])
+    base = {"correct": False, "citation_ok": False, "evidence_match": False, "grounded_correct": False,
+            "citation_check_ok": False, "abstained": False, "error": None}
+    b.edit_turns("r0", lambda rows: rows[0].update({**base, **edit}))
+    assert has(attempt(env, b), needle)
+
+
+def test_an_error_turn_with_no_scores_set_is_fine_and_a_clean_turn_is_not_flagged(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[0].update(error="HTTP 500", correct=False, citation_ok=False, evidence_match=False,
+                                                   grounded_correct=False, citation_check_ok=False))
+    res = attempt(env, b, check_only=True)
+    assert not has(res, "LLM error turn is scored as a success") and not has(res, "without")
+
+
+@pytest.mark.parametrize("key", ["retrieved_ids", "cited_ids", "citation_problems"])
+def test_turn_lists_must_hold_strings(env, key):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[0].update({key: ["a", 7]}))
+    assert has(attempt(env, b), "k8s-001", f"{key} must be a list of strings")
+
+
+def test_the_transcript_must_equal_the_question_in_text_mode(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[2].update(transcript="not the question"))
+    assert has(attempt(env, b), "transcript must equal the question")
+
+
+def test_wer_is_null_in_text_mode(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[0].update(wer=0.1))
+    assert has(attempt(env, b), "wer must be null")
+
+
+def test_nan_is_not_valid_json(env):
+    b = Bundle(env[1])
+    b.files[f"{RUN}-r0/summary.json"] = b.files[f"{RUN}-r0/summary.json"].replace(b'"abstained"', b'"x": NaN, "abstained"')
+    assert has(attempt(env, b), "summary.json: not valid JSON")
+    b = Bundle(env[1])
+    b.files[f"{RUN}-r0/turns.jsonl"] = b.files[f"{RUN}-r0/turns.jsonl"].replace(b'"wer": null', b'"wer": Infinity', 1)
+    assert has(attempt(env, b), "turns.jsonl: line 1 is not valid JSON")
+    b = Bundle(env[1])
+    b.files[f"{RUN}-r0/turns.jsonl"] += b"not json\n"
+    assert has(attempt(env, b), "is not valid JSON")
+
+
+# ---------- spans ----------
+
+
+@pytest.mark.parametrize("stage", ["embed", "search", "llm", "cite"])
+def test_every_pipeline_stage_must_have_a_span_for_each_turn(env, stage):
+    b = Bundle(env[1])
+    spans = [json.loads(x) for x in b.files[f"{RUN}-r0/spans.jsonl"].decode().splitlines()]
+    dropped = [s for s in spans if not (s["trace_id"].endswith("k8s-001") and s["stage"] == stage)]
+    b.files[f"{RUN}-r0/spans.jsonl"] = "".join(json.dumps(s) + "\n" for s in dropped).encode()
+    assert has(attempt(env, b), f"lacks stage(s) ['{stage}']")
+
+
+def test_spans_must_cover_the_turns_trace_ids(env):
+    b = Bundle(env[1])
+    b.files[f"{RUN}-r0/spans.jsonl"] = b"".join(b.files[f"{RUN}-r0/spans.jsonl"].splitlines(keepends=True)[:-9])
+    assert has(attempt(env, b), "spans cover")
+
+
+@pytest.mark.parametrize("key, value", [("trace_id", 5), ("stage", 5), ("start_ms", "x"), ("dur_ms", "x"), ("ok", "yes"),
+                                        ("config_id", "other"), ("dur_ms", True), ("start_ms", None)])
+def test_each_span_field_is_typed(env, key, value):
+    b = Bundle(env[1])
+    rows = [json.loads(x) for x in b.files[f"{RUN}-r0/spans.jsonl"].decode().splitlines()]
+    rows[0][key] = value
+    b.files[f"{RUN}-r0/spans.jsonl"] = "".join(json.dumps(r) + "\n" for r in rows).encode()
+    assert has(attempt(env, b), "a span lacks"), key
+
+
+# ---------- summary ----------
+
+
+@pytest.mark.parametrize("key", ["answer_correctness", "citation_accuracy", "exact_evidence_match", "grounded_correct",
+                                 "citation_check_pass_rate", "retrieval_hit_at_k", "retrieval_hit_at_search_k"])
+def test_each_summary_rate_must_match_the_turns(env, key):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/summary.json", lambda s: s.update({key: (s[key] + 0.25) % 1.0}))
+    assert has(attempt(env, b), "summary.json", key, "but the turns give")
+
+
+@pytest.mark.parametrize("key, value", [("n_questions", 99), ("abstained", 1000), ("rubric_version", "vrag-evalkit-2"),
+                                        ("simulated", True), ("label", "other"), ("config_id", "other")])
+def test_summary_header_fields(env, key, value):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r1/summary.json", lambda s: s.update({key: value}))
+    assert attempt(env, b).report.problems
+
+
+def test_prereg_block_must_hold_the_thresholds_and_honest_flags(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/summary.json", lambda s: s.pop("prereg"))
+    assert has(attempt(env, b), "prereg block missing")
+    for key in ("answer_correctness", "grounded_correct"):
+        b = Bundle(env[1])
+        b.edit(f"{RUN}-r0/summary.json", lambda s, key=key: s["prereg"].update({f"{key}_min": 0.5}))
+        assert has(attempt(env, b), f"prereg.{key}_min")
+        b = Bundle(env[1])
+        b.edit(f"{RUN}-r0/summary.json", lambda s, key=key: s["prereg"].update({f"{key}_pass": not s["prereg"][f"{key}_pass"]}))
+        assert has(attempt(env, b), f"prereg.{key}_pass")
+
+
+def _set_rates(b, rep, n_correct, n_grounded):
+    """Make `rep` hold n_correct correct and n_grounded grounded-correct turns, with a summary that matches."""
+    def edit(rows):
+        for i, r in enumerate(rows):
+            grounded = i < n_grounded
+            r.update(correct=i < n_correct, grounded_correct=grounded, evidence_match=grounded, citation_ok=grounded,
+                     citation_check_ok=grounded, abstained=False, error=None)
+
+    b.edit_turns(rep, edit)
+    b.set_json(f"{RUN}-{rep}/summary.json", evaluate.summarize(b.turns(rep), b.json(f"{RUN}-{rep}/config.json")))
+
+
+@pytest.mark.parametrize("n_correct, n_grounded", [(80, 0), (90, 90), (79, 0), (89, 89), (100, 100)])
+def test_the_prereg_flags_are_inclusive_at_the_threshold(env, n_correct, n_grounded):
+    b = Bundle(env[1])
+    for rep in ("r0", "r1", "norerank"):
+        _set_rates(b, rep, n_correct, n_grounded)
+    res = attempt(env, b, check_only=True)
+    assert res.report.problems == []
+    pre = res.summaries["r0"]["prereg"]
+    assert pre["answer_correctness_pass"] is (n_correct >= 80) and pre["grounded_correct_pass"] is (n_grounded >= 90)
+
+
+def test_the_seeded_rerun_gap_is_printed_against_the_two_point_bound(env, capsys):
+    for n1, verdict in ((92, "2.0 pp apart (prereg bound 2 pp: ok)"), (93, "3.0 pp apart (prereg bound 2 pp: FAIL)")):
+        b = Bundle(env[1])
+        _set_rates(b, "r0", 90, 90)
+        _set_rates(b, "r1", n1, 90)
+        res = attempt(env, b, check_only=True)
+        assert res.report.problems == []
+        assert f"seeded rerun answer_correctness: {verdict}" in "\n".join(land_mod.results_table(res))
+
+
+def test_a_run_that_misses_the_prereg_still_lands(env):
+    res = attempt(env)  # the fixture's fake LLM scores near zero: published pass or fail
+    assert res.report.problems == [] and res.summaries["r0"]["prereg"]["grounded_correct_pass"] is False
+
+
+# ---------- config and provenance ----------
+
+
+PINNED = {"run_id": "other", "config_id": "other", "backend": "fake", "label": "fake (simulated)", "simulated": True,
+          "retrieval": "fake", "embed_model": "other/embed", "corpus_commit": "0" * 40, "questions_sha256": "0" * 64,
+          "rubric_version": "vrag-evalkit-2", "git_sha": "0" * 40, "temperature": 0.7, "llm_model": "other/llm"}
+
+
+@pytest.mark.parametrize("key", sorted(PINNED))
+def test_config_fields_are_pinned_whatever_the_other_runs_say(env, key):
+    b = Bundle(env[1])
+    for rep in ("r0", "r1", "norerank"):  # all three alike, so no comparison between runs can be what fires
+        b.edit(f"{RUN}-{rep}/config.json", lambda c: c.update({key: PINNED[key]}))
+    res = attempt(env, b)
+    for rep in ("r0", "r1", "norerank"):
+        assert has(res, f"{RUN}-{rep}/config.json: {key} is {PINNED[key]!r}, expected"), (key, rep)
+
+
+@pytest.mark.parametrize("rep, key, value, needle", [
+    ("r0", "rerank_model", "other/rerank", "rerank_model is 'other/rerank'"),
+    ("r0", "rerank_model", None, "rerank_model is None"),
+    ("norerank", "rerank_model", EXPECTED_RERANK, f"rerank_model is {EXPECTED_RERANK!r}"),
+    ("r0", "rerank_precision", None, "does not fit this run"),
+    ("norerank", "rerank_precision", "float16", "does not fit this run"),
+    ("r0", "embed_precision", "bfloat16", "embed_precision 'bfloat16' is not float16 or float32"),
+    ("r0", "rerank_precision", "int8", "rerank_precision 'int8' is not float16 or float32"),
+    ("r0", "embed_precision", None, "embed_precision missing"),
+    ("r0", "llm_base_url", None, "llm_base_url missing"),
+    ("r0", "llm_extra_body", "", "llm_extra_body must be null or an object"),
+    ("r0", "llm_extra_body", ["x"], "llm_extra_body must be null or an object"),
+])
+def test_other_config_rules(env, rep, key, value, needle):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-{rep}/config.json", lambda c: c.update({key: value}))
+    assert has(attempt(env, b), f"{RUN}-{rep}/config.json", needle)
+
+
+@pytest.mark.parametrize("key", ["seed", "k_search", "k_final", "max_chars", "n_chunks"])
+@pytest.mark.parametrize("value", ["5", True, -1, 1.5, None])
+def test_the_integer_settings_are_non_negative_integers(env, key, value):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/config.json", lambda c: c.update({key: value}))
+    assert has(attempt(env, b), f"{RUN}-r0/config.json: {key} must be a non-negative integer")
+
+
+def test_the_integer_settings_accept_zero_and_real_values(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/config.json", lambda c: c.update(seed=0, k_search=20))
+    assert attempt(env, b).report.problems == []
+
+
+@pytest.mark.parametrize("key", ["git_sha", "questions_sha256", "corpus_commit", "embed_model", "llm_model", "llm_extra_body",
+                                 "seed", "label", "config_id", "simulated", "backend", "retrieval", "temperature"])
+def test_config_keys_must_exist(env, key):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r1/config.json", lambda c: c.pop(key))
+    assert attempt(env, b).report.problems, key
+
+
+def test_git_sha_must_be_the_expected_commit(env):
+    b = Bundle("f" * 40)
+    res = attempt(env, b)
+    assert has(res, "git_sha", "expected") and refused(res, env)
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-norerank/config.json", lambda c: c.update(git_sha="e" * 40))
+    assert has(attempt(env, b), "norerank/config.json: git_sha")
+
+
+def test_session_commit_if_present_must_match(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(commit="d" * 40))
+    assert has(attempt(env, b), "commit", "is not the expected")
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(commit=env[1]))
+    assert attempt(env, b).report.problems == []
+
+
+RERUN_KEYS = {"embed_precision": "float32", "rerank_precision": "float32", "seed": 1, "k_search": 7, "k_final": 4,
+              "max_chars": 1000, "n_chunks": 7, "llm_base_url": "http://127.0.0.1:9000/v1"}
+
+
+@pytest.mark.parametrize("key", sorted(RERUN_KEYS))
+def test_a_rerun_that_differs_from_the_baseline_is_refused(env, key):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r1/config.json", lambda c: c.update({key: RERUN_KEYS[key]}))
+    res = attempt(env, b)
+    assert has(res, "the seeded rerun differs from the baseline", f"config.{key}"), key
+
+
+NOR_KEYS = {k: v for k, v in RERUN_KEYS.items() if k != "rerank_precision"}
+
+
+@pytest.mark.parametrize("key", sorted(NOR_KEYS))
+def test_the_no_rerank_run_must_share_the_baseline_setup(env, key):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-norerank/config.json", lambda c: c.update({key: NOR_KEYS[key]}))
+    assert has(attempt(env, b), "the no-rerank run differs from the baseline", f"config.{key}"), key
+
+
+def test_runs_that_agree_with_each_other_give_no_comparison_problem(env):
+    res = attempt(env, check_only=True)
+    assert not has(res, "differs from the baseline")
+
+
+def test_a_missing_rerun_is_not_compared_when_the_run_failed(env):
+    b = Bundle(env[1], failed_step="generate", reps=("r0", "norerank"))
+    b.edit(f"{RUN}-norerank/config.json", lambda c: c.update(seed=9))
+    assert has(attempt(env, b), "the no-rerank run differs from the baseline", "config.seed")
+
+
+def test_norerank_must_have_no_reranker_and_the_others_must(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-norerank/config.json", lambda c: c.update(rerank_model=EXPECTED_RERANK, rerank_precision="float16"))
+    assert has(attempt(env, b), "rerank_model")
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/config.json", lambda c: c.update(rerank_model=None, rerank_precision=None))
+    assert has(attempt(env, b), "rerank_model")
+
+
+@pytest.mark.parametrize("key", ["provider", "repo_tag", "run", "llm_model", "llm_serve_args", "vllm_spec", "vllm", "torch",
+                                 "torch_cuda", "transformers", "sentence_transformers", "kernel_python", "finished_at",
+                                 "driver_cuda", "session_hours", "gpus", "prereg_sha256", "model_revisions"])
+def test_every_session_field_is_required(env, key):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.pop(key))
+    assert has(attempt(env, b), "session.json"), key
+
+
+@pytest.mark.parametrize("key, value, needle", [
+    ("provider", "colab", "provider must be 'kaggle'"), ("run", "n11-20250101T000000Z", "run is"),
+    ("repo_tag", "main", "repo_tag is"), ("llm_serve_args", "--dtype half --seed 0", "prefix caching"),
+    ("llm_serve_args", "", "llm_serve_args must be"), ("driver_cuda", "12.4", "driver_cuda must be a number"),
+    ("driver_cuda", float("nan"), "not valid JSON"), ("session_hours", -1, "session_hours"),
+    ("session_hours", 30, "session_hours"), ("session_hours", "1", "session_hours"),
+    ("finished_at", "yesterday", "finished_at must look like"),
+    ("gpus", [], "gpus must be a non-empty list"), ("gpus", "Tesla T4", "gpus must be a non-empty list"),
+    ("gpus", ["Tesla T4"], "gpu entry"), ("gpus", ["Tesla T4, , 15360 MiB"], "gpu entry"),
+    ("gpus", ["Tesla T4, driver, 15360 MiB"], "gpu entry"), ("gpus", ["Tesla T4, 550.54.15, big"], "gpu entry"),
+    ("gpus", [", 550.54.15, 15360 MiB"], "gpu entry"), ("gpus", [7], "gpu entry"),
+    ("prereg_sha256", "abc", "prereg_sha256 must be"), ("prereg_sha256", "0" * 64, "is not the prereg at the expected commit"),
+    ("model_revisions", ["x"], "model_revisions must map"),
+    ("model_revisions", {EXPECTED_LLM: "1" * 40, EXPECTED_EMBED: "2" * 40}, f"model_revisions[{EXPECTED_RERANK!r}]"),
+    ("model_revisions", {**REVISION, EXPECTED_LLM: "main"}, f"model_revisions[{EXPECTED_LLM!r}]"),
+    ("model_revisions", {**REVISION, EXPECTED_EMBED: "2" * 39}, f"model_revisions[{EXPECTED_EMBED!r}]"),
+    ("model_revisions", {**REVISION, EXPECTED_RERANK: "G" * 40}, f"model_revisions[{EXPECTED_RERANK!r}]"),
+])
+def test_session_provenance_is_checked(env, key, value, needle):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update({key: value}))
+    assert has(attempt(env, b), needle)
+
+
+def test_the_llm_must_be_the_one_the_owner_chose_in_d8(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(llm_model="other/llm", model_revisions={**REVISION, "other/llm": "9" * 40}))
+    assert has(attempt(env, b), "session.json: llm_model is 'other/llm', D-8 says")
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r1/config.json", lambda c: c.update(llm_model="other/llm"))
+    assert has(attempt(env, b), f"{RUN}-r1/config.json: llm_model is 'other/llm'")
+    b = Bundle(env[1])  # session and configs agree on another model: only D-8 can object
+    b.edit(f"{RUN}-session.json", lambda s: s.update(llm_model="other/llm", model_revisions={**REVISION, "other/llm": "9" * 40}))
+    for rep in ("r0", "r1", "norerank"):
+        b.edit(f"{RUN}-{rep}/config.json", lambda c: c.update(llm_model="other/llm"))
+    res = attempt(env, b)
+    assert all(has(res, f"{RUN}-{rep}/config.json: llm_model is 'other/llm'") for rep in ("r0", "r1", "norerank"))
+
+
+def test_the_session_file_is_required(env):
+    b = Bundle(env[1])
+    del b.files[f"{RUN}-session.json"]
+    assert has(attempt(env, b), "session.json is missing")
+
+
+def test_prereg_is_compared_at_the_expected_commit_not_the_working_tree(private):
+    repo = private[0]
+    (repo / "docs" / "prereg.md").write_text("edited after the tag\n")  # the tag still holds the original
+    assert attempt(private).report.problems == []
+
+
+# ---------- what the zip is expected to match ----------
+
+
+def test_expected_sha_can_come_from_the_tag_the_notebook_clones(env):
+    assert land_mod.notebook_tag(env[0]) == TAG
+    res = attempt(env, tag=None)  # no argument: the notebook's REPO_TAG
+    assert res.report.problems == [] and res.expected.tag == TAG and res.expected.sha == env[1]
+    assert res.expected.source == f"git {env[1][:12]}"
+
+
+def test_the_question_set_at_the_commit_must_be_the_100(private):
+    repo = private[0]
+    rows = (repo / "data" / "questions" / "k8s_text_v1.jsonl").read_text().splitlines()
+    no_question = [json.dumps({"id": f"k8s-{i:03d}"}) for i in range(1, 101)]
+    for bad in (rows[:-1], rows + [rows[0]], rows[:-1] + [rows[0]], ["not json"], ['{"id": "x"}'], no_question):
+        (repo / "data" / "questions" / "k8s_text_v1.jsonl").write_text("\n".join(bad) + "\n")
+        res = attempt(private, expect_sha="d" * 40, tag=None, bundle=Bundle("d" * 40))  # sha not in the clone: working tree
+        assert has(res, "expected: the question set"), bad[:1]
+        assert len(res.report.problems) == 1, "nothing is checked against a question set that cannot be read"
+
+
+def test_llm_error_turns_are_noted_not_dropped(private, capsys):
+    repo, sha, tmp, _ = private
+    b = Bundle(sha)
+
+    def err(rows):
+        for r in rows[:3]:
+            r.update(error="request failed: timed out", answer="", correct=False, citation_ok=False, evidence_match=False,
+                     grounded_correct=False, citation_check_ok=False, abstained=False)
+
+    b.edit_turns("r0", err)
+    summary = b.json(f"{RUN}-r0/summary.json")
+    n = len(b.turns("r0"))
+    rates = {k: sum(t[f] is True for t in b.turns("r0")) / n for k, f in land_mod.SUMMARY_RATES.items()}
+    b.edit(f"{RUN}-r0/summary.json", lambda s: s.update(rates))
+    b.edit(f"{RUN}-r0/summary.json", lambda s: s.update(
+        abstained=sum(t["abstained"] is True for t in b.turns("r0")),
+        prereg={**summary["prereg"], **{f"{k}_pass": rates[k] >= v for k, v in land_mod.evaluate.PREREG.items()}}))
+    b.write_zip(tmp / "n11_results.zip")
+    assert land_mod.main([str(tmp / "n11_results.zip"), "--repo", str(repo), "--tag", TAG, "--check"]) == 0
+    out = capsys.readouterr().out
+    assert f"NOTE: {RUN}-r0: 3 of 100 turn(s) ended in an LLM error" in out and "every turn" not in out
+    b = Bundle(sha)
+    b.edit_turns("r1", lambda rows: [r.update(error="down", answer="", correct=False, citation_ok=False, evidence_match=False,
+                                              grounded_correct=False, citation_check_ok=False) for r in rows])
+    res = attempt(private, b, check_only=True)
+    assert any("every turn: was the model server down?" in n for n in res.report.notes)
+
+
+def test_the_notebooks_tag_is_the_repo_tag_the_session_must_name_when_no_argument_is_given(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(repo_tag="main"))
+    assert has(attempt(env, b, tag=None), "repo_tag is 'main', expected 'n11-measured-v1'")
+    assert not has(attempt(env, b, tag=None, expect_sha=env[1]), "repo_tag"), "a bare sha names no tag to compare"
+
+
+def test_a_missing_tag_is_a_problem_unless_a_sha_is_given(env):
+    res = attempt(env, tag="n11-nope")
+    assert has(res, "does not exist") and refused(res, env)
+
+
+def test_an_expected_sha_alone_works_and_must_be_40_hex(env):
+    res = attempt(env, tag=None, expect_sha=env[1])
+    assert res.report.problems == []
+    res = attempt(env, tag=None, expect_sha="abc123")
+    assert has(res, "not a 40-hex git sha")
+    res = attempt(env, tag=None, expect_sha=env[1].upper())
+    assert has(res, "not a 40-hex git sha")
+    for bad in (env[1] + "0", env[1] + "z", "z" + env[1][1:], env[1][:39] + " "):
+        assert has(attempt(env, tag=None, expect_sha=bad), "not a 40-hex git sha"), repr(bad)
+
+
+def test_a_tag_and_a_sha_that_disagree_are_refused(env):
+    res = attempt(env, tag=TAG, expect_sha="a" * 40)
+    assert has(res, "but --expect-sha is")
+
+
+def test_a_sha_outside_the_clone_falls_back_to_the_working_tree_files(private):
+    unknown = "c" * 40
+    res = attempt(private, bundle=Bundle(unknown), tag=None, expect_sha=unknown)
+    assert res.report.problems == [] and res.expected.source.startswith("working tree")
+    (private[0] / "data" / "questions" / "k8s_text_v1.jsonl").write_text("{}\n")  # no longer what the run used
+    assert attempt(private, bundle=Bundle(unknown), tag=None, expect_sha=unknown).report.problems
+
+
+# ---------- D-2: hosted output is refused ----------
+
+
+def _hosted_turn_label(b):
+    b.edit_turns("r1", lambda rows: rows[50].update(label=HOSTED_LABEL))
+
+
+@pytest.mark.parametrize("name, mutate", [
+    ("config label", lambda b: b.edit(f"{RUN}-r0/config.json", lambda c: c.update(label=HOSTED_LABEL))),
+    ("summary label", lambda b: b.edit(f"{RUN}-r0/summary.json", lambda c: c.update(label=HOSTED_LABEL))),
+    ("one turn label", _hosted_turn_label),
+    ("backend", lambda b: b.edit(f"{RUN}-r0/config.json", lambda c: c.update(backend="hosted"))),
+    ("nvidia url", lambda b: b.edit(f"{RUN}-r0/config.json", lambda c: c.update(llm_base_url="https://integrate.api.nvidia.com/v1"))),
+    ("other public url", lambda b: b.edit(f"{RUN}-norerank/config.json", lambda c: c.update(llm_base_url="https://api.example.com/v1"))),
+    ("session url", lambda b: b.edit(f"{RUN}-session.json", lambda s: s.update(llm_serve_args="--base-url https://build.nvidia.com/x"))),
+])
+def test_hosted_output_is_refused_and_nothing_lands(env, name, mutate):
+    b = Bundle(env[1])
+    mutate(b)
+    res = attempt(env, b)
+    assert has(res, "D-2") and refused(res, env), name
+    assert not tmp_dirs_left(env[2])
+
+
+def test_hosted_answer_text_never_reaches_results(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[0].update(label=HOSTED_LABEL, answer="HOSTED ANSWER TEXT"))
+    res = attempt(env, b)
+    assert refused(res, env)
+    assert not [p for p in env[2].rglob("*") if p.is_file() and p.suffix != ".zip" and b"HOSTED ANSWER TEXT" in p.read_bytes()]
+
+
+def test_a_hosted_cache_folder_in_the_zip_is_refused(env):
+    b = Bundle(env[1])
+    res = attempt(env, entries={**b.entries(), "results/raw/cache/hosted/x/turns.jsonl": b"{}"})
+    assert has(res, "hosted cache content (D-2)") and refused(res, env)
+
+
+def test_a_label_that_is_not_open_weights_is_refused(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[0].update(label="fake (simulated)"))
+    assert has(attempt(env, b), "config_id or label differs")
+
+
+# ---------- the zip is untrusted ----------
+
+
+def _valid(env):
+    return Bundle(env[1]).entries()
+
+
+@pytest.mark.parametrize("name", [
+    "../evil.json", "results/raw/../../evil.json", "/etc/evil.json", "/results/raw/x", "C:/evil.json", "C:evil.json",
+    "results/raw/./x.json", "results\\raw\\x.json", "results/raw/" + RUN + "-r0/..",
+])
+def test_names_that_escape_are_refused_and_nothing_is_written(env, name):
+    res = attempt(env, entries={**_valid(env), name: b"x"})
+    assert refused(res, env) and any(w in p for p in res.report.problems for w in ("traversal", "absolute", "backslash")), name
+    assert not (env[2] / "evil.json").exists() and not tmp_dirs_left(env[2])
+
+
+def test_symlinks_are_refused(env):
+    res = attempt(env, entries=_valid(env), symlinks={f"results/raw/{RUN}-r0/turns.link": "/etc/passwd"})
+    assert has(res, "symlink") and refused(res, env)
+    assert len(res.report.problems) == 1, "refused at the member check, before anything is extracted or validated"
+    z = env[2] / "n11_results.zip"  # a symlink in the place of a real file
+    entries = {k: v for k, v in _valid(env).items() if not k.endswith("-r0/summary.json")}
+    write_zip(z, entries, {f"results/raw/{RUN}-r0/summary.json": "/etc/passwd"})
+    assert has(land_mod.land(z, env[0], tag=TAG, raw=env[3]), "symlink")
+
+
+def test_nothing_is_extracted_from_a_zip_with_a_bad_member(env, monkeypatch):
+    def boom(*a, **k):
+        raise AssertionError("extract was called for a zip with a bad member")
+
+    monkeypatch.setattr(land_mod, "extract", boom)
+    res = attempt(env, entries=_valid(env), symlinks={f"results/raw/{RUN}-r0/turns.link": "/etc/passwd"})
+    assert has(res, "symlink") and refused(res, env)
+    assert has(attempt(env, entries={**_valid(env), "../evil.json": b"x"}), "traversal")
+
+
+@pytest.mark.parametrize("kind", [stat.S_IFIFO, stat.S_IFCHR, stat.S_IFBLK, stat.S_IFSOCK])
+def test_special_files_are_refused(env, kind):
+    entries = {k: v for k, v in _valid(env).items() if not k.endswith("-vllm.log")}  # the special file takes its name
+    z = env[2] / "n11_results.zip"
+    write_zip(z, entries)
+    with zipfile.ZipFile(z, "a") as zf:
+        info = zipfile.ZipInfo(f"results/raw/{RUN}-vllm.log")  # an allowed name, so only the file type is wrong
+        info.create_system = 3
+        info.external_attr = (kind | 0o644) << 16
+        zf.writestr(info, b"")
+    res = land_mod.land(z, env[0], tag=TAG, raw=env[3])
+    assert has(res, "special file") and refused(res, env)
+
+
+def test_encrypted_members_are_refused(env):
+    z = env[2] / "n11_results.zip"
+    write_zip(z, {f"results/raw/{RUN}-vllm.log": b"x"}, dirs=False)
+    data = bytearray(z.read_bytes())  # zipfile clears the bit on write, so set it in both headers by hand
+    data[data.index(b"PK\x03\x04") + 6] |= 1
+    data[data.index(b"PK\x01\x02") + 8] |= 1
+    z.write_bytes(bytes(data))
+    assert zipfile.ZipFile(z).infolist()[0].flag_bits & 1
+    assert has(land_mod.land(z, env[0], tag=TAG, raw=env[3]), "encrypted")
+
+
+def test_a_nul_in_a_name_cannot_smuggle_a_path(env):
+    z = env[2] / "n11_results.zip"
+    write_zip(z, {f"results/raw/{RUN}-vllm.log": b"x"}, dirs=False)
+    data = z.read_bytes().replace(f"{RUN}-vllm.log".encode(), f"{RUN}-vl\x00m.log".encode())
+    z.write_bytes(data)  # a NUL inside the stored name
+    res = land_mod.land(z, env[0], tag=TAG, raw=env[3])
+    assert res.report.problems and not env[3].exists()
+
+
+def test_duplicate_members_are_refused(env):
+    z = env[2] / "n11_results.zip"
+    write_zip(z, _valid(env))
+    with zipfile.ZipFile(z, "a") as zf, pytest.warns(UserWarning):
+        zf.writestr(f"results/raw/{RUN}-vllm.log", b"second copy")
+    assert has(land_mod.land(z, env[0], tag=TAG, raw=env[3]), "duplicate member")
+    z2 = env[2] / "n11_results2.zip"
+    write_zip(z2, {**_valid(env), f"results/raw/{RUN}-VLLM.log": b"x"})
+    assert has(land_mod.land(z2, env[0], tag=TAG, raw=env[3]), "duplicate member")
+
+
+@pytest.mark.parametrize("suffix", [".safetensors", ".bin", ".pt", ".gguf", ".pth", ".ckpt", ".onnx", ".h5", ".npz",
+                                    ".SAFETENSORS", ".Gguf"])
+def test_model_weights_are_refused(env, suffix):
+    res = attempt(env, entries={**_valid(env), f"results/raw/{RUN}-r0/model{suffix}": b"\0" * 16})
+    assert has(res, "model weights are never landed") and refused(res, env), suffix
+
+
+@pytest.mark.parametrize("blob", [b"GGUF\x00\x03\x00\x00" + bytes(range(256)) * 4, b"{}\x00{}", b"\xff\xfe\x80 binary"])
+def test_binary_content_under_an_allowed_name_is_refused(env, blob):
+    b = Bundle(env[1])
+    b.files[f"{RUN}-vllm.log"] = blob
+    res = attempt(env, b)
+    assert has(res, f"{RUN}-vllm.log", "model weights is never landed") and refused(res, env)
+
+
+def test_weights_hidden_under_a_valid_looking_name_are_still_refused_by_layout(env):
+    res = attempt(env, entries={**_valid(env), f"results/raw/{RUN}-r0/turns.jsonl.safetensors": b"x"})
+    assert has(res, "model weights")
+    res = attempt(env, entries={**_valid(env), "results/raw/weights/model-00001.shard": b"x"})
+    assert has(res, "unexpected layout")
+
+
+@pytest.mark.parametrize("name", [
+    "README.txt", "evil.py", "results/evil.json", "results/raw/evil.json", f"results/raw/{RUN}-r0/run.py",
+    f"results/raw/{RUN}-r0/json.py", f"results/raw/{RUN}-r2/turns.jsonl", f"results/raw/{RUN}-r0/sub/turns.jsonl",
+    f"results/raw/{RUN}-r2/config.json", f"results/raw/{RUN}-r2/summary.json", f"results/raw/{RUN}-r2/spans.jsonl",
+    f"results/raw/{RUN}-landing.json", "results/raw/n11-bad/turns.jsonl", f"results/raw/{RUN}-session.json.bak",
+    "results/raw/n11-20261207T101500Z-r0", "sitecustomize.py", "results/raw/.hidden",
+])
+def test_an_unexpected_layout_is_refused(env, name):
+    res = attempt(env, entries={**_valid(env), name: b"print('x')"})
+    assert has(res, "unexpected layout") and refused(res, env), name
+
+
+def test_a_second_run_in_the_zip_is_refused(env):
+    other = "n11-20261208T101500Z"
+    res = attempt(env, entries={**_valid(env), f"results/raw/{other}-vllm.log": b"x"})
+    assert has(res, "more than one run") and refused(res, env)
+
+
+def test_unexpected_folders_are_refused(env):
+    z = env[2] / "n11_results.zip"
+    write_zip(z, _valid(env))
+    with zipfile.ZipFile(z, "a") as zf:
+        zf.writestr(zipfile.ZipInfo("results/raw/other/"), b"")
+    assert has(land_mod.land(z, env[0], tag=TAG, raw=env[3]), "unexpected folder")
+
+
+def test_a_file_over_the_per_file_limit_is_refused(env):
+    big = b"\0" * (land_mod.MAX_MEMBER_BYTES + 1)
+    res = attempt(env, entries={**_valid(env), f"results/raw/{RUN}-vllm.log": big})
+    assert has(res, "per file") and refused(res, env)
+    ok = b"\0" * land_mod.MAX_MEMBER_BYTES  # exactly at the limit is fine for the size rule
+    res = attempt(env, entries={**_valid(env), f"results/raw/{RUN}-vllm.log": ok})
+    assert not has(res, "per file")
+
+
+def test_a_zip_over_the_total_limit_is_refused(env):
+    each = land_mod.MAX_MEMBER_BYTES - 1
+    entries = _valid(env)
+    for rep in ("r0", "r1", "norerank"):
+        entries[f"results/raw/{RUN}-{rep}/spans.jsonl"] = b"\0" * each
+    assert each * 3 > land_mod.MAX_TOTAL_BYTES
+    res = attempt(env, entries=entries)
+    assert has(res, "bytes uncompressed") and refused(res, env)
+
+
+def test_too_many_members_are_refused(env):
+    entries = {f"results/raw/{RUN}-vllm.log": b"x"}
+    entries.update({f"extra/{i}.txt": b"x" for i in range(land_mod.MAX_MEMBERS)})
+    res = attempt(env, entries=entries)
+    assert has(res, "members, at most") and refused(res, env)
+
+
+def test_a_big_archive_file_is_refused_before_it_is_opened(env, monkeypatch):
+    monkeypatch.setattr(land_mod, "MAX_ARCHIVE_BYTES", 100)
+    res = attempt(env)
+    assert has(res, "zip:", "at most 100") and refused(res, env)
+
+
+def test_the_size_limits_are_inclusive(env, monkeypatch):
+    z = env[2] / "n11_results.zip"
+    Bundle(env[1]).write_zip(z)
+    infos = zipfile.ZipFile(z).infolist()
+    total, members, archive = sum(i.file_size for i in infos), len(infos), z.stat().st_size
+    for name, exact in (("MAX_TOTAL_BYTES", total), ("MAX_MEMBERS", members), ("MAX_ARCHIVE_BYTES", archive)):
+        monkeypatch.setattr(land_mod, name, exact)
+        assert land_mod.land(z, env[0], tag=TAG, check_only=True, raw=env[3]).report.problems == [], name
+        monkeypatch.setattr(land_mod, name, exact - 1)
+        assert land_mod.land(z, env[0], tag=TAG, check_only=True, raw=env[3]).report.problems, name
+        monkeypatch.undo()
+
+
+def test_extraction_stops_at_the_byte_cap_even_if_the_header_lied(env, monkeypatch):
+    monkeypatch.setattr(land_mod, "MAX_MEMBER_BYTES", 10)  # headers pass (patched after inspection)
+    z = env[2] / "n11_results.zip"
+    write_zip(z, {f"results/raw/{RUN}-vllm.log": b"x" * 100})
+    zf = zipfile.ZipFile(z)
+    infos = [i for i in zf.infolist() if i.filename.endswith(".log")]
+    rep = land_mod.Report()
+    land_mod.extract(zf, infos, env[2] / "out", rep)
+    assert any("more than 10 bytes when read" in p for p in rep.problems)
+
+
+def test_not_a_zip_and_missing_files_are_problems_not_crashes(env):
+    z = env[2] / "n11_results.zip"
+    z.write_bytes(b"this is not a zip")
+    res = land_mod.land(z, env[0], tag=TAG, raw=env[3])
+    assert has(res, "cannot be read as a zip") and refused(res, env)
+    res = land_mod.land(env[2] / "missing.zip", env[0], tag=TAG, raw=env[3])
+    assert has(res, "cannot be read as a zip")
+
+
+def test_the_extraction_folder_is_temporary_and_removed(env, monkeypatch):
+    scratch = env[2] / "scratch"
+    scratch.mkdir()
+    monkeypatch.setattr("tempfile.tempdir", str(scratch))
+    assert attempt(env).report.problems == []
+    assert list(scratch.iterdir()) == []
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(provider="x"))
+    assert attempt(env, b).report.problems and list(scratch.iterdir()) == []
+
+
+@pytest.mark.parametrize("name, token", [
+    ("hf", "hf_" + "A" * 34), ("nvapi", "nvapi-" + "b" * 30), ("anthropic", "sk-ant-" + "c" * 30),
+    ("openai", "sk-" + "d" * 40), ("aws", "AKIA" + "E" * 16), ("github", "ghp_" + "f" * 36),
+    ("pem", "-----BEGIN " + "PRIVATE KEY-----"),
+])
+def test_a_secret_in_any_file_is_refused(env, name, token):
+    b = Bundle(env[1])
+    b.files[f"{RUN}-vllm.log"] += f"env: {token}\n".encode()
+    res = attempt(env, b)
+    assert has(res, "never landed") and refused(res, env), name
+    assert token not in " ".join(res.report.problems)  # the problem text never repeats the secret
+
+
+# ---------- landing ----------
+
+
+def test_an_existing_run_is_never_overwritten(env):
+    raw = env[3]
+    assert attempt(env).report.problems == []
+    before = {p: p.read_bytes() for p in raw.rglob("*") if p.is_file()}
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[0].update(answer="different"))
+    res = attempt(env, b)
+    assert has(res, "refusing to overwrite") and not res.landed
+    assert {p: p.read_bytes() for p in raw.rglob("*") if p.is_file()} == before
+
+
+def test_any_leftover_of_the_same_run_blocks_landing(env):
+    raw = env[3]
+    (raw / f"{RUN}-r0").mkdir(parents=True)
+    (raw / f"{RUN}-r0" / "mine.txt").write_text("keep")
+    res = attempt(env)
+    assert has(res, "refusing to overwrite") and (raw / f"{RUN}-r0" / "mine.txt").read_text() == "keep"
+    assert sorted(p.name for p in raw.iterdir()) == [f"{RUN}-r0"]
+    # a different run beside it is fine
+    other = "n11-20260101T000000Z"
+    (raw / f"{other}-r0").mkdir()
+    shutil.rmtree(raw / f"{RUN}-r0")
+    assert attempt(env).report.problems == [] and (raw / f"{other}-r0").is_dir()
+
+
+@pytest.mark.parametrize("leftover", ["-landing.json", "-session.json", "-vllm.log", "-norerank"])
+def test_any_single_leftover_file_of_the_run_blocks_landing(env, leftover):
+    env[3].mkdir(parents=True)
+    (env[3] / f"{RUN}{leftover}").mkdir() if leftover == "-norerank" else (env[3] / f"{RUN}{leftover}").write_text("mine")
+    res = attempt(env)
+    assert has(res, "refusing to overwrite", f"{RUN}{leftover}") and res.landed == []
+    assert [p.name for p in env[3].iterdir()] == [f"{RUN}{leftover}"]
+
+
+def test_a_results_folder_that_is_a_link_is_refused(env, tmp_path):
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    env[3].symlink_to(outside)
+    res = attempt(env)
+    assert has(res, "link or resolves outside") and list(outside.iterdir()) == []
+
+
+def test_a_results_parent_that_is_a_link_out_of_the_repo_is_refused(private, tmp_path):
+    repo = private[0]
+    outside = tmp_path / "outside"
+    (outside / "raw").mkdir(parents=True)
+    (repo / "results").symlink_to(outside)  # results/raw is a real folder, but it lives outside the repo
+    res = attempt(private)
+    assert has(res, "link or resolves outside") and list((outside / "raw").iterdir()) == []
+
+
+def test_landing_is_all_or_nothing(env, monkeypatch):
+    opened = []
+
+    def flaky_open(path, mode="r", *a, **k):
+        if str(path).startswith(str(env[3])):  # only the copy into results/raw, not the extraction
+            opened.append(path)
+            if len(opened) == 4:
+                raise OSError("disk full")
+        return open(path, mode, *a, **k)
+
+    monkeypatch.setattr(land_mod, "open", flaky_open, raising=False)
+    res = attempt(env)
+    assert has(res, "copy failed and was undone") and len(opened) == 4
+    assert [p for p in env[3].rglob("*") if p.is_file()] == []
+
+
+def test_check_only_copies_nothing(env):
+    res = attempt(env, check_only=True)
+    assert res.report.problems == [] and res.landed == [] and not env[3].exists()
+
+
+def test_the_tool_never_edits_the_compute_log_or_the_catalog(private):
+    repo = private[0]
+    log, cat = repo / "docs" / "compute-log.md", repo / "docs" / "graph" / "catalog.tsv"
+    log.write_text("# Compute log\n")
+    before = (log.read_bytes(), cat.read_bytes())
+    attempt(private)
+    assert (log.read_bytes(), cat.read_bytes()) == before
+    status = subprocess.run(["git", "status", "--short"], cwd=repo, capture_output=True, text=True, check=True).stdout
+    assert "results/" in status and "docs/graph/catalog.tsv" not in status and "compute-log" in status  # log edited by the test only
+    assert subprocess.run(["git", "log", "--oneline"], cwd=repo, capture_output=True, text=True, check=True).stdout.count("\n") == 1
+
+
+# ---------- committed results are re-checked ----------
+
+
+def test_landed_results_pass_the_same_check_again(private):
+    assert attempt(private).report.problems == []
+    reports = land_mod.check_landed(private[0])
+    assert list(reports) == [RUN] and reports[RUN].problems == []
+    assert land_mod.check_landed(private[0] / "docs") == {}, "no results, no reports"
+
+
+def test_a_landed_partial_run_checks_again_as_partial(private):
+    assert attempt(private, Bundle(private[1], failed_step="generate", reps=("r0",))).report.problems == []
+    assert land_mod.check_landed(private[0])[RUN].problems == []
+
+
+@pytest.mark.parametrize("name, tamper, needle", [
+    ("hosted label", lambda raw: _rewrite(raw / f"{RUN}-r0" / "turns.jsonl", b'"label": "open weights, self-run"', b'"label": "hosted, network included"'), "D-2"),
+    ("a file removed", lambda raw: (raw / f"{RUN}-r1" / "spans.jsonl").unlink(), "not the ones that landed"),
+    ("a file added", lambda raw: (raw / f"{RUN}-r1" / "extra.txt").write_text("x"), "not the ones that landed"),
+    ("a turn dropped", lambda raw: _rewrite(raw / f"{RUN}-r0" / "turns.jsonl", None, None), "question(s) missing"),
+    ("status edited", lambda raw: _rewrite(raw / f"{RUN}-landing.json", b'"status": "complete"', b'"status": "partial"'), "status is 'partial'"),
+    ("secret", lambda raw: (raw / f"{RUN}-vllm.log").write_text("token " + "hf_" + "A" * 34), "never landed"),
+    ("tag edited", lambda raw: _rewrite(raw / f"{RUN}-session.json", b'"repo_tag": "n11-measured-v1"', b'"repo_tag": "main"'), "repo_tag is 'main'"),
+    ("a stray run", lambda raw: (raw / "n11-20260101T000000Z-vllm.log").write_text("x"), "without a landing record"),
+])
+def test_tampered_landed_results_are_reported(private, name, tamper, needle):
+    assert attempt(private).report.problems == []
+    tamper(private[3])
+    problems = [p for r in land_mod.check_landed(private[0]).values() for p in r.problems]
+    assert any(needle in p for p in problems), (name, problems)
+
+
+def _rewrite(path, old, new):
+    data = path.read_bytes()
+    if old is None:  # drop the last line
+        path.write_bytes(b"".join(data.splitlines(keepends=True)[:-1]))
+        return
+    assert old in data
+    path.write_bytes(data.replace(old, new))
+
+
+def test_a_stray_run_is_reported_on_its_own_and_does_not_taint_the_landed_one(private):
+    assert attempt(private).report.problems == []
+    (private[3] / "n11-20260101T000000Z-vllm.log").write_text("x")
+    reports = land_mod.check_landed(private[0])
+    assert reports[RUN].problems == [] and len(reports["n11-20260101T000000Z"].problems) == 1
+
+
+def test_a_landing_record_with_an_unusable_commit_is_a_problem_not_a_crash(private):
+    assert attempt(private).report.problems == []
+    rec = private[3] / f"{RUN}-landing.json"
+    record = json.loads(rec.read_text())
+    record["expected_git_sha"], record["expected_tag"] = "zz", None
+    rec.write_text(json.dumps(record))
+    reports = land_mod.check_landed(private[0])
+    assert any("not a 40-hex git sha" in p for p in reports[RUN].problems)
+
+
+def test_an_unreadable_landing_record_is_a_problem_not_a_crash(private):
+    raw = private[3]
+    raw.mkdir(parents=True)
+    (raw / f"{RUN}-landing.json").write_text("{not json")
+    reports = land_mod.check_landed(private[0])
+    assert any("unreadable landing record" in p for r in reports.values() for p in r.problems)
+    (raw / f"{RUN}-landing.json").write_text('{"run": "x"}')  # no expected_git_sha
+    assert any("unreadable landing record" in p for r in land_mod.check_landed(private[0]).values() for p in r.problems)
+
+
+def test_a_landing_record_whose_commit_is_unknown_is_checked_against_the_working_tree(private):
+    unknown = "e" * 40
+    assert attempt(private, Bundle(unknown), tag=None, expect_sha=unknown).report.problems == []
+    assert land_mod.check_landed(private[0])[RUN].problems == []
+
+
+# ---------- what it tells the owner ----------
+
+
+def test_the_compute_log_row_and_next_commands(private, capsys):
+    repo, sha, tmp, _ = private
+    Bundle(sha).write_zip(tmp / "n11_results.zip")
+    assert land_mod.main([str(tmp / "n11_results.zip"), "--repo", str(repo), "--tag", TAG]) == 0
+    out = capsys.readouterr().out
+    assert out.splitlines()[0].startswith("zip: ")
+    assert "PASS (complete)" in out and f"run {RUN}" in out
+    row = [ln for ln in out.splitlines() if ln.startswith("| 2026-12-07 | Kaggle |")]
+    want = ("| 2026-12-07 | Kaggle | 2 x Tesla T4 (driver 550.54.15) | 1.234 | 0 | N1.1 text RAG baseline on "
+            f"{EXPECTED_LLM}: baseline, seeded rerun, no-rerank run; tag {TAG} | {RUN}-r0, {RUN}-r1, {RUN}-norerank |")
+    assert row == [want]
+    gates = next(ln.split("\t")[2] for ln in (repo / "harness" / "gates.tsv").read_text().splitlines() if ln.startswith("tests\t"))
+    assert f"  {gates} tests/test_n11_cite.py::test_citation_check_truth_table" in out
+    assert "tests/test_n11_pipeline.py::test_text_rag_returns_checked_cited_answer_and_eval_scores" in out
+    assert "tests/test_n11_hosted.py::test_hosted_outputs_never_land_in_committed_paths" in out
+    for line in ("  uv run ruff check .", "  python3 harness/node_converge.py N1.1", f"  git add results/raw/{RUN}-* docs/compute-log.md",
+                 f'  git commit -m "N1.1: measured baseline results ({RUN})"'):
+        assert line in out.splitlines()
+    assert "git push" not in out.replace("Do not push", "") and "only the verifier flips VR-01" in out
+    assert "seeded rerun answer_correctness: 0.0 pp apart (prereg bound 2 pp: ok)" in out
+
+
+def test_the_next_commands_follow_the_gates_file(private):
+    repo = private[0]
+    (repo / "harness" / "gates.tsv").write_text("name\twhen\tcommand\ntests\tboth\tmy-test-command --flag\n")
+    res = attempt(private)
+    assert "my-test-command --flag tests/test_n11_cite.py::test_citation_check_truth_table" in "\n".join(land_mod.next_commands(res, repo))
+
+
+def test_a_partial_run_prints_a_partial_row_and_commit_message(private, capsys):
+    repo, sha, tmp, _ = private
+    Bundle(sha, failed_step="generate", reps=("r0",)).write_zip(tmp / "n11_results.zip")
+    assert land_mod.main([str(tmp / "n11_results.zip"), "--repo", str(repo), "--tag", TAG]) == 0
+    out = capsys.readouterr().out
+    assert "PASS (partial: failed_step=generate)" in out and "PARTIAL, failed at generate" in out
+    assert f'git commit -m "N1.1: partial baseline results ({RUN})"' in out
+    assert f"| {RUN}-r0 |" in out and f"{RUN}-r1 |" not in out
+
+
+def test_a_failing_zip_prints_every_problem_and_exits_1(private, capsys):
+    repo, sha, tmp, _ = private
+    b = Bundle(sha)
+    b.edit(f"{RUN}-session.json", lambda s: s.update(provider="colab", prereg_sha256="0" * 64))
+    b.edit_turns("r0", lambda rows: rows.pop())
+    b.write_zip(tmp / "n11_results.zip")
+    assert land_mod.main([str(tmp / "n11_results.zip"), "--repo", str(repo), "--tag", TAG]) == 1
+    out = capsys.readouterr().out
+    assert "FAIL: " in out and "nothing landed" in out and "PASS" not in out
+    assert out.count("\n  - ") >= 3 and "provider must be" in out and "prereg_sha256" in out and "question(s) missing" in out
+    assert "next commands" not in out
+
+
+def test_check_through_the_command_line_copies_nothing(private, capsys):
+    repo, sha, tmp, _ = private
+    Bundle(sha).write_zip(tmp / "n11_results.zip")
+    assert land_mod.main([str(tmp / "n11_results.zip"), "--repo", str(repo), "--tag", TAG, "--check"]) == 0
+    assert not (repo / "results").exists() and "checked only" in capsys.readouterr().out
+    assert land_mod.main([str(tmp / "n11_results.zip"), "--repo", str(repo), "--tag", TAG]) == 0  # without it, it lands
+    assert (repo / "results" / "raw").is_dir()
+
+
+def test_a_pipe_in_a_cell_cannot_break_the_compute_log_row(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(gpus=["Tesla | T4, 550.54.15, 15360 MiB"]))
+    res = attempt(env, b, check_only=True)
+    assert res.report.problems == []
+    row = land_mod.compute_log_row(res)
+    assert row.count("|") == 8 and "Tesla / T4" in row  # 7 cells, 8 separators
+
+
+def test_the_command_line_entry_points(env):
+    repo, sha, tmp, _ = env
+    Bundle(sha).write_zip(tmp / "n11 results.zip")  # a space in the path, as in this workspace
+    cmd = [sys.executable, "-m", "vrag.land", str(tmp / "n11 results.zip"), "--repo", str(repo), "--check"]
+    done = subprocess.run(cmd, cwd=tmp, capture_output=True, text=True, check=False, timeout=120)
+    assert done.returncode == 0 and "PASS (complete)" in done.stdout and "checked only" in done.stdout, done.stderr
+    bad = subprocess.run([*cmd[:3], str(tmp / "missing.zip"), *cmd[4:]], cwd=tmp, capture_output=True, text=True, check=False, timeout=120)
+    assert bad.returncode == 1 and "FAIL" in bad.stdout
+
+
+def test_make_land_runs_the_tool():
+    if shutil.which("make") is None:
+        pytest.skip("make is not installed")
+    out = subprocess.run(["make", "-n", "land", "ZIP=a b.zip", "TAG=t1"], cwd=ROOT, capture_output=True, text=True, check=False)
+    assert out.returncode == 0, out.stderr
+    assert 'python -m vrag.land "a b.zip" --tag t1' in " ".join(out.stdout.split())
+    out = subprocess.run(["make", "-n", "land", "ZIP=x.zip", "SHA=" + "a" * 40], cwd=ROOT, capture_output=True, text=True, check=False)
+    assert f'python -m vrag.land "x.zip" --expect-sha {"a" * 40}' in " ".join(out.stdout.split())
+    assert subprocess.run(["make", "-n", "land"], cwd=ROOT, capture_output=True, text=True, check=False).returncode != 0
+
+
+def test_the_question_set_the_fixtures_use_is_the_committed_one():
+    assert len(questions()) == 100  # the contract is 100 questions, ids k8s-001..k8s-100
+    assert [q["id"] for q in questions()] == [f"k8s-{i:03d}" for i in range(1, 101)]

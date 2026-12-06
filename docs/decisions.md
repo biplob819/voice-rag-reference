@@ -193,6 +193,21 @@
 **Why it loses:** The bar is meant to show the answer came from the gold evidence, and citation accuracy, which accepts any passage stating the key facts, is still reported next to it.
 **Reopen if:** The owner changes the bar, or a manual review of the baseline finds that more than 5% of correct answers cite a non-gold passage that fully supports them.
 
+## D-11: The results zip is untrusted; `vrag.land` checks it against the contract, refuses hosted output, and lands failed runs as partial
+
+**Date:** 2026-12-07 · **Decided by:** builder (engineering call at N1.1, for the engineering-manager or owner to confirm or overrule)
+
+**Context:** The measured baseline comes back from Kaggle as one zip that goes into `results/raw/` and is then committed in a public repo. D-2 forbids publishing any hosted output. The notebook and the code it runs were under pre-run review, so the landing check could not be built into them.
+**Decision:** `python -m vrag.land <zip>` (`make land ZIP=...`) in `src/vrag/land.py`; its tests are `tests/test_n11_land.py`.
+- **Untrusted input:** members are checked before anything is written (absolute paths, `.` and `..`, backslashes, symlinks and other special files, encrypted members, weights `.safetensors .bin .pt .gguf` and similar, duplicate names, more than 64 members, 32 MiB per file, 64 MiB in total, any layout other than `results/raw/<run>-{r0,r1,norerank}/{config,summary}.json, {turns,spans}.jsonl`, `<run>-session.json`, `<run>-vllm.log`). Files go into a fresh temporary folder that is deleted afterwards, and nothing from the zip is run. Files that look like they hold a key or token are refused.
+- **Contract:** 100 turns per run with exactly the ids of `data/questions/k8s_text_v1.jsonl`, every field typed, scores consistent with each other, summaries recomputed from the turns, rubric `vrag-evalkit-3`, provenance (git sha equal to the tag's commit, questions and prereg hashes, model revisions, GPU, driver, `failed_step`), and a seeded rerun that matches the baseline's configuration.
+- **Hosted output (D-2):** refused, not quarantined. Any hosted label, hosted backend or non-local endpoint makes the whole zip fail and nothing lands; the temporary copy is deleted. Quarantine would keep NVIDIA-generated text on disk inside the working tree for a later accident to commit.
+- **Failed runs:** a zip whose session file has `failed_step` lands labelled `partial` (in `<run>-landing.json` and in the printed compute-log row and commit message). Run folders that exist are still checked in full.
+- **No overwrite, no side effects:** an existing file or folder of the same run stops the landing; nothing is edited in `docs/` or the catalog, and nothing is committed or pushed.
+**Strongest argument against:** Refusing the whole zip for one hosted turn blocks landing the rest of an otherwise good run.
+**Why it loses:** A mixed run cannot be published as one run, and the owner can re-run the affected step on open weights. Landing part of it would need a rule for which parts are safe, which is the kind of rule that fails quietly.
+**Reopen if:** The notebook starts writing a separate hosted-comparison folder (the layout allow-list then needs that folder), or NVIDIA allows publishing hosted output.
+
 ## Owner-written decisions
 
 The owner writes these entries himself, in his own words, once the evidence exists. Build sessions leave them alone and never draft them.

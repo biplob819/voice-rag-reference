@@ -14,5 +14,5 @@
 7. Done 2026-12-05 (D-8): the owner picked Qwen/Qwen3-4B-Instruct-2507 and set the baseline question set at 100.
 8. Done in the CPU part: 100 questions over 96 pages, every evidence span verified against the pinned snapshot. Freeze it by tagging the commit the notebook clones (`REPO_TAG`), on the owner's push.
 9. Pre-run review of the notebook on the real stack (L-9): CUDA build of vLLM, fp16 on Turing for the Nemotron embed and rerank models (the load-time parity check falls back to fp32; D-9), prefix caching set explicitly.
-10. Run the notebook on Kaggle T4 (baseline, seeded rerun, and a `--no-rerank` run for the reranker's gain); log the session in docs/compute-log.md; commit `results/raw/<run_id>/`.
+10. Run the notebook on Kaggle T4 (baseline, seeded rerun, and a `--no-rerank` run for the reranker's gain); land the zip with `make land ZIP=<path to n11_results.zip>` (checks it as untrusted input, refuses hosted output, copies into `results/raw/`; D-11); log the session in docs/compute-log.md with the row it prints; commit `results/raw/<run>-*`.
 11. Compare with prereg; verifier pass; flip VR-01 green with its proofs.

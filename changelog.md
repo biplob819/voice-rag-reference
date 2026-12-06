@@ -37,3 +37,4 @@
   - the prereg's 90% bar moved to grounded-correct (docs/prereg.md, PRD, `PREREG_VALUES`); the scorer (`vrag-evalkit-3`) reports citation accuracy, exact evidence match and grounded-correct.
   Breaks: 62 of 62 caught.
 - 2026-12-06: grounded-correct also requires a passing citation check and no distractor or negated-fact claim; negation covers "X or Y" pairs. Breaks: 65 of 65 caught.
+- 2026-12-07: results-landing tool `python -m vrag.land` / `make land ZIP=...` (D-11): checks the Kaggle zip as untrusted input against the contract (100 questions, rubric, grounded-correct fields, provenance, `failed_step`), refuses hosted output (D-2), lands into `results/raw/` without overwriting, and prints the compute-log row and the next commands. Failed runs land labelled partial.

@@ -16,6 +16,7 @@ CPU part delivers:
 - `vrag.rag`: the text pipeline (retrieve, rerank, generate, check) with per-stage timing spans.
 - `data/questions/k8s_text_v1.jsonl`: 100 questions authored for this repo (owner's size, D-8), each grounded in one doc page with a gold answer, key facts, distractors and verbatim evidence spans (D-9).
 - `notebooks/kaggle/n11_text_rag_baseline.ipynb`: drafted for the measured run; not run.
+- `vrag.land` (`make land ZIP=...`, D-11): the check and the landing of the zip that notebook produces, built while the notebook was under pre-run review so that nothing it runs changed.
 
 Measured part (not in this build): the baseline run on a Kaggle T4 with open weights, its prereg check, and the published results. VR-01 stays `building` until then.
 
