@@ -93,11 +93,12 @@ def _relabel(sha: str) -> dict[str, bytes]:
 
 
 def verdict_bytes(files: dict[str, bytes]) -> bytes:
-    """<RUN>-prereg.json as `vrag.evaluate verdict` writes it for these summaries."""
+    """<RUN>-prereg.json as `vrag.evaluate verdict` writes it for these summaries (norerank may be missing)."""
     with tempfile.TemporaryDirectory() as tmp:
         for rep in ("r0", "r1", "norerank"):
-            (Path(tmp) / f"{RUN}-{rep}").mkdir()
-            (Path(tmp) / f"{RUN}-{rep}" / "summary.json").write_bytes(files[f"{RUN}-{rep}/summary.json"])
+            if f"{RUN}-{rep}/summary.json" in files:
+                (Path(tmp) / f"{RUN}-{rep}").mkdir()
+                (Path(tmp) / f"{RUN}-{rep}" / "summary.json").write_bytes(files[f"{RUN}-{rep}/summary.json"])
         assert evaluate.main(["verdict", "--raw", tmp, "--run", RUN]) == 0
         return (Path(tmp) / f"{RUN}-prereg.json").read_bytes()
 
@@ -126,7 +127,7 @@ def _files(sha: str, failed_step: str | None, reps: tuple[str, ...]) -> dict[str
     files = {rel: data for rel, data in written.items() if rel.split("/")[0].removeprefix(f"{RUN}-") in reps}
     if failed_step != "llm-smoke":
         files[f"{RUN}-llm-smoke.json"] = written[f"{RUN}-llm-smoke.json"]
-    if set(reps) == {"r0", "r1", "norerank"}:
+    if {"r0", "r1"} <= set(reps) and failed_step in (None, "eval-norerank"):  # the verdict step runs after both
         files[f"{RUN}-prereg.json"] = verdict_bytes(files)
     files[f"{RUN}-session.json"] = (json.dumps(session(sha, failed_step), indent=1, sort_keys=True) + "\n").encode()
     files[f"{RUN}-vllm.log"] = b"INFO vllm started\nINFO served 303 requests\n"
@@ -167,7 +168,8 @@ class Bundle:
         """Rewrite <RUN>-prereg.json from the current summaries, as the notebook's verdict step would. When no verdict
         can be computed (a run with an LLM error), the old file is left, as a stale or tampered one would be."""
         try:
-            evaluate.prereg_verdict({r: self.json(f"{RUN}-{r}/summary.json") for r in ("r0", "r1", "norerank")}, RUN)
+            evaluate.prereg_verdict({r: self.json(f"{RUN}-{r}/summary.json") for r in ("r0", "r1", "norerank")
+                                     if f"{RUN}-{r}/summary.json" in self.files}, RUN)
         except evaluate.VerdictError:
             return
         self.files[f"{RUN}-prereg.json"] = verdict_bytes(self.files)
@@ -177,6 +179,16 @@ class Bundle:
         self.set_json(f"{RUN}-{rep}/summary.json", evaluate.summarize(self.turns(rep), self.json(f"{RUN}-{rep}/config.json")))
         if f"{RUN}-prereg.json" in self.files:
             self.refresh_verdict()
+
+    def make_incomplete(self, rep: str, keep: int) -> None:
+        """What a budget kill leaves: config.json, the first `keep` turns and their spans, no summary.json."""
+        del self.files[f"{RUN}-{rep}/summary.json"]
+        rows = self.turns(rep)[:keep]
+        self.set_turns(rep, rows)
+        traces = {r["trace_id"] for r in rows}
+        spans = [ln for ln in self.files[f"{RUN}-{rep}/spans.jsonl"].decode().splitlines()
+                 if json.loads(ln)["trace_id"] in traces]
+        self.files[f"{RUN}-{rep}/spans.jsonl"] = "".join(ln + "\n" for ln in spans).encode()
 
     def entries(self) -> dict[str, bytes]:
         return {f"results/raw/{rel}": data for rel, data in self.files.items()}

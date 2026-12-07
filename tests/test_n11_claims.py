@@ -236,11 +236,13 @@ def test_a_timeout_an_http_error_and_a_bad_body_are_llm_errors_and_never_retried
     assert [h.split("/")[1] for h in _Server.hits] == ["slow", "500", "odd"], "one request per failed call"
 
 
-def test_a_run_where_every_llm_call_fails_stops_early_and_writes_nothing(tmp_path):
-    # Changed on purpose at pre-run review 1 (D-13): this used to exit 0 and write a scored run.
+def test_a_run_where_every_llm_call_fails_stops_early_and_writes_no_summary(tmp_path):
+    # Changed on purpose at pre-run review 1 (D-13): this used to exit 0 and write a scored run. Since the re-review
+    # the turns stream to disk, so the 3 errored turns that stopped it are kept; there is still no summary.
     code, out = _run_cli(tmp_path, "--backend", "local", "--retrieval", "fake", "--llm-model", "m",
                          "--llm-base-url", "http://127.0.0.1:9/v1")  # nothing listens on port 9
-    assert code == evaluate.EXIT_LLM_DOWN and not out.exists()
+    assert code == evaluate.EXIT_LLM_DOWN and not (out / "summary.json").exists()
+    assert len((out / "turns.jsonl").read_text().splitlines()) == 3 and (out / "config.json").exists()
 
 
 def test_with_no_early_stop_a_run_where_every_llm_call_fails_still_writes_complete_results(tmp_path):

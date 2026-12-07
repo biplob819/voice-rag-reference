@@ -12,6 +12,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HOSTED_LABEL = "hosted, network included"
 HOSTED_DIR = Path("cache") / "hosted"
+# Hosts of NVIDIA's hosted endpoints. A URL on one of these in a run's records means hosted output (D-2); other
+# nvidia.com links (driver downloads, docs.nvidia.com in an error message) are only text.
+HOSTED_ENDPOINT_HOSTS = ("integrate.api.nvidia.com", "build.nvidia.com", "api.nvcf.nvidia.com", "grpc.nvcf.nvidia.com",
+                         "ai.api.nvidia.com", "health.api.nvidia.com")
 
 
 class HostedOutputError(RuntimeError):

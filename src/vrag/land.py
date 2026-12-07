@@ -57,7 +57,7 @@ from vrag.backends import (
     RERANK_MIN_PEARSON,
 )
 from vrag.corpus import PINNED_COMMIT
-from vrag.hosted import HOSTED_LABEL, REPO_ROOT
+from vrag.hosted import HOSTED_ENDPOINT_HOSTS, HOSTED_LABEL, REPO_ROOT
 from vrag.llm import NEUTRAL_SAMPLING, OPEN_WEIGHTS_LABEL, is_hosted_url
 
 NOTEBOOK = Path("notebooks/kaggle/n11_text_rag_baseline.ipynb")
@@ -91,7 +91,9 @@ SECRETS = {
     "github token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
     "private key": re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"),
 }
-NVIDIA_URL = re.compile(r"https?://[^\s/'\"]*nvidia\.com\b", re.IGNORECASE)
+# Only NVIDIA's hosted-endpoint hosts mean hosted output (D-2). Other nvidia.com links are text: torch's "driver too
+# old" error names www.nvidia.com/Download, and CUDA and vLLM errors cite docs.nvidia.com (re-review item 2).
+HOSTED_URL = re.compile(r"https?://(" + "|".join(re.escape(h) for h in HOSTED_ENDPOINT_HOSTS) + r")(?![\w.-])", re.IGNORECASE)
 SESSION_TYPES = {"provider": str, "repo_tag": str, "run": str, "llm_model": str, "llm_serve_args": str,
                  "vllm_spec": str, "vllm": str, "torch": str, "torch_cuda": str, "transformers": str,
                  "sentence_transformers": str, "kernel_python": str, "finished_at": str}
@@ -118,6 +120,7 @@ TURN_STR = ("trace_id", "question_id", "question", "transcript", "answer", "conf
 TURN_LIST = ("retrieved_ids", "cited_ids", "citation_problems")
 TURN_BOOL = ("correct", "citation_ok", "evidence_match", "grounded_correct", "citation_check_ok", "evidence_cited",
              "abstained", "evidence_retrieved", "evidence_in_search")
+NUMERICS_COUNTS = {"n_degenerate": lambda t: bool(t.get("degenerate")), "n_bad_logprob": lambda t: t.get("logprob_ok") is False}
 SUMMARY_RATES = {"answer_correctness": "correct", "citation_accuracy": "citation_ok",
                  "exact_evidence_match": "evidence_match", "grounded_correct": "grounded_correct",
                  "citation_check_pass_rate": "citation_check_ok", "retrieval_hit_at_k": "evidence_retrieved",
@@ -159,6 +162,7 @@ class Landing:
     summaries: dict[str, dict] = field(default_factory=dict)
     zip_sha256: str = ""
     expected: Expected | None = None
+    incomplete: list[str] = field(default_factory=list)  # run folders a budget kill left without a summary
 
 
 # ---------- step 1: what the zip must match ----------
@@ -336,19 +340,24 @@ def _json(path: Path, rep: Report, what: str):
         return None
 
 
-def _jsonl(path: Path, rep: Report, what: str) -> list[dict] | None:
+def _jsonl(path: Path, rep: Report, what: str, cut_ok: bool = False) -> list[dict] | None:
+    """`cut_ok`: a run stopped mid-write may end in a half-written last line, which is dropped with a note."""
     rows = []
     try:
-        lines = path.read_text(encoding="utf-8").splitlines()
+        text = path.read_text(encoding="utf-8")
     except (OSError, ValueError) as exc:
         rep.bad(f"{what}: unreadable: {exc}")
         return None
+    lines = text.splitlines()
     for n, line in enumerate(lines, start=1):
         if not line.strip():
             continue
         try:
             row = json.loads(line, parse_constant=lambda c: (_ for _ in ()).throw(ValueError(c)))
         except ValueError as exc:
+            if cut_ok and n == len(lines) and not text.endswith("\n"):
+                rep.notes.append(f"{what}: dropped a half-written last line (the step was stopped while writing)")
+                break
             rep.bad(f"{what}: line {n} is not valid JSON: {exc}")
             return None
         if not isinstance(row, dict):
@@ -502,14 +511,15 @@ def check_hosted(label: str, config, summary, turns: list[dict] | None, rep: Rep
 
 
 def check_run(rep_name: str, run: str, d: Path, exp: Expected, questions: list[dict], tag_sha: str,
-              session: dict, rep: Report, failed: bool = False) -> tuple[dict | None, dict | None]:
+              session: dict, rep: Report, failed: bool = False, incomplete: bool = False) -> tuple[dict | None, dict | None]:
+    """`incomplete`: the run's own step was stopped (a budget kill), so there is no summary and fewer turns."""
     label = f"{run}-{rep_name}"
     config = _json(d / "config.json", rep, f"{label}/config.json")
-    summary = _json(d / "summary.json", rep, f"{label}/summary.json")
-    turns = _jsonl(d / "turns.jsonl", rep, f"{label}/turns.jsonl")
-    spans = _jsonl(d / "spans.jsonl", rep, f"{label}/spans.jsonl")
+    summary = None if incomplete else _json(d / "summary.json", rep, f"{label}/summary.json")
+    turns = _jsonl(d / "turns.jsonl", rep, f"{label}/turns.jsonl", cut_ok=incomplete)
+    spans = _jsonl(d / "spans.jsonl", rep, f"{label}/spans.jsonl", cut_ok=incomplete)
     check_hosted(label, config, summary, turns, rep)
-    if not isinstance(config, dict) or not isinstance(summary, dict):
+    if not isinstance(config, dict) or not (incomplete or isinstance(summary, dict)):
         rep.bad(f"{label}: config.json and summary.json must be objects")
         return None, None
     c = config
@@ -547,7 +557,11 @@ def check_run(rep_name: str, run: str, d: Path, exp: Expected, questions: list[d
         rep.bad(f"{label}/config.json: llm_extra_body must be null or an object")
     if turns is None or spans is None:
         return config, summary
-    check_turns(label, turns, spans, c, questions, rep)
+    check_turns(label, turns, spans, c, questions, rep, incomplete)
+    if incomplete:
+        rep.notes.append(f"{label}: incomplete, {len(turns)} of {len(questions)} questions answered before its step "
+                         "was stopped; no summary, never judged")
+        return config, None
     check_summary(label, summary, turns, c, rep, failed)
     return config, summary
 
@@ -585,12 +599,12 @@ def check_precision(label: str, which: str, c: dict, rep_name: str, rep: Report)
 
 
 def check_turns(label: str, turns: list[dict], spans: list[dict], config: dict, questions: list[dict],
-                rep: Report) -> None:
+                rep: Report, incomplete: bool = False) -> None:
     w = f"{label}/turns.jsonl"
     ids = [t.get("question_id") for t in turns]
     want = [q["id"] for q in questions]
     dup = sorted((i for i, n in Counter(ids).items() if n > 1), key=str)
-    missing = sorted(set(want) - set(ids))
+    missing = [] if incomplete else sorted(set(want) - set(ids))
     extra = sorted(set(ids) - set(want), key=str)
     if missing:
         rep.bad(f"{w}: {len(missing)} question(s) missing: {', '.join(missing[:8])}{' ...' if len(missing) > 8 else ''}")
@@ -598,7 +612,7 @@ def check_turns(label: str, turns: list[dict], spans: list[dict], config: dict, 
         rep.bad(f"{w}: {len(extra)} id(s) not in the question set: {', '.join(map(str, extra[:8]))}")
     if dup:
         rep.bad(f"{w}: duplicate question id(s): {', '.join(map(str, dup[:8]))}")
-    if len(turns) != len(questions):
+    if len(turns) != len(questions) and not incomplete:
         rep.bad(f"{w}: {len(turns)} turns, the question set has {len(questions)}")
     qtext = {q["id"]: q["question"] for q in questions}
     k_final = config.get("k_final") if isinstance(config.get("k_final"), int) else 5
@@ -624,6 +638,7 @@ def check_turns(label: str, turns: list[dict], spans: list[dict], config: dict, 
                 rep.bad(f"{tag}: finish_reason must be null on an LLM error")
         elif not isinstance(fr, str) or not fr.strip():
             rep.bad(f"{tag}: finish_reason must be the engine's finish reason (text) on an answered turn")
+        check_numerics(tag, t, rep)
         if qid in qtext and t.get("question") != qtext[qid]:
             rep.bad(f"{tag}: question text is not the one in the question set")
         if t.get("transcript") != t.get("question"):
@@ -652,19 +667,51 @@ def check_turns(label: str, turns: list[dict], spans: list[dict], config: dict, 
                          "(finish_reason length); they are scored as written")
     trace = {t.get("trace_id") for t in turns}
     by_trace: dict[str, set[str]] = {}
+    spans_ok = True
     for s in spans:
         ok = (isinstance(s.get("trace_id"), str) and isinstance(s.get("stage"), str) and _is_num(s.get("start_ms"))
               and _is_num(s.get("dur_ms")) and isinstance(s.get("ok"), bool) and s.get("config_id") == config.get("config_id"))
         if not ok:
             rep.bad(f"{label}/spans.jsonl: a span lacks trace_id, stage, start_ms, dur_ms, ok or the right config_id: {s}")
+            spans_ok = False
             break
         by_trace.setdefault(s["trace_id"], set()).add(s["stage"])
-    if set(by_trace) != trace:
+    if incomplete and spans_ok:  # spans are written before their turn: one question may be in flight when stopped
+        orphans = set(by_trace) - trace
+        if len(orphans) > 1:
+            rep.bad(f"{label}/spans.jsonl: spans of {len(orphans)} question(s) with no turn (at most the one in flight)")
+        if trace - set(by_trace):
+            rep.bad(f"{label}/spans.jsonl: {len(trace - set(by_trace))} turn(s) with no spans")
+    elif set(by_trace) != trace:
         rep.bad(f"{label}/spans.jsonl: spans cover {len(by_trace)} trace ids, turns have {len(trace)}")
     for tid, stages in by_trace.items():
         if tid in trace and not set(SPAN_STAGES) <= stages:
             rep.bad(f"{label}/spans.jsonl: {tid} lacks stage(s) {sorted(set(SPAN_STAGES) - stages)}")
             break
+
+
+def check_numerics(tag: str, t: dict, rep: Report) -> None:
+    """The fp16 guard's verdict on one turn (re-review item 1): degenerate, min_logprob, logprob_ok."""
+    deg, low, ok = t.get("degenerate"), t.get("min_logprob"), t.get("logprob_ok")
+    for key in ("degenerate", "min_logprob", "logprob_ok"):
+        if key not in t:
+            rep.bad(f"{tag}: {key} is missing")
+    if not (deg is None or isinstance(deg, str)):
+        rep.bad(f"{tag}: degenerate must be null or text (why the answer looks degenerate)")
+    if not (low is None or _is_num(low)):
+        rep.bad(f"{tag}: min_logprob must be a number or null")
+    if ok not in (True, False, None):
+        rep.bad(f"{tag}: logprob_ok must be true, false or null")
+    if t.get("error"):
+        if ok is not None:
+            rep.bad(f"{tag}: logprob_ok must be null on an LLM error")
+        if deg is not None:
+            rep.bad(f"{tag}: degenerate must be null on an LLM error")
+        return
+    if ok is None:
+        rep.bad(f"{tag}: logprob_ok must be true or false on an answered turn (the run asks for log-probabilities)")
+    if ok is True and not (_is_num(low) and low >= evaluate.NUMERICS_MIN_LOGPROB):
+        rep.bad(f"{tag}: logprob_ok is true but min_logprob is {low!r} (at least {evaluate.NUMERICS_MIN_LOGPROB})")
 
 
 def check_summary(label: str, s: dict, turns: list[dict], config: dict, rep: Report, failed: bool = False) -> None:
@@ -696,12 +743,26 @@ def check_summary(label: str, s: dict, turns: list[dict], config: dict, rep: Rep
         got = s.get(key)
         if not isinstance(got, int) or isinstance(got, bool) or got != calc:
             rep.bad(f"{w}: {key} is {got!r} but the turns give {calc}")
+    numerics = 0
+    for key, bad in NUMERICS_COUNTS.items():
+        calc = sum(1 for t in turns if bad(t))
+        numerics += calc
+        got = s.get(key)
+        if not isinstance(got, int) or isinstance(got, bool) or got != calc:
+            rep.bad(f"{w}: {key} is {got!r} but the turns give {calc}")
     pre = s.get("prereg")
     if errors:  # an infrastructure failure: the step failed, and the run is never judged (D-13)
         if pre is not None:
             rep.bad(f"{w}: a prereg block over a run with {errors} LLM error(s); such a run is never judged")
         if not failed:
             rep.bad(f"{w}: {errors} LLM error(s) but failed_step is null (evaluate run exits non-zero on any LLM error)")
+    if numerics:  # a numerics failure (fp16 guard): the same, never published as a prereg FAIL
+        if pre is not None:
+            rep.bad(f"{w}: a prereg block over a run with {numerics} numerics failure(s); such a run is never judged")
+        if not failed:
+            rep.bad(f"{w}: {numerics} numerics failure(s) (degenerate answers or bad token log-probabilities) but "
+                    "failed_step is null (evaluate run exits non-zero on them)")
+    if errors or numerics:
         return
     if not isinstance(pre, dict):
         rep.bad(f"{w}: prereg block missing (a real run is compared with the thresholds)")
@@ -753,7 +814,7 @@ def check_smoke(run: str, files: dict[str, Path], session: dict, rep: Report) ->
         return
     url = sm.get("llm_base_url")
     if sm.get("label") == HOSTED_LABEL or not isinstance(url, str) or is_hosted_url(url) or \
-            any(NVIDIA_URL.search(v) for _, v in _walk_strings(sm)):
+            any(HOSTED_URL.search(v) for _, v in _walk_strings(sm)):
         rep.bad(f"{rel}: D-2: the smoke did not run on a local open-weights engine ({url!r}); the zip is refused")
     if sm.get("llm_model") != EXPECTED_LLM:
         rep.bad(f"{rel}: llm_model is {sm.get('llm_model')!r}, D-8 says {EXPECTED_LLM!r}")
@@ -783,8 +844,9 @@ def validate(files: dict[str, Path], exp: Expected, tag: str | None, rep: Report
         if session is not None:
             check_session(session, run, exp, tag, rep)
             for key, val in _walk_strings(session):
-                if NVIDIA_URL.search(val):
-                    rep.bad(f"{run}-session.json: D-2: {key} names an nvidia.com endpoint")
+                m = HOSTED_URL.search(val)
+                if m:
+                    rep.bad(f"{run}-session.json: D-2: {key} names the hosted endpoint {m.group(1).lower()}")
         session = session if isinstance(session, dict) else {}
     land.session = session
     failed = _failed(session)
@@ -801,11 +863,15 @@ def validate(files: dict[str, Path], exp: Expected, tag: str | None, rep: Report
                 rep.bad(f"zip: run {run}-{rep_name} is missing, and failed_step does not explain it")
             continue
         absent = [f for f in RUN_FILES if f not in present]
-        if absent:
+        # A budget kill of this run's own step leaves config, turns and spans but no summary (re-review item 11).
+        incomplete = absent == ["summary.json"] and failed and session.get("failed_step") == f"eval-{rep_name}"
+        if absent and not incomplete:
             rep.bad(f"zip: {run}-{rep_name} lacks {', '.join(absent)}")
             continue
+        if incomplete:
+            land.incomplete.append(rep_name)
         cfg, summ = check_run(rep_name, run, files[rels["config.json"]].parent, exp, questions, exp.sha, session, rep,
-                              failed)
+                              failed, incomplete)
         configs[rep_name] = cfg
         if summ:
             land.summaries[rep_name] = summ
@@ -899,7 +965,7 @@ def land(zip_path: Path, repo: Path = REPO_ROOT, expect_sha: str | None = None, 
             record = {"status": res.status, "run": res.run, "failed_step": res.session.get("failed_step"),
                       "error": res.session.get("error"), "zip_sha256": res.zip_sha256, "expected_git_sha": exp.sha,
                       "expected_tag": exp.tag, "prereg_sha256": res.session.get("prereg_sha256"),
-                      "files": sorted(files), "landed_by": "vrag.land"}
+                      "files": sorted(files), "incomplete_runs": res.incomplete, "landed_by": "vrag.land"}
             dest = Path(raw) if raw is not None else Path(repo) / "results" / "raw"
             res.landed = copy_into(dest, files, res.run, record, rep, Path(repo) if raw is None else dest.parent)
         return res
@@ -931,6 +997,8 @@ def check_landed(repo: Path = REPO_ROOT) -> dict[str, Report]:
             rep.bad(f"{rec.name}: status is {record.get('status')!r} but the files say {res.status!r}")
         if sorted(files) != record.get("files"):
             rep.bad(f"{rec.name}: the files on disk are not the ones that landed")
+        if res.incomplete != record.get("incomplete_runs"):
+            rep.bad(f"{rec.name}: incomplete_runs is {record.get('incomplete_runs')!r} but the files say {res.incomplete!r}")
     for p in sorted(raw.rglob("*")) if raw.is_dir() else []:
         m = re.match(rf"^({RUN_ID})-", p.relative_to(raw).as_posix())
         if p.is_file() and m and m.group(1) not in out:

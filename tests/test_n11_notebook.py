@@ -124,18 +124,26 @@ def test_the_steps_and_budgets_fit_well_inside_kaggles_12_hours():
     assert ns["MAX_CONSECUTIVE_LLM_ERRORS"] == 3
 
 
-@pytest.mark.parametrize("cuda, spec, extra", [
-    (12.2, IB_CUDA12_SPEC, IB_CUDA12_EXTRA), (12.4, IB_CUDA12_SPEC, IB_CUDA12_EXTRA), (12.9, IB_CUDA12_SPEC, IB_CUDA12_EXTRA),
-    (13.0, "vllm==0.32.0", ""), (13.1, "vllm==0.32.0", ""),
-])
-def test_vllm_is_pinned_on_both_cuda_branches(cuda, spec, extra):
-    """CUDA 12: inference-bench's cu129 build of 0.32.0. CUDA 13 or later: the same version from PyPI, pinned."""
-    assert _helpers()["vllm_choice"](cuda) == (spec, extra)
+@pytest.mark.parametrize("cuda", [12.2, 12.4, 12.9, 13.0, 13.1])
+def test_every_driver_takes_the_one_reviewed_install_path(cuda):
+    """Re-review item 4: the cu129 build of 0.32.0 on every driver; a newer driver runs CUDA 12.9 binaries."""
+    assert _helpers()["vllm_choice"](cuda) == (IB_CUDA12_SPEC, IB_CUDA12_EXTRA)
+
+
+def test_uv_is_pinned_and_the_gpu_extras_have_upper_bounds():
+    src = "\n".join(_code())
+    assert "pip install -q uv==0.11.21 " in src
+    extras = __import__("tomllib").loads((ROOT / "pyproject.toml").read_text())["project"]["optional-dependencies"]["gpu"]
+    assert "sentence-transformers>=5,<7" in extras and "transformers>=4.51,<6" in extras
+
+
+def test_the_gpu_check_wants_two_t4s():
+    assert "--query-gpu=name" in _code()[1] and "Tesla T4" in _code()[1]
 
 
 def test_the_cuda12_path_is_the_one_inference_bench_reviewed():
     src = "\n".join(_code())
-    assert f'"{IB_CUDA12_SPEC}", "{IB_CUDA12_EXTRA}"' in src
+    assert src.count(f'"{IB_CUDA12_SPEC}", "{IB_CUDA12_EXTRA}"') == 1 and '"vllm==0.32.0", ""' not in src
     if IB_NOTEBOOK.is_file():  # the sibling repo in this workspace; the constants above are the unconditional check
         ib = "".join("".join(c["source"]) for c in json.loads(IB_NOTEBOOK.read_text())["cells"])
         assert f'"{IB_CUDA12_SPEC}", "{IB_CUDA12_EXTRA}"' in ib
@@ -210,6 +218,16 @@ def test_measured_records_the_first_failure_and_skips_the_rest(tmp_path):
     failed = ns["FAILED"]
     assert failed["step"] == "verify-questions" and "exit 1" in failed["error"]
     assert "evidence not found" in failed["tail"]
+
+
+def test_a_step_may_run_after_a_named_failure_and_the_first_failure_stays_recorded(tmp_path):
+    ns = _helpers(WORK_DIR=str(tmp_path))
+    assert ns["measured"]("eval-norerank", "exit 3", cwd=str(tmp_path)) is False
+    assert ns["measured"]("verdict", f"touch '{tmp_path / 'ran'}'; exit 1", cwd=str(tmp_path),
+                          runs_after=("eval-norerank",)) is False
+    assert (tmp_path / "ran").exists(), "the verdict runs after a failed no-rerank run"
+    assert ns["FAILED"]["step"] == "eval-norerank", "the first failure is the one recorded"
+    assert ns["measured"]("eval-r1", "true", cwd=str(tmp_path), runs_after=("eval-r0",)) is False
 
 
 def test_measured_takes_a_function_and_records_its_exception(tmp_path):
@@ -320,7 +338,7 @@ def test_a_good_run_writes_a_zip_that_lands_complete(tmp_path, monkeypatch, remo
     assert chats and all(c["body"]["top_k"] == -1 and c["body"]["repetition_penalty"] == 1.0 for c in chats)
     assert "vllm==0.32.0" in (run.raw / f"{run_id}-pip-freeze.txt").read_text(), "the venv's packages are recorded"
     verdict = json.loads((run.raw / f"{run_id}-prereg.json").read_text())
-    assert set(verdict["runs"]) == {"r0", "r1", "norerank"}
+    assert set(verdict["runs"]) == {"r0", "r1"} and verdict["reranker_gain_pp"] is not None  # D-14: r0 judged, r1 agrees
 
 
 @pytest.mark.parametrize("fail, step", [("clone", "clone"), ("pip", "install"), ("install", "install"),
@@ -397,9 +415,77 @@ def test_one_llm_error_in_the_baseline_is_a_failed_step_not_a_prereg_fail(tmp_pa
 def test_an_engine_that_dies_mid_run_stops_the_eval_early(tmp_path, monkeypatch, remote):
     run = run_notebook(tmp_path, monkeypatch, remote, llm="die:20")
     assert run.session["failed_step"] == "eval-r0" and "consecutive LLM errors" in run.session["error"]
-    assert not list(run.raw.glob("*-r0")), "an aborted run writes no folder"
+    r0 = run.raw / f"{run.ns['RUN']}-r0"
+    assert not (r0 / "summary.json").exists(), "a stopped run writes no summary"
+    assert len((r0 / "turns.jsonl").read_text().splitlines()) == 19, "16 answers and the 3 errors that stopped it are kept"
     assert run.ns["STEPS"]["eval-r0"] < 2, "it stopped after 3 errors, not after 100 timeouts"
+    res = run.land(remote[0])
+    assert res.report.problems == [] and res.status == "partial" and res.incomplete == ["r0"]
+
+
+def test_a_newer_driver_takes_the_same_cu129_install_and_lands_complete(tmp_path, monkeypatch, remote):
+    run = run_notebook(tmp_path, monkeypatch, remote, FAKE_CUDA="13.0")
+    assert run.session["failed_step"] is None and run.session["driver_cuda"] == 13.0
+    installs = [" ".join(c["args"]) for c in run.calls("uv") if c["args"][:2] == ["pip", "install"]]
+    assert any("vllm==0.32.0" in i and "--torch-backend=cu129" in i for i in installs), installs
+    assert run.land(remote[0]).status == "complete"
+
+
+@pytest.mark.parametrize("names", ["Tesla P100-PCIE-16GB,Tesla P100-PCIE-16GB", "Tesla T4"])
+def test_the_wrong_gpus_fail_the_first_step_in_seconds(tmp_path, monkeypatch, remote, names):
+    run = run_notebook(tmp_path, monkeypatch, remote, FAKE_GPU_NAMES=names)
+    assert run.session["failed_step"] == "gpu-check" and "2 x Tesla T4" in run.session["error"]
+    assert run.ns["STEPS"]["gpu-check"] < 0.5 and not list(run.raw.glob("*-r0"))
     assert run.land(remote[0]).report.problems == []
+
+
+@pytest.mark.parametrize("mode", ["nan-after:3", "degenerate-after:3"])
+def test_numerics_failures_in_the_eval_fail_the_step_and_are_never_judged(tmp_path, monkeypatch, remote, mode):
+    run = run_notebook(tmp_path, monkeypatch, remote, llm=mode)  # the smoke's 3 requests pass; every eval answer is bad
+    assert run.session["failed_step"] == "eval-r0", run.session["error"]
+    s = json.loads((run.raw / f"{run.ns['RUN']}-r0" / "summary.json").read_text())
+    assert "prereg" not in s and (s["n_bad_logprob"] if mode.startswith("nan") else s["n_degenerate"]) == 100
+    assert not (run.raw / f"{run.ns['RUN']}-prereg.json").exists()
+    res = run.land(remote[0])
+    assert res.report.problems == [] and res.status == "partial"
+
+
+def test_a_failed_no_rerank_run_still_gets_the_verdict(tmp_path, monkeypatch, remote):
+    run = run_notebook(tmp_path, monkeypatch, remote, llm="flaky:250")  # 3 smoke + 100 r0 + 100 r1, then norerank
+    assert run.session["failed_step"] == "eval-norerank"
+    v = json.loads((run.raw / f"{run.ns['RUN']}-prereg.json").read_text())
+    assert v["reranker_gain_pp"] is None and "LLM error" in v["reranker_gain_unavailable"]
+    res = run.land(remote[0])
+    assert res.report.problems == [] and res.status == "partial"
+
+
+def test_a_budget_kill_mid_run_keeps_the_answers_already_given(tmp_path, monkeypatch, remote):
+    run = run_notebook(tmp_path, monkeypatch, remote, llm="slow:0.2", budgets={"eval-r0": 0.15})
+    assert run.session["failed_step"] == "eval-r0" and "time budget" in run.session["error"]
+    r0 = run.raw / f"{run.ns['RUN']}-r0"
+    kept = len((r0 / "turns.jsonl").read_text().splitlines())
+    assert 0 < kept < 100 and not (r0 / "summary.json").exists()
+    res = run.land(remote[0])
+    assert res.report.problems == [] and res.status == "partial" and res.incomplete == ["r0"]
+
+
+def test_the_verdict_printout_never_stops_run_all(tmp_path):
+    ns = _helpers(WORK_DIR=str(tmp_path))
+    ns["measured"] = lambda *a, **k: False
+    raw = Path(ns["RAW"])
+    (raw / f"{ns['RUN']}-r0").mkdir(parents=True)
+    (raw / f"{ns['RUN']}-prereg.json").write_text("{}")  # not what the printout expects
+    (raw / f"{ns['RUN']}-r0" / "config.json").write_text("[1]")
+    exec(compile(_code()[7], "cell 8", "exec"), ns)  # noqa: S102 - our own notebook
+
+
+def test_the_session_takes_the_versions_the_venv_check_recorded(tmp_path, monkeypatch, remote):
+    run = run_notebook(tmp_path, monkeypatch, remote)
+    rec = json.loads((Path(run.ns["WORK_DIR"]) / "venv-versions.json").read_text())
+    assert rec == {"vllm": "0.32.0+fake", "torch": "2.9.0+fake", "torch_cuda": "12.9", "transformers": "4.57.0+fake",
+                   "sentence_transformers": "5.1.0+fake"}
+    assert {k: run.session[k] for k in rec} == rec
+    assert "VERSIONS_CODE" not in _code()[8], "no second import in the session cell: a slow import cannot null them"
 
 
 def test_a_missing_gpu_fails_the_first_step(tmp_path, monkeypatch, remote):

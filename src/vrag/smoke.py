@@ -26,7 +26,7 @@ from vrag.retrieve import Passage
 
 SMOKE_N = 3
 MIN_GREEDY_LOGPROB = -20.0
-_RUN = re.compile(r"(.)\1{19,}")
+_RUN = re.compile(r"(\S)\1{19,}")  # 20 of one visible character; runs of spaces are layout
 
 
 def degenerate(text: str) -> str | None:
@@ -66,6 +66,8 @@ def check_answer(answer: str, finish_reason: str | None, logprobs: Sequence[floa
     if not answer.strip():
         return ["EMPTY"]
     problems = []
+    if finish_reason == "length":
+        problems.append("TRUNCATED: the answer hit the token cap (finish_reason length)")
     if "[P" not in answer:
         problems.append("NO_CITATION: no [P..] label")
     why = degenerate(answer)

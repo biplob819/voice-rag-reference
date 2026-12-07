@@ -139,3 +139,16 @@ It also found:
 - `tests/test_n11_notebook.py` runs the notebook itself, cell by cell, on CPU, with stand-ins for git, nvidia-smi, pip, uv, the venv's python and vLLM (`tests/n11_fakes.py`). It runs once clean and once for each failure (clone, install, CUDA, snapshot, evidence check, engine down, engine never up, degenerate output, one LLM error, engine dying mid-run). Each time it lands the zip with `vrag.land --check`.
 - The landing fixtures come from the real `evaluate run`, `llm-smoke` and `verdict` commands, over the real backends classes with fake heavy modules (L-5).
 - Every code cell must be plain Python; no shell magics.
+
+## L-15: A guard covered a sample, and a text scan matched more than it meant
+
+**What happened:** The re-review of 9d829d6 (READY, with changes asked for before the tag) found:
+- The fp16 guard for the LLM ran only on the 3 smoke prompts. A numerics failure later in the baseline would have been scored as wrong answers and published as a prereg FAIL.
+- The landing tool refused any `nvidia.com` URL in the session file. torch's "driver too old" error names www.nvidia.com/Download, and CUDA and vLLM errors cite docs.nvidia.com, so the zip of a failed run would have been refused. That is the failed-run evidence the tool exists to keep.
+- The verdict depended on the no-rerank run, which is only needed for the reranker gain. The verdict printout could raise before the session cell. A budget kill lost every answer of the run it stopped. One driver branch of the install had never been tried.
+**Why:** Each guard was written for the case in view (a smoke prompt, a hosted URL, a run that finishes), not for every input it would meet.
+**Control:**
+- The guard runs on every turn: `n_degenerate` and `n_bad_logprob` are in every summary, any value above 0 fails the step, and `vrag.land` checks them per turn (tests/test_n11_rereview.py, tests/test_n11_land.py).
+- The hosted check matches a host list (`vrag.hosted.HOSTED_ENDPOINT_HOSTS`), with one refusal test per host and a pass test on torch's real driver message.
+- Turns stream to disk. A stopped run lands partial with its answers (`incomplete_runs`).
+- The notebook end-to-end test covers the new paths: CUDA 13, the wrong GPUs, numerics failures, a failed no-rerank run and a budget kill mid-run.

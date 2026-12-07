@@ -214,7 +214,7 @@ def test_every_turn_field_is_required_and_typed(env):
     for key in ("trace_id", "question_id", "question", "transcript", "answer", "config_id", "label", "retrieved_ids",
                 "cited_ids", "citation_problems", "correct", "citation_ok", "evidence_match", "grounded_correct",
                 "citation_check_ok", "evidence_cited", "abstained", "evidence_retrieved", "evidence_in_search", "wer",
-                "error", "finish_reason"):
+                "error", "finish_reason", "degenerate", "min_logprob", "logprob_ok"):
         b = Bundle(env[1])
         b.edit_turns("r0", lambda rows, key=key: rows[3].pop(key))
         assert attempt(env, b).report.problems, f"dropping {key} was not noticed"
@@ -610,7 +610,8 @@ def test_the_question_set_at_the_commit_must_be_the_100(private):
 def _errored(rows, n=3):
     for r in rows[:n]:
         r.update(error="request failed: timed out", answer="", correct=False, citation_ok=False, evidence_match=False,
-                 grounded_correct=False, citation_check_ok=False, abstained=False, finish_reason=None)
+                 grounded_correct=False, citation_check_ok=False, abstained=False, finish_reason=None, degenerate=None,
+                 min_logprob=None, logprob_ok=None)
 
 
 def test_llm_error_turns_are_noted_not_dropped_and_only_land_as_a_failed_step(private, capsys):
@@ -1444,8 +1445,8 @@ def test_a_complete_run_carries_its_verdict_file(env):
     assert has(attempt(env, b), f"zip: {RUN}-prereg.json is missing")
 
 
-@pytest.mark.parametrize("key", ["run", "rubric_version", "reading", "thresholds", "runs", "rerun", "rerun_pass",
-                                 "reranker_gain_pp", "prereg_pass"])
+@pytest.mark.parametrize("key", ["run", "rubric_version", "reading", "thresholds", "runs", "baseline", "baseline_pass",
+                                 "rerun", "rerun_pass", "reranker_gain_pp", "reranker_gain_unavailable", "prereg_pass"])
 def test_the_verdict_file_must_match_the_summaries(env, key):
     b = Bundle(env[1])
     b.edit(f"{RUN}-prereg.json", lambda v: v.update({key: "edited"}))
@@ -1464,8 +1465,9 @@ def test_the_verdict_file_is_read_from_counts_not_floats(env):
 
 
 def test_a_partial_run_may_lack_the_verdict_but_a_present_one_is_still_checked(env):
+    b = Bundle(env[1], failed_step="eval-r1", reps=("r0",))
+    assert f"{RUN}-prereg.json" not in b.files and attempt(env, b, check_only=True).report.problems == []
     b = Bundle(env[1], failed_step="eval-norerank", reps=("r0", "r1"))
-    assert attempt(env, b, check_only=True).report.problems == []
     b.files[f"{RUN}-prereg.json"] = b"{}\n"
     assert has(attempt(env, b), f"{RUN}-prereg.json")
 
@@ -1530,3 +1532,174 @@ def test_a_tampered_landed_verdict_is_reported(private):
     path.write_text(path.read_text().replace('"prereg_pass": false', '"prereg_pass": true'))
     problems = [p for r in land_mod.check_landed(private[0]).values() for p in r.problems]
     assert any("prereg.json: prereg_pass does not match the summaries" in p for p in problems), problems
+
+
+# ---------- re-review of 9d829d6 (D-13, D-14) ----------
+
+
+TORCH_DRIVER = ("RuntimeError: The NVIDIA driver on your system is too old (found version 11040). Please update your GPU "
+                "driver by downloading and installing a new version from the URL: http://www.nvidia.com/Download/index.aspx "
+                "Alternatively, go to: https://pytorch.org to install a PyTorch version that has been compiled with your "
+                "version of the CUDA driver.")
+
+
+def test_nvidia_links_in_a_failed_runs_error_do_not_refuse_its_zip(env):
+    b = Bundle(env[1], failed_step="venv-check", reps=())
+    b.edit(f"{RUN}-session.json", lambda s: s.update(
+        error=f"step venv-check failed (exit 1): {TORCH_DRIVER}",
+        error_tail=[TORCH_DRIVER, "see https://docs.nvidia.com/cuda/cuda-installation-guide-linux/index.html",
+                    "https://developer.nvidia.com/cuda-downloads"]))
+    res = attempt(env, b, check_only=True)
+    assert res.report.problems == [] and res.status == "partial"
+
+
+@pytest.mark.parametrize("host", sorted(__import__("vrag.hosted", fromlist=["x"]).HOSTED_ENDPOINT_HOSTS))
+def test_each_hosted_endpoint_host_named_anywhere_refuses_the_zip(env, host):
+    b = Bundle(env[1], failed_step="eval-r0", reps=())
+    b.edit(f"{RUN}-session.json", lambda s: s.update(error_tail=[f"POST https://{host}/v1/chat/completions"]))
+    res = attempt(env, b)
+    assert has(res, "D-2", host) and refused(res, env)
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-llm-smoke.json", lambda s: s.update(problems=[f"see http://{host.upper()}/v1"]))
+    assert has(attempt(env, b), f"{RUN}-llm-smoke.json", "D-2")
+
+
+def test_the_hosted_hosts_include_the_one_the_hosted_backend_calls():
+    hosted = __import__("vrag.hosted", fromlist=["x"])
+    assert "integrate.api.nvidia.com" in hosted.HOSTED_ENDPOINT_HOSTS and "build.nvidia.com" in hosted.HOSTED_ENDPOINT_HOSTS
+    assert land_mod.evaluate.HOSTED_BASE_URL.split("/")[2] in hosted.HOSTED_ENDPOINT_HOSTS
+
+
+@pytest.mark.parametrize("edit, needle", [
+    ({"degenerate": 7}, "degenerate must be null or text"),
+    ({"min_logprob": "low"}, "min_logprob must be a number or null"),
+    ({"logprob_ok": "yes"}, "logprob_ok must be true, false or null"),
+    ({"logprob_ok": None}, "logprob_ok must be true or false on an answered turn"),
+    ({"logprob_ok": True, "min_logprob": -25.0}, "logprob_ok is true but min_logprob"),
+    ({"logprob_ok": True, "min_logprob": None}, "logprob_ok is true but min_logprob"),
+])
+def test_each_numerics_field_of_a_turn_is_checked(env, edit, needle):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[0].update(edit))
+    assert has(attempt(env, b), "k8s-001", needle)
+
+
+def test_an_errored_turn_has_no_numerics_verdict(env):
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.edit_turns("r0", lambda rows: (_errored(rows, 1), rows[0].update(logprob_ok=True, min_logprob=-0.1)))
+    b.resummarize("r0")
+    assert has(attempt(env, b), "k8s-001: logprob_ok must be null on an LLM error")
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.edit_turns("r0", lambda rows: (_errored(rows, 1), rows[0].update(logprob_ok=None, degenerate="no letters")))
+    b.resummarize("r0")
+    assert has(attempt(env, b), "k8s-001: degenerate must be null on an LLM error")
+
+
+def _bad_numerics(rows, n=2, key="logprob_ok"):
+    for r in rows[:n]:
+        if key == "logprob_ok":
+            r.update(logprob_ok=False, min_logprob=None)
+        else:
+            r.update(degenerate="no letters")
+
+
+@pytest.mark.parametrize("key, field_", [("n_bad_logprob", "logprob_ok"), ("n_degenerate", "degenerate")])
+def test_a_numerics_failure_only_lands_as_a_failed_step_and_is_never_judged(env, key, field_):
+    b = Bundle(env[1])
+    b.edit_turns("r1", lambda rows: _bad_numerics(rows, 2, field_))
+    b.resummarize("r1")
+    assert b.json(f"{RUN}-r1/summary.json")[key] == 2 and "prereg" not in b.json(f"{RUN}-r1/summary.json")
+    res = attempt(env, b)
+    assert has(res, f"{RUN}-r1/summary.json: 2 numerics failure(s)", "failed_step is null") and refused(res, env)
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.edit_turns("r0", lambda rows: _bad_numerics(rows, 2, field_))
+    b.resummarize("r0")
+    assert attempt(env, b, check_only=True).report.problems == []
+    b.edit(f"{RUN}-r0/summary.json", lambda s: s.update(prereg={"answer_correctness_min": 0.8}))
+    assert has(attempt(env, b), "a prereg block over a run with 2 numerics failure(s)")
+
+
+@pytest.mark.parametrize("key", ["n_degenerate", "n_bad_logprob"])
+def test_the_numerics_counts_must_match_the_turns(env, key):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/summary.json", lambda s: s.update({key: 1}))
+    assert has(attempt(env, b), f"{RUN}-r0/summary.json: {key} is 1 but the turns give 0")
+
+
+# ---------- a budget kill leaves an incomplete run folder ----------
+
+
+def test_a_run_stopped_mid_way_lands_partial_with_the_answers_it_gave(private):
+    repo, sha, _, raw = private
+    b = Bundle(sha, failed_step="eval-r1", reps=("r0", "r1"))
+    b.make_incomplete("r1", 40)
+    res = attempt(private, b)
+    assert res.report.problems == [] and res.status == "partial" and res.incomplete == ["r1"]
+    assert any(f"{RUN}-r1: incomplete, 40 of 100 questions answered" in n for n in res.report.notes)
+    record = json.loads((raw / f"{RUN}-landing.json").read_text())
+    assert record["incomplete_runs"] == ["r1"] and record["status"] == "partial"
+    assert land_mod.check_landed(repo)[RUN].problems == []
+    path = raw / f"{RUN}-landing.json"
+    path.write_text(path.read_text().replace('"incomplete_runs": [\n  "r1"\n ]', '"incomplete_runs": []'))
+    assert any("incomplete_runs is []" in p for p in land_mod.check_landed(repo)[RUN].problems)
+
+
+def test_only_the_failed_steps_run_may_be_incomplete(env):
+    b = Bundle(env[1], failed_step="eval-r1", reps=("r0", "r1"))
+    b.make_incomplete("r0", 40)
+    assert has(attempt(env, b), f"zip: {RUN}-r0 lacks summary.json")
+    b = Bundle(env[1], reps=("r0", "r1", "norerank"))
+    b.make_incomplete("norerank", 40)
+    assert has(attempt(env, b), f"zip: {RUN}-norerank lacks summary.json")
+
+
+def test_an_incomplete_run_still_needs_its_config_and_typed_turns(env):
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.make_incomplete("r0", 10)
+    del b.files[f"{RUN}-r0/config.json"]
+    assert has(attempt(env, b), f"zip: {RUN}-r0 lacks config.json")
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.make_incomplete("r0", 10)
+    b.edit_turns("r0", lambda rows: rows.append(dict(rows[0])))
+    assert has(attempt(env, b), "duplicate question id")
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.make_incomplete("r0", 10)
+    b.edit_turns("r0", lambda rows: rows[3].update(correct="yes"))
+    assert has(attempt(env, b), "correct must be true or false")
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.make_incomplete("r0", 10)
+    b.edit(f"{RUN}-r0/config.json", lambda c: c.update(label=HOSTED_LABEL))
+    assert has(attempt(env, b), "D-2")
+
+
+def test_an_incomplete_run_may_end_in_a_half_written_line(env):
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.make_incomplete("r0", 10)
+    b.files[f"{RUN}-r0/turns.jsonl"] += b'{"trace_id": "baseline-k8s-0'
+    b.files[f"{RUN}-r0/spans.jsonl"] += b'{"stage": "em'
+    res = attempt(env, b, check_only=True)
+    assert res.report.problems == [] and any("half-written last line" in n for n in res.report.notes)
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.make_incomplete("r0", 10)
+    lines = b.files[f"{RUN}-r0/turns.jsonl"].splitlines(keepends=True)
+    b.files[f"{RUN}-r0/turns.jsonl"] = b"".join([lines[0], b"{not json\n", *lines[1:]])
+    assert has(attempt(env, b), "turns.jsonl: line 2 is not valid JSON"), "only the last line may be cut"
+
+
+def test_an_incomplete_run_keeps_spans_of_the_question_in_flight(env):
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.make_incomplete("r0", 10)
+    b.files[f"{RUN}-r0/spans.jsonl"] += (json.dumps({"trace_id": "baseline-k8s-011", "stage": "embed", "start_ms": 1.0,
+                                                     "dur_ms": 1.0, "ok": True, "config_id": "baseline"}) + "\n").encode()
+    assert attempt(env, b, check_only=True).report.problems == []
+    b.edit_turns("r0", lambda rows: rows.pop())  # a turn whose spans are there but the turn is not, twice over
+    assert has(attempt(env, b), "spans of 2 question(s) with no turn")
+
+
+def test_a_failed_no_rerank_run_lands_with_its_verdict(env):
+    b = Bundle(env[1], failed_step="eval-norerank", reps=("r0", "r1"))
+    v = json.loads(b.files[f"{RUN}-prereg.json"])
+    assert v["reranker_gain_pp"] is None and "no summary" in v["reranker_gain_unavailable"]
+    assert attempt(env, b, check_only=True).report.problems == []
+    b.edit(f"{RUN}-prereg.json", lambda v: v.update(reranker_gain_unavailable=None))
+    assert has(attempt(env, b), "reranker_gain_unavailable does not match the summaries")

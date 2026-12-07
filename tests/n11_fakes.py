@@ -6,8 +6,12 @@
 - `install_tools(...)` and `main()`: the command-line tools the Kaggle notebook calls (git, nvidia-smi, pip, uv, the
   venv's python and vllm), as small scripts, so tests can run the notebook itself end to end.
 
-Server modes (FAKE_LLM): ok | degenerate | nan | length | flaky:N (request N gets HTTP 500) | die:N (the server
-exits at request N) | never-up (never listens) | exit (exits at once).
+Server modes (FAKE_LLM): ok | degenerate | nan | length | flaky:N (request N gets HTTP 500) | die:N (from request N
+the engine is gone: the vllm stand-in exits, the in-process server drops the connection) | nan-after:N and
+degenerate-after:N (from request N+1) | slow:S (each answer takes S seconds) | never-up (never listens) | exit.
+
+GPU names (FAKE_GPU_NAMES, comma-separated; default two Tesla T4s) and the driver's CUDA version (FAKE_CUDA) set what
+the nvidia-smi stand-in reports.
 """
 from __future__ import annotations
 
@@ -90,19 +94,28 @@ class _Handler(BaseHTTPRequestHandler):
             with open(srv.calls_file, "a", encoding="utf-8") as f:
                 f.write(json.dumps({"kind": "chat", "n": n, "body": {k: v for k, v in body.items() if k != "messages"}})
                         + "\n")
-        mode = srv.mode
-        if mode.startswith("die:") and n >= int(mode[4:]):
-            os._exit(1)
-        if mode.startswith("flaky:") and n == int(mode[6:]):
+        mode, after = srv.mode, 0
+        if mode.startswith(("die:", "flaky:", "nan-after:", "degenerate-after:", "slow:")):
+            mode, arg = mode.split(":")
+            after = float(arg)
+        if mode == "die" and n >= after:
+            if srv.exit_on_die:  # the engine process is gone
+                os._exit(1)
+            self.close_connection = True  # in-process: drop every request from here on, never kill the test run
+            return
+        if mode == "flaky" and n == after:
             self._send(500, {"error": "overloaded"})
             return
+        if mode == "slow":
+            time.sleep(after)
         from vrag.llm import ExtractiveFakeLLM
 
-        content = "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" if mode == "degenerate" else ExtractiveFakeLLM().complete(body["messages"])
+        degenerate = mode == "degenerate" or (mode == "degenerate-after" and n > after)
+        content = "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" if degenerate else ExtractiveFakeLLM().complete(body["messages"])
         choice = {"index": 0, "message": {"role": "assistant", "content": content},
                   "finish_reason": "length" if mode == "length" else "stop"}
         if body.get("logprobs"):
-            lp = math.nan if mode == "nan" else -0.05
+            lp = math.nan if mode == "nan" or (mode == "nan-after" and n > after) else -0.05
             choice["logprobs"] = {"content": [{"token": w, "logprob": lp} for w in content.split()[:8]]}
         self._send(200, {"choices": [choice], "usage": {"prompt_tokens": 100, "completion_tokens": 20}})
 
@@ -115,6 +128,7 @@ class LLMServer:
         self.httpd.daemon_threads = True
         self.httpd.mode, self.httpd.model, self.httpd.calls_file = mode, model, calls_file
         self.httpd.n, self.httpd.lock, self.httpd.bodies = 0, threading.Lock(), []
+        self.httpd.exit_on_die = False
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}/v1"
 
     @property
@@ -178,8 +192,11 @@ def _nvidia_smi(args: list[str]) -> int:
     if _fail("nvidia-smi"):
         print("NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver.")
         return 9
-    if any(a.startswith("--query-gpu") for a in args):
-        print("Tesla T4, 550.54.15, 15360 MiB\nTesla T4, 550.54.15, 15360 MiB")
+    names = os.environ.get("FAKE_GPU_NAMES", "Tesla T4,Tesla T4").split(",")
+    if "--query-gpu=name" in args:
+        print("\n".join(names))
+    elif any(a.startswith("--query-gpu") for a in args):
+        print("\n".join(f"{n}, 550.54.15, 15360 MiB" for n in names))
     else:
         cuda = os.environ.get("FAKE_CUDA", "12.4")
         print(f"| NVIDIA-SMI 550.54.15    Driver Version: 550.54.15    CUDA Version: {cuda}     |")
@@ -203,7 +220,15 @@ def _python(args: list[str]) -> int:
         sys.argv = ["-c", *args[2:]]
         exec(compile(args[1], "<string>", "exec"), {"__name__": "__main__"})  # noqa: S102 - the notebook's own code
         return 0
-    assert args[0] == "-m", args
+    if args[0] != "-m":  # a script file: the notebook's venv check
+        import runpy
+
+        sys.argv = list(args)
+        try:
+            runpy.run_path(args[0], run_name="__main__")
+        except SystemExit as exc:
+            return exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
+        return 0
     mod, rest = args[1], args[2:]
     if mod == "vrag.corpus":
         if _fail("snapshot"):
@@ -243,6 +268,7 @@ def _vllm(args: list[str]) -> int:
         return 1
     port = int(args[args.index("--port") + 1])
     srv = LLMServer(mode=mode, model=args[1], calls_file=os.environ.get("FAKE_CALLS"), port=port)
+    srv.httpd.exit_on_die = True
     print(f"INFO fake vLLM on {srv.url}", flush=True)
     srv.httpd.serve_forever()
     return 0

@@ -10,8 +10,8 @@ dependencies = []
 [project.optional-dependencies]
 gpu = [
     "numpy>=1.26",
-    "sentence-transformers>=5",
-    "transformers>=4.51",
+    "sentence-transformers>=5,<7",  # upper bounds at the majors of the resolved versions (uv.lock: 6.3.0, 5.26.0)
+    "transformers>=4.51,<6",
 ]
 
 [dependency-groups]

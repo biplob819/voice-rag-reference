@@ -84,13 +84,15 @@ class OpenAICompatClient:
 
     def __init__(self, base_url: str, model: str, api_key_env: str | None = None, hosted: bool = False,
                  temperature: float = 0.0, seed: int = 0, max_tokens: int = 512, timeout: float = 120.0,
-                 extra_body: dict | None = None, cache: HostedCache | None = None, root: Path = REPO_ROOT):
+                 extra_body: dict | None = None, cache: HostedCache | None = None, root: Path = REPO_ROOT,
+                 logprobs: bool = False):
         self.base_url = base_url.rstrip("/")
         self.model, self.api_key_env = model, api_key_env
         self.hosted = hosted or is_hosted_url(self.base_url)
         self.label = HOSTED_LABEL if self.hosted else OPEN_WEIGHTS_LABEL
         self.temperature, self.seed, self.max_tokens, self.timeout = temperature, seed, max_tokens, timeout
         self.extra_body = dict(extra_body or {})
+        self.logprobs = logprobs  # ask for the chosen token's log-probability on every call (the fp16 guard)
         neutral = dict(NEUTRAL_SAMPLING, temperature=temperature)
         self.sampling = {**({k: neutral[k] for k in OPENAI_SAMPLING} if self.hosted else neutral), "seed": seed}
         if self.hosted:
@@ -113,7 +115,8 @@ class OpenAICompatClient:
             raise LLMError(f"{self.api_key_env} is not set")
         return key
 
-    def complete(self, messages: list[dict], logprobs: bool = False) -> str:
+    def complete(self, messages: list[dict], logprobs: bool | None = None) -> str:
+        logprobs = self.logprobs if logprobs is None else logprobs
         self.last_finish_reason = self.last_logprobs = None
         body = {"model": self.model, "messages": messages, **self.sampling, "max_tokens": self.max_tokens,
                 **self.extra_body}

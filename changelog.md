@@ -48,3 +48,11 @@
   - vLLM is pinned to 0.32.0 on both CUDA branches, with `--generation-config vllm`, `--attention-backend TRITON_ATTN` and explicit neutral sampling. Every turn records `finish_reason`, and the summary counts truncations;
   - precision is a name plus a separate check record;
   - the landing contract covers all of the above. Its fixtures come from the real writer, and a test runs the notebook on CPU with stand-ins and lands its zip.
+- 2026-12-07: re-review fixes before `n11-measured-v1` (the re-review of 9d829d6 was READY, with changes asked for; D-13 amended, D-14, L-15):
+  - owner decision D-14: r0 is judged against the bars, and r1 must agree with it within 2 questions on each metric. D-12 now holds only the owner's words;
+  - the fp16 guard runs on every eval turn (log-probabilities asked for, greedy output unchanged). `n_degenerate` and `n_bad_logprob` are in the summary, and either above 0 fails the step (exit 3), never a prereg FAIL;
+  - the hosted check matches NVIDIA's hosted-endpoint hosts only, so a failed run whose error names docs.nvidia.com still lands;
+  - turns stream to disk, so a budget kill keeps the answers already given; such a run lands partial (`incomplete_runs`);
+  - the verdict is computed from r0 and r1. The reranker gain is optional, and the verdict still runs after a failed no-rerank run;
+  - one install path on every driver (vllm 0.32.0, cu129). uv is pinned, the gpu extras are bounded, and gpu-check requires 2 Tesla T4s;
+  - venv-check records the versions once, the verdict printout cannot stop Run All, and a truncated smoke answer fails the smoke.

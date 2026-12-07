@@ -20,7 +20,8 @@ def test_committed_results_still_meet_the_landing_contract():
 
 
 def test_each_complete_landed_run_carries_the_verdict_its_summaries_give():
-    """D-12/D-13: <RUN>-prereg.json holds r0, r1, the count differences, the pass flags and the reranker gain."""
+    """D-12/D-13/D-14: <RUN>-prereg.json holds r0 (judged), r1, the count differences, the pass flags and the
+    reranker gain (or why it is unavailable)."""
     raw = ROOT / "results" / "raw"
     records = [json.loads(p.read_text()) for p in sorted(raw.glob("n11-*-landing.json"))]
     complete = [r for r in records if r.get("status") == "complete"]
@@ -29,6 +30,7 @@ def test_each_complete_landed_run_carries_the_verdict_its_summaries_give():
     for rec in complete:
         run = rec["run"]
         verdict = json.loads((raw / f"{run}-prereg.json").read_text())
-        summaries = {rep: json.loads((raw / f"{run}-{rep}" / "summary.json").read_text()) for rep in ("r0", "r1", "norerank")}
+        summaries = {rep: json.loads((raw / f"{run}-{rep}" / "summary.json").read_text()) for rep in ("r0", "r1", "norerank")
+                     if (raw / f"{run}-{rep}" / "summary.json").is_file()}
         assert verdict == evaluate.prereg_verdict(summaries, run)
-        assert verdict["thresholds"]["n_questions"] == 100 and set(verdict["runs"]) == {"r0", "r1", "norerank"}
+        assert verdict["thresholds"]["n_questions"] == 100 and set(verdict["runs"]) == {"r0", "r1"}

@@ -20,6 +20,8 @@ class RagAnswer:
     spans: list[dict] = field(default_factory=list)
     error: str | None = None
     finish_reason: str | None = None  # the engine's ("stop", "length" at the token cap); None on an LLM error
+    logprobs: list[float] | None = None  # the chosen tokens' log-probabilities, when the LLM was asked for them
+    logprobs_asked: bool = False
 
 
 class TextRAG:
@@ -30,11 +32,13 @@ class TextRAG:
     def answer(self, question: str, trace_id: str = "t0") -> RagAnswer:
         spans: list[dict] = []
         passages, search_ids = self.retriever.search(question, spans=spans)
-        error = finish = None
+        error = finish = logprobs = None
+        asked = bool(getattr(self.llm, "logprobs", False))
         try:
             with span(spans, "llm"):
                 text = self.llm.complete(build_messages(question, passages))
             finish = getattr(self.llm, "last_finish_reason", None)
+            logprobs = getattr(self.llm, "last_logprobs", None) if asked else None
         except LLMError as exc:  # recorded as a failed turn, never dropped (the run then fails its step; D-13)
             text, error = "", str(exc)
         with span(spans, "cite"):
@@ -45,4 +49,5 @@ class TextRAG:
         for s in spans:
             s["trace_id"] = trace_id
         search_chunks = [self.retriever.by_id[i] for i in search_ids]
-        return RagAnswer(question, text, passages, search_ids, report, search_chunks, spans, error, finish)
+        return RagAnswer(question, text, passages, search_ids, report, search_chunks, spans, error, finish, logprobs,
+                         asked)

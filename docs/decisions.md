@@ -210,15 +210,12 @@
 
 ## D-12: Grounded-correct counts out of all 100 questions (owner, 2026-12-07; amends D-10)
 
-**Date:** 2026-12-07 · **Decided by:** owner (the option "90% of all 100 questions (Recommended)", chosen 2026-12-07 at pre-run review 1; recorded by the builder). This amends D-10. docs/prereg.md is not edited: this entry records how its words are read.
+**Date:** 2026-12-07 · **Decided by:** owner (the option "90% of all 100 questions (Recommended)", chosen 2026-12-07 at pre-run review 1; recorded by the builder; reworded on 2026-12-07 at the re-review so that it holds only what the owner chose). This amends D-10. docs/prereg.md is not edited: this entry records how its words are read.
 
 **Context:** The first pre-run review (L-9) asked how the prereg's bars are read: out of which questions grounded-correct is counted, and how the 80% correctness bar relates to the 90% grounded-correct bar.
 **Decision:**
-- The owner chose "90% of all 100 questions". Grounded-correct counts out of all 100 questions, as written: at least 90 of the 100 must be grounded-correct. An abstention, an error or a wrong answer counts against it.
+- The owner chose "90% of all 100 questions". Grounded-correct counts out of all 100 questions, as written: at least 90 of the 100 must be grounded-correct.
 - The 80% correctness bar stays and is reported. It is implied by the 90% bar, because a grounded-correct answer is a correct one, so 90 grounded-correct answers are at least 90 correct ones.
-- How the code applies it is in D-13 (integer counts, `<RUN>-prereg.json`).
-**Strongest argument against:** Out of all 100 is the strictest reading. A run where a few questions fail for reasons outside the model, such as an engine hiccup, cannot reach 90.
-**Why it loses:** It matches the prereg's words, and an engine failure no longer counts as an answer: any LLM error fails the step, and no verdict is computed (D-13).
 **Reopen if:** The owner changes the prereg (a new dated line in docs/prereg.md, before any measured run).
 
 ## D-13: Pre-run review 1 fixes: failed steps, LLM errors, smoke, pinned revisions, engine settings (engineering manager, 2026-12-07)
@@ -234,10 +231,11 @@
 **Decision:**
 - **Steps.** The notebook runs every step through `run()`/`measured()`, ported from train-to-serve N2.1. Each step is its own process group with a time budget and a kill, and the session has a 9-hour deadline (Kaggle allows 12). A failure records `failed_step`, `error` and `error_tail` and skips the later steps. The session and zip cells always run, and the engine is always stopped first. The steps, in order, are `vrag.land.STEPS`.
 - **LLM errors (findings 3, 9).** `evaluate run` exits 3 on any LLM error, with `n_llm_errors` in the summary and no prereg block. It exits 4, writing nothing, after 3 consecutive errors (a hung engine). The 120 s client timeout stays. `evaluate verdict` refuses runs with errors.
-- **Verdict (finding 5, applying D-12).** `evaluate verdict` writes `<RUN>-prereg.json` from the three summaries, on integer counts out of all the questions, never floats:
-  - the thresholds are judged on the baseline (r0); r1's flags are reported next to them;
-  - the seeded rerun passes when r1's counts are within 2 of r0's for answer correctness and for grounded-correct (2 percentage points of 100);
-  - it also holds both runs' counts, the differences and the reranker gain (r0 against the no-rerank run).
+- **Verdict (finding 5, applying D-12 and D-14).** `evaluate verdict` writes `<RUN>-prereg.json` on integer counts out of all the questions, never floats. Which run is judged is the owner's choice, D-14:
+  - the bars are judged on r0 only (`baseline`, `baseline_pass`); r1 is not judged against them;
+  - the repeatability check (`rerun`, `rerun_pass`) passes when r1's counts are within 2 of r0's on each metric. The code applies "each metric" to the two the prereg names, answer correctness and grounded-correct;
+  - it holds both runs' counts and the differences;
+  - since the re-review it is computed from r0 and r1 only. The reranker gain (r0 against the no-rerank run) is recorded as unavailable, with the reason, when that run failed, and the verdict step still runs after a failed `eval-norerank`.
 
   `vrag.land` recomputes it and refuses a file that differs.
 - **LLM smoke and fp16 guard.** `evaluate llm-smoke` runs 3 questions before r0. Every answer must:
@@ -249,7 +247,7 @@
   The last check is the LLM's float16 sanity guard. A parity check against float32, like the embed and rerank ones, is not possible: Qwen3-4B in float32 (about 16 GB) does not fit a 15 GB T4, and the T4 has no bfloat16.
 - **Precision record (amends D-9).** `embed_precision` and `rerank_precision` hold `"float16"` or `"float32"`. The check behind each (requested, used, finite, agreement, minimum, fallback) is in `embed_precision_check` and `rerank_precision_check`.
 - **Revisions (finding 8).** Every load passes `revision=` at the commit in `vrag.backends.MODEL_REVISIONS`, and vLLM gets `--revision` and `--tokenizer-revision`. The builder read the commits from the Hugging Face API on 2026-12-07 without downloading weights; they equal the reviewer's. They are recorded in DATA_CARD and in every run (`model_revisions`, and each config's `*_revision`).
-- **Engine (finding 10).** vLLM 0.32.0 is pinned on both CUDA branches: the cu129 build from the vLLM wheel index on CUDA 12 (inference-bench's reviewed path), and PyPI's on CUDA 13 or later, where inference-bench takes the latest release. The serve flags are `--generation-config vllm` and `--attention-backend TRITON_ATTN`; both were checked in the v0.32.0 source (`vllm/engine/arg_utils.py`, `vllm/v1/attention/backends/registry.py`; TRITON_ATTN supports every compute capability and float16). Each request sends temperature 0, top_p 1, top_k -1, repetition_penalty 1 and seed 0. Every turn records `finish_reason`, and the summary counts truncations at 512 tokens (`n_truncated`).
+- **Engine (finding 10).** vLLM 0.32.0 is pinned: the cu129 build from the vLLM wheel index (inference-bench's reviewed path). Review 1 used PyPI's build on CUDA 13 or later; since the re-review the cu129 build is used on every driver (below). The serve flags are `--generation-config vllm` and `--attention-backend TRITON_ATTN`; both were checked in the v0.32.0 source (`vllm/engine/arg_utils.py`, `vllm/v1/attention/backends/registry.py`; TRITON_ATTN supports every compute capability and float16). Each request sends temperature 0, top_p 1, top_k -1, repetition_penalty 1 and seed 0. Every turn records `finish_reason`, and the summary counts truncations at 512 tokens (`n_truncated`).
 - **Landing contract (amends D-11).** The session file must carry:
   - `commit`, `failed_step`, `error`, `error_tail` and `steps_min`;
   - `prereg_sha256`;
@@ -257,9 +255,31 @@
   - `model_licences`, equal to DATA_CARD's.
 
   The zip must carry `<RUN>-pip-freeze.txt`, `<RUN>-llm-smoke.json` (passing, unless the run failed at or before the smoke) and `<RUN>-prereg.json` (required when nothing failed, and equal to what the summaries give). In a failed run the environment fields a failed setup cannot know may be null (`PARTIAL_MAY_BE_NULL`). The landing fixtures come from the real `evaluate run`, `llm-smoke` and `verdict` commands, and a test runs the notebook itself on CPU with stand-ins and lands its zip.
+- **Re-review of 9d829d6 (READY, with these changes before the tag; 2026-12-07):**
+  - **fp16 guard on every turn.** Every eval request asks for the chosen token's log-probability (greedy output is unchanged). Each turn records `degenerate` (smoke's rule), `min_logprob` and `logprob_ok` (finite and at least -20). The summary counts `n_degenerate` and `n_bad_logprob`. Either above 0 exits 3, like an LLM error, with no prereg block: a numerics failure is never published as a prereg FAIL.
+  - **Hosted check by host.** `vrag.land` refuses only URLs on NVIDIA's hosted-endpoint hosts (`vrag.hosted.HOSTED_ENDPOINT_HOSTS`), so an error message naming www.nvidia.com or docs.nvidia.com no longer refuses a failed run's zip.
+  - **Streaming.** Turns and spans stream to disk as they complete, after config.json; summary.json is written last. A run stopped by its budget, or after 3 consecutive errors, keeps its answers and lands partial (`incomplete_runs` in the landing record).
+  - **One install path.** The cu129 build of vllm 0.32.0 is used on every driver; this replaces the PyPI branch for CUDA 13 above.
+  - **Other changes:**
+    - uv is pinned (`uv==0.11.21`);
+    - the gpu extras have upper bounds (sentence-transformers <7, transformers <6);
+    - gpu-check requires 2 Tesla T4s;
+    - venv-check records the package versions once;
+    - the verdict printout cannot stop Run All;
+    - a truncated smoke answer fails the smoke.
 **Strongest argument against:** The notebook and the contract grow, and a stricter contract refuses more zips.
 **Why it loses:** Every new rule is one the notebook's own output is tested against, and a refused zip costs a rerun. The alternatives are a lost session, or an engine failure published as a prereg FAIL.
 **Reopen if:** A real Kaggle run shows a budget is too tight (raise it, with the run's `steps_min` as evidence), or the T4 install path changes (follow inference-bench's next review).
+
+## D-14: r0 is judged; r1 must agree with it within 2 (owner, 2026-12-07)
+
+**Date:** 2026-12-07 · **Decided by:** owner (the option "Judge r0; r1 within 2 (Recommended)", chosen 2026-12-07 at the re-review of 9d829d6; recorded by the builder).
+
+**Context:** The run makes a baseline (r0) and a seeded rerun (r1) on the same questions. The prereg sets bars on the question set and asks that a seeded rerun reproduce the results within 2 percentage points. It does not say which run carries the bars.
+**Decision:**
+- r0 is the measured result, and it must clear the bars.
+- r1 exists to show the run is reproducible. It must agree with r0 to within 2 questions on each metric. If it does not, the repeatability check fails and the page says so.
+**Reopen if:** The owner changes the prereg (a new dated line in docs/prereg.md, before any measured run).
 
 ## Owner-written decisions
 

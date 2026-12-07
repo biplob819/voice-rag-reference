@@ -34,8 +34,10 @@ Added 2026-12-07 (lesson L-16, carried over from gpu-cluster-scheduler); changed
 
 An LLM error is an infrastructure failure, not a result, so any LLM error fails the step (D-13):
 - `evaluate run` writes the run, with `n_llm_errors` in the summary and no prereg block, and exits 3. The notebook records the step (`eval-r0`, `eval-r1` or `eval-norerank`) as `failed_step`, skips the later steps, and the run lands as partial.
-- After 3 consecutive LLM errors (`MAX_CONSECUTIVE_LLM_ERRORS`: a hung or dead engine) the run stops at once, writes nothing and exits 4, so a dead engine costs minutes, not 100 timeouts.
-- The prereg verdict (`<RUN>-prereg.json`, written by `evaluate verdict`) refuses any run with an LLM error, so it is never computed over runs that had errors. Errors are not paired between the baseline and the rerun; that no longer matters, because a run with an error is never compared.
+- After 3 consecutive LLM errors (`MAX_CONSECUTIVE_LLM_ERRORS`: a hung or dead engine) the run stops at once and exits 4 with no summary, so a dead engine costs minutes, not 100 timeouts.
+- Turns and their spans stream to disk as each question completes (config.json first, summary.json last), so a run that is stopped, by its budget or by consecutive errors, keeps the answers already given. Such a folder has no summary, is never judged, and lands as an incomplete part of a partial run (re-review item 11).
+- The same holds for numerics failures, the fp16 guard on every turn (re-review item 1). Every request asks for the chosen token's log-probability, which leaves greedy output unchanged. A degenerate answer (`vrag.smoke.degenerate`) or a token log-probability that is not finite or is below -20 fails the step like an LLM error: exit 3, no prereg block.
+- The prereg verdict (`<RUN>-prereg.json`, written by `evaluate verdict` from r0 and r1, D-14) refuses any run with an LLM error or a numerics failure, so it is never computed over runs that had errors. Errors are not paired between the baseline and the rerun; that no longer matters, because a run with an error is never compared. A failed no-rerank run only makes the reranker gain unavailable.
 
 Inside a written run, an errored turn keeps its place in every denominator. It is never dropped and never retried, and the summary always has `n_questions` equal to the size of the question set. It has an empty answer, `error` set to the message, `finish_reason` null, and an `LLM_ERROR` problem next to `EMPTY`. Per metric:
 - `answer_correctness`: not correct (an empty answer states no key fact).
@@ -47,5 +49,6 @@ Inside a written run, an errored turn keeps its place in every denominator. It i
 - `abstained`: not counted; an error is not an abstention.
 - `counts`: the integer count behind each rate above, with the same rule per turn; the prereg thresholds and the seeded rerun are judged on these counts out of all the questions (D-12).
 - `n_llm_errors`: the number of errored turns; any value above 0 means no prereg block and a failed step.
+- `n_degenerate` and `n_bad_logprob`: answered turns whose `degenerate` reason is set, or whose `logprob_ok` is false. An errored turn has neither (both null), so it is counted only in `n_llm_errors`; any value above 0 means no prereg block and a failed step.
 - `n_truncated`: answers whose `finish_reason` is `length` (they hit the 512-token cap). A truncated answer is not an error: it is scored as written, and the landing tool prints how many there were. An errored turn has no finish reason, so it is never counted here.
 - Spans: the `llm` span has `ok: false`; `embed`, `search`, `rerank` and `cite` are still recorded.

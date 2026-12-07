@@ -2,7 +2,7 @@
 
 **Now:** CPU part done, including the verifier FAIL follow-up (D-9) and the owner's answers (D-8). The measured baseline waits for its GPU turn (queue order: inference-bench, train-to-serve, voice-rag-reference, gpu-cluster-scheduler). VR-01 stays `building`; a separate verifier flips it after the measured run.
 
-**Before the measured run:** pre-run review 1 (L-9) returned NOT READY on 2026-12-07; its findings are fixed (D-12, D-13; see the entry below). Next: a fresh re-review; then the engineering manager tags `n11-measured-v1` (the notebook's `REPO_TAG`) on the reviewed commit, and the owner pushes. The run waits until inference-bench's run has proven the cu129 T4 install path.
+**Before the measured run:** pre-run review 1 (L-9) returned NOT READY and its findings were fixed in 9d829d6 (D-12, D-13). The fresh re-review of 9d829d6 was READY, with changes asked for before the tag; they are fixed (D-13 amended, D-14, L-15; see the entry below). Next: the engineering manager tags `n11-measured-v1` (the notebook's `REPO_TAG`) on the reviewed commit, and the owner pushes. The run waits until inference-bench's run has proven the cu129 T4 install path.
 
 **After the run:** `make land ZIP=<path to n11_results.zip>` (D-11, D-13) checks the zip and lands it in `results/raw/`; it prints the compute-log row and the next commands. The notebook now writes everything the tool requires, and a test lands the zip of a simulated run of the notebook itself.
 
@@ -95,6 +95,34 @@
     - Second pass: the 5 survivors, the 2 fixed specs and 2 step names that occur twice in `land.py`: 9 of 9 caught.
     - In all, 192 of 192 caught; no mutant is claimed as equivalent.
   - Gates: 703 passed, 2 skipped (`tests/test_n11_results.py`, until results are landed), ruff clean, `node_converge.py N1.1` PASS.
+- 2026-12-07: **re-review of 9d829d6**: READY (20 of 20 mutations killed, both installs resolve, the pins match), with these changes asked for before the tag, all made test first:
+  - **Owner decision D-14:** "Judge r0; r1 within 2 (Recommended)". r0 is the measured result and must clear the bars; r1 must agree with it to within 2 questions on each metric, or the repeatability check fails and the page says so. D-13 points at it, and the verdict applies it: `baseline` and `baseline_pass` on r0, `rerun` and `rerun_pass` against r1, and r1 is not judged against the bars. "Each metric" is applied to the two prereg metrics, answer correctness and grounded-correct. D-12 was reworded to hold only what the owner chose (the sentence on errors went).
+  - **1. fp16 guard on every turn:** every eval request asks for the chosen token's log-probability (no `top_logprobs`, so greedy output is unchanged). Each turn has `degenerate`, `min_logprob` and `logprob_ok`, using `smoke.degenerate()` and the same bound (finite, at least -20). The summary has `n_degenerate` and `n_bad_logprob`; either above 0 exits 3 with no prereg block. The landing tool checks every turn and the counts.
+  - **2. Hosted check by host:** `vrag.land` refuses only URLs on `vrag.hosted.HOSTED_ENDPOINT_HOSTS`: integrate.api, build, api.nvcf, grpc.nvcf, ai.api and health.api, all on nvidia.com. Only integrate.api.nvidia.com and build.nvidia.com are named in this repo; the rest is the builder's list of NVIDIA's other hosted API hosts. The check is case-insensitive. A failed run whose error tail holds torch's "driver too old" message (www.nvidia.com/Download) and docs.nvidia.com links lands.
+  - **3. Verdict printout:** cell 8 is wrapped in try/except, and a test runs it on a malformed verdict file.
+  - **4. Install path:** the cu129 build of vllm 0.32.0 on every driver, with the docstring fixed; the end-to-end test has a CUDA 13.0 run that lands complete.
+  - **7. Versions:** venv-check writes the versions (`venv-versions.json`), and the session cell reads that file instead of importing again.
+  - **8. Pins:** `pip install -q uv==0.11.21`. The gpu extras are `sentence-transformers>=5,<7` and `transformers>=4.51,<6`, the majors of the locked 6.3.0 and 5.26.0; `uv lock` was refreshed.
+  - **9. GPU check:** gpu-check requires `--query-gpu=name` to give exactly 2 Tesla T4s. A P100 pair or a single T4 fails it in under a second in the test.
+  - **10. Verdict inputs:** the verdict is computed from r0 and r1. The no-rerank run is optional: without it the gain is null with `reranker_gain_unavailable` saying why, and the verdict step still runs after a failed `eval-norerank`. The first failure stays the recorded one.
+  - **11. Streaming:** config.json is written first, then each question's spans and turn are flushed as it completes, and summary.json is written last. A budget kill, or 3 consecutive errors, leaves an incomplete folder that lands partial (`incomplete_runs` in the landing record, re-checked by `check_landed`). Only the failed step's own run may lack its summary; a half-written last line is dropped with a note; at most one question's spans may lack a turn.
+  - **12. Smoke truncation:** a truncated smoke answer (`finish_reason` length) fails the smoke (TRUNCATED). Runs of spaces no longer count as degenerate; 20 of one visible character still do.
+  - **Lesson L-15.**
+  - **Tests first:** all of the following were run against 9d829d6's code before the change:
+    - `tests/test_n11_rereview.py`: 11 of 11 fail;
+    - the new and changed `tests/test_n11_prerun.py` tests: 19 fail;
+    - the new `tests/test_n11_notebook.py` tests: 15 fail (the CUDA 12 cases of the install test pass, as they should; the later runs-after test fails on the old helper's signature);
+    - `tests/test_n11_land.py`: fails to collect (no `HOSTED_ENDPOINT_HOSTS`);
+    - the changed `tests/test_n11_claims.py` test fails.
+  - **Mutation, round 3 (scratch copies only, 2 workers because the machine is loaded):** 79 single-key mutants of the new code. They cover:
+    - each per-turn numerics rule, each summary count and each `FAILURE_COUNTS` key;
+    - each verdict refusal and the r0/r1 judging;
+    - each hosted host (6) and the scan's case rule;
+    - each landing numerics rule and each incomplete-folder rule;
+    - the streaming writer, the smoke truncation and the space rule;
+    - 8 notebook changes.
+
+    First pass: 78 caught, 1 survived. The verdict step overwrote the recorded failure when it failed after a failed no-rerank run; closed by `test_a_step_may_run_after_a_named_failure_and_the_first_failure_stays_recorded`. Second pass: 1 of 1 caught. In all, 79 of 79 caught; none is claimed as equivalent.
 
 ## Verification of the CPU part (2026-12-06)
 - Verifier rounds: FAIL (cd22979: gameable citation and correctness metrics, D-2 leaks, missed L-2 breaks) → builder D-9 rework (b1d19cd) → FAIL (negated wrong answers, unprefixed regex distractors, echo rule unguarded, lenient citation metric; owner chose grounded-correct for the 90% bar, D-10) → 51733eb → FAIL (grounded-correct ignored the citation check) → dd815a3 → PASS with one low finding (negation scope ran past a new clause), fixed by the engineering manager with failing tests first.

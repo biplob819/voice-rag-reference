@@ -201,6 +201,7 @@ def test_the_cli_takes_the_consecutive_error_limit(tmp_path):
     ("", True), ("   ", True), ("!!!!!!!!!!!!!!!!!!!!!!!!", True), ("[P1] [P1] [P1] [P1] [P1] [P1]", True),
     ("the the the the the the the", True), ("Secrets �� are stored [P1].", True),
     ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa [P1].", True),
+    ("Secrets are stored unencrypted" + " " * 30 + "by default [P1].", False),  # whitespace runs are layout, not decay
     (" ".join(["pod node"] * 15) + " [P1].", True),
 ])
 def test_degenerate_output_is_recognised(text, bad):
@@ -255,6 +256,7 @@ def test_the_smoke_fails_when_the_engine_is_unreachable(tmp_path):
     ("Secrets are stored unencrypted by default [P1].", "stop", [], "LOGPROBS_MISSING"),
     ("Secrets are stored unencrypted by default [P1].", "stop", [-0.1, math.inf], "LOGPROB_NOT_FINITE"),
     ("Secrets are stored unencrypted by default [P1].", "stop", [-0.1, -25.0], "LOGPROB_TOO_LOW"),
+    ("Secrets are stored unencrypted by default [P1].", "length", [-0.1], "TRUNCATED"),
 ])
 def test_each_smoke_check_on_its_own(answer, finish, logprobs, problem):
     problems = smoke.check_answer(answer, finish, logprobs, None)
@@ -359,6 +361,7 @@ def _summary(counts: dict, n: int = 100, **kw) -> dict:
     base.update(counts)
     s = {"config_id": "baseline", "label": llm.OPEN_WEIGHTS_LABEL, "simulated": False,
          "rubric_version": evaluate.RUBRIC_VERSION, "n_questions": n, "n_llm_errors": 0, "n_truncated": 0,
+         "n_degenerate": 0, "n_bad_logprob": 0,
          "abstained": 0, "counts": base, **{k: v / n for k, v in base.items()}}
     s.update(kw)
     return s
@@ -389,8 +392,8 @@ def test_the_thresholds_are_counts_out_of_all_100_questions(correct, grounded, o
                                        {"correct": correct, "grounded_correct": grounded}), "n11-x")
     assert v["thresholds"] == {"answer_correctness_min_count": 80, "grounded_correct_min_count": 90,
                                "rerun_max_diff_count": 2, "n_questions": 100}
-    assert v["runs"]["r0"]["answer_correctness_pass"] is ok_c and v["runs"]["r0"]["grounded_correct_pass"] is ok_g
-    assert v["prereg_pass"] is (ok_c and ok_g)
+    assert v["baseline"] == {"answer_correctness_pass": ok_c, "grounded_correct_pass": ok_g}
+    assert v["baseline_pass"] is (ok_c and ok_g) and v["prereg_pass"] is (ok_c and ok_g)
 
 
 def test_the_verdict_holds_both_runs_the_diffs_the_flags_and_the_reranker_gain():
@@ -399,6 +402,7 @@ def test_the_verdict_holds_both_runs_the_diffs_the_flags_and_the_reranker_gain()
     v = evaluate.prereg_verdict(_three(r0, dict(r0, correct=84), nr), "n11-x")
     assert v["run"] == "n11-x" and v["rubric_version"] == evaluate.RUBRIC_VERSION and "D-12" in v["reading"]
     assert v["runs"]["r0"]["counts"]["correct"] == 85 and v["runs"]["r1"]["counts"]["correct"] == 84
+    assert set(v["runs"]) == {"r0", "r1"} and v["reranker_gain_unavailable"] is None
     assert v["reranker_gain_pp"] == {"answer_correctness": 10.0, "grounded_correct": 11.0, "citation_accuracy": 18.0,
                                      "exact_evidence_match": 11.0, "retrieval_hit_at_k": 5.0}
     assert v["rerun_pass"] is True and v["prereg_pass"] is True
@@ -407,9 +411,9 @@ def test_the_verdict_holds_both_runs_the_diffs_the_flags_and_the_reranker_gain()
 
 @pytest.mark.parametrize("break_it, needle", [
     (lambda s: s.pop("r1"), "r1"),
-    (lambda s: s.pop("norerank"), "norerank"),
     (lambda s: s["r0"].update(n_llm_errors=1), "LLM error"),
-    (lambda s: s["norerank"].update(n_llm_errors=2), "LLM error"),
+    (lambda s: s["r1"].update(n_degenerate=1), "degenerate"),
+    (lambda s: s["r0"].update(n_bad_logprob=3), "log-probabilit"),
     (lambda s: s["r1"].update(simulated=True), "simulated"),
     (lambda s: s["r1"].update(n_questions=99), "n_questions"),
     (lambda s: s["r0"].update(rubric_version="vrag-evalkit-2"), "rubric"),
@@ -421,6 +425,32 @@ def test_the_verdict_is_never_computed_over_failed_runs(break_it, needle):
         evaluate.prereg_verdict(s, "n11-x")
 
 
+def test_d14_r0_is_judged_and_r1_only_has_to_agree_with_it():
+    """D-14: r0 must clear the bars; r1 shows repeatability, within 2 questions of r0 on each prereg metric."""
+    v = evaluate.prereg_verdict(_three({"correct": 95, "grounded_correct": 92}, {"correct": 93, "grounded_correct": 90}), "x")
+    assert v["baseline_pass"] and v["rerun_pass"] and v["prereg_pass"]
+    v = evaluate.prereg_verdict(_three({"correct": 95, "grounded_correct": 89}, {"correct": 95, "grounded_correct": 91}), "x")
+    assert v["baseline_pass"] is False and v["rerun_pass"] is True and v["prereg_pass"] is False, "r1 clearing the bar does not help"
+    v = evaluate.prereg_verdict(_three({"correct": 95, "grounded_correct": 93}, {"correct": 95, "grounded_correct": 90}), "x")
+    assert v["baseline_pass"] is True and v["rerun_pass"] is False and v["prereg_pass"] is False, "the repeatability check fails"
+    assert "answer_correctness_pass" not in json.dumps(v["runs"]), "r1 is not judged against the bars"
+
+
+@pytest.mark.parametrize("break_it, why", [
+    (lambda s: s.pop("norerank"), "no summary"),
+    (lambda s: s["norerank"].update(n_llm_errors=2), "LLM error"),
+    (lambda s: s["norerank"].update(n_bad_logprob=1), "log-probabilit"),
+    (lambda s: s["norerank"].update(simulated=True), "simulated"),
+    (lambda s: s["norerank"].update(n_questions=99), "n_questions"),
+])
+def test_a_failed_no_rerank_run_leaves_the_gain_unavailable_but_not_the_verdict(break_it, why):
+    s = _three({"correct": 90, "grounded_correct": 90}, {"correct": 90, "grounded_correct": 90})
+    break_it(s)
+    v = evaluate.prereg_verdict(s, "x")
+    assert v["reranker_gain_pp"] is None and why in v["reranker_gain_unavailable"]
+    assert v["prereg_pass"] is True
+
+
 def test_the_verdict_command_writes_the_prereg_file_and_refuses_a_missing_run(tmp_path, capsys):
     raw = tmp_path / "raw"
     for rep, s in _three({"correct": 81, "grounded_correct": 83}, {"correct": 83, "grounded_correct": 81}).items():
@@ -429,6 +459,10 @@ def test_the_verdict_command_writes_the_prereg_file_and_refuses_a_missing_run(tm
     assert evaluate.main(["verdict", "--raw", str(raw), "--run", "n11-x"]) == 0
     v = json.loads((raw / "n11-x-prereg.json").read_text())
     assert v["rerun"]["answer_correctness"]["pass"] is True and "prereg FAIL" in capsys.readouterr().out
+    (raw / "n11-x-prereg.json").unlink()
+    (raw / "n11-x-norerank" / "summary.json").unlink()  # eval-norerank failed: the verdict is still written
+    assert evaluate.main(["verdict", "--raw", str(raw), "--run", "n11-x"]) == 0
+    assert json.loads((raw / "n11-x-prereg.json").read_text())["reranker_gain_pp"] is None
     (raw / "n11-x-prereg.json").unlink()
     (raw / "n11-x-r1" / "summary.json").unlink()
     assert evaluate.main(["verdict", "--raw", str(raw), "--run", "n11-x"]) == 1
@@ -454,7 +488,8 @@ def test_the_spec_says_the_verdict_is_never_computed_over_runs_with_errors():
     section = spec.split("## Metrics on errors, timeouts and retries", 1)[1]
     for phrase in ("any LLM error fails the step", "never computed over runs that had errors",
                    f"{evaluate.MAX_CONSECUTIVE_LLM_ERRORS} consecutive LLM errors", "`finish_reason`", "`n_truncated`",
-                   "`n_llm_errors`", "`counts`"):
+                   "`n_llm_errors`", "`counts`", "`n_degenerate`", "`n_bad_logprob`",
+                   "keeps the answers already given"):
         assert phrase in section, phrase
     assert "errors are not paired between the baseline and the rerun, so a transient error" not in section
 
@@ -464,5 +499,10 @@ def test_the_owner_decision_on_the_prereg_reading_is_recorded():
     entry = text.split("## D-12:", 1)[1].split("\n## ", 1)[0]
     assert "**Decided by:** owner" in entry and "amends D-10" in entry
     assert "90% of all 100 questions" in entry and "implied by the 90% bar" in entry
+    assert "counts against it" not in entry and "error" not in entry.lower(), "D-12 holds only what the owner chose"
+    d14 = text.split("## D-14:", 1)[1].split("\n## ", 1)[0]
+    assert "**Decided by:** owner" in d14 and "Judge r0; r1 within 2 (Recommended)" in d14
+    assert "within 2 questions" in d14 and "the page says so" in d14
+    assert "D-14" in text.split("## D-13:", 1)[1].split("\n## ", 1)[0], "D-13 points at D-14"
     prereg = (ROOT / "docs" / "prereg.md").read_text()
     assert "grounded-correct (correct and citing a passage that contains the gold evidence) at least 90%" in prereg
