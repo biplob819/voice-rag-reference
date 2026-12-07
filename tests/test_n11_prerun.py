@@ -503,6 +503,15 @@ def test_the_owner_decision_on_the_prereg_reading_is_recorded():
     d14 = text.split("## D-14:", 1)[1].split("\n## ", 1)[0]
     assert "**Decided by:** owner" in d14 and "Judge r0; r1 within 2 (Recommended)" in d14
     assert "within 2 questions" in d14 and "the page says so" in d14
-    assert "D-14" in text.split("## D-13:", 1)[1].split("\n## ", 1)[0], "D-13 points at D-14"
+    d13 = text.split("## D-13:", 1)[1].split("\n## ", 1)[0]
+    assert "D-14" in d13, "D-13 points at D-14"
+    # Diff check: owner entries hold only the owner's choice; every builder reading is a builder note in D-13.
+    for owner_entry in (entry, d14):
+        for builder_words in ("because", "the two the prereg names", "answer correctness and grounded-correct",
+                              "It does not say"):
+            assert builder_words not in owner_entry, builder_words
+    assert "Builder notes" in d13 and "-ln(151,936)" in d13 and "adds nothing beyond" in d13
+    owner, _, builder = evaluate.PREREG_READING.partition("Builder reading (D-13):")
+    assert builder and "the two the prereg names" not in owner and "answer correctness" in builder
     prereg = (ROOT / "docs" / "prereg.md").read_text()
     assert "grounded-correct (correct and citing a passage that contains the gold evidence) at least 90%" in prereg

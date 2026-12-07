@@ -56,3 +56,12 @@
   - the verdict is computed from r0 and r1. The reranker gain is optional, and the verdict still runs after a failed no-rerank run;
   - one install path on every driver (vllm 0.32.0, cu129). uv is pinned, the gpu extras are bounded, and gpu-check requires 2 Tesla T4s;
   - venv-check records the versions once, the verdict printout cannot stop Run All, and a truncated smoke answer fails the smoke.
+- 2026-12-07: diff-check fixes before `n11-measured-v1` (the diff check of 0380905 was NOT READY on one item; D-13, L-16):
+  - the degenerate rule excuses a character or word run that the turn's passages hold verbatim, and never counts table or rule characters; checked over the pinned corpus (0 of 59 lines with a run flagged when copied);
+  - summary.json is written atomically, through a hidden temporary file that the zip leaves out;
+  - D-12 and D-14 now hold only the owner's choices, and the builder's readings are notes in D-13 (including that the -20 bound adds nothing beyond "finite, not clamped");
+  - a failed no-rerank run still needs its verdict file;
+  - the hosted check is inverted: any nvidia.com host except www, docs, developer and download counts as hosted, with or without a scheme, port, subdomain, trailing dot or userinfo;
+  - land recomputes `degenerate` from the answer, and `logprob_ok` false needs a low or missing log-probability;
+  - tests now cover the cut-line and lookalike-host mutants that had survived;
+  - gpu-check accepts `(Tesla |NVIDIA )?T4`, and land requires 2 T4s in a complete run.

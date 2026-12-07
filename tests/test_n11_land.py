@@ -1173,7 +1173,7 @@ def test_check_through_the_command_line_copies_nothing(private, capsys):
 
 
 def test_a_pipe_in_a_cell_cannot_break_the_compute_log_row(env):
-    b = Bundle(env[1])
+    b = Bundle(env[1], failed_step="eval-r1", reps=("r0",))  # a complete run must have T4s; a failed one records any
     b.edit(f"{RUN}-session.json", lambda s: s.update(gpus=["Tesla | T4, 550.54.15, 15360 MiB"]))
     res = attempt(env, b, check_only=True)
     assert res.report.problems == []
@@ -1600,7 +1600,7 @@ def _bad_numerics(rows, n=2, key="logprob_ok"):
         if key == "logprob_ok":
             r.update(logprob_ok=False, min_logprob=None)
         else:
-            r.update(degenerate="no letters")
+            r.update(degenerate="no letters", answer="!!!!!!!!")
 
 
 @pytest.mark.parametrize("key, field_", [("n_bad_logprob", "logprob_ok"), ("n_degenerate", "degenerate")])
@@ -1703,3 +1703,72 @@ def test_a_failed_no_rerank_run_lands_with_its_verdict(env):
     assert attempt(env, b, check_only=True).report.problems == []
     b.edit(f"{RUN}-prereg.json", lambda v: v.update(reranker_gain_unavailable=None))
     assert has(attempt(env, b), "reranker_gain_unavailable does not match the summaries")
+
+
+# ---------- diff check of 0380905 ----------
+
+
+def test_a_failed_no_rerank_run_still_needs_its_verdict(env):
+    b = Bundle(env[1], failed_step="eval-norerank", reps=("r0", "r1"))
+    del b.files[f"{RUN}-prereg.json"]
+    assert has(attempt(env, b), f"zip: {RUN}-prereg.json is missing")
+
+
+@pytest.mark.parametrize("text", ["see user:pw@build.nvidia.com:443/v1", "POST new-endpoint.NVIDIA.com/v1",
+                                  "https://abc.invocation.api.nvcf.nvidia.com/v2", "https://integrate.api.nvidia.com./v1"])
+def test_any_non_text_nvidia_host_in_the_records_refuses_the_zip(env, text):
+    b = Bundle(env[1], failed_step="eval-r0", reps=())
+    b.edit(f"{RUN}-session.json", lambda s: s.update(error_tail=[text]))
+    res = attempt(env, b)
+    assert has(res, "D-2") and refused(res, env), text
+
+
+@pytest.mark.parametrize("text", ["https://build.nvidia.com.example.org/v1", "https://build.nvidia.com-x.example.org/v1",
+                                  "https://evilnvidia.com/x", "https://download.nvidia.com/XFree86/", "nvidia.com"])
+def test_lookalikes_and_text_hosts_do_not_refuse_a_failed_run(env, text):
+    b = Bundle(env[1], failed_step="eval-r0", reps=())
+    b.edit(f"{RUN}-session.json", lambda s: s.update(error_tail=[TORCH_DRIVER, text]))
+    assert attempt(env, b, check_only=True).report.problems == [], text
+
+
+def test_degenerate_set_on_an_answer_that_is_not_degenerate_is_refused(env):
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.edit_turns("r0", lambda rows: rows[0].update(degenerate="no letters"))
+    b.resummarize("r0")
+    assert has(attempt(env, b), "k8s-001: degenerate is set, but the answer is not degenerate")
+
+
+@pytest.mark.parametrize("low, ok", [(-20.0, False), (-0.5, False), (-20.000001, True), (None, True)])
+def test_logprob_ok_false_needs_a_low_or_missing_logprob(env, low, ok):
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.edit_turns("r0", lambda rows: rows[0].update(logprob_ok=False, min_logprob=low))
+    b.resummarize("r0")
+    res = attempt(env, b, check_only=True)
+    assert (res.report.problems == []) is ok, (low, res.report.problems)
+    if not ok:
+        assert has(res, "k8s-001: logprob_ok is false but min_logprob")
+
+
+def test_logprob_ok_true_at_exactly_the_bound_is_accepted(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: rows[0].update(logprob_ok=True, min_logprob=-20.0))
+    assert attempt(env, b, check_only=True).report.problems == []
+
+
+def test_a_corrupt_last_line_that_ends_in_a_newline_is_not_a_cut_line(env):
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.make_incomplete("r0", 10)
+    b.files[f"{RUN}-r0/turns.jsonl"] += b"{not json\n"
+    assert has(attempt(env, b), "turns.jsonl: line 11 is not valid JSON")
+
+
+@pytest.mark.parametrize("gpus, ok", [
+    (["Tesla T4, 550.54.15, 15360 MiB"] * 2, True), (["NVIDIA T4, 550.54.15, 15360 MiB"] * 2, True),
+    (["T4, 550.54.15, 15360 MiB"] * 2, True), (["Tesla T4, 550.54.15, 15360 MiB"], False),
+    (["Tesla P100-PCIE-16GB, 550.54.15, 16384 MiB"] * 2, False), (["Tesla T4X, 550.54.15, 15360 MiB"] * 2, False),
+])
+def test_the_session_gpus_must_be_two_t4s(env, gpus, ok):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(gpus=gpus))
+    res = attempt(env, b, check_only=True)
+    assert (res.report.problems == []) is ok and (ok or has(res, "gpus must be 2 x T4")), res.report.problems

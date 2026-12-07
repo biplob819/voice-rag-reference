@@ -7,15 +7,33 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HOSTED_LABEL = "hosted, network included"
 HOSTED_DIR = Path("cache") / "hosted"
-# Hosts of NVIDIA's hosted endpoints. A URL on one of these in a run's records means hosted output (D-2); other
-# nvidia.com links (driver downloads, docs.nvidia.com in an error message) are only text.
+# Any nvidia.com host in a run's records means hosted output (D-2), unless it is one of these text hosts: torch's
+# "driver too old" error names www.nvidia.com/Download, and CUDA and vLLM errors cite docs and developer pages
+# (diff check of 0380905: the check is inverted, so a new hosted host is caught without a list update).
+NVIDIA_TEXT_HOSTS = ("nvidia.com", "www.nvidia.com", "docs.nvidia.com", "developer.nvidia.com", "download.nvidia.com")
+# Known hosted endpoints, for tests and messages only; the check does not depend on this list.
 HOSTED_ENDPOINT_HOSTS = ("integrate.api.nvidia.com", "build.nvidia.com", "api.nvcf.nvidia.com", "grpc.nvcf.nvidia.com",
                          "ai.api.nvidia.com", "health.api.nvidia.com")
+# A host ending in nvidia.com, with or without a scheme, userinfo, a trailing dot or a port. The host must start at a
+# boundary (so "evilnvidia.com" is not one) and end at one (so "build.nvidia.com.example.org" and "-x" are not).
+_NVIDIA_HOST = re.compile(r"(?:(?<=//)|(?<=@)|(?<![\w.@/-]))((?:[a-z0-9-]+\.)*nvidia\.com)\.?(?::\d+)?(?![\w.-])",
+                          re.IGNORECASE)
+
+
+def nvidia_hosted_hosts(text: str) -> list[str]:
+    """The nvidia.com hosts in `text` that are not text hosts, lower-cased, in order (repeats removed)."""
+    out: list[str] = []
+    for m in _NVIDIA_HOST.finditer(text):
+        host = m.group(1).lower()
+        if host not in NVIDIA_TEXT_HOSTS and host not in out:
+            out.append(host)
+    return out
 
 
 class HostedOutputError(RuntimeError):

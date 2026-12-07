@@ -35,9 +35,11 @@ import datetime as dt
 import hashlib
 import json
 import math
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
@@ -63,11 +65,12 @@ TURN_FIELDS = ("trace_id", "question_id", "transcript", "wer", "retrieved_ids", 
 PREREG_PCT = {"answer_correctness": 80, "grounded_correct": 90}
 PREREG = {k: v / 100 for k, v in PREREG_PCT.items()}
 RERUN_MAX_PP = 2  # the seeded rerun reproduces both within 2 percentage points, compared as counts (D-12)
-PREREG_READING = ("D-12 (owner, 2026-12-07): grounded-correct counts out of all n_questions questions, and the 90% bar "
-                  "means at least 90% of all of them; the 80% correctness bar is implied by the 90% bar and is reported. "
-                  "D-14 (owner, 2026-12-07): r0 is the measured result and must clear the bars; r1 shows the run is "
-                  "reproducible and must agree with r0 to within 2 questions on each metric (answer correctness and "
-                  "grounded-correct, the two the prereg names), or the repeatability check fails.")
+PREREG_READING = ("D-12 (owner, 2026-12-07): \"90% of all 100 questions\": grounded-correct counts out of all 100 "
+                  "questions; the 80% correctness bar stays and is reported, and is implied by the 90% bar. "
+                  "D-14 (owner, 2026-12-07): r0 is the measured result and must clear the bars; r1 must agree with r0 "
+                  "to within 2 questions on each metric, or the repeatability check fails. "
+                  "Builder reading (D-13): the bars and the repeatability check use integer counts out of n_questions; "
+                  "'each metric' is answer correctness and grounded-correct, the two the prereg names.")
 RATES = {"answer_correctness": "correct", "citation_accuracy": "citation_ok", "exact_evidence_match": "evidence_match",
          "grounded_correct": "grounded_correct", "citation_check_pass_rate": "citation_check_ok",
          "retrieval_hit_at_k": "evidence_retrieved", "retrieval_hit_at_search_k": "evidence_in_search"}
@@ -311,11 +314,12 @@ def numerics(res) -> dict:
     if res.error:
         return {"degenerate": None, "min_logprob": None, "logprob_ok": None}
     lps = res.logprobs
+    given = "\n".join(p.chunk.display_text for p in res.passages)  # a copied table or literal is not decay
     if not res.logprobs_asked:
-        return {"degenerate": degenerate(res.answer), "min_logprob": None, "logprob_ok": None}
+        return {"degenerate": degenerate(res.answer, given), "min_logprob": None, "logprob_ok": None}
     finite = bool(lps) and all(math.isfinite(x) for x in lps)
     low = min(lps) if finite else None
-    return {"degenerate": degenerate(res.answer), "min_logprob": low,
+    return {"degenerate": degenerate(res.answer, given), "min_logprob": low,
             "logprob_ok": finite and low >= NUMERICS_MIN_LOGPROB}
 
 
@@ -513,8 +517,18 @@ class RunWriter:
         self._spans.close()
 
     def finish(self, summary: dict) -> dict[str, Path]:
+        """summary.json appears whole or not at all: it is written to a hidden temporary file next to the run folder
+        (never inside it, and the notebook's zip leaves hidden files out), then renamed into place. A kill during the
+        write leaves a run without a summary, which lands as partial."""
         self.close()
-        self.paths["summary"].write_text(json.dumps(summary, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        fd, tmp = tempfile.mkstemp(dir=self.out_dir.parent, prefix=f".{self.out_dir.name}-summary-", suffix=".tmp")
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(json.dumps(summary, indent=1, sort_keys=True) + "\n")
+            os.replace(tmp, self.paths["summary"])
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
         return self.paths
 
 

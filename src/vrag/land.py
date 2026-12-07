@@ -57,7 +57,7 @@ from vrag.backends import (
     RERANK_MIN_PEARSON,
 )
 from vrag.corpus import PINNED_COMMIT
-from vrag.hosted import HOSTED_ENDPOINT_HOSTS, HOSTED_LABEL, REPO_ROOT
+from vrag.hosted import HOSTED_LABEL, REPO_ROOT, nvidia_hosted_hosts
 from vrag.llm import NEUTRAL_SAMPLING, OPEN_WEIGHTS_LABEL, is_hosted_url
 
 NOTEBOOK = Path("notebooks/kaggle/n11_text_rag_baseline.ipynb")
@@ -91,9 +91,9 @@ SECRETS = {
     "github token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
     "private key": re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"),
 }
-# Only NVIDIA's hosted-endpoint hosts mean hosted output (D-2). Other nvidia.com links are text: torch's "driver too
-# old" error names www.nvidia.com/Download, and CUDA and vLLM errors cite docs.nvidia.com (re-review item 2).
-HOSTED_URL = re.compile(r"https?://(" + "|".join(re.escape(h) for h in HOSTED_ENDPOINT_HOSTS) + r")(?![\w.-])", re.IGNORECASE)
+# Any nvidia.com host that is not a text host (www, docs, developer, download) means hosted output (D-2); see
+# vrag.hosted.nvidia_hosted_hosts. torch's "driver too old" error and CUDA or vLLM doc links are text.
+T4 = re.compile(r"^(?:Tesla |NVIDIA )?T4$")
 SESSION_TYPES = {"provider": str, "repo_tag": str, "run": str, "llm_model": str, "llm_serve_args": str,
                  "vllm_spec": str, "vllm": str, "torch": str, "torch_cuda": str, "transformers": str,
                  "sentence_transformers": str, "kernel_python": str, "finished_at": str}
@@ -439,10 +439,15 @@ def check_session(session, run: str, exp: Expected, tag: str | None, rep: Report
     elif not isinstance(gpus, list) or not gpus:
         rep.bad(f"{w}: gpus must be a non-empty list of 'name, driver, memory' lines")
     else:
+        names = []
         for g in gpus:
             parts = [p.strip() for p in g.split(",")] if isinstance(g, str) else []
             if len(parts) != 3 or not parts[0] or not re.match(r"^\d+(\.\d+)+$", parts[1]) or not re.match(r"^\d+ MiB$", parts[2]):
                 rep.bad(f"{w}: gpu entry {g!r} is not 'name, driver version, N MiB'")
+            else:
+                names.append(parts[0])
+        if not failed and len(names) == len(gpus) and (len(names) != 2 or not all(T4.match(n) for n in names)):
+            rep.bad(f"{w}: gpus must be 2 x T4 (Tesla T4 or NVIDIA T4), not {names}")
     if "failed_step" not in session:
         rep.bad(f"{w}: failed_step is missing (null when nothing failed)")
     elif session["failed_step"] is not None:
@@ -712,6 +717,13 @@ def check_numerics(tag: str, t: dict, rep: Report) -> None:
         rep.bad(f"{tag}: logprob_ok must be true or false on an answered turn (the run asks for log-probabilities)")
     if ok is True and not (_is_num(low) and low >= evaluate.NUMERICS_MIN_LOGPROB):
         rep.bad(f"{tag}: logprob_ok is true but min_logprob is {low!r} (at least {evaluate.NUMERICS_MIN_LOGPROB})")
+    if ok is False and low is not None and not (_is_num(low) and low < evaluate.NUMERICS_MIN_LOGPROB):
+        rep.bad(f"{tag}: logprob_ok is false but min_logprob is {low!r} (false means below "
+                f"{evaluate.NUMERICS_MIN_LOGPROB}, or not finite and so null)")
+    # The answer alone can only flag more than the answer with its passages (a copied run is excused), so a set
+    # `degenerate` must also hold without them. The passages are not in the zip, so the other direction is not checked.
+    if isinstance(deg, str) and isinstance(t.get("answer"), str) and evaluate.degenerate(t["answer"]) is None:
+        rep.bad(f"{tag}: degenerate is set, but the answer is not degenerate even without its passages")
 
 
 def check_summary(label: str, s: dict, turns: list[dict], config: dict, rep: Report, failed: bool = False) -> None:
@@ -775,12 +787,14 @@ def check_summary(label: str, s: dict, turns: list[dict], config: dict, rep: Rep
             rep.bad(f"{w}: prereg.{k}_pass is {pre.get(f'{k}_pass')!r} but {k} is {got} of {len(turns)}")
 
 
-def check_verdict(run: str, files: dict[str, Path], summaries: dict[str, dict], failed: bool, rep: Report) -> None:
+def check_verdict(run: str, files: dict[str, Path], summaries: dict[str, dict], failed: bool, rep: Report,
+                  failed_step: str | None = None) -> None:
     """<RUN>-prereg.json must be what `vrag.evaluate verdict` gives for the summaries (D-12); required unless failed."""
     rel = f"{run}-prereg.json"
     if rel not in files:
-        if not failed:
-            rep.bad(f"zip: {rel} is missing (the verdict step writes it when nothing failed)")
+        # r0 and r1 decide the verdict (D-14), so it still runs when only the no-rerank run failed
+        if not failed or (failed_step == "eval-norerank" and "r0" in summaries and "r1" in summaries):
+            rep.bad(f"zip: {rel} is missing (the verdict step writes it when r0 and r1 finished)")
         return
     got = _json(files[rel], rep, rel)
     if got is None:
@@ -814,7 +828,7 @@ def check_smoke(run: str, files: dict[str, Path], session: dict, rep: Report) ->
         return
     url = sm.get("llm_base_url")
     if sm.get("label") == HOSTED_LABEL or not isinstance(url, str) or is_hosted_url(url) or \
-            any(HOSTED_URL.search(v) for _, v in _walk_strings(sm)):
+            any(nvidia_hosted_hosts(v) for _, v in _walk_strings(sm)):
         rep.bad(f"{rel}: D-2: the smoke did not run on a local open-weights engine ({url!r}); the zip is refused")
     if sm.get("llm_model") != EXPECTED_LLM:
         rep.bad(f"{rel}: llm_model is {sm.get('llm_model')!r}, D-8 says {EXPECTED_LLM!r}")
@@ -844,9 +858,8 @@ def validate(files: dict[str, Path], exp: Expected, tag: str | None, rep: Report
         if session is not None:
             check_session(session, run, exp, tag, rep)
             for key, val in _walk_strings(session):
-                m = HOSTED_URL.search(val)
-                if m:
-                    rep.bad(f"{run}-session.json: D-2: {key} names the hosted endpoint {m.group(1).lower()}")
+                for host in nvidia_hosted_hosts(val):
+                    rep.bad(f"{run}-session.json: D-2: {key} names the hosted endpoint {host}")
         session = session if isinstance(session, dict) else {}
     land.session = session
     failed = _failed(session)
@@ -883,7 +896,7 @@ def validate(files: dict[str, Path], exp: Expected, tag: str | None, rep: Report
         for key in CONFIG_SAME_FOR_NORERANK:
             if configs["norerank"].get(key) != configs["r0"].get(key):
                 rep.bad(f"{run}: the no-rerank run differs from the baseline in config.{key}")
-    check_verdict(run, files, land.summaries, failed, rep)
+    check_verdict(run, files, land.summaries, failed, rep, session.get("failed_step"))
     return land
 
 

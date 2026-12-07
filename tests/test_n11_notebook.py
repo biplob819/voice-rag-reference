@@ -431,10 +431,27 @@ def test_a_newer_driver_takes_the_same_cu129_install_and_lands_complete(tmp_path
     assert run.land(remote[0]).status == "complete"
 
 
-@pytest.mark.parametrize("names", ["Tesla P100-PCIE-16GB,Tesla P100-PCIE-16GB", "Tesla T4"])
+@pytest.mark.parametrize("names", ["NVIDIA T4,NVIDIA T4", "T4,Tesla T4"])
+def test_t4s_under_either_name_pass_the_gpu_check(tmp_path, monkeypatch, remote, names):
+    run = run_notebook(tmp_path, monkeypatch, remote, fail="clone", FAKE_GPU_NAMES=names)  # stop right after the check
+    assert run.session["failed_step"] == "clone"
+
+
+def test_the_zip_leaves_out_hidden_temporary_files(tmp_path):
+    ns = _helpers(WORK_DIR=str(tmp_path))
+    raw = Path(ns["RAW"])
+    (raw / f"{ns['RUN']}-r0").mkdir(parents=True)
+    (raw / f"{ns['RUN']}-r0" / "turns.jsonl").write_text("{}\n")
+    (raw / f".{ns['RUN']}-r0-summary.json.tmp").write_text("{")  # a summary write killed half-way
+    exec(compile(_code()[9], "cell 10", "exec"), ns)  # noqa: S102 - our own notebook
+    names = zipfile.ZipFile(ns["ZIP"]).namelist()
+    assert names == [f"results/raw/{ns['RUN']}-r0/turns.jsonl"], names
+
+
+@pytest.mark.parametrize("names", ["Tesla P100-PCIE-16GB,Tesla P100-PCIE-16GB", "Tesla T4", "Tesla T4X,Tesla T4X"])
 def test_the_wrong_gpus_fail_the_first_step_in_seconds(tmp_path, monkeypatch, remote, names):
     run = run_notebook(tmp_path, monkeypatch, remote, FAKE_GPU_NAMES=names)
-    assert run.session["failed_step"] == "gpu-check" and "2 x Tesla T4" in run.session["error"]
+    assert run.session["failed_step"] == "gpu-check" and "2 x T4" in run.session["error"]
     assert run.ns["STEPS"]["gpu-check"] < 0.5 and not list(run.raw.glob("*-r0"))
     assert run.land(remote[0]).report.problems == []
 

@@ -210,12 +210,12 @@
 
 ## D-12: Grounded-correct counts out of all 100 questions (owner, 2026-12-07; amends D-10)
 
-**Date:** 2026-12-07 · **Decided by:** owner (the option "90% of all 100 questions (Recommended)", chosen 2026-12-07 at pre-run review 1; recorded by the builder; reworded on 2026-12-07 at the re-review so that it holds only what the owner chose). This amends D-10. docs/prereg.md is not edited: this entry records how its words are read.
+**Date:** 2026-12-07 · **Decided by:** owner (the option "90% of all 100 questions (Recommended)", chosen 2026-12-07 at pre-run review 1; recorded by the builder; reworded twice on 2026-12-07, at the re-review and at the diff check, so that it holds only what the owner chose; the builder's readings are notes in D-13). This amends D-10. docs/prereg.md is not edited: this entry records how its words are read.
 
 **Context:** The first pre-run review (L-9) asked how the prereg's bars are read: out of which questions grounded-correct is counted, and how the 80% correctness bar relates to the 90% grounded-correct bar.
 **Decision:**
 - The owner chose "90% of all 100 questions". Grounded-correct counts out of all 100 questions, as written: at least 90 of the 100 must be grounded-correct.
-- The 80% correctness bar stays and is reported. It is implied by the 90% bar, because a grounded-correct answer is a correct one, so 90 grounded-correct answers are at least 90 correct ones.
+- The 80% correctness bar stays and is reported, but it is implied by the 90% bar, and this decision says so.
 **Reopen if:** The owner changes the prereg (a new dated line in docs/prereg.md, before any measured run).
 
 ## D-13: Pre-run review 1 fixes: failed steps, LLM errors, smoke, pinned revisions, engine settings (engineering manager, 2026-12-07)
@@ -267,6 +267,21 @@
     - venv-check records the package versions once;
     - the verdict printout cannot stop Run All;
     - a truncated smoke answer fails the smoke.
+- **Diff check of 0380905 (NOT READY on one item; 2026-12-07):**
+  - **Degenerate rule and copied text.** On every eval turn the degenerate rule must not flag text the answer copied: at the pin, 48 files of content/en/docs hold a run of 20 or more of one visible character, 28 of them in the three sections the corpus uses, and 13 of the 100 gold pages. Two changes:
+    - a character run or a repeated-word run that the turn's own passages hold verbatim (the same character or word, repeated the same number of times) is not counted;
+    - table and rule characters (`-=_─│|*#~.:`) and spaces never form a decaying run.
+
+    Real garbage (20 of one letter or symbol, or 6 repeats of one word, that the passages do not hold) still fails. `vrag.land` recomputes the rule from the answer alone. That can only flag more, so a set `degenerate` must hold without the passages; the passages are not in the zip, so a cleared one cannot be re-checked.
+  - **Atomic summary.** summary.json is written through a hidden temporary file next to the run folder and renamed into place; the notebook's zip leaves hidden files out.
+  - **Hosted check inverted.** Any nvidia.com host is hosted unless it is a text host (`nvidia.com`, `www`, `docs`, `developer`, `download`), with or without a scheme, with ports, subdomains, a trailing dot and userinfo (`vrag.hosted.nvidia_hosted_hosts`). Bare `nvidia.com` is on the text list too, so that a plain mention in an error message does not refuse a failed run.
+  - **The no-rerank run and the verdict.** When `eval-norerank` failed, `<RUN>-prereg.json` is still required, since r0 and r1 decide the verdict.
+  - **Log-probability rule.** `logprob_ok` false needs `min_logprob` below -20 or null.
+  - **GPU names.** gpu-check, and land for a complete run, accept 2 GPUs named `(Tesla |NVIDIA )?T4`.
+- **Builder notes (the readings behind D-12 and D-14, which hold only the owner's choices):**
+  - D-12: the 80% bar is implied by the 90% bar because a grounded-correct answer is a correct one, so 90 grounded-correct answers are at least 90 correct ones. Both bars count out of all n_questions questions.
+  - D-14: "each metric" is applied to the two metrics the prereg names for the rerun, answer correctness and grounded-correct. The counts are compared as integers. r1 is not judged against the bars.
+  - The -20 log-probability bound adds nothing beyond "finite, not clamped". Under greedy decoding the chosen token is the most likely one, so its log-probability is at least -ln(151,936) = -11.93 for Qwen3's vocabulary. A value below -20 can only be the -9999 that vLLM writes for -inf; NaN is caught as not finite.
 **Strongest argument against:** The notebook and the contract grow, and a stricter contract refuses more zips.
 **Why it loses:** Every new rule is one the notebook's own output is tested against, and a refused zip costs a rerun. The alternatives are a lost session, or an engine failure published as a prereg FAIL.
 **Reopen if:** A real Kaggle run shows a budget is too tight (raise it, with the run's `steps_min` as evidence), or the T4 install path changes (follow inference-bench's next review).
@@ -275,7 +290,7 @@
 
 **Date:** 2026-12-07 · **Decided by:** owner (the option "Judge r0; r1 within 2 (Recommended)", chosen 2026-12-07 at the re-review of 9d829d6; recorded by the builder).
 
-**Context:** The run makes a baseline (r0) and a seeded rerun (r1) on the same questions. The prereg sets bars on the question set and asks that a seeded rerun reproduce the results within 2 percentage points. It does not say which run carries the bars.
+**Context:** The question put to the owner: which of the two runs, the baseline (r0) or the seeded rerun (r1), carries the bars. The builder's readings of this choice are notes in D-13.
 **Decision:**
 - r0 is the measured result, and it must clear the bars.
 - r1 exists to show the run is reproducible. It must agree with r0 to within 2 questions on each metric. If it does not, the repeatability check fails and the page says so.

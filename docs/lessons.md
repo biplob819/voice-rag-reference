@@ -152,3 +152,12 @@ It also found:
 - The hosted check matches a host list (`vrag.hosted.HOSTED_ENDPOINT_HOSTS`), with one refusal test per host and a pass test on torch's real driver message.
 - Turns stream to disk. A stopped run lands partial with its answers (`incomplete_runs`).
 - The notebook end-to-end test covers the new paths: CUDA 13, the wrong GPUs, numerics failures, a failed no-rerank run and a budget kill mid-run.
+
+## L-16: A rule moved to new inputs without being run on them
+
+**What happened:** The diff check of 0380905 found that the degenerate rule, written for 3 smoke answers and then applied to every eval turn, flagged healthy text the answer copied from the corpus. At the pin, 13 of the 100 gold pages hold a run of 20 or more of one visible character: table separators, a Cassandra `=====` banner. Other docs hold box drawing and a long CEL literal. One exact copy, which the prompt asks for, would have failed the step and lost the session.
+**Why:** The rule was tested on made-up garbage and made-up good answers, never on the corpus it would now see.
+**Control:**
+- The rule excuses a run that the turn's passages hold verbatim, and never counts table or rule characters.
+- `tests/test_n11_diffcheck.py` uses lines copied from the pinned corpus, plus every evidence span of the 100 questions.
+- A rule that moves to a new input set is run over that input before the move, and the counts are logged. Here: 0 of the 59 corpus lines with a run are flagged when copied, and 0 of the 27 on the gold pages.

@@ -2,7 +2,7 @@
 
 **Now:** CPU part done, including the verifier FAIL follow-up (D-9) and the owner's answers (D-8). The measured baseline waits for its GPU turn (queue order: inference-bench, train-to-serve, voice-rag-reference, gpu-cluster-scheduler). VR-01 stays `building`; a separate verifier flips it after the measured run.
 
-**Before the measured run:** pre-run review 1 (L-9) returned NOT READY and its findings were fixed in 9d829d6 (D-12, D-13). The fresh re-review of 9d829d6 was READY, with changes asked for before the tag; they are fixed (D-13 amended, D-14, L-15; see the entry below). Next: the engineering manager tags `n11-measured-v1` (the notebook's `REPO_TAG`) on the reviewed commit, and the owner pushes. The run waits until inference-bench's run has proven the cu129 T4 install path.
+**Before the measured run:** pre-run review 1 returned NOT READY (fixed in 9d829d6). The re-review of 9d829d6 was READY with changes (fixed in 0380905). The diff check of 0380905 was NOT READY on one item (fixed in the commit after it; see the entries below). Next: the engineering manager tags `n11-measured-v1` (the notebook's `REPO_TAG`) on the reviewed commit, and the owner pushes. The run waits until inference-bench's run has proven the cu129 T4 install path.
 
 **After the run:** `make land ZIP=<path to n11_results.zip>` (D-11, D-13) checks the zip and lands it in `results/raw/`; it prints the compute-log row and the next commands. The notebook now writes everything the tool requires, and a test lands the zip of a simulated run of the notebook itself.
 
@@ -123,6 +123,56 @@
     - 8 notebook changes.
 
     First pass: 78 caught, 1 survived. The verdict step overwrote the recorded failure when it failed after a failed no-rerank run; closed by `test_a_step_may_run_after_a_named_failure_and_the_first_failure_stays_recorded`. Second pass: 1 of 1 caught. In all, 79 of 79 caught; none is claimed as equivalent.
+- 2026-12-07: **diff check of 0380905**: NOT READY on one item. The logprobs change was confirmed safe (greedy output unchanged; a chosen token cannot fall below -ln(151,936) = -11.93). All fixed test first:
+  - **1 (blocking), degenerate rule and copied text.** Reproduced on the pinned snapshot (`python -m vrag.corpus snapshot` into the builder's scratch folder, plus a sparse clone of all of content/en/docs at 31bcbb6):
+    - 48 docs files hold a run of 20 or more of one visible character (`-` 160 runs, `─` 8, `9` 1, `=` 1), 28 of them in the corpus's three sections;
+    - 13 of the 100 gold pages hold one: k8s-003, 004, 008, 009, 015, 021, 024, 028, 036, 064, 066, 086, 098, exactly the reviewer's 13.
+
+    Fix:
+    - `smoke.degenerate(text, passages)` excuses a character or word run that the turn's passages hold verbatim (the same character or word, the same number of times), and `numerics()` passes the turn's passages;
+    - table and rule characters (`-=_─│|*#~.:`) and spaces never form a decaying run;
+    - replacement characters are excused only when the passages hold them;
+    - the distinct-words rule counts only words with a letter or digit.
+
+    Garbage still fails: 20 of a letter, symbol or digit, or 6 repeats of a word, that the passages do not hold. The tests use lines copied from the corpus:
+    - the pod-lifecycle separator;
+    - the CEL `quantity("999…9G")` literal;
+    - the Cassandra banner;
+    - the kubeadm box drawing;
+    - a `null, null, …` argument list.
+
+    No empty-cell table row (`| | | | | |`) exists anywhere in content/en/docs at the pin, so that case is written for the test and labelled so. Re-verified on the snapshot:
+    - 27 lines with a run on the 13 gold pages, each copied as an answer with its chunk: 0 flagged (0 even without the passages);
+    - all 59 such lines in the 5,323 corpus chunks: 0 flagged;
+    - the one 6-word-run line in the corpus: 0 flagged.
+
+    Logged in the builder's scratch folder, `gold-runs-check.txt`.
+  - **3, atomic summary.** `RunWriter.finish` writes summary.json through a hidden temporary file next to the run folder, then `os.replace`; the notebook's zip leaves hidden files out, so a kill during the write still lands partial.
+  - **4, decision wording.** D-12 and D-14 now hold only the owner's choices, and `PREREG_READING` separates the owner's words from a "Builder reading (D-13)". D-13 has "Builder notes": why the 80% bar is implied, "each metric" read as the two prereg metrics, and that the -20 bound adds nothing beyond "finite, not clamped".
+  - **4b, verdict after a failed no-rerank run.** When `eval-norerank` failed and r0 and r1 have summaries, `<RUN>-prereg.json` is required.
+  - **5, hosted check inverted.** Any nvidia.com host is hosted unless it is `nvidia.com`, `www`, `docs`, `developer` or `download`. This holds with or without a scheme, with ports, subdomains (`*.invocation.api.nvcf.nvidia.com`), a trailing dot and userinfo; lookalikes are not matched. Bare `nvidia.com` is on the text list, a choice for the engineering manager to confirm.
+  - **6, numerics check in land.** land recomputes `degenerate(answer)`, one way only: the passages are not in the zip. `logprob_ok` false needs `min_logprob` below -20 or null. The boundary tests are at exactly -20.
+  - **7, earlier survivors.** Tests now cover a corrupt but newline-terminated last line, and the `build.nvidia.com.example.org` and `-x` lookalikes.
+  - **8, GPU names.** gpu-check accepts 2 GPUs named `(Tesla |NVIDIA )?T4`, and land requires the same in a complete run's session.
+  - **Lesson L-16.**
+  - **Tests first:** of the 66 new or changed tests, 45 fail on 0380905. The 21 that pass are twins that pin behaviour that must not change:
+    - garbage still fails;
+    - lookalikes and text hosts still land;
+    - the exact bound is accepted;
+    - the newline-terminated corrupt line is still refused;
+    - T4 sessions pass.
+
+    Some of them are the tests asked for in item 7, which kill mutants and so pass on correct code by design. Each layout character has its own case (11).
+  - **Mutation, round 4 (scratch copies, 2 workers):** 57 single-key mutants. They cover:
+    - each passage excuse;
+    - each of the 11 layout characters;
+    - the run lengths and the replacement-character rule;
+    - the atomic writer;
+    - each text host and each part of the host pattern (scheme, userinfo, left and right boundary, dash, dot, port, trailing dot, case);
+    - the T4 rules, the false and true log-probability rules at the boundary, the recompute rule and both verdict-requirement rules;
+    - the cut-line newline and 3 notebook changes.
+
+    57 of 57 caught on the first pass, including the reviewer's surviving `>=` to `>` and the cut-line and lookahead mutants. None is claimed as equivalent.
 
 ## Verification of the CPU part (2026-12-06)
 - Verifier rounds: FAIL (cd22979: gameable citation and correctness metrics, D-2 leaks, missed L-2 breaks) → builder D-9 rework (b1d19cd) → FAIL (negated wrong answers, unprefixed regex distractors, echo rule unguarded, lenient citation metric; owner chose grounded-correct for the 90% bar, D-10) → 51733eb → FAIL (grounded-correct ignored the citation check) → dd815a3 → PASS with one low finding (negation scope ran past a new clause), fixed by the engineering manager with failing tests first.
