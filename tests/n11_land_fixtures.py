@@ -1,11 +1,15 @@
 """Made-up results zips for tests/test_n11_land.py.
 
-The run folders are written by the real evaluate.py (fake LLM, small fixture docs, the real 100 questions), then
-relabelled as the Kaggle run, so the field names are the ones the scorer really writes. Nothing here is a result.
+Every run folder is written by the real `vrag.evaluate run` command (the real backends classes over the fake GPU
+stack in tests/n11_fakes.py, the real OpenAI-compatible client against a fake LLM server, the real 100 questions over
+the small fixture docs), and so are the LLM smoke record (`llm-smoke`) and the verdict file (`verdict`). Only the
+fields that differ on Kaggle are then relabelled: the commit, the corpus commit (the fixture docs have no
+manifest), the server URL (the fake server's port) and the time. Precision, revisions, sampling and every score
+come from the real writer (L-5). The session file is written here, as the notebook writes it; the notebook's own
+session file is checked against the same contract in tests/test_n11_notebook.py. Nothing here is a result.
 """
 from __future__ import annotations
 
-import copy
 import functools
 import hashlib
 import json
@@ -15,24 +19,28 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from n11_fakes import LLMServer, fake_gpu_stack
+
 from vrag import evaluate
+from vrag.backends import MODEL_LICENCES, MODEL_REVISIONS
 from vrag.corpus import PINNED_COMMIT
-from vrag.ingest import chunk_corpus
-from vrag.land import EXPECTED_EMBED, EXPECTED_LLM, EXPECTED_RERANK
-from vrag.llm import OPEN_WEIGHTS_LABEL, ExtractiveFakeLLM
-from vrag.rag import TextRAG
-from vrag.retrieve import HashingEmbedder, InMemoryStore, OverlapReranker, Retriever
+from vrag.land import EXPECTED_LLM
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = Path(__file__).parent / "fixtures" / "k8s_docs"
+QUESTIONS = ROOT / "data" / "questions" / "k8s_text_v1.jsonl"
 RUN = "n11-20261207T101500Z"
 TAG = "n11-measured-v1"
-REVISION = {EXPECTED_LLM: "1" * 40, EXPECTED_EMBED: "2" * 40, EXPECTED_RERANK: "3" * 40}
+REVISION = dict(MODEL_REVISIONS)
+KAGGLE_URL = "http://127.0.0.1:8000/v1"
+SERVE_ARGS = (f"--revision {MODEL_REVISIONS[EXPECTED_LLM]} --tokenizer-revision {MODEL_REVISIONS[EXPECTED_LLM]} "
+              "--dtype half --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching "
+              "--generation-config vllm --attention-backend TRITON_ATTN --seed 0")
 
 
 @functools.cache
 def questions() -> list[dict]:
-    return evaluate.load_questions(ROOT / "data" / "questions" / "k8s_text_v1.jsonl")
+    return evaluate.load_questions(QUESTIONS)
 
 
 def make_repo(tmp: Path) -> tuple[Path, str]:
@@ -51,58 +59,78 @@ def make_repo(tmp: Path) -> tuple[Path, str]:
 
 
 @functools.cache
-def _scored(config_id: str, rerank: bool) -> tuple[list[dict], list[dict]]:
-    retriever = Retriever(chunk_corpus(DOCS), HashingEmbedder(), InMemoryStore(), OverlapReranker() if rerank else None,
-                          k_search=20, k_final=5)
-    retriever.index()
-    cfg = {"config_id": config_id, "label": OPEN_WEIGHTS_LABEL, "simulated": False}
-    return evaluate.run_eval(questions(), TextRAG(retriever, ExtractiveFakeLLM()), cfg)
+def _written() -> dict[str, bytes]:
+    """The real writer's files for r0, r1, norerank and the smoke, as the fake stack produces them (before relabelling)."""
+    files: dict[str, bytes] = {}
+    with tempfile.TemporaryDirectory() as tmp, fake_gpu_stack(), LLMServer(model=EXPECTED_LLM) as srv:
+        for rep in ("r0", "r1", "norerank"):
+            out = Path(tmp) / "raw" / f"{RUN}-{rep}"
+            args = ["run", "--backend", "local", "--docs", str(DOCS), "--questions", str(QUESTIONS), "--out", str(out),
+                    "--root", tmp, "--run-id", f"{RUN}-{rep}", "--config-id", "no-rerank" if rep == "norerank" else "baseline",
+                    "--llm-model", EXPECTED_LLM, "--llm-base-url", srv.url, "--seed", "0", "--embed-device", "cuda:0",
+                    "--rerank-device", "cuda:0", "--dtype", "float16"]
+            code = evaluate.main([*args, "--no-rerank"] if rep == "norerank" else args)
+            assert code == 0, f"the real writer failed for {rep} ({code})"
+            for name in ("config.json", "summary.json", "turns.jsonl", "spans.jsonl"):
+                files[f"{RUN}-{rep}/{name}"] = (out / name).read_bytes()
+        smoke = Path(tmp) / "smoke.json"
+        assert evaluate.main(["llm-smoke", "--questions", str(QUESTIONS), "--llm-base-url", srv.url, "--llm-model",
+                              EXPECTED_LLM, "--seed", "0", "--out", str(smoke)]) == 0
+        files[f"{RUN}-llm-smoke.json"] = smoke.read_bytes()
+    return files
 
 
-def run_config(rep: str, sha: str) -> dict:
-    qbytes = (ROOT / "data" / "questions" / "k8s_text_v1.jsonl").read_bytes()
-    return {
-        "run_id": f"{RUN}-{rep}", "config_id": "no-rerank" if rep == "norerank" else "baseline", "backend": "local",
-        "label": OPEN_WEIGHTS_LABEL, "simulated": False, "retrieval": "open-weights", "embed_model": EXPECTED_EMBED,
-        "embed_precision": "float16", "rerank_model": None if rep == "norerank" else EXPECTED_RERANK,
-        "rerank_precision": None if rep == "norerank" else "float16", "llm_model": EXPECTED_LLM,
-        "llm_base_url": "http://127.0.0.1:8000/v1", "llm_extra_body": None, "seed": 0, "temperature": 0.0, "k_search": 20,
-        "k_final": 5, "max_chars": 1500, "n_chunks": 5323, "corpus_commit": PINNED_COMMIT,
-        "questions_sha256": hashlib.sha256(qbytes).hexdigest(), "rubric_version": evaluate.RUBRIC_VERSION, "git_sha": sha,
-        "created_utc": "2026-12-07T10:15:00+00:00",
-    }
+def _relabel(sha: str) -> dict[str, bytes]:
+    files = dict(_written())
+    for rel in [r for r in files if r.endswith("/config.json")]:
+        cfg = json.loads(files[rel])
+        cfg.update(git_sha=sha, corpus_commit=PINNED_COMMIT, llm_base_url=KAGGLE_URL, created_utc="2026-12-07T10:15:00+00:00")
+        files[rel] = (json.dumps(cfg, indent=1, sort_keys=True) + "\n").encode()
+    smoke = json.loads(files[f"{RUN}-llm-smoke.json"])
+    smoke.update(llm_base_url=KAGGLE_URL)
+    files[f"{RUN}-llm-smoke.json"] = (json.dumps(smoke, indent=1, sort_keys=True) + "\n").encode()
+    return files
+
+
+def verdict_bytes(files: dict[str, bytes]) -> bytes:
+    """<RUN>-prereg.json as `vrag.evaluate verdict` writes it for these summaries."""
+    with tempfile.TemporaryDirectory() as tmp:
+        for rep in ("r0", "r1", "norerank"):
+            (Path(tmp) / f"{RUN}-{rep}").mkdir()
+            (Path(tmp) / f"{RUN}-{rep}" / "summary.json").write_bytes(files[f"{RUN}-{rep}/summary.json"])
+        assert evaluate.main(["verdict", "--raw", tmp, "--run", RUN]) == 0
+        return (Path(tmp) / f"{RUN}-prereg.json").read_bytes()
 
 
 def session(sha: str, failed_step: str | None = None) -> dict:
     prereg = (ROOT / "docs" / "prereg.md").read_bytes()
     s = {
-        "provider": "kaggle", "repo_tag": TAG, "llm_model": EXPECTED_LLM,
-        "llm_serve_args": "--dtype half --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --seed 0",
-        "llm_extra_body": "", "vllm_spec": "vllm==0.32.0", "driver_cuda": 12.4, "run": RUN,
+        "provider": "kaggle", "repo_tag": TAG, "commit": sha, "llm_model": EXPECTED_LLM, "llm_serve_args": SERVE_ARGS,
+        "llm_extra_body": "", "vllm_spec": "vllm==0.32.0", "vllm_extra": "--extra-index-url https://wheels.vllm.ai/0.32.0/cu129 --torch-backend=cu129",
+        "driver_cuda": 12.4, "run": RUN,
         "gpus": ["Tesla T4, 550.54.15, 15360 MiB", "Tesla T4, 550.54.15, 15360 MiB"], "kernel_python": "3.11.13",
         "vllm": "0.32.0", "torch": "2.9.0", "torch_cuda": "12.9", "transformers": "4.57.0", "sentence_transformers": "5.1.0",
-        "session_hours": 1.234, "finished_at": "2026-12-07T11:30:00Z", "failed_step": failed_step,
-        "prereg_sha256": hashlib.sha256(prereg).hexdigest(), "model_revisions": dict(REVISION),
+        "steps_min": {"clone": 0.2, "install": 6.1, "eval-r0": 21.0}, "deadline_h": 9.0,
+        "session_hours": 1.234, "finished_at": "2026-12-07T11:30:00Z", "failed_step": failed_step, "error": None,
+        "error_tail": None, "prereg_sha256": hashlib.sha256(prereg).hexdigest(), "model_revisions": dict(MODEL_REVISIONS),
+        "model_licences": dict(MODEL_LICENCES),
     }
     if failed_step:
-        s["error"] = "vLLM exited; see the log"
+        s.update(error=f"step {failed_step} failed (exit 1) after 3.0 min", error_tail=["Traceback ...", "RuntimeError: x"])
     return s
 
 
 @functools.cache
 def _files(sha: str, failed_step: str | None, reps: tuple[str, ...]) -> dict[str, bytes]:
-    files: dict[str, bytes] = {}
-    for rep in reps:
-        cid = "no-rerank" if rep == "norerank" else "baseline"
-        turns, spans = _scored(cid, rep != "norerank")
-        turns, spans = copy.deepcopy(turns), copy.deepcopy(spans)
-        cfg = run_config(rep, sha)
-        with tempfile.TemporaryDirectory() as tmp:  # the real writer: same bytes, same names
-            evaluate.write_run(Path(tmp) / "x", turns, spans, evaluate.summarize(turns, cfg), cfg)
-            for name in ("config.json", "summary.json", "turns.jsonl", "spans.jsonl"):
-                files[f"{RUN}-{rep}/{name}"] = (Path(tmp) / "x" / name).read_bytes()
+    written = _relabel(sha)
+    files = {rel: data for rel, data in written.items() if rel.split("/")[0].removeprefix(f"{RUN}-") in reps}
+    if failed_step != "llm-smoke":
+        files[f"{RUN}-llm-smoke.json"] = written[f"{RUN}-llm-smoke.json"]
+    if set(reps) == {"r0", "r1", "norerank"}:
+        files[f"{RUN}-prereg.json"] = verdict_bytes(files)
     files[f"{RUN}-session.json"] = (json.dumps(session(sha, failed_step), indent=1, sort_keys=True) + "\n").encode()
-    files[f"{RUN}-vllm.log"] = b"INFO vllm started\nINFO served 300 requests\n"
+    files[f"{RUN}-vllm.log"] = b"INFO vllm started\nINFO served 303 requests\n"
+    files[f"{RUN}-pip-freeze.txt"] = b"vllm==0.32.0\ntorch==2.9.0+cu129\n"
     return files
 
 
@@ -134,6 +162,21 @@ class Bundle:
         rows = self.turns(rep)
         fn(rows)
         self.set_turns(rep, rows)
+
+    def refresh_verdict(self) -> None:
+        """Rewrite <RUN>-prereg.json from the current summaries, as the notebook's verdict step would. When no verdict
+        can be computed (a run with an LLM error), the old file is left, as a stale or tampered one would be."""
+        try:
+            evaluate.prereg_verdict({r: self.json(f"{RUN}-{r}/summary.json") for r in ("r0", "r1", "norerank")}, RUN)
+        except evaluate.VerdictError:
+            return
+        self.files[f"{RUN}-prereg.json"] = verdict_bytes(self.files)
+
+    def resummarize(self, rep: str) -> None:
+        """Rewrite a run's summary from its edited turns with the real summarizer, then the verdict file."""
+        self.set_json(f"{RUN}-{rep}/summary.json", evaluate.summarize(self.turns(rep), self.json(f"{RUN}-{rep}/config.json")))
+        if f"{RUN}-prereg.json" in self.files:
+            self.refresh_verdict()
 
     def entries(self) -> dict[str, bytes]:
         return {f"results/raw/{rel}": data for rel, data in self.files.items()}

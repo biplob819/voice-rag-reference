@@ -1,0 +1,258 @@
+"""Stand-ins for the GPU stack, so the real code paths run on CPU in tests. Nothing here is a result.
+
+- `fake_gpu_stack()`: puts the fake torch, sentence-transformers and transformers (tests/fakes/mods) in front of
+  sys.path for the real vrag.backends classes, and swaps numpy's store for vrag's pure-Python one.
+- `LLMServer`: an OpenAI-compatible server that answers like vrag's extractive fake LLM (modes below).
+- `install_tools(...)` and `main()`: the command-line tools the Kaggle notebook calls (git, nvidia-smi, pip, uv, the
+  venv's python and vllm), as small scripts, so tests can run the notebook itself end to end.
+
+Server modes (FAKE_LLM): ok | degenerate | nan | length | flaky:N (request N gets HTTP 500) | die:N (the server
+exits at request N) | never-up (never listens) | exit (exits at once).
+"""
+from __future__ import annotations
+
+import contextlib
+import json
+import math
+import os
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+TESTS = Path(__file__).resolve().parent
+ROOT = TESTS.parent
+MODS = TESTS / "fakes" / "mods"
+FIXTURE_DOCS = TESTS / "fixtures" / "k8s_docs"
+_HEAVY = ("torch", "sentence_transformers", "transformers", "vllm", "fakecalls")
+
+
+@contextlib.contextmanager
+def fake_gpu_stack():
+    """The fake heavy modules for the duration of the block; sys.modules and vrag.backends are restored after."""
+    from vrag import backends
+    from vrag.retrieve import InMemoryStore
+
+    saved = {m: sys.modules.pop(m) for m in list(sys.modules) if m.split(".")[0] in _HEAVY}
+    sys.path.insert(0, str(MODS))
+    store = backends.NumpyStore
+    backends.NumpyStore = InMemoryStore
+    try:
+        import fakecalls
+
+        fakecalls.CALLS.clear()
+        yield fakecalls.CALLS
+    finally:
+        backends.NumpyStore = store
+        sys.path.remove(str(MODS))
+        for m in [m for m in sys.modules if m.split(".")[0] in _HEAVY]:
+            del sys.modules[m]
+        sys.modules.update(saved)
+
+
+# ---------- the fake LLM server ----------
+
+
+class _Handler(BaseHTTPRequestHandler):
+    server_version = "fake-vllm"
+
+    def log_message(self, *args):
+        pass
+
+    def _send(self, code: int, payload) -> None:
+        data = json.dumps(payload).encode()  # NaN is written as NaN, as Python's json (and vLLM) would
+        try:
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+        except OSError:
+            pass
+
+    def do_GET(self):
+        if self.path.rstrip("/").endswith("/v1/models"):
+            self._send(200, {"data": [{"id": self.server.model}]})
+        else:
+            self._send(404, {"error": "not found"})
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        srv = self.server
+        with srv.lock:
+            srv.n += 1
+            n = srv.n
+        srv.bodies.append(body)
+        if srv.calls_file:
+            with open(srv.calls_file, "a", encoding="utf-8") as f:
+                f.write(json.dumps({"kind": "chat", "n": n, "body": {k: v for k, v in body.items() if k != "messages"}})
+                        + "\n")
+        mode = srv.mode
+        if mode.startswith("die:") and n >= int(mode[4:]):
+            os._exit(1)
+        if mode.startswith("flaky:") and n == int(mode[6:]):
+            self._send(500, {"error": "overloaded"})
+            return
+        from vrag.llm import ExtractiveFakeLLM
+
+        content = "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" if mode == "degenerate" else ExtractiveFakeLLM().complete(body["messages"])
+        choice = {"index": 0, "message": {"role": "assistant", "content": content},
+                  "finish_reason": "length" if mode == "length" else "stop"}
+        if body.get("logprobs"):
+            lp = math.nan if mode == "nan" else -0.05
+            choice["logprobs"] = {"content": [{"token": w, "logprob": lp} for w in content.split()[:8]]}
+        self._send(200, {"choices": [choice], "usage": {"prompt_tokens": 100, "completion_tokens": 20}})
+
+
+class LLMServer:
+    """In-process fake server on a free port; use as a context manager. `.url` is the /v1 base URL."""
+
+    def __init__(self, mode: str = "ok", model: str = "m", calls_file: str | None = None, port: int = 0):
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", port), _Handler)
+        self.httpd.daemon_threads = True
+        self.httpd.mode, self.httpd.model, self.httpd.calls_file = mode, model, calls_file
+        self.httpd.n, self.httpd.lock, self.httpd.bodies = 0, threading.Lock(), []
+        self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}/v1"
+
+    @property
+    def bodies(self) -> list[dict]:
+        return self.httpd.bodies
+
+    def __enter__(self):
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+        return self
+
+    def __exit__(self, *exc):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+def free_port() -> int:
+    import socket
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+# ---------- the notebook's command-line tools ----------
+
+
+def install_tools(bin_dir: Path, venv: Path) -> None:
+    """Shell wrappers (paths here may hold spaces, which a #! line cannot) that call main() below."""
+    bin_dir.mkdir(parents=True, exist_ok=True)
+    (venv / "bin").mkdir(parents=True, exist_ok=True)
+    for folder, tools in ((bin_dir, ("git", "nvidia-smi", "pip", "uv")), (venv / "bin", ("python", "vllm"))):
+        for tool in tools:
+            p = folder / tool
+            p.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{TESTS / "n11_fakes.py"}" {tool} "$@"\n')
+            p.chmod(0o755)
+
+
+def _log(record: dict) -> None:
+    path = os.environ.get("FAKE_CALLS")
+    if path:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(record, sort_keys=True) + "\n")
+
+
+def _fail(step: str) -> bool:
+    return step in os.environ.get("FAKE_FAIL", "").split(",")
+
+
+def _git(args: list[str]) -> int:
+    real = os.environ["FAKE_REAL_GIT"]
+    if args and args[0] == "clone":
+        if _fail("clone"):
+            print("fatal: Remote branch not found in upstream origin", file=sys.stderr)
+            return 128
+        args = [f"file://{os.environ['FAKE_REMOTE']}" if a.startswith("https://github.com/") else a for a in args]
+        _log({"kind": "git", "args": args})
+    return subprocess.run([real, *args], check=False).returncode
+
+
+def _nvidia_smi(args: list[str]) -> int:
+    if _fail("nvidia-smi"):
+        print("NVIDIA-SMI has failed because it couldn't communicate with the NVIDIA driver.")
+        return 9
+    if any(a.startswith("--query-gpu") for a in args):
+        print("Tesla T4, 550.54.15, 15360 MiB\nTesla T4, 550.54.15, 15360 MiB")
+    else:
+        cuda = os.environ.get("FAKE_CUDA", "12.4")
+        print(f"| NVIDIA-SMI 550.54.15    Driver Version: 550.54.15    CUDA Version: {cuda}     |")
+    return 0
+
+
+def _uv(args: list[str]) -> int:
+    _log({"kind": "uv", "args": args})
+    if args[:2] == ["pip", "install"]:
+        return 1 if _fail("install") else 0
+    if args[:2] == ["pip", "freeze"]:
+        print("vllm==0.32.0+fake\ntorch==2.9.0+fake\nsentence-transformers==5.1.0+fake")
+    return 0
+
+
+def _python(args: list[str]) -> int:
+    """The venv's python: the clone's vrag with the fake heavy modules; the corpus clone and the evidence check of
+    the real 100 questions (which need the real snapshot) are stood in for."""
+    sys.path[:0] = [str(MODS), os.environ["FAKE_REPO_SRC"]]
+    if args[0] == "-c":
+        sys.argv = ["-c", *args[2:]]
+        exec(compile(args[1], "<string>", "exec"), {"__name__": "__main__"})  # noqa: S102 - the notebook's own code
+        return 0
+    assert args[0] == "-m", args
+    mod, rest = args[1], args[2:]
+    if mod == "vrag.corpus":
+        if _fail("snapshot"):
+            return 1
+        dest = Path(rest[rest.index("--dest") + 1])
+        shutil.copytree(FIXTURE_DOCS, dest / "content" / "en" / "docs", dirs_exist_ok=True)
+        from vrag.corpus import PINNED_COMMIT
+
+        (dest / "manifest.json").write_text(json.dumps({"commit": PINNED_COMMIT, "licence": "CC-BY-4.0"}))
+        return 0
+    if mod == "vrag.evaluate" and rest[:1] == ["verify-questions"]:
+        print("verify-questions: 0/100 grounded FAIL" if _fail("verify-questions") else "verify-questions: 100/100 grounded OK")
+        return 1 if _fail("verify-questions") else 0
+    import runpy
+
+    from vrag import backends
+    from vrag.retrieve import InMemoryStore
+
+    backends.NumpyStore = InMemoryStore
+    sys.argv = [mod, *rest]
+    try:
+        runpy.run_module(mod, run_name="__main__", alter_sys=True)
+    except SystemExit as exc:
+        return exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
+    return 0
+
+
+def _vllm(args: list[str]) -> int:
+    sys.path[:0] = [os.environ["FAKE_REPO_SRC"]]
+    _log({"kind": "vllm", "args": args})
+    mode = os.environ.get("FAKE_LLM", "ok")
+    if mode == "exit":
+        print("RuntimeError: engine core failed to start", flush=True)
+        return 1
+    if mode == "never-up":
+        time.sleep(3600)
+        return 1
+    port = int(args[args.index("--port") + 1])
+    srv = LLMServer(mode=mode, model=args[1], calls_file=os.environ.get("FAKE_CALLS"), port=port)
+    print(f"INFO fake vLLM on {srv.url}", flush=True)
+    srv.httpd.serve_forever()
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    tool, args = argv[0], argv[1:]
+    return {"git": _git, "nvidia-smi": _nvidia_smi, "pip": lambda a: 1 if _fail("pip") else 0, "uv": _uv,
+            "python": _python, "vllm": _vllm}[tool](args)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

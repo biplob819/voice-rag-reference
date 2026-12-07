@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import ClassVar
 
 import pytest
+from n11_fakes import LLMServer
 
 from vrag import evaluate, llm
 from vrag.ingest import chunk_corpus
@@ -112,13 +113,14 @@ def test_the_written_config_records_the_precision_each_model_actually_used(tmp_p
     monkeypatch.setattr(backends, "NemotronEmbedder", Embed)
     monkeypatch.setattr(backends, "NemotronReranker", Rerank)
     monkeypatch.setattr(backends, "NumpyStore", InMemoryStore)
-    code, out = _run_cli(tmp_path, "--backend", "local", "--llm-model", "m", "--llm-base-url", "http://127.0.0.1:9/v1")
-    assert code == 0
-    cfg = json.loads((out / "config.json").read_text())
-    assert (cfg["embed_precision"], cfg["rerank_precision"]) == ("float32", "float16")
-    assert (cfg["embed_model"], cfg["rerank_model"]) == ("fake/embed", "fake/rerank")
-    code, _ = _run_cli(tmp_path, "--backend", "local", "--llm-model", "m", "--llm-base-url", "http://127.0.0.1:9/v1",
-                       "--no-rerank", "--out", str(tmp_path / "nr"))
+    with LLMServer() as srv:
+        code, out = _run_cli(tmp_path, "--backend", "local", "--llm-model", "m", "--llm-base-url", srv.url)
+        assert code == 0
+        cfg = json.loads((out / "config.json").read_text())
+        assert (cfg["embed_precision"], cfg["rerank_precision"]) == ("float32", "float16")
+        assert (cfg["embed_model"], cfg["rerank_model"]) == ("fake/embed", "fake/rerank")
+        code, _ = _run_cli(tmp_path, "--backend", "local", "--llm-model", "m", "--llm-base-url", srv.url,
+                           "--no-rerank", "--out", str(tmp_path / "nr"))
     assert code == 0
     cfg = json.loads((tmp_path / "nr" / "config.json").read_text())
     assert cfg["rerank_model"] is None and cfg["rerank_precision"] is None and cfg["embed_precision"] == "float32"
@@ -234,10 +236,17 @@ def test_a_timeout_an_http_error_and_a_bad_body_are_llm_errors_and_never_retried
     assert [h.split("/")[1] for h in _Server.hits] == ["slow", "500", "odd"], "one request per failed call"
 
 
-def test_a_run_where_every_llm_call_fails_still_writes_complete_results(tmp_path):
+def test_a_run_where_every_llm_call_fails_stops_early_and_writes_nothing(tmp_path):
+    # Changed on purpose at pre-run review 1 (D-13): this used to exit 0 and write a scored run.
     code, out = _run_cli(tmp_path, "--backend", "local", "--retrieval", "fake", "--llm-model", "m",
                          "--llm-base-url", "http://127.0.0.1:9/v1")  # nothing listens on port 9
-    assert code == 0
+    assert code == evaluate.EXIT_LLM_DOWN and not out.exists()
+
+
+def test_with_no_early_stop_a_run_where_every_llm_call_fails_still_writes_complete_results(tmp_path):
+    code, out = _run_cli(tmp_path, "--backend", "local", "--retrieval", "fake", "--llm-model", "m",
+                         "--llm-base-url", "http://127.0.0.1:9/v1", "--max-consecutive-llm-errors", "0")
+    assert code == evaluate.EXIT_LLM_ERRORS
     turns = [json.loads(ln) for ln in (out / "turns.jsonl").read_text().splitlines()]
     s = json.loads((out / "summary.json").read_text())
     assert len(turns) == s["n_questions"] == 4 and all(t["error"] and t["answer"] == "" for t in turns)

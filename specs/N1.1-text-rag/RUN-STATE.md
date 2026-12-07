@@ -2,9 +2,9 @@
 
 **Now:** CPU part done, including the verifier FAIL follow-up (D-9) and the owner's answers (D-8). The measured baseline waits for its GPU turn (queue order: inference-bench, train-to-serve, voice-rag-reference, gpu-cluster-scheduler). VR-01 stays `building`; a separate verifier flips it after the measured run.
 
-**Before the measured run:** a verifier pass on D-9; the owner's push and a tag on the commit that freezes the 100 questions (the notebook's `REPO_TAG`, `n11-measured-v1` drafted); the pre-run review (L-9).
+**Before the measured run:** pre-run review 1 (L-9) returned NOT READY on 2026-12-07; its findings are fixed (D-12, D-13; see the entry below). Next: a fresh re-review; then the engineering manager tags `n11-measured-v1` (the notebook's `REPO_TAG`) on the reviewed commit, and the owner pushes. The run waits until inference-bench's run has proven the cu129 T4 install path.
 
-**After the run:** `make land ZIP=<path to n11_results.zip>` (D-11) checks the zip and lands it in `results/raw/`; it prints the compute-log row and the next commands. As the notebook is drafted today it does not write three things the tool requires, so the pre-run review must add them (see the 2026-12-07 entry): `failed_step` (with `error`), `prereg_sha256` and `model_revisions` in the session file.
+**After the run:** `make land ZIP=<path to n11_results.zip>` (D-11, D-13) checks the zip and lands it in `results/raw/`; it prints the compute-log row and the next commands. The notebook now writes everything the tool requires, and a test lands the zip of a simulated run of the notebook itself.
 
 ## History
 - 2026-12-05: spec written; node started (GO, baseline 40a1324). Failing tests written first: 7 collection errors (no code).
@@ -55,6 +55,46 @@
   - L-11 (single-key mutation counts): the counts above (51, 62, 65 "caught") were per break, not per key. Single-key mutation of the refusal sets in the shipped code, 51 mutants (negation words, regex characters, required question fields, row rules, snapshot sections, hosted-host rules, the citation cap, the T4 parity thresholds): 23 caught, 28 not. The 28: the negation words `n't`, `no longer` and `nor`; 11 of the 13 regex characters; 9 of the 10 required question fields; 2 gold-path rules; and 3 equivalent mutants. Closed with one case per key in `tests/test_n11_refusals.py`: 48 of 51 caught. The 3 equivalent ones: `nvidia.com` and `*.nvidia.com` in `is_hosted_url` (any host name that is not an IP is hosted anyway) and `is_loopback` (Python's `is_private` already includes loopback). Not audited: the `STOPWORDS` vocabulary and `HEADING_TEXT` keys, which are vocabularies, not refusal sets. The earlier counts stay as written; this is the correction.
   - L-12 (reviewer numbers reproduced): reproduced 118 tests; 100 questions over 96 pages and 31 topic folders (now pinned by a test); the echo cheat's 0 of 100 grounded-correct against 92 of 100 citation-accurate (reproduced exactly; the old assertions only required at most 5% and at least 50%, now pinned to 0 and 92). Not reproduced tonight: 457 pages, 5,323 chunks and "100/100 evidence spans found", which need the corpus snapshot (a network clone); notebook cell 5 re-runs `verify-questions` on the Kaggle run, and the landing tool pins the pinned corpus commit in every run's config.
   - L-13 (metrics on errors): the spec said nothing about errors, timeouts or retries and no test touched `LLM_ERROR`. Added the spec section "Metrics on errors, timeouts and retries" (one call, no retry, 120 s timeout, errored turns kept in every denominator, retrieval hits still measured, an error is not an abstention) and tests for each path, including a run where every LLM call fails. The landing tool prints how many turns errored. One consequence the spec now states: the seeded rerun is not paired on errors, so a transient error can move r0 and r1 apart.
+
+- 2026-12-07: **pre-run review 1** (L-9) of the notebook returned NOT READY. Every finding is fixed below, test first. The engineering manager cuts `n11-measured-v1` after a fresh re-review; nothing is tagged or pushed, and nothing ran on a GPU.
+  - **Owner decision D-12 (amends D-10):** "90% of all 100 questions". Grounded-correct counts out of all 100 questions, and the 80% correctness bar is implied by it. docs/prereg.md is unchanged.
+  - **D-13 (engineering manager direction)** records the fixes:
+    - **1. Tag:** `REPO_TAG = "n11-measured-v1"` is kept; the tag is cut after the re-review.
+    - **2, 9. Steps and time limits:** `run()`/`measured()` are ported from train-to-serve N2.1 cell 1. Each of the 13 steps is one process group with a budget and a kill, under a 9-hour session deadline. A failure records `failed_step`, `error` and `error_tail`; the session and zip cells always run, and the engine is always stopped. Steps covered: gpu-check, clone, install, venv-check, prereg, snapshot, verify-questions (a non-zero exit is now a failure), vllm-start, llm-smoke, the three evals and the verdict. The summary cell prints a "no verdict" line when a summary is missing, instead of raising. No cell uses `!` or `%`.
+    - **3. LLM errors:** `evaluate run` exits 3 on any LLM error (`n_llm_errors` in the summary, no prereg block). It exits 4 and writes nothing after 3 consecutive errors. The reviewer's reproduction (the eval with the LLM port closed) now writes no summary and no verdict: `tests/test_n11_prerun.py::test_reviewer_repro_the_eval_command_with_the_llm_port_closed_writes_no_prereg_verdict`.
+    - **3. LLM smoke and fp16 guard:** `evaluate llm-smoke` runs 3 questions before r0. The fp16 guard is a sanity guard, not a parity check: fp32 Qwen3-4B (about 16 GB) does not fit a T4.
+    - **4. Session contract:** the session file carries `failed_step`, `error`, `error_tail`, `prereg_sha256`, `model_revisions`, `model_licences`, `commit` and `steps_min`.
+    - **4. Precision:** `embed_precision`/`rerank_precision` are `"float16"` or `"float32"`, with separate `*_precision_check` records. The landing builder's claim was checked and found partly true: the run folders' turns, spans and summary came from the real `write_run`, but `config.json` was hand-built (`run_config`). That is why the fixture had precision as a string while the real writer wrote a dict, and why a real zip would have been refused. The fixtures now come from the real `evaluate run`, `llm-smoke` and `verdict` commands, over the real backends classes with fake heavy modules (`tests/n11_fakes.py`, `tests/fakes/mods`); only the commit, corpus commit, server URL and time are relabelled.
+    - **5. Verdict:** `<RUN>-prereg.json` is computed on integer counts. In floats, 69 of the 99 pairs a, a+2 out of 100 come out above 2 points (for example 0.90 against 0.92); the test pins this. `vrag.land` recomputes the file and refuses a mismatch, and `tests/test_n11_results.py` reads it.
+    - **6. Install path:** CUDA 12 uses inference-bench's reviewed path, `vllm==0.32.0` with the cu129 index and `--torch-backend=cu129`. There is no code change to the queue order.
+    - **7, 11. Notebook text:** the stale threshold text and the unzip instruction (now `make land`) are fixed.
+    - **8. Revisions:** the builder reproduced the three SHAs from the HF API (`/api/models/<name>` and `/revision/<sha>`, no weights downloaded); they equal the reviewer's. They are passed as `revision=` everywhere, and to vLLM as `--revision` and `--tokenizer-revision`. They are recorded in DATA_CARD (new "Pinned model revisions" table), `vrag.backends.MODEL_REVISIONS`, the session file and each config.
+    - **10. Engine:** `--generation-config vllm` and `--attention-backend TRITON_ATTN` were checked in the vLLM v0.32.0 source. Each request sends neutral sampling. Every turn records `finish_reason`, and the summary has `n_truncated`.
+    - **12. Install and provenance:** vLLM is pinned on CUDA 13 or later (`vllm==0.32.0` from PyPI, the same version as the CUDA 12 branch; inference-bench takes the latest there). The venv check asserts `torch.cuda.is_available()` and 2 GPUs. `<RUN>-pip-freeze.txt` is in the zip, and the commit SHA and model licences are in the session file.
+    - **Errors and the rerun (landing builder's note):** any LLM error now fails the step, and `prereg_verdict` refuses runs with errors, so the verdict is never computed over runs that had errors. The spec says so.
+  - **Lesson L-14:** the notebook is now run end to end in tests, on CPU with stand-ins. That covers one clean run and 12 failure paths, each landed with `vrag.land --check`.
+  - **Tests first:** the new and changed tests were run against the code before this change, in a scratch copy:
+    - `test_n11_prerun.py` (63 tests): 61 fail; the 2 data-only tests pass only with the new constants stubbed in, and fail to collect without them;
+    - `test_n11_land.py`: fails to collect;
+    - `test_n11_notebook.py`: 29 of 31 fail; the 2 that pass check what was to be kept (the tag, the CUDA 12 install line);
+    - the 2 new `test_n11_claims.py` tests fail.
+  - **Mutation (L-2, L-11):** run on scratch copies only (`mutrun.py`, `mutants.py` in the builder's scratch folder); the repo was never edited by it. Each mutant is one change. Single-key mutants cover:
+    - every key of `REQUIRED_SERVE_ARGS` (7), `STEPS` (13), `PARTIAL_MAY_BE_NULL` (10), the expected sampling (4 plus the seed) and `PRECISION_CHECK_KEYS` (6);
+    - each pinned revision and licence (3 + 3);
+    - each smoke and degenerate rule;
+    - each new landing rule, the verdict's checks and the notebook's step helpers.
+
+    Results:
+    - First pass, 188 valid mutants: 183 caught, 5 survived. Two specs were not unique and were fixed.
+    - The 5 survivors, each closed with a sharper test in `tests/test_n11_notebook.py`:
+      - a finished step's leftover child not killed (new `test_a_child_left_behind_by_a_finished_step_is_killed`);
+      - the pip freeze left empty (the good run now checks its content);
+      - the engine not killed at its start budget (new `test_the_engine_is_stopped_the_moment_its_start_budget_runs_out`);
+      - the eval's revisions left to the CLI defaults (now checked in the notebook text);
+      - a kill reported as a plain non-zero exit (the message is now pinned).
+    - Second pass: the 5 survivors, the 2 fixed specs and 2 step names that occur twice in `land.py`: 9 of 9 caught.
+    - In all, 192 of 192 caught; no mutant is claimed as equivalent.
+  - Gates: 703 passed, 2 skipped (`tests/test_n11_results.py`, until results are landed), ruff clean, `node_converge.py N1.1` PASS.
 
 ## Verification of the CPU part (2026-12-06)
 - Verifier rounds: FAIL (cd22979: gameable citation and correctness metrics, D-2 leaks, missed L-2 breaks) → builder D-9 rework (b1d19cd) → FAIL (negated wrong answers, unprefixed regex distractors, echo rule unguarded, lenient citation metric; owner chose grounded-correct for the 90% bar, D-10) → 51733eb → FAIL (grounded-correct ignored the citation check) → dd815a3 → PASS with one low finding (negation scope ran past a new clause), fixed by the engineering manager with failing tests first.

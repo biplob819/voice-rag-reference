@@ -126,3 +126,16 @@ It also found:
 **Control:**
 - Every per-question metric states, in the spec, what it does on an LLM error, a timeout or a retry (N1.1 spec, "Metrics on errors, timeouts and retries"), and `tests/test_n11_claims.py::test_the_spec_states_what_every_metric_does_on_an_error` fails when a metric appears in the summary that the section does not name.
 - A test per path (error, timeout, HTTP error, bad body, no retry, all calls failing) checks the metrics, as in `tests/test_n11_claims.py`.
+
+## L-14: The notebook was tested only for its words, so its failure paths and its output were never run
+
+**What happened:** The first pre-run review of the N1.1 notebook (2026-12-07) returned NOT READY:
+- A failed cell stopped Run All, so the session record and the zip were lost. `!` commands could also fail without stopping anything; the evidence check (`verify-questions`) was one of them.
+- An LLM error was scored as a wrong answer, so an engine failure would have been published as a prereg FAIL.
+- The zip the notebook wrote would have been refused by `vrag.land`. The landing fixture's config was hand-built, so it agreed with the tool and not with the writer: the writer wrote precision as a dict, the fixture as a string.
+- The rerun check compared floats; model revisions, step time limits and several engine settings were left to defaults.
+**Why:** The notebook test checked that strings were present. Nothing ran the notebook, and nothing checked the tool against the real writer's output.
+**Control:**
+- `tests/test_n11_notebook.py` runs the notebook itself, cell by cell, on CPU, with stand-ins for git, nvidia-smi, pip, uv, the venv's python and vLLM (`tests/n11_fakes.py`). It runs once clean and once for each failure (clone, install, CUDA, snapshot, evidence check, engine down, engine never up, degenerate output, one LLM error, engine dying mid-run). Each time it lands the zip with `vrag.land --check`.
+- The landing fixtures come from the real `evaluate run`, `llm-smoke` and `verdict` commands, over the real backends classes with fake heavy modules (L-5).
+- Every code cell must be plain Python; no shell magics.

@@ -24,7 +24,6 @@ from n11_land_fixtures import (
     write_zip,
 )
 
-from vrag import evaluate
 from vrag import land as land_mod
 from vrag.hosted import HOSTED_LABEL
 from vrag.land import EXPECTED_EMBED, EXPECTED_LLM, EXPECTED_RERANK
@@ -118,28 +117,28 @@ def test_a_valid_zip_passes_and_lands_where_the_tests_look(private):
 
 def test_a_failed_run_lands_labelled_partial(env):
     _repo, sha, _, raw = env
-    b = Bundle(sha, failed_step="generate", reps=("r0",))  # died after the baseline
+    b = Bundle(sha, failed_step="eval-r1", reps=("r0",))  # died after the baseline
     res = attempt(env, b)
     assert res.report.problems == [] and res.status == "partial"
     record = json.loads((raw / f"{RUN}-landing.json").read_text())
-    assert record["status"] == "partial" and record["failed_step"] == "generate" and record["error"]
-    assert "PARTIAL" in land_mod.compute_log_row(res) and "generate" in land_mod.compute_log_row(res)
+    assert record["status"] == "partial" and record["failed_step"] == "eval-r1" and record["error"]
+    assert "PARTIAL" in land_mod.compute_log_row(res) and "eval-r1" in land_mod.compute_log_row(res)
     assert not (raw / f"{RUN}-r1").exists()
 
 
 def test_a_failed_run_with_no_run_folders_at_all_still_lands(env):
-    res = attempt(env, Bundle(env[1], failed_step="setup", reps=()))
+    res = attempt(env, Bundle(env[1], failed_step="install", reps=()))
     assert res.report.problems == [] and res.status == "partial"
 
 
 def test_partial_still_checks_the_folders_that_exist(env):
-    b = Bundle(env[1], failed_step="generate", reps=("r0",))
+    b = Bundle(env[1], failed_step="eval-r1", reps=("r0",))
     b.edit_turns("r0", lambda rows: rows.pop())
     assert has(attempt(env, b), "question(s) missing")
 
 
 def test_partial_with_a_half_written_run_folder_is_refused(env):
-    b = Bundle(env[1], failed_step="generate")
+    b = Bundle(env[1], failed_step="eval-norerank")
     del b.files[f"{RUN}-r1/spans.jsonl"]
     assert has(attempt(env, b), f"{RUN}-r1 lacks spans.jsonl")
 
@@ -160,7 +159,7 @@ def test_failed_step_must_be_present_and_explained(env):
     b = Bundle(env[1])
     b.edit(f"{RUN}-session.json", lambda s: s.pop("failed_step"))
     assert has(attempt(env, b), "failed_step is missing")
-    b = Bundle(env[1], failed_step="generate")
+    b = Bundle(env[1], failed_step="eval-r0")
     b.edit(f"{RUN}-session.json", lambda s: s.pop("error"))
     assert has(attempt(env, b), "error must say what failed")
     for blank in ("", "   "):
@@ -215,7 +214,7 @@ def test_every_turn_field_is_required_and_typed(env):
     for key in ("trace_id", "question_id", "question", "transcript", "answer", "config_id", "label", "retrieved_ids",
                 "cited_ids", "citation_problems", "correct", "citation_ok", "evidence_match", "grounded_correct",
                 "citation_check_ok", "evidence_cited", "abstained", "evidence_retrieved", "evidence_in_search", "wer",
-                "error"):
+                "error", "finish_reason"):
         b = Bundle(env[1])
         b.edit_turns("r0", lambda rows, key=key: rows[3].pop(key))
         assert attempt(env, b).report.problems, f"dropping {key} was not noticed"
@@ -374,7 +373,7 @@ def _set_rates(b, rep, n_correct, n_grounded):
                      citation_check_ok=grounded, abstained=False, error=None)
 
     b.edit_turns(rep, edit)
-    b.set_json(f"{RUN}-{rep}/summary.json", evaluate.summarize(b.turns(rep), b.json(f"{RUN}-{rep}/config.json")))
+    b.resummarize(rep)
 
 
 @pytest.mark.parametrize("n_correct, n_grounded", [(80, 0), (90, 90), (79, 0), (89, 89), (100, 100)])
@@ -471,13 +470,14 @@ def test_git_sha_must_be_the_expected_commit(env):
     assert has(attempt(env, b), "norerank/config.json: git_sha")
 
 
-def test_session_commit_if_present_must_match(env):
+def test_the_session_commit_must_be_the_expected_one(env):
     b = Bundle(env[1])
     b.edit(f"{RUN}-session.json", lambda s: s.update(commit="d" * 40))
     assert has(attempt(env, b), "commit", "is not the expected")
     b = Bundle(env[1])
-    b.edit(f"{RUN}-session.json", lambda s: s.update(commit=env[1]))
-    assert attempt(env, b).report.problems == []
+    b.edit(f"{RUN}-session.json", lambda s: s.pop("commit"))
+    assert has(attempt(env, b), "session.json: commit")
+    assert attempt(env, Bundle(env[1])).report.problems == []
 
 
 RERUN_KEYS = {"embed_precision": "float32", "rerank_precision": "float32", "seed": 1, "k_search": 7, "k_final": 4,
@@ -508,7 +508,7 @@ def test_runs_that_agree_with_each_other_give_no_comparison_problem(env):
 
 
 def test_a_missing_rerun_is_not_compared_when_the_run_failed(env):
-    b = Bundle(env[1], failed_step="generate", reps=("r0", "norerank"))
+    b = Bundle(env[1], failed_step="eval-r1", reps=("r0", "norerank"))
     b.edit(f"{RUN}-norerank/config.json", lambda c: c.update(seed=9))
     assert has(attempt(env, b), "the no-rerank run differs from the baseline", "config.seed")
 
@@ -524,7 +524,8 @@ def test_norerank_must_have_no_reranker_and_the_others_must(env):
 
 @pytest.mark.parametrize("key", ["provider", "repo_tag", "run", "llm_model", "llm_serve_args", "vllm_spec", "vllm", "torch",
                                  "torch_cuda", "transformers", "sentence_transformers", "kernel_python", "finished_at",
-                                 "driver_cuda", "session_hours", "gpus", "prereg_sha256", "model_revisions"])
+                                 "driver_cuda", "session_hours", "gpus", "prereg_sha256", "model_revisions", "commit",
+                                 "model_licences", "steps_min", "error", "error_tail"])
 def test_every_session_field_is_required(env, key):
     b = Bundle(env[1])
     b.edit(f"{RUN}-session.json", lambda s: s.pop(key))
@@ -548,6 +549,9 @@ def test_every_session_field_is_required(env, key):
     ("model_revisions", {**REVISION, EXPECTED_LLM: "main"}, f"model_revisions[{EXPECTED_LLM!r}]"),
     ("model_revisions", {**REVISION, EXPECTED_EMBED: "2" * 39}, f"model_revisions[{EXPECTED_EMBED!r}]"),
     ("model_revisions", {**REVISION, EXPECTED_RERANK: "G" * 40}, f"model_revisions[{EXPECTED_RERANK!r}]"),
+    ("model_revisions", {**REVISION, EXPECTED_LLM: "1" * 40}, f"model_revisions[{EXPECTED_LLM!r}]"),
+    ("model_revisions", {**REVISION, EXPECTED_EMBED: "2" * 40}, f"model_revisions[{EXPECTED_EMBED!r}]"),
+    ("model_revisions", {**REVISION, EXPECTED_RERANK: "3" * 40}, f"model_revisions[{EXPECTED_RERANK!r}]"),
 ])
 def test_session_provenance_is_checked(env, key, value, needle):
     b = Bundle(env[1])
@@ -603,32 +607,44 @@ def test_the_question_set_at_the_commit_must_be_the_100(private):
         assert len(res.report.problems) == 1, "nothing is checked against a question set that cannot be read"
 
 
-def test_llm_error_turns_are_noted_not_dropped(private, capsys):
+def _errored(rows, n=3):
+    for r in rows[:n]:
+        r.update(error="request failed: timed out", answer="", correct=False, citation_ok=False, evidence_match=False,
+                 grounded_correct=False, citation_check_ok=False, abstained=False, finish_reason=None)
+
+
+def test_llm_error_turns_are_noted_not_dropped_and_only_land_as_a_failed_step(private, capsys):
     repo, sha, tmp, _ = private
-    b = Bundle(sha)
-
-    def err(rows):
-        for r in rows[:3]:
-            r.update(error="request failed: timed out", answer="", correct=False, citation_ok=False, evidence_match=False,
-                     grounded_correct=False, citation_check_ok=False, abstained=False)
-
-    b.edit_turns("r0", err)
-    summary = b.json(f"{RUN}-r0/summary.json")
-    n = len(b.turns("r0"))
-    rates = {k: sum(t[f] is True for t in b.turns("r0")) / n for k, f in land_mod.SUMMARY_RATES.items()}
-    b.edit(f"{RUN}-r0/summary.json", lambda s: s.update(rates))
-    b.edit(f"{RUN}-r0/summary.json", lambda s: s.update(
-        abstained=sum(t["abstained"] is True for t in b.turns("r0")),
-        prereg={**summary["prereg"], **{f"{k}_pass": rates[k] >= v for k, v in land_mod.evaluate.PREREG.items()}}))
+    b = Bundle(sha, failed_step="eval-r0", reps=("r0",))  # evaluate run exits non-zero on any LLM error (D-13)
+    b.edit_turns("r0", _errored)
+    b.resummarize("r0")
+    assert "prereg" not in b.json(f"{RUN}-r0/summary.json") and b.json(f"{RUN}-r0/summary.json")["n_llm_errors"] == 3
     b.write_zip(tmp / "n11_results.zip")
     assert land_mod.main([str(tmp / "n11_results.zip"), "--repo", str(repo), "--tag", TAG, "--check"]) == 0
     out = capsys.readouterr().out
     assert f"NOTE: {RUN}-r0: 3 of 100 turn(s) ended in an LLM error" in out and "every turn" not in out
-    b = Bundle(sha)
-    b.edit_turns("r1", lambda rows: [r.update(error="down", answer="", correct=False, citation_ok=False, evidence_match=False,
-                                              grounded_correct=False, citation_check_ok=False) for r in rows])
+    assert "PASS (partial: failed_step=eval-r0)" in out
+    b = Bundle(sha, failed_step="eval-r0", reps=("r0",))
+    b.edit_turns("r0", lambda rows: _errored(rows, 100))
+    b.resummarize("r0")
     res = attempt(private, b, check_only=True)
-    assert any("every turn: was the model server down?" in n for n in res.report.notes)
+    assert res.report.problems == [] and any("every turn: was the model server down?" in n for n in res.report.notes)
+
+
+def test_a_complete_run_with_an_llm_error_is_refused(env):
+    b = Bundle(env[1])
+    b.edit_turns("r1", lambda rows: _errored(rows, 1))
+    b.resummarize("r1")
+    res = attempt(env, b)
+    assert has(res, f"{RUN}-r1/summary.json: 1 LLM error(s) but failed_step is null") and refused(res, env)
+
+
+def test_a_prereg_verdict_over_a_run_with_llm_errors_is_refused(env):
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.edit_turns("r0", _errored)
+    b.resummarize("r0")
+    b.edit(f"{RUN}-r0/summary.json", lambda s: s.update(prereg={"answer_correctness_min": 0.8}))
+    assert has(attempt(env, b), f"{RUN}-r0/summary.json: a prereg block over a run with 3 LLM error(s)")
 
 
 def test_the_notebooks_tag_is_the_repo_tag_the_session_must_name_when_no_argument_is_given(env):
@@ -1028,7 +1044,7 @@ def test_landed_results_pass_the_same_check_again(private):
 
 
 def test_a_landed_partial_run_checks_again_as_partial(private):
-    assert attempt(private, Bundle(private[1], failed_step="generate", reps=("r0",))).report.problems == []
+    assert attempt(private, Bundle(private[1], failed_step="eval-r1", reps=("r0",))).report.problems == []
     assert land_mod.check_landed(private[0])[RUN].problems == []
 
 
@@ -1125,10 +1141,10 @@ def test_the_next_commands_follow_the_gates_file(private):
 
 def test_a_partial_run_prints_a_partial_row_and_commit_message(private, capsys):
     repo, sha, tmp, _ = private
-    Bundle(sha, failed_step="generate", reps=("r0",)).write_zip(tmp / "n11_results.zip")
+    Bundle(sha, failed_step="eval-r1", reps=("r0",)).write_zip(tmp / "n11_results.zip")
     assert land_mod.main([str(tmp / "n11_results.zip"), "--repo", str(repo), "--tag", TAG]) == 0
     out = capsys.readouterr().out
-    assert "PASS (partial: failed_step=generate)" in out and "PARTIAL, failed at generate" in out
+    assert "PASS (partial: failed_step=eval-r1)" in out and "PARTIAL, failed at eval-r1" in out
     assert f'git commit -m "N1.1: partial baseline results ({RUN})"' in out
     assert f"| {RUN}-r0 |" in out and f"{RUN}-r1 |" not in out
 
@@ -1188,3 +1204,329 @@ def test_make_land_runs_the_tool():
 def test_the_question_set_the_fixtures_use_is_the_committed_one():
     assert len(questions()) == 100  # the contract is 100 questions, ids k8s-001..k8s-100
     assert [q["id"] for q in questions()] == [f"k8s-{i:03d}" for i in range(1, 101)]
+
+
+# ---------- pre-run review 1 (D-12, D-13): the contract the notebook now writes ----------
+
+
+SERVE_FLAGS = ["--no-enable-prefix-caching", "--generation-config vllm", "--attention-backend TRITON_ATTN", "--dtype half",
+               "--seed 0", f"--revision {REVISION[EXPECTED_LLM]}", f"--tokenizer-revision {REVISION[EXPECTED_LLM]}"]
+
+
+def test_the_required_serve_flags_are_the_ones_the_notebook_passes():
+    assert sorted(land_mod.REQUIRED_SERVE_ARGS) == sorted(SERVE_FLAGS)
+
+
+@pytest.mark.parametrize("flag", SERVE_FLAGS)
+def test_each_engine_setting_must_be_explicit_in_the_serve_args(env, flag):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(llm_serve_args=" ".join(s["llm_serve_args"].replace(flag, " ").split())))
+    assert has(attempt(env, b), f"llm_serve_args lacks {flag!r}"), flag
+
+
+def test_a_flag_inside_another_flag_does_not_count(env):
+    b = Bundle(env[1])
+    rev = REVISION[EXPECTED_LLM]
+    b.edit(f"{RUN}-session.json", lambda s: s.update(llm_serve_args=s["llm_serve_args"].replace(f"--revision {rev} ", "")))
+    assert has(attempt(env, b), f"llm_serve_args lacks '--revision {rev}'"), "--tokenizer-revision is not --revision"
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(llm_serve_args=s["llm_serve_args"].replace("--seed 0", "--seed 01")))
+    assert has(attempt(env, b), "llm_serve_args lacks '--seed 0'")
+
+
+@pytest.mark.parametrize("model", [EXPECTED_LLM, EXPECTED_EMBED, EXPECTED_RERANK])
+def test_each_model_licence_must_be_the_data_card_one(env, model):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s["model_licences"].update({model: "MIT"}))
+    assert has(attempt(env, b), f"model_licences[{model!r}]")
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s["model_licences"].pop(model))
+    assert has(attempt(env, b), f"model_licences[{model!r}]")
+
+
+def test_model_licences_must_be_an_object(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(model_licences=["Apache-2.0"]))
+    assert has(attempt(env, b), "model_licences must map")
+
+
+@pytest.mark.parametrize("key", ["error", "error_tail"])
+def test_a_run_where_nothing_failed_carries_no_error(env, key):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update({key: "boom" if key == "error" else ["boom"]}))
+    res = attempt(env, b)
+    assert has(res, f"{key} must be null when nothing failed") and res.status == "complete"
+
+
+@pytest.mark.parametrize("value", [None, "Traceback", [1, "x"]])
+def test_a_failed_run_carries_its_error_tail_as_lines(env, value):
+    b = Bundle(env[1], failed_step="eval-r0", reps=())
+    b.edit(f"{RUN}-session.json", lambda s: s.update(error_tail=value))
+    assert has(attempt(env, b), "error_tail must be a list of text lines")
+
+
+def test_an_empty_error_tail_is_still_a_list(env):
+    b = Bundle(env[1], failed_step="vllm-start", reps=())
+    b.edit(f"{RUN}-session.json", lambda s: s.update(error_tail=[]))
+    assert attempt(env, b).report.problems == []
+
+
+def test_failed_step_must_be_a_notebook_step(env):
+    b = Bundle(env[1], failed_step="generate", reps=())
+    assert has(attempt(env, b), "failed_step 'generate' is not a step of the notebook")
+    for step in land_mod.STEPS:
+        res = attempt(env, Bundle(env[1], failed_step=step, reps=()), check_only=True)
+        assert res.report.problems == [] and res.status == "partial", step
+
+
+@pytest.mark.parametrize("value, needle", [
+    ([1], "steps_min must map"), ({"eval-r0": -1}, "steps_min must map"), ({"eval-r0": "3"}, "steps_min must map"),
+    ({"eval-r0": True}, "steps_min must map"), ({"generate": 3.0}, "steps_min names 'generate'"),
+])
+def test_steps_min_maps_notebook_steps_to_minutes(env, value, needle):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update(steps_min=value))
+    assert has(attempt(env, b), needle)
+
+
+@pytest.mark.parametrize("key", sorted(land_mod.PARTIAL_MAY_BE_NULL))
+def test_environment_fields_may_be_null_only_in_a_failed_run(env, key):
+    b = Bundle(env[1], failed_step="clone", reps=())
+    b.edit(f"{RUN}-session.json", lambda s: s.update({key: None}))
+    res = attempt(env, b, check_only=True)
+    assert res.report.problems == [] and res.status == "partial", (key, res.report.problems)
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-session.json", lambda s: s.update({key: None}))
+    assert has(attempt(env, b), f"session.json: {key}"), key
+
+
+def test_the_null_environment_fields_are_the_ones_a_failed_setup_cannot_know():
+    assert land_mod.PARTIAL_MAY_BE_NULL == {"commit", "prereg_sha256", "driver_cuda", "gpus", "vllm_spec", "vllm", "torch",
+                                            "torch_cuda", "transformers", "sentence_transformers"}
+
+
+# ---------- config: precision, revisions, sampling ----------
+
+
+PRECISION_BREAKS = [
+    ("requested", "float32", "requested"), ("used", "float32", "used"), ("finite", "yes", "finite"),
+    ("agreement", "high", "agreement"), ("minimum", 0.5, "minimum"), ("fallback", True, "fallback"),
+]
+
+
+@pytest.mark.parametrize("which", ["embed", "rerank"])
+@pytest.mark.parametrize("key, value, needle", PRECISION_BREAKS)
+def test_each_precision_check_field_is_checked(env, which, key, value, needle):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/config.json", lambda c: c[f"{which}_precision_check"].update({key: value}))
+    assert has(attempt(env, b), f"{RUN}-r0/config.json: {which}_precision_check", needle), (which, key)
+
+
+@pytest.mark.parametrize("which", ["embed", "rerank"])
+@pytest.mark.parametrize("key", ["requested", "used", "finite", "agreement", "minimum", "fallback"])
+def test_each_precision_check_field_is_required(env, which, key):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r1/config.json", lambda c: c[f"{which}_precision_check"].pop(key))
+    assert has(attempt(env, b), f"{RUN}-r1/config.json: {which}_precision_check"), (which, key)
+
+
+def test_the_precision_check_must_be_an_object_and_match_the_name(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/config.json", lambda c: c.update(embed_precision_check="float16"))
+    assert has(attempt(env, b), "embed_precision_check must be the T4 precision check record")
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-norerank/config.json", lambda c: c.update(rerank_precision_check={"used": "float16"}))
+    assert has(attempt(env, b), f"{RUN}-norerank/config.json: rerank_precision_check must be null without a reranker")
+
+
+def test_a_float32_fallback_is_a_consistent_record(env):
+    b = Bundle(env[1])
+
+    def fallback(c):
+        c.update(rerank_precision="float32")
+        c["rerank_precision_check"].update(used="float32", fallback=True, finite=False, agreement=None)
+
+    for rep in ("r0", "r1"):  # the rerun compares precision with the baseline
+        b.edit(f"{RUN}-{rep}/config.json", fallback)
+    assert attempt(env, b).report.problems == []
+
+
+def test_the_real_writer_wrote_the_precision_fields_the_tool_checks():
+    b = Bundle("a" * 40)
+    cfg = b.json(f"{RUN}-r0/config.json")
+    assert cfg["embed_precision"] == "float16" and set(cfg["embed_precision_check"]) == set(land_mod.PRECISION_CHECK_KEYS)
+    assert cfg["rerank_precision_check"]["used"] == cfg["rerank_precision"] == "float16"
+    assert b.json(f"{RUN}-norerank/config.json")["rerank_precision_check"] is None
+
+
+@pytest.mark.parametrize("key, value", [("embed_revision", "2" * 40), ("embed_revision", None), ("rerank_revision", "main"),
+                                        ("rerank_revision", None), ("llm_revision", "1" * 40), ("llm_revision", None)])
+def test_each_config_revision_must_be_the_pinned_one(env, key, value):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/config.json", lambda c: c.update({key: value}))
+    assert has(attempt(env, b), f"{RUN}-r0/config.json: {key}"), key
+
+
+def test_the_no_rerank_run_has_no_rerank_revision(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-norerank/config.json", lambda c: c.update(rerank_revision=REVISION[EXPECTED_RERANK]))
+    assert has(attempt(env, b), f"{RUN}-norerank/config.json: rerank_revision")
+
+
+@pytest.mark.parametrize("key, value", [("temperature", 0.7), ("top_p", 0.8), ("top_k", 20), ("repetition_penalty", 1.05),
+                                        ("seed", 1)])
+def test_each_sampling_setting_must_be_neutral(env, key, value):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/config.json", lambda c: c["sampling"].update({key: value}))
+    assert has(attempt(env, b), f"{RUN}-r0/config.json: sampling"), key
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/config.json", lambda c: c["sampling"].pop(key))
+    assert has(attempt(env, b), f"{RUN}-r0/config.json: sampling"), key
+
+
+def test_the_token_cap_is_pinned(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/config.json", lambda c: c.update(max_tokens=4096))
+    assert has(attempt(env, b), f"{RUN}-r0/config.json: max_tokens is 4096, expected 512")
+
+
+# ---------- turns and summary: finish reason, counts, errors ----------
+
+
+def test_finish_reason_is_text_on_an_answered_turn_and_null_on_an_errored_one(env):
+    for value in (None, "", 7):
+        b = Bundle(env[1])
+        b.edit_turns("r0", lambda rows, value=value: rows[0].update(finish_reason=value))
+        assert has(attempt(env, b), "k8s-001: finish_reason must be the engine's finish reason"), value
+    b = Bundle(env[1], failed_step="eval-r0", reps=("r0",))
+    b.edit_turns("r0", lambda rows: (_errored(rows, 1), rows[0].update(finish_reason="stop")))
+    b.resummarize("r0")
+    assert has(attempt(env, b), "k8s-001: finish_reason must be null on an LLM error")
+
+
+@pytest.mark.parametrize("field_", sorted(land_mod.SUMMARY_RATES.values()))
+def test_each_summary_count_must_match_the_turns(env, field_):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/summary.json", lambda s: s["counts"].update({field_: s["counts"][field_] + 1}))
+    assert has(attempt(env, b), f"{RUN}-r0/summary.json: counts.{field_}"), field_
+
+
+def test_the_summary_counts_must_be_an_object(env):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r0/summary.json", lambda s: s.update(counts=[1, 2]))
+    assert has(attempt(env, b), f"{RUN}-r0/summary.json: counts must be an object")
+
+
+@pytest.mark.parametrize("key", ["n_llm_errors", "n_truncated"])
+def test_the_error_and_truncation_counts_must_match_the_turns(env, key):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r1/summary.json", lambda s: s.update({key: 5}))
+    assert has(attempt(env, b), f"{RUN}-r1/summary.json: {key} is 5 but the turns give 0")
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-r1/summary.json", lambda s: s.pop(key))
+    assert has(attempt(env, b), f"{RUN}-r1/summary.json: {key} is None")
+
+
+def test_truncated_turns_are_counted(env):
+    b = Bundle(env[1])
+    b.edit_turns("r0", lambda rows: [r.update(finish_reason="length") for r in rows[:4]])
+    b.resummarize("r0")
+    res = attempt(env, b, check_only=True)
+    assert res.report.problems == [] and any(f"{RUN}-r0: 4 of 100 answer(s) hit the 512-token cap" in n for n in res.report.notes)
+
+
+# ---------- <RUN>-prereg.json and <RUN>-llm-smoke.json ----------
+
+
+def test_a_complete_run_carries_its_verdict_file(env):
+    b = Bundle(env[1])
+    del b.files[f"{RUN}-prereg.json"]
+    assert has(attempt(env, b), f"zip: {RUN}-prereg.json is missing")
+
+
+@pytest.mark.parametrize("key", ["run", "rubric_version", "reading", "thresholds", "runs", "rerun", "rerun_pass",
+                                 "reranker_gain_pp", "prereg_pass"])
+def test_the_verdict_file_must_match_the_summaries(env, key):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-prereg.json", lambda v: v.update({key: "edited"}))
+    assert has(attempt(env, b), f"{RUN}-prereg.json: {key} does not match the summaries"), key
+
+
+def test_the_verdict_file_is_read_from_counts_not_floats(env):
+    b = Bundle(env[1])
+    _set_rates(b, "r0", 81, 81)
+    _set_rates(b, "r1", 83, 83)
+    res = attempt(env, b, check_only=True)
+    assert res.report.problems == []
+    v = json.loads(b.files[f"{RUN}-prereg.json"])
+    assert v["rerun"]["answer_correctness"] == {"diff": 2, "diff_pp": 2.0, "pass": True}
+    assert "seeded rerun answer_correctness: 2.0 pp apart (prereg bound 2 pp: ok)" in "\n".join(land_mod.results_table(res))
+
+
+def test_a_partial_run_may_lack_the_verdict_but_a_present_one_is_still_checked(env):
+    b = Bundle(env[1], failed_step="eval-norerank", reps=("r0", "r1"))
+    assert attempt(env, b, check_only=True).report.problems == []
+    b.files[f"{RUN}-prereg.json"] = b"{}\n"
+    assert has(attempt(env, b), f"{RUN}-prereg.json")
+
+
+def test_a_verdict_file_that_is_not_json_is_a_problem(env):
+    b = Bundle(env[1])
+    b.files[f"{RUN}-prereg.json"] = b"{not json"
+    assert has(attempt(env, b), f"{RUN}-prereg.json: not valid JSON")
+
+
+def test_a_complete_run_carries_a_passing_smoke(env):
+    b = Bundle(env[1])
+    del b.files[f"{RUN}-llm-smoke.json"]
+    assert has(attempt(env, b), f"zip: {RUN}-llm-smoke.json is missing")
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-llm-smoke.json", lambda s: s.update(ok=False))
+    assert has(attempt(env, b), f"{RUN}-llm-smoke.json: the smoke failed, so failed_step must be 'llm-smoke'")
+
+
+def test_a_failed_smoke_lands_as_a_partial_run(env):
+    b = Bundle(env[1], failed_step="llm-smoke", reps=())
+    smoke = Bundle(env[1]).json(f"{RUN}-llm-smoke.json")
+    b.set_json(f"{RUN}-llm-smoke.json", dict(smoke, ok=False, problems=["k8s-001: DEGENERATE: no letters"]))
+    res = attempt(env, b, check_only=True)
+    assert res.report.problems == [] and res.status == "partial"
+
+
+@pytest.mark.parametrize("edit, needle", [
+    (lambda s: s.update(llm_base_url="https://integrate.api.nvidia.com/v1"), "D-2"),
+    (lambda s: s.update(llm_base_url="https://api.example.com/v1"), "D-2"),
+    (lambda s: s.update(label=HOSTED_LABEL), "D-2"),
+    (lambda s: s.update(llm_model="other/llm"), "llm_model is 'other/llm'"),
+    (lambda s: s.update(llm_revision="main"), "llm_revision"),
+    (lambda s: s.update(ok="yes"), "ok must be true or false"),
+    (lambda s: s.update(results="x"), "results must be a list"),
+])
+def test_the_smoke_record_is_checked(env, edit, needle):
+    b = Bundle(env[1])
+    b.edit(f"{RUN}-llm-smoke.json", edit)
+    res = attempt(env, b)
+    assert has(res, f"{RUN}-llm-smoke.json", needle) and refused(res, env)
+
+
+def test_the_smoke_record_must_be_an_object(env):
+    b = Bundle(env[1])
+    b.files[f"{RUN}-llm-smoke.json"] = b"[1]\n"
+    assert has(attempt(env, b), f"{RUN}-llm-smoke.json: not an object")
+
+
+def test_the_pip_freeze_travels_with_the_run(env):
+    b = Bundle(env[1])
+    del b.files[f"{RUN}-pip-freeze.txt"]
+    assert has(attempt(env, b), f"zip: {RUN}-pip-freeze.txt is missing")
+    b = Bundle(env[1], failed_step="clone", reps=())
+    b.files[f"{RUN}-pip-freeze.txt"] = b""  # the venv never existed: an empty freeze is still the record
+    assert attempt(env, b, check_only=True).report.problems == []
+
+
+def test_a_tampered_landed_verdict_is_reported(private):
+    assert attempt(private).report.problems == []
+    path = private[3] / f"{RUN}-prereg.json"
+    path.write_text(path.read_text().replace('"prereg_pass": false', '"prereg_pass": true'))
+    problems = [p for r in land_mod.check_landed(private[0]).values() for p in r.problems]
+    assert any("prereg.json: prereg_pass does not match the summaries" in p for p in problems), problems

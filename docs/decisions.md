@@ -208,6 +208,59 @@
 **Why it loses:** A mixed run cannot be published as one run, and the owner can re-run the affected step on open weights. Landing part of it would need a rule for which parts are safe, which is the kind of rule that fails quietly.
 **Reopen if:** The notebook starts writing a separate hosted-comparison folder (the layout allow-list then needs that folder), or NVIDIA allows publishing hosted output.
 
+## D-12: Grounded-correct counts out of all 100 questions (owner, 2026-12-07; amends D-10)
+
+**Date:** 2026-12-07 · **Decided by:** owner (the option "90% of all 100 questions (Recommended)", chosen 2026-12-07 at pre-run review 1; recorded by the builder). This amends D-10. docs/prereg.md is not edited: this entry records how its words are read.
+
+**Context:** The first pre-run review (L-9) asked how the prereg's bars are read: out of which questions grounded-correct is counted, and how the 80% correctness bar relates to the 90% grounded-correct bar.
+**Decision:**
+- The owner chose "90% of all 100 questions". Grounded-correct counts out of all 100 questions, as written: at least 90 of the 100 must be grounded-correct. An abstention, an error or a wrong answer counts against it.
+- The 80% correctness bar stays and is reported. It is implied by the 90% bar, because a grounded-correct answer is a correct one, so 90 grounded-correct answers are at least 90 correct ones.
+- How the code applies it is in D-13 (integer counts, `<RUN>-prereg.json`).
+**Strongest argument against:** Out of all 100 is the strictest reading. A run where a few questions fail for reasons outside the model, such as an engine hiccup, cannot reach 90.
+**Why it loses:** It matches the prereg's words, and an engine failure no longer counts as an answer: any LLM error fails the step, and no verdict is computed (D-13).
+**Reopen if:** The owner changes the prereg (a new dated line in docs/prereg.md, before any measured run).
+
+## D-13: Pre-run review 1 fixes: failed steps, LLM errors, smoke, pinned revisions, engine settings (engineering manager, 2026-12-07)
+
+**Date:** 2026-12-07 · **Decided by:** engineering manager (direction after the first pre-run review of the N1.1 notebook returned NOT READY), implemented by the builder before any measured run. Amends D-9 (precision record) and D-11 (the landing contract).
+
+**Context:** The review found:
+- a failed notebook cell lost everything (no session record, no zip);
+- an LLM error was scored as a wrong answer, so an engine failure would have been published as a prereg FAIL;
+- the zip as drafted would have been refused by `vrag.land`;
+- the repeatability check compared floats;
+- model revisions, step time limits and several engine settings were left to defaults.
+**Decision:**
+- **Steps.** The notebook runs every step through `run()`/`measured()`, ported from train-to-serve N2.1. Each step is its own process group with a time budget and a kill, and the session has a 9-hour deadline (Kaggle allows 12). A failure records `failed_step`, `error` and `error_tail` and skips the later steps. The session and zip cells always run, and the engine is always stopped first. The steps, in order, are `vrag.land.STEPS`.
+- **LLM errors (findings 3, 9).** `evaluate run` exits 3 on any LLM error, with `n_llm_errors` in the summary and no prereg block. It exits 4, writing nothing, after 3 consecutive errors (a hung engine). The 120 s client timeout stays. `evaluate verdict` refuses runs with errors.
+- **Verdict (finding 5, applying D-12).** `evaluate verdict` writes `<RUN>-prereg.json` from the three summaries, on integer counts out of all the questions, never floats:
+  - the thresholds are judged on the baseline (r0); r1's flags are reported next to them;
+  - the seeded rerun passes when r1's counts are within 2 of r0's for answer correctness and for grounded-correct (2 percentage points of 100);
+  - it also holds both runs' counts, the differences and the reranker gain (r0 against the no-rerank run).
+
+  `vrag.land` recomputes it and refuses a file that differs.
+- **LLM smoke and fp16 guard.** `evaluate llm-smoke` runs 3 questions before r0. Every answer must:
+  - come back without an LLM error;
+  - be non-empty and cite a passage (`[P`);
+  - not be degenerate;
+  - have a finite log-probability of at least -20 for every generated token.
+
+  The last check is the LLM's float16 sanity guard. A parity check against float32, like the embed and rerank ones, is not possible: Qwen3-4B in float32 (about 16 GB) does not fit a 15 GB T4, and the T4 has no bfloat16.
+- **Precision record (amends D-9).** `embed_precision` and `rerank_precision` hold `"float16"` or `"float32"`. The check behind each (requested, used, finite, agreement, minimum, fallback) is in `embed_precision_check` and `rerank_precision_check`.
+- **Revisions (finding 8).** Every load passes `revision=` at the commit in `vrag.backends.MODEL_REVISIONS`, and vLLM gets `--revision` and `--tokenizer-revision`. The builder read the commits from the Hugging Face API on 2026-12-07 without downloading weights; they equal the reviewer's. They are recorded in DATA_CARD and in every run (`model_revisions`, and each config's `*_revision`).
+- **Engine (finding 10).** vLLM 0.32.0 is pinned on both CUDA branches: the cu129 build from the vLLM wheel index on CUDA 12 (inference-bench's reviewed path), and PyPI's on CUDA 13 or later, where inference-bench takes the latest release. The serve flags are `--generation-config vllm` and `--attention-backend TRITON_ATTN`; both were checked in the v0.32.0 source (`vllm/engine/arg_utils.py`, `vllm/v1/attention/backends/registry.py`; TRITON_ATTN supports every compute capability and float16). Each request sends temperature 0, top_p 1, top_k -1, repetition_penalty 1 and seed 0. Every turn records `finish_reason`, and the summary counts truncations at 512 tokens (`n_truncated`).
+- **Landing contract (amends D-11).** The session file must carry:
+  - `commit`, `failed_step`, `error`, `error_tail` and `steps_min`;
+  - `prereg_sha256`;
+  - `model_revisions`, equal to the pinned commits;
+  - `model_licences`, equal to DATA_CARD's.
+
+  The zip must carry `<RUN>-pip-freeze.txt`, `<RUN>-llm-smoke.json` (passing, unless the run failed at or before the smoke) and `<RUN>-prereg.json` (required when nothing failed, and equal to what the summaries give). In a failed run the environment fields a failed setup cannot know may be null (`PARTIAL_MAY_BE_NULL`). The landing fixtures come from the real `evaluate run`, `llm-smoke` and `verdict` commands, and a test runs the notebook itself on CPU with stand-ins and lands its zip.
+**Strongest argument against:** The notebook and the contract grow, and a stricter contract refuses more zips.
+**Why it loses:** Every new rule is one the notebook's own output is tested against, and a refused zip costs a rerun. The alternatives are a lost session, or an engine failure published as a prereg FAIL.
+**Reopen if:** A real Kaggle run shows a budget is too tight (raise it, with the run's `steps_min` as evidence), or the T4 install path changes (follow inference-bench's next review).
+
 ## Owner-written decisions
 
 The owner writes these entries himself, in his own words, once the evidence exists. Build sessions leave them alone and never draft them.

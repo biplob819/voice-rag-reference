@@ -26,6 +26,10 @@ OPEN_WEIGHTS_LABEL = "open weights, self-run"
 FAKE_LABEL = "fake (simulated)"
 HOSTED_BASE_URL = "https://integrate.api.nvidia.com/v1"
 THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
+# Sent with every request to the self-run engine, so nothing is left to the model's generation_config.json or to the
+# engine's defaults (L-9, D-13): greedy, no nucleus or top-k cut, no repetition penalty. The seed is sent next to it.
+NEUTRAL_SAMPLING = {"temperature": 0.0, "top_p": 1.0, "top_k": -1, "repetition_penalty": 1.0}
+OPENAI_SAMPLING = ("temperature", "top_p")  # what a hosted OpenAI-style API is sent (top_k and the penalty are vLLM's)
 
 SYSTEM_PROMPT = (
     "You answer questions about the Kubernetes documentation using only the passages provided.\n"
@@ -69,7 +73,10 @@ def is_hosted_url(url: str) -> bool:
 
 
 class OpenAICompatClient:
-    """POST {base_url}/chat/completions. Greedy (temperature 0) and seeded by default for the rerun check.
+    """POST {base_url}/chat/completions. Greedy (temperature 0), neutral sampling and seeded, for the rerun check.
+
+    After each call `last_finish_reason` holds the engine's finish reason ("stop", or "length" at the token cap)
+    and, when asked for, `last_logprobs` the log-probability of each generated token.
 
     The label comes from the URL, not from the caller: any non-local host is "hosted, network included",
     and a hosted client always caches under <root>/cache/hosted/ (D-2, D-9).
@@ -84,11 +91,15 @@ class OpenAICompatClient:
         self.label = HOSTED_LABEL if self.hosted else OPEN_WEIGHTS_LABEL
         self.temperature, self.seed, self.max_tokens, self.timeout = temperature, seed, max_tokens, timeout
         self.extra_body = dict(extra_body or {})
+        neutral = dict(NEUTRAL_SAMPLING, temperature=temperature)
+        self.sampling = {**({k: neutral[k] for k in OPENAI_SAMPLING} if self.hosted else neutral), "seed": seed}
         if self.hosted:
             cache = cache if cache is not None else HostedCache(root)
             guard_hosted_path(cache.directory, root)
         self.cache = cache
         self.last_usage: dict | None = None
+        self.last_finish_reason: str | None = None
+        self.last_logprobs: list[float] | None = None
 
     def __repr__(self) -> str:
         return (f"OpenAICompatClient(base_url={self.base_url!r}, model={self.model!r}, label={self.label!r}, "
@@ -102,9 +113,12 @@ class OpenAICompatClient:
             raise LLMError(f"{self.api_key_env} is not set")
         return key
 
-    def complete(self, messages: list[dict]) -> str:
-        body = {"model": self.model, "messages": messages, "temperature": self.temperature, "seed": self.seed,
-                "max_tokens": self.max_tokens, **self.extra_body}
+    def complete(self, messages: list[dict], logprobs: bool = False) -> str:
+        self.last_finish_reason = self.last_logprobs = None
+        body = {"model": self.model, "messages": messages, **self.sampling, "max_tokens": self.max_tokens,
+                **self.extra_body}
+        if logprobs:
+            body["logprobs"] = True
         if self.cache is not None and (hit := self.cache.get(body)) is not None:
             log.debug("cache hit for %s", self.model)
             return hit
@@ -124,10 +138,17 @@ class OpenAICompatClient:
         except (urllib.error.URLError, TimeoutError, OSError) as exc:
             raise LLMError(_redact(f"request to {url} failed: {exc}", key)) from None
         try:
-            content = data["choices"][0]["message"]["content"] or ""
+            choice = data["choices"][0]
+            content = choice["message"]["content"] or ""
         except (KeyError, IndexError, TypeError):
             raise LLMError(_redact(f"unexpected response from {url}: {str(data)[:300]}", key)) from None
         self.last_usage = data.get("usage")
+        self.last_finish_reason = choice.get("finish_reason") if isinstance(choice, dict) else None
+        if logprobs:
+            try:
+                self.last_logprobs = [float(t["logprob"]) for t in (choice.get("logprobs") or {}).get("content") or []]
+            except (KeyError, TypeError, ValueError):
+                self.last_logprobs = None
         content = THINK.sub("", content).strip()  # reasoning models: keep only the final answer
         if self.cache is not None:
             self.cache.put(body, content)
@@ -147,6 +168,7 @@ class ExtractiveFakeLLM:
     """Deterministic test LLM: answers with the passage sentence that best overlaps the question, cited."""
 
     label = FAKE_LABEL
+    last_finish_reason = "stop"
 
     def complete(self, messages: list[dict]) -> str:
         user = messages[-1]["content"]
@@ -169,6 +191,7 @@ class ScriptedFakeLLM:
     """Returns a fixed answer (for testing what the check does with a bad one)."""
 
     label = FAKE_LABEL
+    last_finish_reason = "stop"
 
     def __init__(self, answer: str):
         self.answer = answer

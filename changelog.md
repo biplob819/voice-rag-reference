@@ -39,3 +39,12 @@
 - 2026-12-06: grounded-correct also requires a passing citation check and no distractor or negated-fact claim; negation covers "X or Y" pairs. Breaks: 65 of 65 caught.
 - 2026-12-07: results-landing tool `python -m vrag.land` / `make land ZIP=...` (D-11): checks the Kaggle zip as untrusted input against the contract (100 questions, rubric, grounded-correct fields, provenance, `failed_step`), refuses hosted output (D-2), lands into `results/raw/` without overwriting, and prints the compute-log row and the next commands. Failed runs land labelled partial.
 - 2026-12-07: lessons L-10 to L-13 carried over from gpu-cluster-scheduler (published claims have tests, single-key mutation counts, reviewer numbers reproduced, metrics on errors); the spec now says what each metric does on an LLM error, a timeout or a retry.
+- 2026-12-07: pre-run review 1 fixes for `n11-measured-v1` (the review returned NOT READY; D-12, D-13, L-14):
+  - owner decision D-12: grounded-correct counts out of all 100 questions, and the 80% correctness bar is implied by the 90% bar;
+  - the notebook runs every step as its own process group with a time budget, a kill and a 9-hour deadline (ported from train-to-serve N2.1). A failed step is recorded (`failed_step`, `error`, `error_tail`), the engine is always stopped, and the session record and the zip are always written;
+  - any LLM error fails the step instead of scoring as a wrong answer. `evaluate run` exits 3 with `n_llm_errors` and no prereg block, and exits 4 after 3 errors in a row. A 3-question LLM smoke with an fp16 sanity guard (finite token log-probabilities, no degenerate text) runs before the baseline;
+  - the verdict is `<RUN>-prereg.json`, on integer counts (`evaluate verdict`);
+  - every model load is pinned to its Hugging Face commit, recorded in DATA_CARD;
+  - vLLM is pinned to 0.32.0 on both CUDA branches, with `--generation-config vllm`, `--attention-backend TRITON_ATTN` and explicit neutral sampling. Every turn records `finish_reason`, and the summary counts truncations;
+  - precision is a name plus a separate check record;
+  - the landing contract covers all of the above. Its fixtures come from the real writer, and a test runs the notebook on CPU with stand-ins and lands its zip.

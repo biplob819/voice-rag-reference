@@ -18,6 +18,15 @@ Licences checked against each source page on 2026-12-05, before any download. We
 | hexgrad/Kokoro-82M (TTS fallback) | https://huggingface.co/hexgrad/Kokoro-82M | Apache-2.0 | No |
 | nvidia/magpie_tts_multilingual_357m (Riva TTS, if the hosted free tier works) | https://huggingface.co/nvidia/magpie_tts_multilingual_357m | NVIDIA Open Model License | No |
 
+## Pinned model revisions
+The N1.1 measured run loads each model at a fixed Hugging Face commit (`revision=` on every load, `--revision` and `--tokenizer-revision` for vLLM; D-13). Each commit is the `sha` that the Hugging Face API (`https://huggingface.co/api/models/<name>`, and `/revision/<sha>`) returned on 2026-12-07; no weights were downloaded to read it. The same commits are in `src/vrag/backends.py` (`MODEL_REVISIONS`), the notebook and every run's `model_revisions`; each run's session file also carries the licences from the Models table above (`model_licences`).
+
+| Model | Hugging Face commit | Read on | Licence in the HF metadata |
+| --- | --- | --- | --- |
+| Qwen/Qwen3-4B-Instruct-2507 | `cdbee75f17c01a7cc42f958dc650907174af0554` | 2026-12-07 | apache-2.0 |
+| nvidia/llama-nemotron-embed-1b-v2 | `113abe4acafa848e77ead9c0623205e511932348` | 2026-12-07 | other: nvidia-open-model-license |
+| nvidia/llama-nemotron-rerank-1b-v2 | `828765652b05bd439c9789d2a6d093db1caa1443` | 2026-12-07 | other: openmdw-1.1 |
+
 ## Excluded
 | Model | Source | Licence | Why excluded |
 | --- | --- | --- | --- |

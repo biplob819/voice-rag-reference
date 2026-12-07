@@ -30,9 +30,14 @@ Does not deliver: ASR, TTS, the FastAPI orchestrator, the agent step, any NIM co
 - Heavy ML dependencies sit in the optional `gpu` extra and are imported inside the backend constructors, so `uv sync` in CI installs none of them.
 
 ## Metrics on errors, timeouts and retries
-Added 2026-12-07 (lesson L-16, carried over from gpu-cluster-scheduler). The LLM call is made once per question: no retry, a 120-second timeout (`OpenAICompatClient.timeout`), and the same seed. Any `LLMError` (timeout, connection failure, HTTP error, malformed response) is caught in `TextRAG.answer` and recorded; any other exception stops the run, so a bug never becomes a quiet failed turn.
+Added 2026-12-07 (lesson L-16, carried over from gpu-cluster-scheduler); changed the same day at pre-run review 1 (D-13). The LLM call is made once per question: no retry, a 120-second timeout (`OpenAICompatClient.timeout`), and the same seed. Any `LLMError` (timeout, connection failure, HTTP error, malformed response) is caught in `TextRAG.answer` and recorded; any other exception stops the run, so a bug never becomes a quiet failed turn.
 
-An errored turn keeps its place in every denominator. It is never dropped and never retried, and the summary always has `n_questions` equal to the size of the question set. It has an empty answer, `error` set to the message, and an `LLM_ERROR` problem next to `EMPTY`. Per metric:
+An LLM error is an infrastructure failure, not a result, so any LLM error fails the step (D-13):
+- `evaluate run` writes the run, with `n_llm_errors` in the summary and no prereg block, and exits 3. The notebook records the step (`eval-r0`, `eval-r1` or `eval-norerank`) as `failed_step`, skips the later steps, and the run lands as partial.
+- After 3 consecutive LLM errors (`MAX_CONSECUTIVE_LLM_ERRORS`: a hung or dead engine) the run stops at once, writes nothing and exits 4, so a dead engine costs minutes, not 100 timeouts.
+- The prereg verdict (`<RUN>-prereg.json`, written by `evaluate verdict`) refuses any run with an LLM error, so it is never computed over runs that had errors. Errors are not paired between the baseline and the rerun; that no longer matters, because a run with an error is never compared.
+
+Inside a written run, an errored turn keeps its place in every denominator. It is never dropped and never retried, and the summary always has `n_questions` equal to the size of the question set. It has an empty answer, `error` set to the message, `finish_reason` null, and an `LLM_ERROR` problem next to `EMPTY`. Per metric:
 - `answer_correctness`: not correct (an empty answer states no key fact).
 - `citation_accuracy`: not accurate.
 - `exact_evidence_match`: no match (nothing is cited).
@@ -40,5 +45,7 @@ An errored turn keeps its place in every denominator. It is never dropped and ne
 - `citation_check_pass_rate`: the check fails.
 - `retrieval_hit_at_k` and `retrieval_hit_at_search_k`: still measured, because retrieval runs before the LLM call. They can be true on an errored turn.
 - `abstained`: not counted; an error is not an abstention.
+- `counts`: the integer count behind each rate above, with the same rule per turn; the prereg thresholds and the seeded rerun are judged on these counts out of all the questions (D-12).
+- `n_llm_errors`: the number of errored turns; any value above 0 means no prereg block and a failed step.
+- `n_truncated`: answers whose `finish_reason` is `length` (they hit the 512-token cap). A truncated answer is not an error: it is scored as written, and the landing tool prints how many there were. An errored turn has no finish reason, so it is never counted here.
 - Spans: the `llm` span has `ok: false`; `embed`, `search`, `rerank` and `cite` are still recorded.
-- Seeded rerun: errors are not paired between the baseline and the rerun, so a transient error in one of them can move the two runs apart. The landing tool (`vrag.land`) prints how many turns of each run errored, and a run where every turn errored is flagged as a probable server failure. It still lands (published pass or fail).

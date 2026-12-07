@@ -9,17 +9,28 @@ no catalog row changes, and no existing run is overwritten.
 
 The contract the zip must meet (notebooks/kaggle/n11_text_rag_baseline.ipynb writes it; evaluate.py defines it):
 
-    results/raw/<RUN>-session.json          provider, repo_tag, run, llm_model, llm_serve_args, vllm_spec, driver_cuda,
-                                            gpus ("name, driver, memory"), torch/vllm/transformers/sentence_transformers
-                                            versions, session_hours, finished_at, plus
-                                              failed_step      null, or the name of the step that failed (with `error`)
+    results/raw/<RUN>-session.json          provider, repo_tag, commit, run, llm_model, llm_serve_args (every engine
+                                            setting explicit: REQUIRED_SERVE_ARGS), vllm_spec, driver_cuda, gpus
+                                            ("name, driver, memory"), torch/vllm/transformers/sentence_transformers
+                                            versions, steps_min, session_hours, finished_at, plus
+                                              failed_step      null, or the notebook step that failed (STEPS), with
+                                                               `error` and `error_tail` (both null when nothing failed)
                                               prereg_sha256    sha256 of docs/prereg.md as cloned
-                                              model_revisions  {llm_model, embed_model, rerank_model: 40-hex HF commit}
+                                              model_revisions  {model: pinned 40-hex HF commit} (vrag.backends)
+                                              model_licences   {model: licence} (DATA_CARD)
+                                            In a failed run the fields a failed setup cannot know (PARTIAL_MAY_BE_NULL)
+                                            may be null.
+    results/raw/<RUN>-pip-freeze.txt        `uv pip freeze` of the run's venv (may be empty if the venv never existed)
+    results/raw/<RUN>-llm-smoke.json        `vrag.evaluate llm-smoke`; required, and passing, unless the run failed at
+                                            or before the smoke
+    results/raw/<RUN>-prereg.json           `vrag.evaluate verdict`; required when nothing failed, and always equal to
+                                            what the three summaries give (D-12)
     results/raw/<RUN>-vllm.log              optional
     results/raw/<RUN>-{r0,r1,norerank}/     config.json, summary.json, turns.jsonl, spans.jsonl (written by `vrag.evaluate run`)
 
 with <RUN> like n11-20261207T101500Z. A run with failed_step set lands as `partial`: the run folders that exist are
-still checked in full, the missing ones are allowed. Anything that came from a hosted endpoint is refused (D-2).
+still checked in full, the missing ones are allowed. A run folder with an LLM error exists only in a partial run,
+and its summary carries no prereg block (D-13). Anything that came from a hosted endpoint is refused (D-2).
 """
 from __future__ import annotations
 
@@ -38,9 +49,16 @@ from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 
 from vrag import evaluate
+from vrag.backends import (
+    EMBED_MIN_COSINE,
+    MODEL_LICENCES,
+    MODEL_REVISIONS,
+    PRECISION_CHECK_KEYS,
+    RERANK_MIN_PEARSON,
+)
 from vrag.corpus import PINNED_COMMIT
 from vrag.hosted import HOSTED_LABEL, REPO_ROOT
-from vrag.llm import OPEN_WEIGHTS_LABEL, is_hosted_url
+from vrag.llm import NEUTRAL_SAMPLING, OPEN_WEIGHTS_LABEL, is_hosted_url
 
 NOTEBOOK = Path("notebooks/kaggle/n11_text_rag_baseline.ipynb")
 QUESTIONS_REL = "data/questions/k8s_text_v1.jsonl"
@@ -59,7 +77,8 @@ MAX_ARCHIVE_BYTES = 64 * 1024 * 1024
 MAX_MEMBERS = 64
 RUN_ID = r"n11-\d{8}T\d{6}Z"
 _NAME = re.compile(rf"^results/raw/(?:{RUN_ID}-(?:r0|r1|norerank)/(?:config|summary)\.json"
-                   rf"|{RUN_ID}-(?:r0|r1|norerank)/(?:turns|spans)\.jsonl|{RUN_ID}-session\.json|{RUN_ID}-vllm\.log)$")
+                   rf"|{RUN_ID}-(?:r0|r1|norerank)/(?:turns|spans)\.jsonl|{RUN_ID}-session\.json|{RUN_ID}-vllm\.log"
+                   rf"|{RUN_ID}-(?:prereg|llm-smoke)\.json|{RUN_ID}-pip-freeze\.txt)$")
 _DIR = re.compile(rf"^(?:results/?|results/raw/?|results/raw/{RUN_ID}-(?:r0|r1|norerank)/?)$")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -76,6 +95,25 @@ NVIDIA_URL = re.compile(r"https?://[^\s/'\"]*nvidia\.com\b", re.IGNORECASE)
 SESSION_TYPES = {"provider": str, "repo_tag": str, "run": str, "llm_model": str, "llm_serve_args": str,
                  "vllm_spec": str, "vllm": str, "torch": str, "torch_cuda": str, "transformers": str,
                  "sentence_transformers": str, "kernel_python": str, "finished_at": str}
+# The notebook's steps, in order (its BUDGET_MIN). failed_step and steps_min name these.
+STEPS = ("gpu-check", "clone", "install", "venv-check", "prereg", "snapshot", "verify-questions", "vllm-start",
+         "llm-smoke", "eval-r0", "eval-r1", "eval-norerank", "verdict")
+# What a failed setup cannot know: in a partial run these may be null (present, but null).
+PARTIAL_MAY_BE_NULL = {"commit", "prereg_sha256", "driver_cuda", "gpus", "vllm_spec", "vllm", "torch", "torch_cuda",
+                       "transformers", "sentence_transformers"}
+LLM_REVISION = MODEL_REVISIONS[EXPECTED_LLM]
+# Every engine setting the run depends on is explicit in `vllm serve`, never left to a default (L-9, D-13).
+REQUIRED_SERVE_ARGS = {
+    "--no-enable-prefix-caching": "prefix caching off explicitly (L-9)",
+    "--generation-config vllm": "vLLM's neutral sampling defaults, not the model's generation_config.json",
+    "--attention-backend TRITON_ATTN": "the attention backend chosen, not auto-selected",
+    "--dtype half": "float16 on the T4",
+    "--seed 0": "the engine seed",
+    f"--revision {LLM_REVISION}": "the pinned model commit",
+    f"--tokenizer-revision {LLM_REVISION}": "the pinned tokenizer commit",
+}
+SAMPLING_KEYS = (*NEUTRAL_SAMPLING, "seed")
+MAX_TOKENS = 512
 TURN_STR = ("trace_id", "question_id", "question", "transcript", "answer", "config_id", "label")
 TURN_LIST = ("retrieved_ids", "cited_ids", "citation_problems")
 TURN_BOOL = ("correct", "citation_ok", "evidence_match", "grounded_correct", "citation_check_ok", "evidence_cited",
@@ -90,6 +128,7 @@ SPAN_STAGES = ("embed", "search", "llm", "cite")
 CONFIG_SAME_ACROSS_RERUN = ("embed_precision", "rerank_precision", "seed", "k_search", "k_final", "max_chars", "n_chunks",
                             "llm_base_url")
 CONFIG_SAME_FOR_NORERANK = ("embed_precision", "seed", "k_search", "k_final", "max_chars", "n_chunks", "llm_base_url")
+PRECISION_MINIMUM = {"embed": EMBED_MIN_COSINE, "rerank": RERANK_MIN_PEARSON}
 
 
 @dataclass
@@ -344,12 +383,23 @@ def check_secrets(files: dict[str, Path], rep: Report) -> None:
                 rep.bad(f"{rel}: looks like it holds a {what}; never landed")
 
 
+def _failed(session) -> bool:
+    return isinstance(session, dict) and isinstance(session.get("failed_step"), str) and bool(session["failed_step"].strip())
+
+
 def check_session(session, run: str, exp: Expected, tag: str | None, rep: Report) -> None:
     w = f"{run}-session.json"
     if not isinstance(session, dict):
         rep.bad(f"{w}: not an object")
         return
+    failed = _failed(session)
+
+    def null_ok(key: str) -> bool:  # a failed setup step may leave what it could not know as null
+        return failed and key in PARTIAL_MAY_BE_NULL and key in session and session[key] is None
+
     for key, typ in SESSION_TYPES.items():
+        if null_ok(key):
+            continue
         if not isinstance(session.get(key), typ) or not session.get(key).strip():
             rep.bad(f"{w}: {key} must be a non-empty {typ.__name__}")
     if session.get("llm_model") != EXPECTED_LLM:
@@ -360,12 +410,14 @@ def check_session(session, run: str, exp: Expected, tag: str | None, rep: Report
         rep.bad(f"{w}: run is {session.get('run')!r}, the files are for {run!r}")
     if tag and session.get("repo_tag") != tag:
         rep.bad(f"{w}: repo_tag is {session.get('repo_tag')!r}, expected {tag!r}")
-    if "commit" in session and session["commit"] != exp.sha:
-        rep.bad(f"{w}: commit {session['commit']!r} is not the expected {exp.sha}")
+    if not null_ok("commit") and session.get("commit") != exp.sha:
+        rep.bad(f"{w}: commit {session.get('commit')!r} is not the expected {exp.sha}")
     args = session.get("llm_serve_args")
-    if isinstance(args, str) and "--no-enable-prefix-caching" not in args:
-        rep.bad(f"{w}: llm_serve_args does not turn prefix caching off explicitly (L-9)")
-    if not _is_num(session.get("driver_cuda")):
+    if isinstance(args, str):
+        for flag, why in REQUIRED_SERVE_ARGS.items():
+            if not re.search(rf"(?:^|\s){re.escape(flag)}(?:\s|$)", args):
+                rep.bad(f"{w}: llm_serve_args lacks {flag!r} ({why})")
+    if not null_ok("driver_cuda") and not _is_num(session.get("driver_cuda")):
         rep.bad(f"{w}: driver_cuda must be a number")
     hours = session.get("session_hours")
     if not _is_num(hours) or not 0 <= hours <= 12.5:
@@ -373,7 +425,9 @@ def check_session(session, run: str, exp: Expected, tag: str | None, rep: Report
     if isinstance(session.get("finished_at"), str) and not re.match(r"^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ$", session["finished_at"]):
         rep.bad(f"{w}: finished_at must look like 2026-12-07T10:15:00Z")
     gpus = session.get("gpus")
-    if not isinstance(gpus, list) or not gpus:
+    if null_ok("gpus"):
+        pass
+    elif not isinstance(gpus, list) or not gpus:
         rep.bad(f"{w}: gpus must be a non-empty list of 'name, driver, memory' lines")
     else:
         for g in gpus:
@@ -385,23 +439,45 @@ def check_session(session, run: str, exp: Expected, tag: str | None, rep: Report
     elif session["failed_step"] is not None:
         if not isinstance(session["failed_step"], str) or not session["failed_step"].strip():
             rep.bad(f"{w}: failed_step must be null or a step name")
+        elif session["failed_step"] not in STEPS:
+            rep.bad(f"{w}: failed_step {session['failed_step']!r} is not a step of the notebook ({', '.join(STEPS)})")
         if not isinstance(session.get("error"), str) or not session["error"].strip():
             rep.bad(f"{w}: failed_step is set, so error must say what failed")
+        tail = session.get("error_tail")
+        if not isinstance(tail, list) or not all(isinstance(x, str) for x in tail):
+            rep.bad(f"{w}: error_tail must be a list of text lines (the output before the failure)")
+    for key in ("error", "error_tail"):
+        if key not in session:
+            rep.bad(f"{w}: {key} is missing (null when nothing failed)")
+        elif not failed and session[key] is not None:
+            rep.bad(f"{w}: {key} must be null when nothing failed")
+    steps = session.get("steps_min")
+    if not isinstance(steps, dict) or not all(isinstance(k, str) and _is_num(v) and v >= 0 for k, v in steps.items()):
+        rep.bad(f"{w}: steps_min must map each step that ran to its minutes")
+    else:
+        for k in steps:
+            if k not in STEPS:
+                rep.bad(f"{w}: steps_min names {k!r}, not a step of the notebook")
     sha = session.get("prereg_sha256")
     want = hashlib.sha256(exp.prereg).hexdigest()
-    if not isinstance(sha, str) or not HEX64.match(sha):
+    if null_ok("prereg_sha256"):
+        pass
+    elif not isinstance(sha, str) or not HEX64.match(sha):
         rep.bad(f"{w}: prereg_sha256 must be the sha256 of docs/prereg.md as cloned")
     elif sha != want:
         rep.bad(f"{w}: prereg_sha256 {sha} is not the prereg at the expected commit ({want})")
-    revs = session.get("model_revisions")
-    if not isinstance(revs, dict):
-        rep.bad(f"{w}: model_revisions must map each model name to its 40-hex Hugging Face commit")
-    else:
-        for key in ("llm_model", "embed_model", "rerank_model"):
-            name = session.get(key) if key == "llm_model" else {"embed_model": EXPECTED_EMBED, "rerank_model": EXPECTED_RERANK}[key]
-            rev = revs.get(name) if isinstance(name, str) else None
-            if not isinstance(rev, str) or not HEX40.match(rev):
-                rep.bad(f"{w}: model_revisions[{name!r}] must be a 40-hex commit, not {rev!r}")
+    for key, pinned, what in (("model_revisions", MODEL_REVISIONS, "the pinned commit"),
+                              ("model_licences", MODEL_LICENCES, "the DATA_CARD licence")):
+        got = session.get(key)
+        if not isinstance(got, dict):
+            rep.bad(f"{w}: {key} must map each model name to {what}")
+            continue
+        for name, val in pinned.items():
+            if got.get(name) != val:
+                rep.bad(f"{w}: {key}[{name!r}] is {got.get(name)!r}, {what} is {val!r}")
+        extra = sorted(set(got) - set(pinned), key=str)
+        if extra:
+            rep.bad(f"{w}: {key} names models this run does not use: {extra}")
 
 
 def check_hosted(label: str, config, summary, turns: list[dict] | None, rep: Report) -> None:
@@ -426,7 +502,7 @@ def check_hosted(label: str, config, summary, turns: list[dict] | None, rep: Rep
 
 
 def check_run(rep_name: str, run: str, d: Path, exp: Expected, questions: list[dict], tag_sha: str,
-              session: dict, rep: Report) -> tuple[dict | None, dict | None]:
+              session: dict, rep: Report, failed: bool = False) -> tuple[dict | None, dict | None]:
     label = f"{run}-{rep_name}"
     config = _json(d / "config.json", rep, f"{label}/config.json")
     summary = _json(d / "summary.json", rep, f"{label}/summary.json")
@@ -441,12 +517,20 @@ def check_run(rep_name: str, run: str, d: Path, exp: Expected, questions: list[d
             "simulated": False, "retrieval": "open-weights", "embed_model": EXPECTED_EMBED,
             "corpus_commit": PINNED_COMMIT, "questions_sha256": hashlib.sha256(exp.questions).hexdigest(),
             "rubric_version": evaluate.RUBRIC_VERSION, "git_sha": tag_sha, "temperature": 0.0,
-            "llm_model": EXPECTED_LLM}
+            "llm_model": EXPECTED_LLM, "embed_revision": MODEL_REVISIONS[EXPECTED_EMBED], "llm_revision": LLM_REVISION,
+            "max_tokens": MAX_TOKENS}
     for key, val in want.items():
         if c.get(key) != val:
             rep.bad(f"{label}/config.json: {key} is {c.get(key)!r}, expected {val!r}")
     if c.get("rerank_model") != (EXPECTED_RERANK if rep_name != "norerank" else None):
         rep.bad(f"{label}/config.json: rerank_model is {c.get('rerank_model')!r}")
+    if c.get("rerank_revision") != (MODEL_REVISIONS[EXPECTED_RERANK] if rep_name != "norerank" else None):
+        rep.bad(f"{label}/config.json: rerank_revision is {c.get('rerank_revision')!r}")
+    sampling = {**NEUTRAL_SAMPLING, "seed": c.get("seed")}
+    if c.get("sampling") != sampling:
+        rep.bad(f"{label}/config.json: sampling is {c.get('sampling')!r}, expected {sampling!r} (neutral, seeded)")
+    for which in ("embed", "rerank"):
+        check_precision(label, which, c, rep_name, rep)
     if (c.get("rerank_precision") is None) != (rep_name == "norerank"):
         rep.bad(f"{label}/config.json: rerank_precision {c.get('rerank_precision')!r} does not fit this run")
     for key in ("embed_precision", "rerank_precision"):
@@ -464,8 +548,40 @@ def check_run(rep_name: str, run: str, d: Path, exp: Expected, questions: list[d
     if turns is None or spans is None:
         return config, summary
     check_turns(label, turns, spans, c, questions, rep)
-    check_summary(label, summary, turns, c, rep)
+    check_summary(label, summary, turns, c, rep, failed)
     return config, summary
+
+
+def check_precision(label: str, which: str, c: dict, rep_name: str, rep: Report) -> None:
+    """`<which>_precision` is the name used; `<which>_precision_check` the T4 check behind it (D-9, D-13)."""
+    w = f"{label}/config.json: {which}_precision_check"
+    chk = c.get(f"{which}_precision_check")
+    if which == "rerank" and rep_name == "norerank":
+        if chk is not None:
+            rep.bad(f"{w} must be null without a reranker")
+        return
+    if not isinstance(chk, dict):
+        rep.bad(f"{w} must be the T4 precision check record ({', '.join(PRECISION_CHECK_KEYS)})")
+        return
+    missing = [k for k in PRECISION_CHECK_KEYS if k not in chk]
+    if missing:
+        rep.bad(f"{w} lacks {', '.join(missing)}")
+        return
+    used, req = chk["used"], chk["requested"]
+    if req != "float16":
+        rep.bad(f"{w}: requested is {req!r}, the run asks for float16 on the T4")
+    if used != c.get(f"{which}_precision"):
+        rep.bad(f"{w}: used is {used!r} but {which}_precision is {c.get(f'{which}_precision')!r}")
+    if not isinstance(chk["finite"], bool):
+        rep.bad(f"{w}: finite must be true or false")
+    if chk["agreement"] is not None and not _is_num(chk["agreement"]):
+        rep.bad(f"{w}: agreement must be a number or null")
+    if chk["minimum"] != PRECISION_MINIMUM[which]:
+        rep.bad(f"{w}: minimum is {chk['minimum']!r}, expected {PRECISION_MINIMUM[which]}")
+    if chk["fallback"] is not (used != req):
+        rep.bad(f"{w}: fallback is {chk['fallback']!r} but used is {used!r} and requested {req!r}")
+    if used == "float16" and not (chk["finite"] is True and _is_num(chk["agreement"]) and chk["agreement"] >= chk["minimum"]):
+        rep.bad(f"{w}: float16 kept although the probe was not finite or agreed less than the minimum")
 
 
 def check_turns(label: str, turns: list[dict], spans: list[dict], config: dict, questions: list[dict],
@@ -502,6 +618,12 @@ def check_turns(label: str, turns: list[dict], spans: list[dict], config: dict, 
             rep.bad(f"{tag}: wer must be null in text mode")
         if "error" not in t or not (t["error"] is None or isinstance(t["error"], str)):
             rep.bad(f"{tag}: error must be null or text")
+        fr = t.get("finish_reason")
+        if t.get("error"):
+            if fr is not None:
+                rep.bad(f"{tag}: finish_reason must be null on an LLM error")
+        elif not isinstance(fr, str) or not fr.strip():
+            rep.bad(f"{tag}: finish_reason must be the engine's finish reason (text) on an answered turn")
         if qid in qtext and t.get("question") != qtext[qid]:
             rep.bad(f"{tag}: question text is not the one in the question set")
         if t.get("transcript") != t.get("question"):
@@ -524,6 +646,10 @@ def check_turns(label: str, turns: list[dict], spans: list[dict], config: dict, 
     if errors:  # no retry, no dropping: an LLM error is a failed turn in every rate (spec: metrics on errors)
         rep.notes.append(f"{label}: {errors} of {len(turns)} turn(s) ended in an LLM error"
                          + (" (every turn: was the model server down?)" if errors == len(turns) else ""))
+    truncated = sum(1 for t in turns if t.get("finish_reason") == "length")
+    if truncated:
+        rep.notes.append(f"{label}: {truncated} of {len(turns)} answer(s) hit the {config.get('max_tokens')}-token cap "
+                         "(finish_reason length); they are scored as written")
     trace = {t.get("trace_id") for t in turns}
     by_trace: dict[str, set[str]] = {}
     for s in spans:
@@ -541,7 +667,7 @@ def check_turns(label: str, turns: list[dict], spans: list[dict], config: dict, 
             break
 
 
-def check_summary(label: str, s: dict, turns: list[dict], config: dict, rep: Report) -> None:
+def check_summary(label: str, s: dict, turns: list[dict], config: dict, rep: Report, failed: bool = False) -> None:
     w = f"{label}/summary.json"
     for key, want in (("config_id", config.get("config_id")), ("label", config.get("label")), ("simulated", False),
                       ("rubric_version", evaluate.RUBRIC_VERSION), ("n_questions", len(turns))):
@@ -553,18 +679,92 @@ def check_summary(label: str, s: dict, turns: list[dict], config: dict, rep: Rep
         calc = sum(t.get(field_) is True for t in turns) / n
         if not _is_num(got) or abs(got - calc) > 1e-9:
             rep.bad(f"{w}: {key} is {got!r} but the turns give {calc}")
+    counts = s.get("counts")
+    if not isinstance(counts, dict):
+        rep.bad(f"{w}: counts must be an object (the integer count behind each rate)")
+        counts = {}
+    else:
+        for field_ in SUMMARY_RATES.values():
+            calc = sum(t.get(field_) is True for t in turns)
+            got = counts.get(field_)
+            if not isinstance(got, int) or isinstance(got, bool) or got != calc:
+                rep.bad(f"{w}: counts.{field_} is {got!r} but the turns give {calc}")
     if s.get("abstained") != sum(t.get("abstained") is True for t in turns):
         rep.bad(f"{w}: abstained does not match the turns")
+    errors = sum(1 for t in turns if t.get("error"))
+    for key, calc in (("n_llm_errors", errors), ("n_truncated", sum(1 for t in turns if t.get("finish_reason") == "length"))):
+        got = s.get(key)
+        if not isinstance(got, int) or isinstance(got, bool) or got != calc:
+            rep.bad(f"{w}: {key} is {got!r} but the turns give {calc}")
     pre = s.get("prereg")
+    if errors:  # an infrastructure failure: the step failed, and the run is never judged (D-13)
+        if pre is not None:
+            rep.bad(f"{w}: a prereg block over a run with {errors} LLM error(s); such a run is never judged")
+        if not failed:
+            rep.bad(f"{w}: {errors} LLM error(s) but failed_step is null (evaluate run exits non-zero on any LLM error)")
+        return
     if not isinstance(pre, dict):
         rep.bad(f"{w}: prereg block missing (a real run is compared with the thresholds)")
         return
     for k, v in evaluate.PREREG.items():
-        got = s.get(k)
         if pre.get(f"{k}_min") != v:
             rep.bad(f"{w}: prereg.{k}_min is {pre.get(f'{k}_min')!r}, docs/prereg.md says {v}")
-        if _is_num(got) and pre.get(f"{k}_pass") != (got >= v):
-            rep.bad(f"{w}: prereg.{k}_pass is {pre.get(f'{k}_pass')!r} but {k} is {got}")
+        got = counts.get(SUMMARY_RATES[k])
+        if isinstance(got, int) and pre.get(f"{k}_pass") != (got * 100 >= evaluate.PREREG_PCT[k] * len(turns)):
+            rep.bad(f"{w}: prereg.{k}_pass is {pre.get(f'{k}_pass')!r} but {k} is {got} of {len(turns)}")
+
+
+def check_verdict(run: str, files: dict[str, Path], summaries: dict[str, dict], failed: bool, rep: Report) -> None:
+    """<RUN>-prereg.json must be what `vrag.evaluate verdict` gives for the summaries (D-12); required unless failed."""
+    rel = f"{run}-prereg.json"
+    if rel not in files:
+        if not failed:
+            rep.bad(f"zip: {rel} is missing (the verdict step writes it when nothing failed)")
+        return
+    got = _json(files[rel], rep, rel)
+    if got is None:
+        return
+    try:
+        want = evaluate.prereg_verdict(summaries, run)
+    except (evaluate.VerdictError, KeyError, TypeError, ValueError) as exc:
+        rep.bad(f"{rel}: there is a verdict file, but no verdict can be computed from the summaries: {exc}")
+        return
+    if not isinstance(got, dict):
+        rep.bad(f"{rel}: not an object")
+        return
+    for key in sorted(set(want) | set(got)):
+        if got.get(key) != want.get(key):
+            rep.bad(f"{rel}: {key} does not match the summaries")
+
+
+def check_smoke(run: str, files: dict[str, Path], session: dict, rep: Report) -> None:
+    """<RUN>-llm-smoke.json: required and passing unless the run failed at or before the smoke (D-13)."""
+    rel = f"{run}-llm-smoke.json"
+    step = session.get("failed_step") if _failed(session) else None
+    if rel not in files:
+        if step is None or (step in STEPS and STEPS.index(step) > STEPS.index("llm-smoke")):
+            rep.bad(f"zip: {rel} is missing (the smoke runs before the baseline)")
+        return
+    sm = _json(files[rel], rep, rel)
+    if sm is None:
+        return
+    if not isinstance(sm, dict):
+        rep.bad(f"{rel}: not an object")
+        return
+    url = sm.get("llm_base_url")
+    if sm.get("label") == HOSTED_LABEL or not isinstance(url, str) or is_hosted_url(url) or \
+            any(NVIDIA_URL.search(v) for _, v in _walk_strings(sm)):
+        rep.bad(f"{rel}: D-2: the smoke did not run on a local open-weights engine ({url!r}); the zip is refused")
+    if sm.get("llm_model") != EXPECTED_LLM:
+        rep.bad(f"{rel}: llm_model is {sm.get('llm_model')!r}, D-8 says {EXPECTED_LLM!r}")
+    if sm.get("llm_revision") != LLM_REVISION:
+        rep.bad(f"{rel}: llm_revision is {sm.get('llm_revision')!r}, the pinned commit is {LLM_REVISION}")
+    if not isinstance(sm.get("ok"), bool):
+        rep.bad(f"{rel}: ok must be true or false")
+    elif sm["ok"] is False and step != "llm-smoke":
+        rep.bad(f"{rel}: the smoke failed, so failed_step must be 'llm-smoke', not {step!r}")
+    if not isinstance(sm.get("results"), list):
+        rep.bad(f"{rel}: results must be a list")
 
 
 def validate(files: dict[str, Path], exp: Expected, tag: str | None, rep: Report, questions: list[dict]) -> Landing:
@@ -587,8 +787,11 @@ def validate(files: dict[str, Path], exp: Expected, tag: str | None, rep: Report
                     rep.bad(f"{run}-session.json: D-2: {key} names an nvidia.com endpoint")
         session = session if isinstance(session, dict) else {}
     land.session = session
-    failed = isinstance(session.get("failed_step"), str) and bool(session["failed_step"].strip())
+    failed = _failed(session)
     land.status = "partial" if failed else "complete"
+    if f"{run}-pip-freeze.txt" not in files:
+        rep.bad(f"zip: {run}-pip-freeze.txt is missing (the venv's packages, written by the session cell)")
+    check_smoke(run, files, session, rep)
     configs = {}
     for rep_name in REPS:
         rels = {f: f"{run}-{rep_name}/{f}" for f in RUN_FILES}
@@ -601,7 +804,8 @@ def validate(files: dict[str, Path], exp: Expected, tag: str | None, rep: Report
         if absent:
             rep.bad(f"zip: {run}-{rep_name} lacks {', '.join(absent)}")
             continue
-        cfg, summ = check_run(rep_name, run, files[rels["config.json"]].parent, exp, questions, exp.sha, session, rep)
+        cfg, summ = check_run(rep_name, run, files[rels["config.json"]].parent, exp, questions, exp.sha, session, rep,
+                              failed)
         configs[rep_name] = cfg
         if summ:
             land.summaries[rep_name] = summ
@@ -613,6 +817,7 @@ def validate(files: dict[str, Path], exp: Expected, tag: str | None, rep: Report
         for key in CONFIG_SAME_FOR_NORERANK:
             if configs["norerank"].get(key) != configs["r0"].get(key):
                 rep.bad(f"{run}: the no-rerank run differs from the baseline in config.{key}")
+    check_verdict(run, files, land.summaries, failed, rep)
     return land
 
 
@@ -774,9 +979,11 @@ def results_table(res: Landing) -> list[str]:
                    f"citation_accuracy {s['citation_accuracy']:.3f}, abstained {s['abstained']}")
     a, b = res.summaries.get("r0"), res.summaries.get("r1")
     if a and b:
+        n = a["n_questions"]
         for k in ("answer_correctness", "grounded_correct"):
-            d = round(abs(a[k] - b[k]) * 100, 6)  # 0.92 - 0.90 is 2.0000000000000018 in floats
-            out.append(f"  seeded rerun {k}: {d:.1f} pp apart (prereg bound 2 pp: {'ok' if d <= 2 else 'FAIL'})")
+            diff = abs(a["counts"][SUMMARY_RATES[k]] - b["counts"][SUMMARY_RATES[k]])  # counts, never floats (D-12)
+            ok = diff * 100 <= evaluate.RERUN_MAX_PP * n
+            out.append(f"  seeded rerun {k}: {diff * 100 / n:.1f} pp apart (prereg bound 2 pp: {'ok' if ok else 'FAIL'})")
     return out
 
 

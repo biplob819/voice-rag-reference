@@ -8,15 +8,42 @@ T4 note: the T4 (Turing) has no bfloat16, so the models load in float16 by defau
 newer as tested, so each model checks itself at load (D-9): it runs a few probe inputs in float16 and in
 float32, and falls back to float32 if float16 gives NaN or Inf, or disagrees with float32 (embeddings: minimum
 cosine under EMBED_MIN_COSINE; rerank scores: Pearson under RERANK_MIN_PEARSON or a different top passage).
-The outcome is kept in `.precision` and written to config.json.
+The precision used is kept in `.precision` ("float16" or "float32") and the check behind it in `.precision_check`
+(requested, used, finite, agreement, minimum, fallback); both are written to config.json (D-13).
+
+Every model is loaded at a pinned Hugging Face commit (`MODEL_REVISIONS`, read from the HF API on 2026-12-07 and
+recorded in DATA_CARD), passed as `revision=` to every from_pretrained call, remote code included (D-13).
 """
 from __future__ import annotations
 
 import math
+import re
 from collections.abc import Callable, Sequence
 
+LLM_MODEL = "Qwen/Qwen3-4B-Instruct-2507"  # the owner's choice (D-8); served by vLLM, not loaded here
 EMBED_MODEL = "nvidia/llama-nemotron-embed-1b-v2"
 RERANK_MODEL = "nvidia/llama-nemotron-rerank-1b-v2"
+# Hugging Face commits ("sha" of https://huggingface.co/api/models/<name>), checked on 2026-12-07 (D-13, DATA_CARD).
+MODEL_REVISIONS = {
+    LLM_MODEL: "cdbee75f17c01a7cc42f958dc650907174af0554",
+    EMBED_MODEL: "113abe4acafa848e77ead9c0623205e511932348",
+    RERANK_MODEL: "828765652b05bd439c9789d2a6d093db1caa1443",
+}
+# As in DATA_CARD's Models table; written into every run's session record.
+MODEL_LICENCES = {
+    LLM_MODEL: "Apache-2.0",
+    EMBED_MODEL: "NVIDIA Open Model License + Llama 3.2 Community Licence",
+    RERANK_MODEL: 'OpenMDW-1.1 + "Built with Llama"',
+}
+PRECISION_CHECK_KEYS = ("requested", "used", "finite", "agreement", "minimum", "fallback")
+_HEX40 = re.compile(r"^[0-9a-f]{40}$")
+
+
+def pinned(revision) -> str:
+    """A model revision must be a full commit, never a branch or tag that can move."""
+    if not isinstance(revision, str) or not _HEX40.match(revision):
+        raise ValueError(f"revision {revision!r} is not a 40-hex Hugging Face commit (pin it; D-13)")
+    return revision
 
 
 EMBED_MIN_COSINE = 0.99
@@ -100,14 +127,15 @@ class NemotronEmbedder:
     'query:' / 'passage:' prefixes the model card uses). Embeddings are L2-normalised."""
 
     def __init__(self, model: str = EMBED_MODEL, device: str = "cuda", dtype: str = "float16",
-                 batch_size: int = 16, max_length: int = 1024):
+                 batch_size: int = 16, max_length: int = 1024, revision: str | None = MODEL_REVISIONS[EMBED_MODEL]):
+        self.revision = pinned(revision)
         from sentence_transformers import SentenceTransformer
 
         self.name = model
         self.batch_size = batch_size
 
         def load(name: str):
-            m = SentenceTransformer(model, trust_remote_code=True, device=device,
+            m = SentenceTransformer(model, trust_remote_code=True, device=device, revision=self.revision,
                                     model_kwargs={"torch_dtype": _dtype(name)})
             m.max_seq_length = max_length
             return m
@@ -116,7 +144,9 @@ class NemotronEmbedder:
             return m.encode_document(PROBE_TEXTS, normalize_embeddings=True, convert_to_numpy=True,
                                      show_progress_bar=False).astype("float64").tolist()
 
-        self._model, self.precision = pick_precision(load, run, dtype, embed_agreement, EMBED_MIN_COSINE, _release)
+        self._model, self.precision_check = pick_precision(load, run, dtype, embed_agreement, EMBED_MIN_COSINE,
+                                                           _release)
+        self.precision = self.precision_check["used"]
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
         out = self._model.encode_document(list(texts), batch_size=self.batch_size, normalize_embeddings=True,
@@ -133,20 +163,22 @@ class NemotronReranker:
     """llama-nemotron-rerank-1b-v2 via transformers, with the model card's prompt template; one logit per pair."""
 
     def __init__(self, model: str = RERANK_MODEL, device: str = "cuda", dtype: str = "float16",
-                 batch_size: int = 8, max_length: int = 1024):
+                 batch_size: int = 8, max_length: int = 1024, revision: str | None = MODEL_REVISIONS[RERANK_MODEL]):
+        self.revision = pinned(revision)
         import torch
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
         self.name = model
         self._torch = torch
         self.device, self.batch_size, self.max_length = device, batch_size, max_length
-        self._tok = AutoTokenizer.from_pretrained(model, trust_remote_code=True, padding_side="left")
+        self._tok = AutoTokenizer.from_pretrained(model, revision=self.revision, trust_remote_code=True,
+                                                  padding_side="left")
         if self._tok.pad_token is None:
             self._tok.pad_token = self._tok.eos_token
 
         def load(name: str):
             m = AutoModelForSequenceClassification.from_pretrained(
-                model, trust_remote_code=True, torch_dtype=_dtype(name)).eval()
+                model, revision=self.revision, trust_remote_code=True, torch_dtype=_dtype(name)).eval()
             if m.config.pad_token_id is None:
                 m.config.pad_token_id = self._tok.eos_token_id
             return m.to(device)
@@ -154,8 +186,9 @@ class NemotronReranker:
         def run(m) -> list:
             return self._scores(m, PROBE_QUERY, PROBE_TEXTS)
 
-        self._model, self.precision = pick_precision(load, run, dtype, rerank_agreement, RERANK_MIN_PEARSON,
-                                                     _release)
+        self._model, self.precision_check = pick_precision(load, run, dtype, rerank_agreement, RERANK_MIN_PEARSON,
+                                                           _release)
+        self.precision = self.precision_check["used"]
 
     @staticmethod
     def prompt(query: str, passage: str) -> str:

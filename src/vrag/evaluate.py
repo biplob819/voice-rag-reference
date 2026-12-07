@@ -2,6 +2,14 @@
 
     python -m vrag.evaluate run --backend fake|local|hosted --docs <content/en/docs> --questions <jsonl> --out <dir>
     python -m vrag.evaluate verify-questions --questions <jsonl> --docs <content/en/docs>
+    python -m vrag.evaluate llm-smoke --questions <jsonl> --llm-base-url <url> --llm-model <name> --out <json>
+    python -m vrag.evaluate verdict --raw <results/raw> --run <RUN>
+
+`run` exits 0 only when every LLM call answered. Any LLM error exits EXIT_LLM_ERRORS (3): the files are written,
+with `n_llm_errors` in the summary and no prereg block. MAX_CONSECUTIVE_LLM_ERRORS errors in a row (a hung or dead
+engine) stop the run at once and exit EXIT_LLM_DOWN (4), writing nothing. Either way the notebook records a failed
+step, never a prereg FAIL (D-13). `verdict` writes <RUN>-prereg.json from the three summaries of a run that had no
+errors: the thresholds and the seeded rerun are judged on integer counts out of all the questions (D-12).
 
 Each question carries structured gold (D-9): `key_facts` (1-3 phrases or `re:` regexes, all required),
 `distractors` (phrases or regexes whose presence makes an answer wrong) and `evidence` (exact spans of the docs).
@@ -43,9 +51,24 @@ QUESTION_FIELDS = ("id", "question", "gold_path", "gold_answer", "key_facts", "d
                    "evidence_source", "evidence_licence", "provenance")
 TURN_FIELDS = ("trace_id", "question_id", "transcript", "wer", "retrieved_ids", "cited_ids", "answer", "correct",
                "citation_ok", "config_id")
-# The owner's prereg thresholds (docs/prereg.md), compared only for real (not simulated) runs.
-# Grounded-correct (correct and citing a passage that holds the gold evidence) carries the 90% bar (D-10).
-PREREG = {"answer_correctness": 0.80, "grounded_correct": 0.90}
+# The owner's prereg thresholds (docs/prereg.md), compared only for real (not simulated) runs without LLM errors.
+# Grounded-correct (correct and citing a passage that holds the gold evidence) carries the 90% bar (D-10). Both bars
+# count out of all the questions: 90 of 100 grounded-correct, which implies the 80% correctness bar (D-12).
+PREREG_PCT = {"answer_correctness": 80, "grounded_correct": 90}
+PREREG = {k: v / 100 for k, v in PREREG_PCT.items()}
+RERUN_MAX_PP = 2  # the seeded rerun reproduces both within 2 percentage points, compared as counts (D-12)
+PREREG_READING = ("D-12 (owner, 2026-12-07): grounded-correct counts out of all n_questions questions, and the 90% bar "
+                  "means at least 90% of all of them; the 80% correctness bar is implied by the 90% bar and is reported. "
+                  "D-13: both bars are judged on the baseline (r0), and the seeded rerun (r1) passes when its counts are "
+                  "within 2 points of r0's for both metrics.")
+RATES = {"answer_correctness": "correct", "citation_accuracy": "citation_ok", "exact_evidence_match": "evidence_match",
+         "grounded_correct": "grounded_correct", "citation_check_pass_rate": "citation_check_ok",
+         "retrieval_hit_at_k": "evidence_retrieved", "retrieval_hit_at_search_k": "evidence_in_search"}
+RATE_FIELDS = tuple(RATES.values())
+GAIN_METRICS = ("answer_correctness", "grounded_correct", "citation_accuracy", "exact_evidence_match", "retrieval_hit_at_k")
+MAX_CONSECUTIVE_LLM_ERRORS = 3  # with the 120 s client timeout, a hung engine costs at most about 6 minutes
+EXIT_LLM_ERRORS = 3
+EXIT_LLM_DOWN = 4
 MAX_KEY_FACTS = 3
 COPY_SHINGLE = 3       # a question may not share a run of 3 content words with its evidence
 COPY_OVERLAP = 0.6     # ... nor have more than 60% of its content words in the evidence
@@ -54,6 +77,14 @@ NEAR_DUPLICATE = 0.7   # two questions with a content-word Jaccard of 0.7 or mor
 
 class QuestionSetError(ValueError):
     pass
+
+
+class LLMUnavailable(RuntimeError):
+    """MAX_CONSECUTIVE_LLM_ERRORS LLM errors in a row: the engine is down or hung, so the run stops early."""
+
+
+class VerdictError(ValueError):
+    """The prereg verdict cannot be computed: a run is missing, simulated, or had LLM errors."""
 
 
 def _pattern(spec: str) -> re.Pattern:
@@ -279,24 +310,41 @@ def score_turn(q: dict, res, config: dict) -> dict:
         "evidence_retrieved": any(has_evidence(p.chunk.display_text, q) for p in res.passages),
         "evidence_in_search": any(has_evidence(c.display_text, q) for c in res.search_chunks),
         "error": res.error,
+        "finish_reason": res.finish_reason,
         "config_id": config["config_id"],
         "label": config["label"],
     }
 
 
-def run_eval(questions: Sequence[dict], rag, config: dict) -> tuple[list[dict], list[dict]]:
+def run_eval(questions: Sequence[dict], rag, config: dict,
+             max_consecutive_errors: int | None = MAX_CONSECUTIVE_LLM_ERRORS) -> tuple[list[dict], list[dict]]:
+    """Answer and score every question. `max_consecutive_errors` LLM errors in a row raise LLMUnavailable
+    (0 or None: never stop)."""
     turns, spans = [], []
+    streak = 0
     for q in questions:
         res = rag.answer(q["question"], trace_id=f"{config['config_id']}-{q['id']}")
         for s in res.spans:
             s["config_id"] = config["config_id"]
         turns.append(score_turn(q, res, config))
         spans.extend(res.spans)
+        streak = streak + 1 if res.error else 0
+        if max_consecutive_errors and streak >= max_consecutive_errors:
+            raise LLMUnavailable(f"{streak} consecutive LLM errors after {len(turns)} of {len(questions)} questions "
+                                 f"(last: {res.error}); the engine is down or hung, so the run stopped early")
     return turns, spans
 
 
+def _count(turns: Sequence[dict], key: str) -> int:
+    return sum(bool(t[key]) for t in turns)
+
+
 def _rate(turns: Sequence[dict], key: str) -> float:
-    return sum(bool(t[key]) for t in turns) / len(turns)
+    return _count(turns, key) / len(turns)
+
+
+def _passes(count: int, n: int, pct: int) -> bool:
+    return count * 100 >= pct * n  # integers: 90 of 100 is exactly the 90% bar
 
 
 def summarize(turns: Sequence[dict], config: dict) -> dict:
@@ -316,11 +364,58 @@ def summarize(turns: Sequence[dict], config: dict) -> dict:
         "retrieval_hit_at_k": _rate(turns, "evidence_retrieved"),
         "retrieval_hit_at_search_k": _rate(turns, "evidence_in_search"),
         "abstained": sum(bool(t["abstained"]) for t in turns),
+        "counts": {f: _count(turns, f) for f in RATE_FIELDS},
+        "n_llm_errors": sum(1 for t in turns if t.get("error")),
+        "n_truncated": sum(1 for t in turns if t.get("finish_reason") == "length"),
     }
-    if not s["simulated"]:
+    if not s["simulated"] and s["n_llm_errors"] == 0:  # an infrastructure failure is never judged (D-13)
         s["prereg"] = {f"{k}_min": v for k, v in PREREG.items()}
-        s["prereg"].update({f"{k}_pass": s[k] >= v for k, v in PREREG.items()})
+        s["prereg"].update({f"{k}_pass": _passes(s["counts"][RATES[k]], len(turns), PREREG_PCT[k]) for k in PREREG})
     return s
+
+
+def prereg_verdict(summaries: Mapping[str, dict], run: str) -> dict:
+    """The run's prereg verdict from its three summaries (r0 baseline, r1 seeded rerun, norerank), on integer counts.
+
+    Refuses (VerdictError) unless all three are there, real, with no LLM error, the same rubric and the same number
+    of questions, so a verdict is never computed over runs that had errors (D-13)."""
+    for rep in ("r0", "r1", "norerank"):
+        s = summaries.get(rep)
+        if not isinstance(s, Mapping):
+            raise VerdictError(f"{run}-{rep}: no summary")
+        if s.get("simulated") is not False:
+            raise VerdictError(f"{run}-{rep}: simulated, so it is never judged against the prereg")
+        if s.get("n_llm_errors") != 0:
+            raise VerdictError(f"{run}-{rep}: {s.get('n_llm_errors')} LLM error(s); the step failed, so there is no verdict")
+        if s.get("rubric_version") != RUBRIC_VERSION:
+            raise VerdictError(f"{run}-{rep}: rubric {s.get('rubric_version')!r}, expected {RUBRIC_VERSION}")
+        if not isinstance(s.get("counts"), Mapping) or any(not isinstance(s["counts"].get(f), int) for f in RATE_FIELDS):
+            raise VerdictError(f"{run}-{rep}: counts missing")
+    n = summaries["r0"]["n_questions"]
+    if not isinstance(n, int) or n <= 0 or any(summaries[r]["n_questions"] != n for r in ("r1", "norerank")):
+        raise VerdictError(f"{run}: n_questions differs between the runs or is not a positive count")
+    c = {rep: summaries[rep]["counts"] for rep in ("r0", "r1", "norerank")}
+    runs = {rep: {"counts": dict(c[rep]), **{f"{k}_pass": _passes(c[rep][RATES[k]], n, PREREG_PCT[k]) for k in PREREG}}
+            for rep in c}
+    max_diff = RERUN_MAX_PP * n // 100
+    rerun = {}
+    for k in PREREG:
+        diff = abs(c["r0"][RATES[k]] - c["r1"][RATES[k]])
+        rerun[k] = {"diff": diff, "diff_pp": diff * 100 / n, "pass": diff * 100 <= RERUN_MAX_PP * n}
+    rerun_pass = all(v["pass"] for v in rerun.values())
+    baseline_pass = all(runs["r0"][f"{k}_pass"] for k in PREREG)
+    return {
+        "run": run,
+        "rubric_version": RUBRIC_VERSION,
+        "reading": PREREG_READING,
+        "thresholds": {**{f"{k}_min_count": -(-PREREG_PCT[k] * n // 100) for k in PREREG},
+                       "rerun_max_diff_count": max_diff, "n_questions": n},
+        "runs": runs,
+        "rerun": rerun,
+        "rerun_pass": rerun_pass,
+        "reranker_gain_pp": {k: (c["r0"][RATES[k]] - c["norerank"][RATES[k]]) * 100 / n for k in GAIN_METRICS},
+        "prereg_pass": baseline_pass and rerun_pass,
+    }
 
 
 def _write_jsonl(path: Path, rows: Sequence[dict]) -> None:
@@ -389,9 +484,10 @@ def _build(args) -> tuple[object, dict]:
     else:
         from vrag.backends import NemotronEmbedder, NemotronReranker, NumpyStore
 
-        embedder = NemotronEmbedder(args.embed_model, device=args.embed_device, dtype=args.dtype)
+        embedder = NemotronEmbedder(args.embed_model, device=args.embed_device, dtype=args.dtype,
+                                    revision=args.embed_revision)
         reranker = None if args.no_rerank else NemotronReranker(args.rerank_model, device=args.rerank_device,
-                                                                dtype=args.dtype)
+                                                                dtype=args.dtype, revision=args.rerank_revision)
         store = NumpyStore()
     if args.backend == "fake":
         llm = ExtractiveFakeLLM()
@@ -415,14 +511,21 @@ def _build(args) -> tuple[object, dict]:
         "simulated": args.backend == "fake" or retrieval == "fake",
         "retrieval": retrieval,
         "embed_model": getattr(embedder, "name", type(embedder).__name__),
+        "embed_revision": getattr(embedder, "revision", None),
         "embed_precision": getattr(embedder, "precision", None),
+        "embed_precision_check": getattr(embedder, "precision_check", None),
         "rerank_model": getattr(reranker, "name", None) if reranker else None,
+        "rerank_revision": getattr(reranker, "revision", None) if reranker else None,
         "rerank_precision": getattr(reranker, "precision", None) if reranker else None,
+        "rerank_precision_check": getattr(reranker, "precision_check", None) if reranker else None,
         "llm_model": args.llm_model if args.backend != "fake" else "fake-extractive",
+        "llm_revision": args.llm_revision if args.backend == "local" else None,
         "llm_base_url": getattr(llm, "base_url", None),
         "llm_extra_body": extra,
         "seed": args.seed,
         "temperature": 0.0,
+        "sampling": getattr(llm, "sampling", None),
+        "max_tokens": args.max_tokens,
         "k_search": args.k_search,
         "k_final": args.k_final,
         "max_chars": args.max_chars,
@@ -436,7 +539,85 @@ def _build(args) -> tuple[object, dict]:
     return TextRAG(retriever, llm), config
 
 
+def _revision(value: str) -> str:
+    from vrag.backends import pinned
+
+    try:
+        return pinned(value)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
+
+
+def _cmd_run(args) -> int:
+    questions = load_questions(args.questions)
+    rag, config = _build(args)
+    try:
+        turns, spans = run_eval(questions, rag, config, args.max_consecutive_llm_errors)
+    except LLMUnavailable as exc:
+        print(f"run stopped: {exc}. Nothing was written to {args.out}; no prereg verdict.", flush=True)
+        return EXIT_LLM_DOWN
+    summary = summarize(turns, config)
+    paths = write_run(args.out, turns, spans, summary, config, root=args.root)
+    keys = ("answer_correctness", "grounded_correct", "citation_accuracy", "exact_evidence_match", "retrieval_hit_at_k")
+    print(json.dumps({k: summary[k] for k in keys} | {"label": summary["label"], "n": summary["n_questions"],
+                                                      "n_llm_errors": summary["n_llm_errors"],
+                                                      "n_truncated": summary["n_truncated"]}))
+    print(f"wrote {', '.join(str(p) for p in paths.values())}")
+    if summary["n_llm_errors"]:
+        print(f"FAILED: {summary['n_llm_errors']} LLM error(s): an infrastructure failure, so no prereg verdict "
+              f"(exit {EXIT_LLM_ERRORS})", flush=True)
+        return EXIT_LLM_ERRORS
+    return 0
+
+
+def _cmd_smoke(args) -> int:
+    from vrag.llm import OpenAICompatClient, is_hosted_url
+    from vrag.smoke import run_smoke
+
+    if is_hosted_url(args.llm_base_url):
+        print(f"llm-smoke: {args.llm_base_url} is not a local engine; the smoke runs on open weights only (D-2, D-3)")
+        return 2
+    client = OpenAICompatClient(args.llm_base_url, args.llm_model, seed=args.seed, max_tokens=args.max_tokens)
+    record = run_smoke(client, load_questions(args.questions), args.llm_revision, n=args.n)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    for r in record["results"]:
+        print(f"  {r['question_id']}: {'ok' if not r['problems'] else '; '.join(r['problems'])} | {r['answer'][:120]!r}")
+    print(f"llm-smoke: {'OK' if record['ok'] else 'FAIL'} ({record['n']} questions); wrote {args.out}", flush=True)
+    return 0 if record["ok"] else 1
+
+
+def _cmd_verdict(args) -> int:
+    summaries = {}
+    for rep in ("r0", "r1", "norerank"):
+        path = args.raw / f"{args.run}-{rep}" / "summary.json"
+        if path.is_file():
+            summaries[rep] = json.loads(path.read_text(encoding="utf-8"))
+    try:
+        v = prereg_verdict(summaries, args.run)
+    except VerdictError as exc:
+        print(f"verdict: not computed: {exc}")
+        return 1
+    out = args.raw / f"{args.run}-prereg.json"
+    out.write_text(json.dumps(v, indent=1, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    n = v["thresholds"]["n_questions"]
+    for rep in ("r0", "r1"):
+        r = v["runs"][rep]
+        print(f"{rep}: answer correctness {r['counts']['correct']}/{n} (bar {v['thresholds']['answer_correctness_min_count']}: "
+              f"{'pass' if r['answer_correctness_pass'] else 'FAIL'}), grounded-correct {r['counts']['grounded_correct']}/{n} "
+              f"(bar {v['thresholds']['grounded_correct_min_count']}: {'pass' if r['grounded_correct_pass'] else 'FAIL'})")
+    for k, d in v["rerun"].items():
+        print(f"seeded rerun {k}: {d['diff']} of {n} apart ({d['diff_pp']:.1f} pp; bound {RERUN_MAX_PP} pp: "
+              f"{'ok' if d['pass'] else 'FAIL'})")
+    for k, g in v["reranker_gain_pp"].items():
+        print(f"reranker gain {k}: {g:+.1f} pp")
+    print(f"prereg {'PASS' if v['prereg_pass'] else 'FAIL'} (published either way); wrote {out}")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
+    from vrag.backends import MODEL_REVISIONS
+
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run", help="answer and score every question")
@@ -456,6 +637,10 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--hosted-base-url", default=HOSTED_BASE_URL, help="hosted backend endpoint (labelled hosted)")
     r.add_argument("--embed-model", default="nvidia/llama-nemotron-embed-1b-v2")
     r.add_argument("--rerank-model", default="nvidia/llama-nemotron-rerank-1b-v2")
+    r.add_argument("--embed-revision", type=_revision, default=MODEL_REVISIONS["nvidia/llama-nemotron-embed-1b-v2"])
+    r.add_argument("--rerank-revision", type=_revision, default=MODEL_REVISIONS["nvidia/llama-nemotron-rerank-1b-v2"])
+    r.add_argument("--llm-revision", type=_revision, default=MODEL_REVISIONS["Qwen/Qwen3-4B-Instruct-2507"],
+                   help="the commit the engine serves (vllm serve --revision); recorded in config.json")
     r.add_argument("--no-rerank", action="store_true")
     r.add_argument("--embed-device", default="cuda:0")
     r.add_argument("--rerank-device", default="cuda:0")
@@ -467,26 +652,33 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--llm-extra-body", help='JSON merged into each request, e.g. chat_template_kwargs')
     r.add_argument("--seed", type=int, default=0)
     r.add_argument("--max-tokens", type=int, default=512)
+    r.add_argument("--max-consecutive-llm-errors", type=int, default=MAX_CONSECUTIVE_LLM_ERRORS,
+                   help="stop the run after this many LLM errors in a row (0: never)")
     v = sub.add_parser("verify-questions", help="check every gold quote against a snapshot")
     v.add_argument("--questions", type=Path, required=True)
     v.add_argument("--docs", type=Path, required=True)
+    sm = sub.add_parser("llm-smoke", help="three questions through the engine before the baseline (D-13)")
+    sm.add_argument("--questions", type=Path, required=True)
+    sm.add_argument("--llm-base-url", required=True)
+    sm.add_argument("--llm-model", required=True)
+    sm.add_argument("--llm-revision", type=_revision, default=MODEL_REVISIONS["Qwen/Qwen3-4B-Instruct-2507"])
+    sm.add_argument("--seed", type=int, default=0)
+    sm.add_argument("--max-tokens", type=int, default=512)
+    sm.add_argument("--n", type=int, default=3)
+    sm.add_argument("--out", type=Path, required=True)
+    vd = sub.add_parser("verdict", help="write <RUN>-prereg.json from the three summaries (D-12)")
+    vd.add_argument("--raw", type=Path, required=True, help="the folder holding <RUN>-r0, <RUN>-r1, <RUN>-norerank")
+    vd.add_argument("--run", required=True)
     args = ap.parse_args(argv)
-    questions = load_questions(args.questions)
     if args.cmd == "verify-questions":
+        questions = load_questions(args.questions)
         problems = verify_questions(questions, args.docs)
         for p in problems:
             print(f"  - {p}")
         print(f"verify-questions: {len(questions) - len(problems)}/{len(questions)} grounded"
               + (" FAIL" if problems else " OK"))
         return 1 if problems else 0
-    rag, config = _build(args)
-    turns, spans = run_eval(questions, rag, config)
-    summary = summarize(turns, config)
-    paths = write_run(args.out, turns, spans, summary, config, root=args.root)
-    keys = ("answer_correctness", "grounded_correct", "citation_accuracy", "exact_evidence_match", "retrieval_hit_at_k")
-    print(json.dumps({k: summary[k] for k in keys} | {"label": summary["label"], "n": summary["n_questions"]}))
-    print(f"wrote {', '.join(str(p) for p in paths.values())}")
-    return 0
+    return {"run": _cmd_run, "llm-smoke": _cmd_smoke, "verdict": _cmd_verdict}[args.cmd](args)
 
 
 if __name__ == "__main__":
