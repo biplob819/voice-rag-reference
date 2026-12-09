@@ -15,10 +15,10 @@ CPU part delivers:
 - `vrag.evaluate`: EvalKit-style scorer for answer correctness and citation accuracy against a question set with structured gold (D-5, amended by D-9), plus the run writer that keeps hosted answer text in gitignored `cache/hosted/` (D-2).
 - `vrag.rag`: the text pipeline (retrieve, rerank, generate, check) with per-stage timing spans.
 - `data/questions/k8s_text_v1.jsonl`: 100 questions authored for this repo (owner's size, D-8), each grounded in one doc page with a gold answer, key facts, distractors and verbatim evidence spans (D-9).
-- `notebooks/kaggle/n11_text_rag_baseline.ipynb`: drafted for the measured run; not run.
+- `notebooks/kaggle/n11_text_rag_baseline.ipynb`: the measured run's notebook. Run on Kaggle on 2026-12-09 (run `n11-20261209T131404Z`, tag `n11-measured-v2`); changed since for L-18 (the clone moved out of `/kaggle/working`), so it is ahead of that tag.
 - `vrag.land` (`make land ZIP=...`, D-11): the check and the landing of the zip that notebook produces, built while the notebook was under pre-run review so that nothing it runs changed.
 
-Measured part (not in this build): the baseline run on a Kaggle T4 with open weights, its prereg check, and the published results. VR-01 stays `building` until then.
+Measured part: the baseline run on Kaggle T4s with open weights, its prereg check, and the published results. Done 2026-12-09: run `n11-20261209T131404Z`, landed in `results/raw/`, prereg FAIL (grounded-correct 68 of 100 against 90; answer correctness and the rerun pass). Results are in RUN-STATE. VR-01 stays `building` until the verifier flips it.
 
 Does not deliver: ASR, TTS, the FastAPI orchestrator, the agent step, any NIM container (D-3), or any committed hosted output (D-2).
 
