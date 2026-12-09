@@ -298,7 +298,7 @@
 
 ## Owner-written decisions
 
-The owner writes these entries himself, in his own words, once the evidence exists. Build sessions leave them alone and never draft them.
+The owner writes these entries in the owner's own words, once the evidence exists. Build sessions leave them alone and never draft them.
 
 - [ ] why each model and stage, and what the latency budget says to fix first
 - [ ] how retrieval and reranking trade recall against latency
