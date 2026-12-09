@@ -1,0 +1,100 @@
+k8s-001	Which piece of the control plane picks a node for each newly created Pod that has none yet?
+k8s-002	Which backing store holds everything the Kubernetes API persists?
+k8s-003	If a Pod spec says nothing about restarts, what restart behaviour does it get?
+k8s-004	After you ask the API to remove a Pod, how much time does it get by default to shut down cleanly?
+k8s-005	While a Deployment rolls out new Pods, how far above the desired count can it go with default settings?
+k8s-006	Out of which numeric range are Node Port numbers handed out unless an administrator changes it?
+k8s-007	How much data can one Config Map hold at most?
+k8s-008	Out of the box, are Secret values encrypted in the cluster's backing store?
+k8s-009	How many retries does a Job get before it is marked failed, if you leave the limit unset?
+k8s-010	A Pod lists several init containers. How are they executed relative to each other?
+k8s-011	What is the character limit on the name part of a label key?
+k8s-012	Which namespace holds the objects nodes use to report heartbeats?
+k8s-013	A No Execute taint lands on a node. What happens to Pods already running there that have no matching toleration?
+k8s-014	Under node resource pressure, which quality of service class loses its Pods before the others?
+k8s-015	What guarantee does a Daemon Set give about where its Pods run?
+k8s-016	Is it usual to manage Replica Sets by hand, or is something else preferred?
+k8s-017	How often does the Horizontal Pod Autoscaler controller query metrics if nobody tunes it?
+k8s-018	When a Storage Class creates a volume on demand, which reclaim policy does it get unless told otherwise?
+k8s-019	How many characters may a Cron Job's name have?
+k8s-020	If a Cron Job's previous run is still going when the next one is due, what does it do by default?
+k8s-021	For a Stateful Set with N replicas, what numbering do its Pods receive?
+k8s-022	Without any Network Policy selecting it, can a Pod open outbound connections freely?
+k8s-023	What DNS record name does a regular (non headless) Service receive?
+k8s-024	Is new feature work still happening on the Ingress API?
+k8s-025	Which Pod Security Standards level is the strictest?
+k8s-026	A container crashed and restarted. Which logs flag shows what the earlier instance printed?
+k8s-027	If a container's CPU request is 500m, what fraction of one CPU's time is that?
+k8s-028	What does a Pod Disruption Budget cap for a replicated application?
+k8s-029	What setting turns an init container into a sidecar that keeps running for the Pod's whole life?
+k8s-030	How many members are advised for a production cluster of the Kubernetes key value store?
+k8s-031	Which kubelet config field names the folder watched for static Pod manifests?
+k8s-032	Before doing maintenance on a machine in the cluster, which command moves all its Pods off safely?
+k8s-033	How can a Service Account stop its API credentials from being mounted into Pods automatically?
+k8s-034	Which Pod spec field lets the containers see each other's processes?
+k8s-035	What flag do you pass to kube control apply to build and apply a kustomization directory?
+k8s-036	Why would you reach for an ephemeral container rather than exec into a Pod?
+k8s-037	What container image and tag does the sample nginx Deployment in the stateless app task use?
+k8s-038	Which add on gathers the CPU and memory figures from kubelets that the HPA walkthrough depends on?
+k8s-039	In the Hello Minikube tutorial, how big is the local Kubernetes environment it brings up?
+k8s-040	In the Stateful Set tutorial, what must happen before web 1 gets launched?
+k8s-041	In the tutorial on applying pod hardening rules at cluster scope, which level is enforced?
+k8s-042	In the tutorial that configures an in memory key value store through a Config Map, which eviction policy is set?
+k8s-043	What is the main benefit of rolling out a new version of a Deployment Pod by Pod?
+k8s-044	Which datastore holds the entries in the PHP Guestbook example?
+k8s-045	Which kube control subcommand prints what a container in a Pod wrote to its output?
+k8s-046	When an owner object is removed and no propagation choice is made, which kind of cascading removal does Kubernetes perform?
+k8s-047	Across what scope is an object's UID guaranteed not to repeat?
+k8s-048	Is a container's Post Start handler guaranteed to fire only after its entrypoint is up?
+k8s-049	If no class is flagged as the global default, which priority value do Pods that name no class end up with?
+k8s-050	For a projected service account token, what is the default validity and the minimum you may set?
+k8s-051	How many endpoints does the control plane put in one Endpoint Slice by default, and what is the configurable ceiling?
+k8s-052	In a dual stack cluster, what node CIDR mask sizes are used for IPv4 and IPv6 unless changed?
+k8s-053	What can the per namespace default Service Account do out of the box, permission wise?
+k8s-054	With no kube config variable or flag, which file does kube control read its cluster settings from?
+k8s-055	Which API group defines the Lease kind used for heartbeats and leader election?
+k8s-056	Without extra settings, can Routes in one namespace attach to a listener resource in a different namespace?
+k8s-057	What does the Kubernetes project now suggest using in place of Ingress?
+k8s-058	Which TCP port does the API server bind to when nobody overrides it?
+k8s-059	What state must the source claim be in before you can clone it into a new PVC?
+k8s-060	Under Pod Security Admission, which mode rejects Pods that violate the chosen level?
+k8s-061	What happens to an empty Dir's contents when its Pod leaves the node?
+k8s-062	If a new Deployment leaves the image pull policy unspecified, what policy do its containers get?
+k8s-063	In a namespace that has a Limit Range, what adds missing resource defaults to new Pods?
+k8s-064	Below how much free memory does a Linux kubelet start hard evictions if left unconfigured?
+k8s-065	If a Pod sets no runtime Class Name, which handler runs it?
+k8s-066	Without extra flags, do Kubernetes system components emit their structured logs as JSON?
+k8s-067	Can you add a regular container to a Pod that already exists?
+k8s-068	If a container's security Context omits allow Privilege Escalation, what value applies?
+k8s-069	In the port forward task, which local port is forwarded to Mongo DB's 27017?
+k8s-070	What sort of object does the automatic cleanup after completion TTL mechanism support?
+k8s-071	What happens when a container tries to use more memory than its limit?
+k8s-072	A container keeps trying to use more CPU than its limit. What does Kubernetes do to it?
+k8s-073	Which Pod field points Kubernetes at the Secret holding private registry credentials?
+k8s-074	Where does Kubernetes read a container's termination message from unless you change termination Message Path?
+k8s-075	If the first provider in the encryption config is identity, is data at rest protected?
+k8s-076	In which section of a container's resources should GPUs be listed?
+k8s-077	What constraint applies between the requested and limited amounts of hugepages for a container?
+k8s-078	In an Indexed Job, which environment variable tells each Pod its index?
+k8s-079	Which update strategy does a Daemon Set use if you don't pick one?
+k8s-080	How does kube control recognise a program on your PATH as one of its plugins?
+k8s-081	How far apart may kube control and the cluster's control plane versions be?
+k8s-082	After removing the Pods of a Stateful Set, is the storage they used also removed?
+k8s-083	For the Guaranteed QoS class, how must each container's memory limit compare with its memory request?
+k8s-084	What metadata key tells the cluster which storage class to use for claims that do not name one?
+k8s-085	How do you override hostname resolution for one Pod by writing extra lines into its hosts file?
+k8s-086	What utility translates a docker compose dot yml into Kubernetes resources?
+k8s-087	On a node, which CLI lets you inspect and debug the container runtime and its containers directly?
+k8s-088	What name does the Core DNS Service carry, for compatibility with older workloads?
+k8s-089	Unless you set a resize policy, does changing a container's resources in place restart it?
+k8s-090	Which of the initial namespaces can be read even by unauthenticated clients?
+k8s-091	What HTTP status does the API server return when a request would break a Resource Quota?
+k8s-092	What is the easiest suggested field for pinning a Pod to nodes that carry certain labels?
+k8s-093	How do you switch on zone aware traffic hints for a Service?
+k8s-094	If a Service manifest doesn't specify a type, which type does it get, and where can it be reached from?
+k8s-095	Under which seccomp setting do privileged workloads run, whatever profile you ask for?
+k8s-096	Does in cluster traffic to a Cluster IP Service keep its original client address, given the default proxy setup?
+k8s-097	How many Zoo Keeper servers must hold an update before it becomes visible?
+k8s-098	What does the Cassandra database consult at boot to locate its peers?
+k8s-099	What are the two main ways a workload discovers a Service, and which needs an add on?
+k8s-100	Which Pod management policy does a Stateful Set use unless told otherwise?

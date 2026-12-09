@@ -2,9 +2,9 @@
 nvidia-smi, pip, uv, the venv's python with the fake heavy modules, vllm). Nothing here is a result.
 
 The remote the notebook clones is this working tree's code and data, committed and tagged, with the owner's readings
-filled in by the test (`readings`); the real vrag/voice_prereg.py keeps every reading OWNER TO SET. The recorded
+filled in by the test (`readings`; the real vrag/voice_prereg.py holds the owner's answers, D-19). The recorded
 question audio is vrag's simulated text audio (one WAV per question, saying its spoken form), in a folder that stands
-for the Kaggle input dataset.
+for the owner's private Kaggle dataset; its manifest is committed in the remote, as the owner's commit will be.
 """
 from __future__ import annotations
 
@@ -54,8 +54,12 @@ def helpers(**replace) -> dict:
     return ns
 
 
-def make_remote(base: Path, tag: str, readings: dict | None) -> tuple[Path, str]:
-    """What `git clone --branch <tag>` gets. `readings` replaces the OWNER TO SET values in the clone's voice_prereg."""
+UNSET = dict.fromkeys(READINGS_OK, "OWNER TO SET")
+
+
+def make_remote(base: Path, tag: str, readings: dict | None, audio_manifest: Path | None = None) -> tuple[Path, str]:
+    """What `git clone --branch <tag>` gets. `readings` replaces the readings in the clone's voice_prereg (None keeps
+    the repo's). `audio_manifest` is committed as the recordings' manifest, as the owner's commit will be (D-19)."""
     repo = base / "voice-rag-reference"
     shutil.copytree(ROOT / "src" / "vrag", repo / "src" / "vrag", ignore=shutil.ignore_patterns("__pycache__"))
     for rel in REMOTE_FILES:
@@ -67,6 +71,10 @@ def make_remote(base: Path, tag: str, readings: dict | None) -> tuple[Path, str]
         start = src.index("READINGS = {")
         end = src.index("}", start) + 1
         p.write_text(src[:start] + f"READINGS = {readings!r}" + src[end:])
+    if audio_manifest is not None:
+        from vrag.voice_eval import AUDIO_MANIFEST_REL
+
+        (repo / AUDIO_MANIFEST_REL).write_bytes(Path(audio_manifest).read_bytes())
     env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
            "GIT_COMMITTER_EMAIL": "t@example.invalid", "HOME": str(base), "PATH": os.environ["PATH"]}
     for cmd in (["init", "-q"], ["add", "."], ["commit", "-q", "-m", "tagged"], ["tag", tag]):
@@ -77,7 +85,8 @@ def make_remote(base: Path, tag: str, readings: dict | None) -> tuple[Path, str]
 
 def make_recorded_audio(dest: Path) -> Path:
     """100 WAVs of simulated speech, one per spoken question, and their manifest, labelled recorded."""
-    sys.path.insert(0, str(ROOT / "src"))
+    if str(ROOT / "src") not in sys.path:
+        sys.path.insert(0, str(ROOT / "src"))
     from vrag.audio import encode_text_audio, write_wav
     from vrag.voice_eval import MANIFEST, SPOKEN_REL
 

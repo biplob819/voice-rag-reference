@@ -3,6 +3,8 @@
     python -m vrag.voice_eval spoken [--write]              the spoken form of the 100 questions (D-18)
     python -m vrag.voice_eval make-audio --tts fake ...     a synthesised question set, labelled, with its manifest
     python -m vrag.voice_eval check-audio --audio-dir ...   a recorded (or synthesised) set against its manifest
+    python -m vrag.voice_eval record-manifest --audio-dir ...   check the owner's recordings, write their checksums
+    python -m vrag.voice_eval reading-list [--write]        the recording kit's list of questions to read
     python -m vrag.voice_eval readings [--json out]         exit 1 while any owner reading is OWNER TO SET
     python -m vrag.voice_eval speech-smoke --asr parakeet --tts kokoro ...   TTS into ASR on one sentence
     python -m vrag.voice_eval run --backend fake|local ...  one repeat of the voice loop over the question audio
@@ -46,6 +48,10 @@ REPO_ROOT = evaluate.REPO_ROOT
 TEXT_REL = "data/questions/k8s_text_v1.jsonl"
 SPOKEN_REL = "data/questions/k8s_voice_v1.jsonl"
 MANIFEST = "manifest.json"
+AUDIO_MANIFEST_REL = "data/questions/k8s_voice_v1_audio_manifest.json"  # the recorded set's checksums (D-19); no audio
+READING_LIST_REL = "docs/recording/questions-to-read.txt"
+AUDIO_SUFFIXES = (".wav", ".flac", ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".webm", ".aiff", ".aif", ".caf")
+MIN_S_PER_WORD, MAX_S_PER_WORD, MAX_PAD_S = 0.12, 1.2, 4.0  # duration sanity for a recording of a spoken question
 SAMPLE_RATE = 16000  # question audio: 16 kHz mono 16-bit PCM WAV, what Parakeet takes
 SOURCES = ("recorded", "synthesised")
 REPEATS = ("v0", "v1", "v2")
@@ -249,6 +255,84 @@ def load_audio_set(audio_dir: Path, rows: Sequence[dict]) -> dict[str, dict]:
     by_id = {r["id"]: r for r in man["rows"]}
     return {r["id"]: {"audio": read_wav((Path(audio_dir) / f"{r['id']}.wav").read_bytes()),
                       "source": by_id[r["id"]]["source"], "sha256": by_id[r["id"]]["sha256"]} for r in rows}
+
+
+def reading_list(rows: Sequence[dict]) -> str:
+    """The recording kit's list: one line per question, the id, a tab, the spoken form to read."""
+    return "".join(f"{r['id']}\t{r['spoken']}\n" for r in rows)
+
+
+def _duration_bounds(spoken: str) -> tuple[float, float]:
+    n = len(spoken.split())
+    return round(MIN_S_PER_WORD * n, 3), round(MAX_S_PER_WORD * n + MAX_PAD_S, 3)
+
+
+def recording_problems(audio_dir: Path, rows: Sequence[dict]) -> tuple[list[str], list[dict]]:
+    """Check a folder of the owner's recordings before its manifest is written: one <id>.wav per question, 16 kHz mono
+    16-bit PCM, a duration that fits the question, not silent, and nothing else that looks like audio.
+    Returns (problems, manifest rows)."""
+    audio_dir = Path(audio_dir)
+    problems, man_rows = [], []
+    wanted = {r["id"] for r in rows}
+    for p in sorted(audio_dir.iterdir()) if audio_dir.is_dir() else []:
+        if p.suffix.lower() in AUDIO_SUFFIXES and (p.suffix.lower() != ".wav" or p.stem not in wanted):
+            problems.append(f"{p.name}: not a question id's .wav (expected k8s-001.wav ... k8s-100.wav only)")
+    for r in rows:
+        path = audio_dir / f"{r['id']}.wav"
+        if not path.is_file() or path.is_symlink():
+            problems.append(f"{r['id']}: {path.name} is missing")
+            continue
+        data = path.read_bytes()
+        try:
+            audio = read_wav(data)
+        except AudioError as exc:
+            problems.append(f"{r['id']}: not a mono 16-bit PCM WAV ({exc}); convert it, for example "
+                            f"afconvert -f WAVE -d LEI16@16000 -c 1 in.m4a {path.name}")
+            continue
+        if audio.sample_rate != SAMPLE_RATE:
+            problems.append(f"{r['id']}: {audio.sample_rate} Hz, expected 16 kHz; convert it, for example "
+                            f"afconvert -f WAVE -d LEI16@16000 -c 1 {path.name} fixed.wav")
+            continue
+        lo, hi = _duration_bounds(r["spoken"])
+        if not lo <= audio.duration_s <= hi:
+            problems.append(f"{r['id']}: {audio.duration_s:.2f} s is outside {lo}-{hi} s for "
+                            f"{len(r['spoken'].split())} words; wrong file, cut short, or a long silence?")
+        why = audio_problem(audio)
+        peak = max((abs(x) for x in audio.samples()), default=0)
+        if why:
+            problems.append(f"{r['id']}: the recording is {why}")
+        elif peak < 0.02 * 32767:
+            problems.append(f"{r['id']}: very quiet (peak {peak / 32767:.3f} of full scale); re-record closer to the mic")
+        man_rows.append({"id": r["id"], "file": path.name, "sha256": hashlib.sha256(data).hexdigest(),
+                         "sample_rate": SAMPLE_RATE, "duration_s": round(audio.duration_s, 6), "source": "recorded",
+                         "synthesiser": None})
+    return problems, man_rows
+
+
+def write_recorded_manifest(audio_dir: Path, rows: Sequence[dict], spoken_path: Path) -> dict:
+    """The manifest of a checked recording folder, written into the folder (it travels with the private dataset).
+    Raises VoiceSetError with every problem; writes nothing then."""
+    problems, man_rows = recording_problems(audio_dir, rows)
+    if problems:
+        raise VoiceSetError("; ".join(problems))
+    manifest = {"rows": man_rows, "simulated": False, "rule": SPOKEN_RULE,
+                "spoken_sha256": hashlib.sha256(Path(spoken_path).read_bytes()).hexdigest()}
+    text = json.dumps(manifest, indent=1, sort_keys=True) + "\n"
+    (Path(audio_dir) / MANIFEST).write_text(text, encoding="utf-8")
+    return manifest
+
+
+def manifest_matches(audio_dir: Path, expected: Path) -> list[str]:
+    """The folder's manifest is the committed one, byte for byte (so the run hears exactly the checked recordings)."""
+    try:
+        want = Path(expected).read_bytes()
+    except OSError:
+        why = f"no committed audio manifest at {expected}: the recordings are not checked in yet"
+        return [f"{why} (python -m vrag.voice_eval record-manifest)"]
+    got = (Path(audio_dir) / MANIFEST).read_bytes() if (Path(audio_dir) / MANIFEST).is_file() else b""
+    if got != want:
+        return [f"the folder's {MANIFEST} is not the committed {Path(expected).name}: different recordings"]
+    return []
 
 
 def manifest_sha256(audio_dir: Path) -> str:
@@ -601,6 +685,8 @@ def _cmd_check_audio(args) -> int:
         print(f"check-audio: no question audio folder at {args.audio_dir!r}")
         return 1
     problems = check_audio(args.audio_dir, _spoken_set(args))
+    if args.expect_manifest:
+        problems += manifest_matches(args.audio_dir, args.expect_manifest)
     for p in problems[:50]:
         print(f"  - {p}")
     if problems:
@@ -612,6 +698,40 @@ def _cmd_check_audio(args) -> int:
     man, _ = _manifest(args.audio_dir)
     print(f"check-audio: OK ({len(man['rows'])} files, sources {dict(Counter(r['source'] for r in man['rows']))})")
     return 0
+
+
+def _cmd_record_manifest(args) -> int:
+    rows = _spoken_set(args)
+    try:
+        man = write_recorded_manifest(args.audio_dir, rows, args.spoken)
+    except VoiceSetError as exc:
+        for p in str(exc).split("; ")[:120]:
+            print(f"  - {p}")
+        print("record-manifest: FAIL; nothing written. Fix or re-record the files above and run it again.")
+        return 1
+    problems = check_audio(args.audio_dir, rows)
+    if problems:  # cannot happen after the checks above; kept as the last line of defence
+        print("record-manifest: the written manifest does not check:", problems[:5])
+        return 1
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_bytes((Path(args.audio_dir) / MANIFEST).read_bytes())
+    total = sum(r["duration_s"] for r in man["rows"])
+    print(f"record-manifest: OK, {len(man['rows'])} recordings, {total / 60:.1f} min of audio. Wrote "
+          f"{Path(args.audio_dir) / MANIFEST} (goes into the private dataset) and {args.out} (commit this one; "
+          "it holds checksums only, never audio)")
+    return 0
+
+
+def _cmd_reading_list(args) -> int:
+    text = reading_list(_spoken_set(args))
+    if args.write:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(text, encoding="utf-8")
+        print(f"reading-list: wrote {args.out}")
+        return 0
+    same = args.out.is_file() and args.out.read_text(encoding="utf-8") == text
+    print(f"reading-list: {args.out} {'matches' if same else 'does NOT match'} the spoken set")
+    return 0 if same else 1
 
 
 def _cmd_readings(args) -> int:
@@ -761,6 +881,18 @@ def main(argv: list[str] | None = None) -> int:
         else:
             p.add_argument("--audio-dir", type=Path)
             p.add_argument("--copy-manifest", type=Path, help="copy the checked manifest here (the run's record)")
+            p.add_argument("--expect-manifest", type=Path,
+                           help="the folder's manifest must be this committed one, byte for byte")
+    rm = sub.add_parser("record-manifest", help="check the owner's recordings and write their checksum manifest")
+    rm.add_argument("--audio-dir", type=Path, required=True, help="the folder of k8s-001.wav ... (outside the repo)")
+    rm.add_argument("--questions", type=Path, default=REPO_ROOT / TEXT_REL)
+    rm.add_argument("--spoken", type=Path, default=REPO_ROOT / SPOKEN_REL)
+    rm.add_argument("--out", type=Path, default=REPO_ROOT / AUDIO_MANIFEST_REL, help="the committed copy")
+    rl = sub.add_parser("reading-list", help="the recording kit's list of questions to read")
+    rl.add_argument("--questions", type=Path, default=REPO_ROOT / TEXT_REL)
+    rl.add_argument("--spoken", type=Path, default=REPO_ROOT / SPOKEN_REL)
+    rl.add_argument("--out", type=Path, default=REPO_ROOT / READING_LIST_REL)
+    rl.add_argument("--write", action="store_true")
     rd = sub.add_parser("readings", help="the owner's readings; exit 1 while any is OWNER TO SET")
     rd.add_argument("--json", type=Path, help="also write the readings here")
 
@@ -790,6 +922,7 @@ def main(argv: list[str] | None = None) -> int:
     vd.add_argument("--run", required=True)
     args = ap.parse_args(argv)
     return {"spoken": _cmd_spoken, "make-audio": _cmd_make_audio, "check-audio": _cmd_check_audio,
+            "record-manifest": _cmd_record_manifest, "reading-list": _cmd_reading_list,
             "readings": _cmd_readings, "speech-smoke": _cmd_speech_smoke, "run": _cmd_run,
             "verdict": _cmd_verdict}[args.cmd](args)
 

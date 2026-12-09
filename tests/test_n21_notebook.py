@@ -15,6 +15,7 @@ import pytest
 from n21_fakes import (
     READINGS_OK,
     ROOT,
+    UNSET,
     code_cells,
     helpers,
     make_recorded_audio,
@@ -24,7 +25,7 @@ from n21_fakes import (
     text,
 )
 
-from vrag import asr, backends, land_voice, tts, voice_prereg
+from vrag import asr, backends, land_voice, tts, voice_eval
 
 TAG = "n21-measured-v1"
 LOCK = ROOT / "notebooks" / "kaggle" / "venv-n21-cuda13.txt"
@@ -74,11 +75,13 @@ def test_the_pins_and_licences_are_the_codes():
 
 
 def test_the_owner_settings_are_left_unset():
+    """The reading is recorded (D-19): the audio comes from the owner's private dataset, which is not uploaded yet;
+    nothing is synthesised for the questions."""
     ns = helpers()
-    assert ns["QUESTION_AUDIO_DIR"] is None and ns["QUESTION_TTS"] is None
-    for name in ("QUESTION_AUDIO_DIR", "QUESTION_TTS"):
-        line = next(ln for ln in code_cells()[0].splitlines() if ln.startswith(f"{name} = "))
-        assert "OWNER TO SET" in line, name
+    assert ns["QUESTION_AUDIO_DIR"] == "/kaggle/input/vrag-voice-questions" and ns["QUESTION_TTS"] is None
+    line = next(ln for ln in code_cells()[0].splitlines() if ln.startswith("QUESTION_AUDIO_DIR = "))
+    assert "private" in line and "OWNER TO SET" in line
+    assert ns["AUDIO_MANIFEST"] == voice_eval.AUDIO_MANIFEST_REL
 
 
 def test_the_steps_and_budgets_fit_inside_kaggles_12_hours():
@@ -128,13 +131,14 @@ def test_only_the_cuda13_driver_has_a_locked_venv():
 
 
 @pytest.fixture(scope="module")
-def remote(tmp_path_factory):
-    return make_remote(tmp_path_factory.mktemp("remote"), TAG, READINGS_OK)
+def audio(tmp_path_factory):
+    return make_recorded_audio(tmp_path_factory.mktemp("kaggle-input") / "voice-questions")
 
 
 @pytest.fixture(scope="module")
-def audio(tmp_path_factory):
-    return make_recorded_audio(tmp_path_factory.mktemp("kaggle-input") / "voice-questions")
+def remote(tmp_path_factory, audio):
+    """The tag with the owner's readings and the recordings' manifest committed (D-19)."""
+    return make_remote(tmp_path_factory.mktemp("remote"), TAG, READINGS_OK, audio / "manifest.json")
 
 
 def _check(run, remote, readings=READINGS_OK):
@@ -167,11 +171,11 @@ def test_a_good_run_writes_a_zip_that_checks_complete(tmp_path, monkeypatch, rem
 
 
 def test_the_run_stops_at_owner_set_while_the_readings_are_unset(tmp_path, monkeypatch, tmp_path_factory, audio):
-    remote = make_remote(tmp_path_factory.mktemp("remote-unset"), TAG, None)
+    remote = make_remote(tmp_path_factory.mktemp("remote-unset"), TAG, UNSET, audio / "manifest.json")
     run = run_notebook(tmp_path, monkeypatch, remote, audio)
     assert run.session["failed_step"] == "owner-set" and "!! FAILED step owner-set" in run.out
     assert run.calls("uv") == [], "nothing is installed before the owner's readings are set"
-    res = _check(run, remote, readings=dict(voice_prereg.READINGS))
+    res = _check(run, remote, readings=dict(UNSET))
     assert res.problems == [] and res.status == "partial", res.problems
 
 
@@ -200,6 +204,27 @@ def test_a_missing_recorded_file_fails_the_question_audio_step(tmp_path, monkeyp
             (broken / p.name).write_bytes(p.read_bytes())
     run = run_notebook(tmp_path, monkeypatch, remote, broken)
     assert run.session["failed_step"] == "question-audio" and _check(run, remote).status == "partial"
+
+
+def test_the_private_dataset_is_found_under_the_kaggle_input_root(tmp_path, monkeypatch, remote, audio):
+    root = tmp_path / "input"
+    found = root / "datasets" / "biplob819" / "vrag-voice-questions"
+    found.mkdir(parents=True)
+    for p in audio.iterdir():
+        (found / p.name).write_bytes(p.read_bytes())
+    (tmp_path / "w").mkdir()
+    run = run_notebook(tmp_path / "w", monkeypatch, remote, None, fail="install",
+                       settings={"INPUT_ROOT": str(root), "QUESTION_AUDIO_DIR": str(root / "vrag-voice-questions")})
+    assert run.session["failed_step"] == "install", run.session["error"]
+    assert (run.raw / f"{run.ns['RUN']}-audio-manifest.json").read_bytes() == (audio / "manifest.json").read_bytes()
+
+
+def test_recordings_unlike_the_committed_manifest_fail_before_the_install(tmp_path, monkeypatch, tmp_path_factory, audio):
+    remote = make_remote(tmp_path_factory.mktemp("remote-nomanifest"), TAG, READINGS_OK)
+    run = run_notebook(tmp_path, monkeypatch, remote, audio)
+    assert run.session["failed_step"] == "question-audio" and "no committed audio manifest" in run.out
+    assert run.calls("uv") == [], "the recordings are checked before anything is installed"
+    assert _check(run, remote).status == "partial"
 
 
 def test_asr_failing_on_every_turn_stops_the_first_repeat_early(tmp_path, monkeypatch, remote, audio):

@@ -14,7 +14,8 @@ The contract (notebooks/kaggle/n21_voice_loop.ipynb writes it; vrag.voice_eval d
     results/raw/<RUN>-backend-smoke.json    embed and rerank on the GPU (as N1.1)
     results/raw/<RUN>-speech-smoke.json     TTS into ASR on one sentence, at the pinned commits
     results/raw/<RUN>-llm-smoke.json        three questions through the engine (as N1.1)
-    results/raw/<RUN>-audio-manifest.json   the question audio's manifest (sha256 per file; no audio in the zip)
+    results/raw/<RUN>-audio-manifest.json   the question audio's manifest (sha256 per file; no audio in the zip), which
+                                            must be data/questions/k8s_voice_v1_audio_manifest.json at the commit
     results/raw/<RUN>-prereg.json           the voice verdict, recomputed here from the summaries and the readings
     results/raw/<RUN>-vllm.log              the engine's log
     results/raw/<RUN>-v0|v1|v2/             config.json, turns.jsonl, spans.jsonl, summary.json (summary last: a
@@ -59,10 +60,11 @@ from vrag.voice import STAGES
 NOTEBOOK = Path("notebooks/kaggle/n21_voice_loop.ipynb")
 QUESTIONS_REL = voice_eval.TEXT_REL
 SPOKEN_REL = voice_eval.SPOKEN_REL
+AUDIO_MANIFEST_REL = voice_eval.AUDIO_MANIFEST_REL
 PREREG_REL = "docs/prereg.md"
 N_QUESTIONS = 100
-STEPS = ("gpu-check", "clone", "owner-set", "install", "venv-check", "backend-smoke", "speech-smoke", "prereg", "snapshot",
-         "verify-questions", "question-audio", "vllm-start", "llm-smoke", "eval-v0", "eval-v1", "eval-v2", "verdict")
+STEPS = ("gpu-check", "clone", "owner-set", "question-audio", "install", "venv-check", "backend-smoke", "speech-smoke",
+         "prereg", "snapshot", "verify-questions", "vllm-start", "llm-smoke", "eval-v0", "eval-v1", "eval-v2", "verdict")
 REPEATS = voice_eval.REPEATS
 MODEL_REVISIONS = {**backends.MODEL_REVISIONS, ASR_MODEL: ASR_REVISION, TTS_MODEL: TTS_REVISION}
 MODEL_LICENCES = {**backends.MODEL_LICENCES, ASR_MODEL: ASR_LICENCE, TTS_MODEL: TTS_LICENCE}
@@ -348,7 +350,8 @@ def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = Non
     except (OSError, zipfile.BadZipFile) as exc:
         res.problems = [f"zip: cannot be opened: {exc}"]
         return res
-    expected = {rel: _git_show(repo, expect_commit, rel) for rel in (QUESTIONS_REL, SPOKEN_REL, PREREG_REL)}
+    expected = {rel: _git_show(repo, expect_commit, rel)
+                for rel in (QUESTIONS_REL, SPOKEN_REL, PREREG_REL, AUDIO_MANIFEST_REL)}
     try:
         from vrag.evaluate import load_questions
 
@@ -391,6 +394,9 @@ def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = Non
         failed = session.get("failed_step")
         if f"{run}-audio-manifest.json" in files:
             expected["audio-manifest.json"] = files[f"{run}-audio-manifest.json"].read_bytes()
+            if expected["audio-manifest.json"] != expected[AUDIO_MANIFEST_REL]:
+                rep.bad(f"{run}-audio-manifest.json: the run's audio manifest is not the committed "
+                        f"{AUDIO_MANIFEST_REL} at the commit (D-19): other recordings, or none committed")
             check_manifest(_json(files[f"{run}-audio-manifest.json"], rep, "audio-manifest.json"), run, spoken, rep)
         if f"{run}-speech-smoke.json" in files:
             check_speech_smoke(_json(files[f"{run}-speech-smoke.json"], rep, "speech-smoke.json"), run, failed, rep)

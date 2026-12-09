@@ -19,3 +19,17 @@ wandb/
 **/cache/hosted/
 # Docs snapshot (pinned commit in src/vrag/corpus.py and DATA_CARD.md; D-6)
 data/corpus/
+# Question recordings never enter the repo (D-19): they live in the owner's private Kaggle dataset; only the
+# checksum manifest data/questions/k8s_voice_v1_audio_manifest.json is committed
+*.wav
+*.flac
+*.mp3
+*.m4a
+*.aac
+*.ogg
+*.opus
+*.webm
+*.aiff
+*.aif
+*.caf
+recordings/

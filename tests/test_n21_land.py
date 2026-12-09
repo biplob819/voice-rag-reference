@@ -17,8 +17,8 @@ TAG = "n21-measured-v1"
 @pytest.fixture(scope="module")
 def good(tmp_path_factory):
     """(zip, remote repo, commit, run id) of one clean run."""
-    remote = make_remote(tmp_path_factory.mktemp("remote"), TAG, READINGS_OK)
     audio = make_recorded_audio(tmp_path_factory.mktemp("input") / "voice-questions")
+    remote = make_remote(tmp_path_factory.mktemp("remote"), TAG, READINGS_OK, audio / "manifest.json")
     with pytest.MonkeyPatch.context() as mp:
         run = run_notebook(tmp_path_factory.mktemp("run"), mp, remote, audio)
     assert run.session["failed_step"] is None, run.session["error"]
@@ -145,7 +145,7 @@ def test_a_complete_run_needs_every_file(good, tmp_path):
 def test_landing_copies_the_files_writes_a_record_and_never_overwrites(good, tmp_path):
     repo = tmp_path / "repo"
     (repo / "data" / "questions").mkdir(parents=True)
-    for rel in ("data/questions/k8s_text_v1.jsonl", "data/questions/k8s_voice_v1.jsonl"):
+    for rel in ("data/questions/k8s_text_v1.jsonl", "data/questions/k8s_voice_v1.jsonl", land_voice.AUDIO_MANIFEST_REL):
         (repo / rel).write_bytes((good[1] / rel).read_bytes())
     res = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2])
     assert res.problems == [] and res.status == "complete"
@@ -155,6 +155,14 @@ def test_landing_copies_the_files_writes_a_record_and_never_overwrites(good, tmp
     assert record["status"] == "complete" and len(record["zip_sha256"]) == 64
     again = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2])
     assert again.problems and any("already" in p for p in again.problems)
+
+
+def test_a_run_on_recordings_other_than_the_committed_ones_is_refused(good, tmp_path):
+    other = json.loads((good[1] / land_voice.AUDIO_MANIFEST_REL).read_text())
+    other["rows"][0]["sha256"] = "0" * 64
+    res = _check(_rewrite(good, tmp_path, edit={_raw(good, "audio-manifest.json"): lambda b: json.dumps(other).encode()}),
+                 good)
+    assert any("not the committed" in p and "D-19" in p for p in res.problems), res.problems
 
 
 def test_check_only_writes_nothing(good, tmp_path):
