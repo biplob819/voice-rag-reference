@@ -343,6 +343,41 @@
 - This covers pushes from then on. It does not approve the 13:08Z push after the fact; that push is recorded as made without an explicit go.
 **Reopen if:** The owner withdraws or narrows the go.
 
+## D-17: N2.1 speech models and venv: Parakeet TDT 0.6B v3 through transformers, Kokoro-82M, one locked venv (builder, 2026-12-09)
+
+**Date:** 2026-12-09 · **Decided by:** builder (engineering). The owner confirms or replaces the models through the reading `speech_models` (OWNER TO SET in `vrag.voice_prereg`); no measured run starts before that.
+
+**Context:** VR-02 needs an open-weight ASR and TTS that run on a Kaggle T4 next to embed and rerank (D-2, D-3: no NIM or Riva container, no hosted output). The DATA_CARD listed nvidia/parakeet-tdt-0.6b-v2 and Kokoro-82M. Read from the Hugging Face API on 2026-12-09 (no weights downloaded):
+- parakeet-tdt-0.6b-v2 (CC-BY-4.0, commit `c00e38779b028d48624b08ab3d9909952db43901`) holds only a `.nemo` checkpoint, so it needs NeMo;
+- parakeet-tdt-0.6b-v3 (CC-BY-4.0, commit `541d1f99c6b0c3cd0b11a95167540bb8edefd82b`) also holds `model.safetensors` and a transformers config, and transformers 5.22.2 (already in the N1.1 lock, D-15) ships `ParakeetForTDT` / `AutoModelForTDT` and `ParakeetFeatureExtractor`;
+- hexgrad/Kokoro-82M (Apache-2.0, commit `f3ff3571791e39611d31c381e3a41a3af07b4987`) runs with the `kokoro` 0.9.4 package (Apache-2.0), which uses misaki 0.9.4 (Apache-2.0) for phonemes.
+**Decision:**
+- ASR is nvidia/parakeet-tdt-0.6b-v3 in fp32 through transformers (`vrag.asr.ParakeetASR`), at the pinned commit, with librosa resampling anything that is not 16 kHz. TTS is Kokoro-82M with voice `af_heart` (`vrag.tts.KokoroTTS`); its config, weights and voice files are fetched at the pinned commit with `hf_hub_download(revision=...)`. Both reject a revision that is not 40 hex (as D-13).
+- One venv. `uv pip compile` of the N1.1 inputs plus `librosa>=0.10`, `soundfile>=0.12`, `kokoro==0.9.4`, `misaki[en]==0.9.4` and the spaCy `en_core_web_sm` 3.8.0 wheel, with the N1.1 lock as constraints, for Python 3.11 on x86_64 Linux, resolves with all 204 N1.1 pins unchanged and 49 added (`notebooks/kaggle/venv-n21-cuda13.txt`, made by `tools/lock_kaggle_venv_n21.sh`; it resolves the same offline from uv's cache). The speech packages are not added to pyproject.toml: the notebook installs them explicitly with `-c` the lock.
+- Only the CUDA 13 branch is locked for N2.1. On an older driver the notebook fails its first step rather than install an unpinned venv.
+- ASR and TTS run in the eval process on GPU 0 with embed and rerank; vLLM keeps GPU 1.
+**Strongest argument against:** v2 is the checkpoint the PRD names and the better-known English model; v3 is multilingual, and its English WER may differ.
+**Why it loses:** v2 needs NeMo, which brings its own torch, lightning and hydra pins next to vLLM's (the kind of clash L-17 records) and a second process. v3 has the same licence and size, runs in the venv that already passed N1.1's review, and the measured WER is reported whatever it is.
+**Reopen if:** the owner's `speech_models` reading names other models; the pre-run review finds that Parakeet through transformers 5.22.2 or Kokoro on the Kaggle image fails; or GPU 0 runs out of memory with embed, rerank, ASR and TTS together.
+
+## D-18: N2.1 measurement method: spoken form, WER, voice-to-voice, repeats (builder, 2026-12-09)
+
+**Date:** 2026-12-09 · **Decided by:** builder (engineering). It sets how the numbers are computed. How the prereg's lines are read (which audio, which WER aggregate, how latency is pooled, the speak mode, whether quality is judged again) is the owner's, and stays OWNER TO SET in `vrag.voice_prereg.READINGS`.
+
+**Context:** The prereg says "End-to-end voice-to-voice latency p50 under 2.5 seconds" and "ASR word error rate under 8% on the recorded questions". Neither says how a question is spoken, how WER is normalised, or where voice-to-voice starts and ends.
+**Decision:**
+- **Spoken form.** Each of the 100 questions has a spoken form, the text a reader or a synthesiser says and the WER reference, made by a fixed rule (`vrag.voice_eval.spoken_form`, rule `vrag-spoken-1`): `kubectl` is "kube control" and `KUBECONFIG` "kube config"; a file name `x.yml` is "x dot yml"; camelCase is split ("NodePort" is "Node Port"; QoS, IPv4 and IPv6 are kept); hyphens become spaces; backticks are dropped; digits stay as written. `data/questions/k8s_voice_v1.jsonl` is that rule's output, each row tied to its question by sha256; a changed question is refused until the file is remade.
+- **WER.** One normaliser on both sides (`vrag.asr.normalise`): case and punctuation folded, hyphens split, camelCase split, letters and digits split, digits and thousands written as words. Word alignment is the minimum edit distance, ties broken toward a substitution and then a deletion, so the counts are deterministic. Corpus WER (total errors over total reference words) and the mean of per-question WERs are both written. An ASR error gives an empty transcript, so WER 1.0. An empty transcript without an error is a result, not an error.
+- **Voice-to-voice** is measured on one `perf_counter` clock from the start of the `asr` span (the end of the question; batch ASR) to the first audio chunk out of TTS. It covers every stage and the gaps between them. It is null on a turn with any error.
+- **Spans.** N1.1's format with the stages `asr`, `embed`, `search`, `rerank`, `llm` (with `ttft_ms`, from the streamed answer), `cite` and `tts` (with `ttfa_ms`). Percentiles are nearest-rank, so every p50 and p95 is a measured value.
+- **Speak mode.** Only `after-check` is built: the answer streams in, the citation check runs, then TTS says the checked answer without its [P1] labels.
+- **Repeats.** Three repeats (`v0`, `v1`, `v2`) of the 100 questions with the same seed, each after 2 warm-up turns that are not recorded. A failed warm-up stops the repeat. `v1` against `v0` is the seeded rerun (as D-14, within 2 questions on answer correctness and grounded-correct).
+- **Failures.** Any ASR, LLM or TTS error, bad answer audio or numerics failure in a repeat fails its step (exit 3) and is never judged; 3 errored turns in a row stop it (exit 4). As D-13.
+- **Verdict.** The bars are strict ("under"): 8.00% WER and 2500 ms fail. WER is compared on integer counts, or on exact fractions for the mean.
+**Strongest argument against:** A fixed rule can produce a spoken form a person would not say ("Mongo DB's"), and a recorded reader may say it differently, which counts as ASR error.
+**Why it loses:** The rule is deterministic and its output is committed, so a reader reads the committed text and every row can be checked. If the owner's recordings depart from it, the rule is changed and the file remade before the run, in the open.
+**Reopen if:** the owner's readings or recordings need a different spoken form, or the pre-run review finds the normaliser folding something it should not.
+
 ## Owner-written decisions
 
 The owner writes these entries in the owner's own words, once the evidence exists. Build sessions leave them alone and never draft them.

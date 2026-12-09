@@ -116,7 +116,7 @@ def test_hosted_output_and_secrets_are_refused(good, tmp_path, rel, edit, why):
 
 @pytest.mark.parametrize("rel, edit, why", [
     ("v0/turns.jsonl", _lines_edit(lambda rs: rs[1:]), "question ids"),
-    ("v0/turns.jsonl", _lines_edit(lambda rs: [dict(rs[0], wer=0.5), *rs[1:]]), "wer"),
+    ("v0/turns.jsonl", _lines_edit(lambda rs: [dict(rs[0], wer=0.5), *rs[1:]]), "not the WER of its transcript"),
     ("v1/summary.json", _json_edit(lambda s: s.update(wer=0.0123)), "summary"),
     ("v2/spans.jsonl", _lines_edit(lambda rs: [dict(rs[0], stage="mystery"), *rs[1:]]), "stage"),
     ("v0/config.json", _json_edit(lambda c: c.update(asr_revision="main")), "asr_revision"),

@@ -263,7 +263,10 @@ def test_the_fake_voice_run_cli_writes_a_simulated_run(tmp_path):
     assert stages == list(STAGES) * 4
 
 
-def test_a_voice_run_refuses_a_hosted_llm(tmp_path):
+def test_a_voice_run_refuses_a_hosted_llm(tmp_path, monkeypatch):
+    # With the readings set, so the hosted check alone must refuse (the unset readings would refuse too).
+    monkeypatch.setattr(voice_eval, "READINGS", dict.fromkeys(voice_eval.READINGS, "set-for-test"))
+    monkeypatch.setattr(voice_eval, "readings_problems", lambda readings=None: [])
     spoken, audio = _fixture_audio(tmp_path)
     code = voice_eval.main(["run", "--backend", "local", "--retrieval", "fake", "--asr", "fake", "--tts", "fake",
                             "--llm-model", "m", "--llm-base-url", "https://integrate.api.nvidia.com/v1",

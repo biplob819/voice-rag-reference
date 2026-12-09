@@ -13,14 +13,15 @@ CPU part delivers:
 - `vrag.llm`: a streaming call on the same OpenAI-compatible client, which records the time to first token; `vrag.rag.TextRAG.answer(stream=True)` puts it on the `llm` span. The N1.1 path is unchanged.
 - `vrag.voice`: the voice loop. Audio in, then ASR, then N1.1's pipeline (embed, search, rerank, LLM, citation check), then TTS, with one span per stage in N1.1's spans format and the voice-to-voice time.
 - `vrag.voice_eval`: the spoken question set, the question audio (made or checked), the voice run writer and summary, the speech smoke, the owner's readings check and the voice verdict.
-- `vrag.voice_prereg`: the readings of the prereg the voice verdict needs. Every one is `OWNER TO SET`; the verdict, the run and the notebook refuse while any is unset.
+- `vrag.voice_prereg`: the readings of the prereg the voice verdict needs. Every one is `OWNER TO SET`; the verdict, a measured voice run (`--backend local`) and the notebook refuse while any is unset. A fake run is allowed, and is labelled simulated.
 - `vrag.land_voice`: the check (and landing) of the N2.1 Kaggle zip as untrusted input.
 - `vrag.demo` and `web/index.html`: the local voice-to-voice demo (push-to-talk in the browser, stdlib HTTP server).
 - `data/questions/k8s_voice_v1.jsonl`: the spoken form of each of the 100 N1.1 questions (the text a reader or a TTS says; also the WER reference), made by a fixed rule (D-18).
 - `notebooks/kaggle/n21_voice_loop.ipynb` and `notebooks/kaggle/venv-n21-cuda13.txt`: the measured run's notebook and its venv lock. Drafted, not run.
-- `tools/speech_code_check.py`: runs the real Parakeet and Kokoro classes on tiny random-weight copies built from each model's pinned config, on CPU, with no weights downloaded.
 
 Measured part (later): the voice run on Kaggle T4s with open weights, the WER and voice-to-voice latency against the prereg, published pass or fail.
+
+Not in this build: a CPU check of the real Parakeet and Kokoro classes on random-weight copies. The laptop environment has no torch, kokoro or misaki, so the real classes run first in the pre-run review on the Kaggle image (task 12); here they run against stand-ins of the same APIs (`tests/fakes/mods`). A question synthesiser other than the fake: none is built until the owner picks one (`question_audio`).
 
 Does not deliver: streaming ASR (N3.1 lists it as an optimisation), speaking before the citation check (an owner decision, below), telephony, the agent step (N4.1), docker compose (N5.1), any NIM or Riva container (D-3), or any NVIDIA-hosted output (D-2).
 
@@ -39,7 +40,7 @@ Does not deliver: streaming ASR (N3.1 lists it as an optimisation), speaking bef
 - **Spans and ibench.** N1.1 task 6b deferred moving the turns and spans files to ibench's schemas. ibench (inference-bench at v0.3.0) has run, request, GPU, quality and cost tables but no spans or turns table, so N2.1 keeps vrag's format. That is an engineering item for the engineering manager, not a change made here.
 
 ## Owner decisions this node needs (all OWNER TO SET in `vrag.voice_prereg.READINGS`)
-The builder never sets these. Each is asked as a question with options and a recommendation (RUN-STATE). Until all are set, `voice_eval readings` exits 1, and so do the notebook's `owner-set` step, the voice run and the verdict.
+The builder never sets these. Each is asked as a question with options and a recommendation (RUN-STATE). Until all are set, `voice_eval readings` exits 1, and so do the notebook's `owner-set` step (before anything is installed), a measured voice run (`--backend local`, exit 2) and the verdict.
 - `question_audio`: how the spoken questions are made, and which audio the WER bar is judged on.
 - `wer_aggregate`: corpus WER or the mean of per-question WERs.
 - `latency_pooling`: one p50 over all three repeats, or each repeat's p50 under the bar.
@@ -55,7 +56,7 @@ No stage is retried. A failure of the infrastructure is never scored as a result
 - **TTS error** (`TTSError`): the turn records `tts_error` and a failed `tts` span. It counts in `n_tts_errors`.
 - **Bad audio**: an answer whose TTS output is empty, silent or not finite records `bad_audio` and counts in `n_bad_audio`.
 - **Numerics** (`n_degenerate`, `n_bad_logprob`): as in N1.1, on every answer.
-- Any of these above 0: the run exits 3 with the summary written, and no verdict is computed over it. Three turns in a row with any error stop the run at once (exit 4, no summary); the turns so far stay on disk.
+- Any of these above 0: the run exits 3 with the summary written, and no verdict is computed over it. Three turns in a row with any error stop the run at once (exit 4, no summary); the turns so far stay on disk. A warm-up turn with any error stops the repeat before its first recorded turn (exit 4, nothing recorded).
 - **Empty transcript** (ASR returned no words): a result, not an error. Its WER is 1.0 (every reference word deleted) and the pipeline still runs on it.
 Per metric, on a turn with an error:
 - `wer`: the transcript of a turn with an ASR error is empty, so its WER is 1.0 and its words count as deletions. A turn with an LLM or TTS error keeps its WER (ASR ran).
