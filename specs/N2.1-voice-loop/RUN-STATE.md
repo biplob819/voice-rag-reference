@@ -9,7 +9,10 @@
 - The landing check of the Kaggle zip (`vrag.land_voice`), the local push-to-talk demo (`python -m vrag.demo --fake`), the notebook `notebooks/kaggle/n21_voice_loop.ipynb` (drafted, not run) and its lock `notebooks/kaggle/venv-n21-cuda13.txt` (the N1.1 lock plus 49 packages, all 204 N1.1 pins unchanged).
 
 ## Gates (2026-12-09, judged by exit status)
-See History for the commands and exit codes.
+- `HF_HUB_OFFLINE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest -q -c pyproject.toml -o addopts=`: exit 0, 1078 passed.
+- `uv run ruff check .`: exit 0.
+- `python3 harness/node_converge.py N2.1`: exit 0, RESULT PASS (claims-work, eligibility, secrets, conftest, lint, tests, changed-tests, records pass; proofs and proofs-run skip: no green row yet).
+- Break checks: each VR-02 proof fails under a break of the code it proves, and passes again when restored: alignment counts (2 breaks), the spoken answer without labels and voice-to-voice from the start of ASR (2 breaks), the hosted-LLM refusal; also the landing hosted scan, the landing WER recompute, the strict WER bar and the readings gate.
 
 ## Owner decisions open (OWNER TO SET)
 Each is one key of `vrag.voice_prereg.READINGS`. The builder sets none of them. Once answered, the builder records the answers (a new D entry) and sets the readings from them, and nothing else, in a commit that also changes `tests/test_n21_prereg.py::test_every_reading_is_owner_to_set_now`.
@@ -37,4 +40,5 @@ Each is one key of `vrag.voice_prereg.READINGS`. The builder sets none of them. 
 - 2026-12-09: spec, criteria and tasks written; node started with `node_start.py N2.1 --mark-building` (cde16f6).
 - 2026-12-09: tests first (e278191): 157 cases in 9 files; all 9 files failed at import before the code.
 - 2026-12-09: one test input corrected before the verdict code passed it: `test_latency_pooling_readings` used nine values whose nearest-rank p50 is 2600, not the 2000 it asserted. The inputs now give 2000 pooled and 2600 for v2; the assertions are unchanged in strength.
-- 2026-12-09: voice loop, demo, notebook, lock and landing check built; D-17 and D-18 recorded; DATA_CARD updated. Task 6 (a CPU check of the real speech classes on random weights) was not done: the laptop environment has no torch, kokoro or misaki; it moves to the pre-run review.
+- 2026-12-09: voice loop (1ceeaf7), demo (85a335b), notebook, lock and landing check (4fe2d1e) built; records (a66a131); D-17 and D-18 recorded; DATA_CARD updated. Task 6 (a CPU check of the real speech classes on random weights) was not done: the laptop environment has no torch, kokoro or misaki; it moves to the pre-run review.
+- 2026-12-09: two proofs tightened after the break checks: the hosted-LLM run test now sets the readings, so only the hosted check can refuse; the landing WER case now matches the WER check's own message. Converge PASS.
