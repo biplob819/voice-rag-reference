@@ -11,7 +11,7 @@ from torch import Tensor
 
 from vrag.retrieve import OverlapReranker
 
-__version__ = "4.57.0+fake"
+__version__ = "5.22.2+fake"
 _SPLIT = " \n \n passage:"
 
 

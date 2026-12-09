@@ -2,7 +2,7 @@
 
 **Now:** CPU part done, including the verifier FAIL follow-up (D-9) and the owner's answers (D-8). The measured baseline waits for its GPU turn (queue order: inference-bench, train-to-serve, voice-rag-reference, gpu-cluster-scheduler). VR-01 stays `building`; a separate verifier flips it after the measured run.
 
-**Before the measured run:** pre-run review 1 returned NOT READY (fixed in 9d829d6). The re-review of 9d829d6 was READY with changes (fixed in 0380905). The diff check of 0380905 was NOT READY on one item (fixed in the commit after it; see the entries below). Next: the engineering manager tags `n11-measured-v1` (the notebook's `REPO_TAG`) on the reviewed commit, and the owner pushes. The run waits until inference-bench's run has proven the cu129 T4 install path.
+**Before the measured run:** pre-run review 1 returned NOT READY (fixed in 9d829d6). The re-review of 9d829d6 was READY with changes (fixed in 0380905). The diff check of 0380905 was NOT READY on one item (fixed in d525f74, tagged `n11-measured-v1`). Pre-run review 2 of `n11-measured-v1` returned NOT READY. Its fixes (D-15) are in the commit tagged `n11-measured-v2`, which is created locally and not pushed. The notebook now clones that tag. On Kaggle's CUDA 13.0 driver it installs vllm 0.34.0 from PyPI, the install path inference-bench's Kaggle sessions actually ran. The cu129 branch for older drivers is untried. Next: a fresh pre-run review of `n11-measured-v2`, then the owner pushes the commits and the tag.
 
 **After the run:** `make land ZIP=<path to n11_results.zip>` (D-11, D-13) checks the zip and lands it in `results/raw/`; it prints the compute-log row and the next commands. The notebook now writes everything the tool requires, and a test lands the zip of a simulated run of the notebook itself.
 
@@ -173,6 +173,30 @@
     - the cut-line newline and 3 notebook changes.
 
     57 of 57 caught on the first pass, including the reviewer's surviving `>=` to `>` and the cut-line and lookahead mutants. None is claimed as equivalent.
+
+- 2026-12-09: **pre-run review 2** (L-9) of `n11-measured-v1` returned NOT READY. The builder fixed every finding, tests first, as D-15 (a builder decision). The notebook now clones `n11-measured-v2`, created locally as an annotated tag and not pushed. `n11-measured-v1` is unchanged.
+  - **MAJOR-1, install path.** The old precondition said the run waited on inference-bench having shown the cu129 install path working on a T4. That was not true. inference-bench's Kaggle sessions (driver 580.178.04, CUDA 13.0) took its CUDA 13 branch: `vllm==0.34.0` from PyPI with torch 2.14.0+cu130 (its `results/n21-run2/session.json` and `pip-freeze.txt`). Its cu129 branch never ran. Now:
+    - on CUDA 13 or later the notebook installs vllm 0.34.0 from PyPI, with every package pinned by `notebooks/kaggle/venv-cuda13.txt` (made by `tools/lock_kaggle_venv.sh`);
+    - the cu129 build of 0.32.0 is only the branch for older drivers, labelled `cu129-untried`.
+
+    Resolution (uv 0.11.21, Python 3.11, x86_64-manylinux_2_28; the same result offline from uv's cache):
+    - vllm 0.34.0 requires `transformers>=5.16.1,<5.23.0`;
+    - the resolver picks transformers 5.22.2, sentence-transformers 6.3.0, huggingface-hub 2.6.0, tokenizers 0.23.3, torch 2.14.0 and numpy 2.3.5, all inside the gpu extra's bounds;
+    - the lock equals inference-bench's Kaggle freeze on all 198 packages they share.
+
+    The pinned Nemotron remote code was checked without weights (`tools/remote_code_check.py`): it loads and runs under transformers 5.22.2, sentence-transformers 6.3.0 and torch 2.14.0, on two-layer random-weight copies, in float16 on CPU. The serve flags the run depends on were checked in the vLLM v0.34.0 source: `--attention-backend` (TRITON_ATTN supports every compute capability and float16), `--tokenizer-revision`, `--seed`, `--generation-config vllm`, `--no-enable-prefix-caching` and `--dtype half`.
+  - **MAJOR-2.** No cell raises. The last cell prints a `!! FAILED` banner, and `failed_step` stays in the session record.
+  - **Minors:**
+    - 3: a `backend-smoke` step right after `venv-check` runs `NemotronEmbedder`, `NumpyStore` and `NemotronReranker` on GPU 0, on the probe passages, with the precision check. Its record is in the zip, and land checks it.
+    - 4: the venv is locked on CUDA 13, and the pip freeze is in the zip.
+    - 5: a non-empty `/kaggle/working` is refused at the first step. Only this session's commit and versions are recorded, and only `<RUN>-*` files are zipped. The first cell says to use Save Version, then Save & Run All.
+    - 6: an optional `HF_TOKEN` secret is never printed (`hf_token_set` only).
+    - 7: in the session record, the hosted scan refuses only requests to hosted inference endpoints (`vrag.hosted.hosted_requests`). Model-output records keep the full rule.
+    - 8: `CUDA_DEVICE_ORDER=PCI_BUS_ID` is set and recorded.
+    - 9: the N1.1 row of the graph and the README tagline now say Qwen3-4B-Instruct-2507 through vLLM.
+    - 11: the diff-check counts above are reproduced by `tools/degenerate_runs_check.py`. On the pinned commit it gives 48 files (28 in the corpus's sections; runs of `-` 160, `─` 8, `9` 1, `=` 1), the same 13 gold pages, 27 gold lines, 59 corpus lines and 1 word-run line, with 0 flagged.
+    - 12: `notebooks/kaggle/kernel-metadata.json`.
+  - **Tests first:** the new and changed tests were run on the code before the change: the new file `tests/test_n11_prerun2.py` has 78 cases, and 77 fail. The one that passes reads only inference-bench's notebook and session; it pins the outside fact behind MAJOR-1. The land-based twins (a hosted request still refused, model output still refused) fail on the old code only because the fixture builder calls the new `backend-smoke` command. In `tests/test_n11_notebook.py`, 28 of 47 cases fail: 26 end-to-end runs error at setup, because the clone needs `venv-cuda13.txt`, plus the tag and the install-branch cases. `tests/test_n11_land.py` fails across the board on the old code, for the same fixture reason; its own edits are the tag, the 580.178.04 driver in the compute-log row, `install_branch` in `PARTIAL_MAY_BE_NULL`, and 3 new required session keys.
 
 ## Verification of the CPU part (2026-12-06)
 - Verifier rounds: FAIL (cd22979: gameable citation and correctness metrics, D-2 leaks, missed L-2 breaks) → builder D-9 rework (b1d19cd) → FAIL (negated wrong answers, unprefixed regex distractors, echo rule unguarded, lenient citation metric; owner chose grounded-correct for the 90% bar, D-10) → 51733eb → FAIL (grounded-correct ignored the citation check) → dd815a3 → PASS with one low finding (negation scope ran past a new clause), fixed by the engineering manager with failing tests first.

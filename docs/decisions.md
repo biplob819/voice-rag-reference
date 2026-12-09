@@ -296,6 +296,42 @@
 - r1 exists to show the run is reproducible. It must agree with r0 to within 2 questions on each metric. If it does not, the repeatability check fails and the page says so.
 **Reopen if:** The owner changes the prereg (a new dated line in docs/prereg.md, before any measured run).
 
+## D-15: Pre-run review 2 fixes: vllm 0.34.0 on CUDA 13 drivers, a locked venv, a backend smoke, no raising cell (builder, 2026-12-09)
+
+**Date:** 2026-12-09 · **Decided by:** builder (the fixes a second pre-run review of the notebook asked for when it returned NOT READY on `n11-measured-v1`). Amends D-13's install path and landing contract.
+
+**Context:** The review found that the notebook installed the cu129 build of vllm 0.32.0 on every driver, on the stated ground that inference-bench had proven that path on a T4. It had not: inference-bench's Kaggle sessions ran on driver 580.178.04, which reports CUDA 13.0, so its notebook took its CUDA 13 branch, `vllm==0.34.0` from PyPI with torch 2.14.0+cu130 (`results/n21-run2/session.json` and `pip-freeze.txt` in inference-bench). Its cu129 branch has never run. The review also found that the last cell raised (Kaggle may not keep a failed version's output), and asked for the minors below.
+**Decision:**
+- **Install (MAJOR-1).** `vllm_choice` follows inference-bench's notebook:
+  - on CUDA 13 or later, `vllm==0.34.0` from PyPI, with every package pinned by `notebooks/kaggle/venv-cuda13.txt` (`uv pip install -c`), branch `cuda13-pypi`;
+  - on an older driver, the cu129 build of vllm 0.32.0 from the vLLM wheel index, kept only as a fallback and labelled `cu129-untried`, since no session has run it.
+
+  The session records `install_branch`, and `vrag.land` checks that it fits `driver_cuda` and `vllm_spec`.
+- **Compatibility, checked without weights.**
+  - vllm 0.34.0 requires `transformers>=5.16.1,<5.23.0` (its wheel metadata).
+  - `uv pip compile` for Python 3.11 on x86_64 Linux resolves vllm 0.34.0 with the gpu extra to transformers 5.22.2, sentence-transformers 6.3.0, huggingface-hub 2.6.0, tokenizers 0.23.3, torch 2.14.0 and numpy 2.3.5. It resolves the same offline from uv's cache. These sit inside the gpu extra's bounds (`transformers>=4.51,<6`, `sentence-transformers>=5,<7`), so pyproject.toml is unchanged.
+  - The lock agrees with inference-bench's Kaggle pip freeze on all 198 packages the two share. The extra ones are sentence-transformers and its dependencies.
+  - The serve flags were checked in the vLLM v0.34.0 source (`vllm/engine/arg_utils.py`, `vllm/v1/attention/backends/registry.py` and `triton_attn.py`): `--attention-backend TRITON_ATTN` (every compute capability, float16), `--tokenizer-revision`, `--seed`, `--generation-config vllm`, `--no-enable-prefix-caching` and `--dtype half` all exist.
+  - The pinned Nemotron embed and rerank remote code (`llama_bidirectional_model.py` at the pinned commits) loads and runs under transformers 5.22.2, sentence-transformers 6.3.0 and torch 2.14.0 on CPU. The real `NemotronEmbedder` and `NemotronReranker` ran in float16 on a two-layer random-weight copy of each model's config, so no weights were downloaded. `tools/remote_code_check.py` repeats this check.
+- **Backend smoke (3).** A new step, `backend-smoke`, runs right after `venv-check` (budget 20 minutes). `python -m vrag.evaluate backend-smoke` runs the real embed and rerank code on GPU 0 on the four probe passages:
+  - `NemotronEmbedder` and `NemotronReranker`, each with its fp16 precision check;
+  - `NumpyStore` search;
+  - a rerank.
+
+  A load or CUDA error becomes the failed step within minutes, before the engine starts. `<RUN>-backend-smoke.json` is in the zip; `vrag.land` requires it once the step has run, and checks its pins and precisions.
+- **No cell raises (MAJOR-2).** The last cell prints a `!! FAILED` banner, as in inference-bench and train-to-serve. `failed_step` stays in the session record, and the zip is written either way.
+- **Fresh working folder (5).** The first step refuses a non-empty `/kaggle/working`, apart from Kaggle's and Jupyter's own files. The session records a commit and venv versions only from this session's own clone and venv check. The zip holds only this run's `<RUN>-*` files. The first cell says to use Save Version, then Save & Run All.
+- **HF_TOKEN (6).** An optional Kaggle secret, used only if attached. It is never printed; the session records only `hf_token_set`.
+- **Hosted scan (7).** In the session record, which holds error text and output tails, `vrag.land` refuses only a request to a hosted inference endpoint (`vrag.hosted.hosted_requests`): a host under `api.nvidia.com`, `nvcf.nvidia.com` or `build.nvidia.com`, or any other non-text nvidia.com host addressed at a versioned API path (`/v1/...`). The package indexes, forums, catalogue and download pages that pip and CUDA errors cite no longer refuse a failed run. Records of model output (the LLM smoke record) keep the full rule: any non-text nvidia.com host. Configs and turns keep their label and URL checks. D-2 is unchanged.
+- **Device order (8).** `CUDA_DEVICE_ORDER=PCI_BUS_ID` is set and recorded (`cuda_device_order`), and `vrag.land` requires it.
+- **Tag.** The notebook clones `n11-measured-v2`. `n11-measured-v1` stays where it is.
+**Strongest argument against:** vllm 0.34.0 is a different engine version from the one D-13's engine flags were read against (0.32.0).
+**Why it loses:**
+- It is the version that has actually run on a Kaggle T4 at this driver, and a CUDA 12.9 build on a CUDA 13 driver has never run there.
+- The serve flags the run depends on are checked against the session's `llm_serve_args`.
+- The LLM smoke, the per-turn numerics checks and the new backend smoke fail the run, rather than score it, if the engine or the models misbehave.
+**Reopen if:** Kaggle's driver drops below CUDA 13 (the untried branch would then run first, and needs its own review), or the backend smoke or the LLM smoke fails on 0.34.0.
+
 ## Owner-written decisions
 
 The owner writes these entries in the owner's own words, once the evidence exists. Build sessions leave them alone and never draft them.

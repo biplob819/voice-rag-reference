@@ -161,3 +161,12 @@ It also found:
 - The rule excuses a run that the turn's passages hold verbatim, and never counts table or rule characters.
 - `tests/test_n11_diffcheck.py` uses lines copied from the pinned corpus, plus every evidence span of the 100 questions.
 - A rule that moves to a new input set is run over that input before the move, and the counts are logged. Here: 0 of the 59 corpus lines with a run are flagged when copied, and 0 of the 27 on the gold pages.
+
+## L-17: A precondition cited another repo's review, not what that repo's run actually did
+
+**What happened:** Pre-run review 2 found that the notebook installed the cu129 build of vllm 0.32.0 on every driver. RUN-STATE, tasks.md and the notebook all said this waited for "inference-bench's run has proven the cu129 T4 install path". inference-bench's Kaggle sessions ran on a CUDA 13.0 driver, so they took its other branch, vllm 0.34.0 from PyPI. The cu129 path had never run anywhere. The re-review's "one install path on every driver" had removed the only branch that was proven.
+**Why:** The claim was taken from inference-bench's reviewed notebook text and decision, not from the fields its run wrote (`vllm_spec`, `driver_cuda`, `torch` in `results/n21-run2/session.json`).
+**Control:**
+- A claim that another repo proved something cites that repo's run record, and a test reads it when the sibling checkout is there. `tests/test_n11_prerun2.py::test_the_cuda13_branch_is_the_one_inference_bench_ran_on_kaggle` reads inference-bench's session. `test_the_lock_agrees_with_inference_benchs_kaggle_freeze_on_every_shared_package` compares the lock with its pip freeze.
+- A branch no run has taken is labelled untried in the data (`install_branch: cu129-untried`), not just in the prose.
+- The numbers a status file quotes are reproduced by a committed script (`tools/`), not one left in a scratch folder (L-12).

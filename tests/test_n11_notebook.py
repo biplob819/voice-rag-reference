@@ -6,12 +6,16 @@ The last part runs the notebook itself, cell by cell, on CPU with stand-ins for 
 and lands its zip with `vrag.land --check`. Nothing here is a result.
 """
 import ast
+import contextlib
+import io
 import json
 import os
 import shutil
 import signal
 import subprocess
+import sys
 import time
+import types
 import zipfile
 from pathlib import Path
 
@@ -22,9 +26,9 @@ from vrag import backends, land
 
 ROOT = Path(__file__).resolve().parents[1]
 NB = ROOT / "notebooks" / "kaggle" / "n11_text_rag_baseline.ipynb"
-TAG = "n11-measured-v1"
-# inference-bench's reviewed install path (its N2.1 notebook and D-4.4, pre-run review READY on 2026-12-05):
-# CUDA 12 drivers take vllm 0.32.0 from the vLLM wheel index, built for CUDA 12.9.
+TAG = "n11-measured-v2"
+# The branch for drivers older than CUDA 13: inference-bench's cu129 build of vllm 0.32.0 from the vLLM wheel index.
+# It is untried: inference-bench's Kaggle sessions (driver CUDA 13.0) took its CUDA 13 branch (D-15).
 IB_CUDA12_SPEC = "vllm==0.32.0"
 IB_CUDA12_EXTRA = "--extra-index-url https://wheels.vllm.ai/0.32.0/cu129 --torch-backend=cu129"
 IB_NOTEBOOK = ROOT.parent / "inference-bench" / "notebooks" / "kaggle" / "n21_first_gpu_run.ipynb"
@@ -124,10 +128,10 @@ def test_the_steps_and_budgets_fit_well_inside_kaggles_12_hours():
     assert ns["MAX_CONSECUTIVE_LLM_ERRORS"] == 3
 
 
-@pytest.mark.parametrize("cuda", [12.2, 12.4, 12.9, 13.0, 13.1])
-def test_every_driver_takes_the_one_reviewed_install_path(cuda):
-    """Re-review item 4: the cu129 build of 0.32.0 on every driver; a newer driver runs CUDA 12.9 binaries."""
-    assert _helpers()["vllm_choice"](cuda) == (IB_CUDA12_SPEC, IB_CUDA12_EXTRA)
+@pytest.mark.parametrize("cuda", [12.2, 12.4, 12.9])
+def test_an_older_driver_takes_the_cu129_branch(cuda):
+    """Pre-run review 2 (D-15): only drivers older than CUDA 13 take the cu129 build, labelled untried."""
+    assert _helpers()["vllm_choice"](cuda) == (IB_CUDA12_SPEC, IB_CUDA12_EXTRA, "cu129-untried")
 
 
 def test_uv_is_pinned_and_the_gpu_extras_have_upper_bounds():
@@ -245,12 +249,12 @@ def test_measured_takes_a_function_and_records_its_exception(tmp_path):
 
 
 REMOTE_FILES = ("data/questions/k8s_text_v1.jsonl", "docs/prereg.md", "harness/gates.tsv", "docs/graph/catalog.tsv",
-                "notebooks/kaggle/n11_text_rag_baseline.ipynb", "pyproject.toml")
+                "notebooks/kaggle/n11_text_rag_baseline.ipynb", "notebooks/kaggle/venv-cuda13.txt", "pyproject.toml")
 
 
 @pytest.fixture(scope="module")
 def remote(tmp_path_factory):
-    """What `git clone --branch n11-measured-v1` gets: this working tree's code and data, committed and tagged."""
+    """What `git clone --branch n11-measured-v2` gets: this working tree's code and data, committed and tagged."""
     repo = tmp_path_factory.mktemp("remote") / "voice-rag-reference"
     shutil.copytree(ROOT / "src" / "vrag", repo / "src" / "vrag", ignore=shutil.ignore_patterns("__pycache__"))
     for rel in REMOTE_FILES:
@@ -265,8 +269,8 @@ def remote(tmp_path_factory):
 
 
 class Run:
-    def __init__(self, ns, raised, tmp):
-        self.ns, self.raised, self.tmp = ns, raised, tmp
+    def __init__(self, ns, out, tmp):
+        self.ns, self.out, self.tmp = ns, out, tmp
         self.raw = Path(ns["RAW"])
         self.session = json.loads((self.raw / f"{ns['RUN']}-session.json").read_text())
 
@@ -279,10 +283,43 @@ class Run:
         return land.land(Path(self.ns["ZIP"]), remote_repo, tag=TAG, check_only=True)
 
 
-def run_notebook(tmp: Path, monkeypatch, remote, fail: str = "", llm: str = "ok", budgets=None, **env) -> Run:
+class _Tee(io.StringIO):
+    """Keeps what the cells print and passes it on to the stream it replaces (pytest's capture)."""
+
+    def __init__(self):
+        super().__init__()
+        self._through = sys.stdout
+
+    def write(self, text):
+        self._through.write(text)
+        return super().write(text)
+
+
+def _secrets_module(token: str | None) -> types.ModuleType:
+    """Stand-in for Kaggle's kaggle_secrets: HF_TOKEN is attached when `token` is given."""
+    mod = types.ModuleType("kaggle_secrets")
+
+    class UserSecretsClient:
+        def get_secret(self, name):
+            if name != "HF_TOKEN" or token is None:
+                raise KeyError(f"no secret {name} attached")
+            return token
+
+    mod.UserSecretsClient = UserSecretsClient
+    return mod
+
+
+def run_notebook(tmp: Path, monkeypatch, remote, fail: str = "", llm: str = "ok", budgets=None, keep_work: bool = False,
+                 hf_secret: str | None = None, **env) -> Run:
+    """Every code cell after cell 1, in order, as Run All would. No cell may raise: Kaggle may not keep a failed
+    version's output (pre-run review 2, MAJOR-2). `keep_work`: the work dir already exists (a stale-run test)."""
     real_git = shutil.which("git")
     bin_dir, venv, work = tmp / "bin", tmp / "venv", tmp / "work"
-    work.mkdir()
+    work.mkdir(exist_ok=keep_work)
+    monkeypatch.setitem(sys.modules, "kaggle_secrets", _secrets_module(hf_secret))
+    monkeypatch.setenv("HF_TOKEN", "")  # recorded as unset, so the token a test attaches is removed afterwards
+    monkeypatch.delenv("HF_TOKEN")
+    monkeypatch.setenv("CUDA_DEVICE_ORDER", "")
     install_tools(bin_dir, venv)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
     for key, value in {"FAKE_REAL_GIT": real_git, "FAKE_REMOTE": str(remote[0]), "FAKE_CALLS": str(tmp / "calls.jsonl"),
@@ -290,21 +327,19 @@ def run_notebook(tmp: Path, monkeypatch, remote, fail: str = "", llm: str = "ok"
                        **env}.items():
         monkeypatch.setenv(key, value)
     cells = _code()
-    ns = _helpers(WORK_DIR=str(work), VENV=str(venv), LLM_PORT=free_port())
-    ns["BUDGET_MIN"].update(budgets or {})
-    raised = None
+    out = _Tee()
+    ns = {}
     try:
-        for n, src in enumerate(cells[1:], start=2):
-            try:
-                exec(compile(src, f"cell {n}", "exec"), ns)  # noqa: S102 - our own notebook
-            except RuntimeError as exc:
-                assert n == len(cells), f"cell {n} of {len(cells)} raised, so Run All would stop before the zip: {exc}"
-                raised = exc
+        with contextlib.redirect_stdout(out):
+            ns = _helpers(WORK_DIR=str(work), VENV=str(venv), LLM_PORT=free_port())
+            ns["BUDGET_MIN"].update(budgets or {})
+            for n, src in enumerate(cells[1:], start=2):
+                exec(compile(src, f"cell {n}", "exec"), ns)  # noqa: S102 - our own notebook; no cell may raise
     finally:
         server = ns.get("SERVER")
         if server is not None and server.poll() is None:  # never leave a fake engine behind, even if a test fails
             os.killpg(server.pid, signal.SIGKILL)
-    return Run(ns, raised, tmp)
+    return Run(ns, out.getvalue(), tmp)
 
 
 def _no_engine_left(run: Run) -> None:
@@ -314,7 +349,7 @@ def _no_engine_left(run: Run) -> None:
 
 def test_a_good_run_writes_a_zip_that_lands_complete(tmp_path, monkeypatch, remote):
     run = run_notebook(tmp_path, monkeypatch, remote)
-    assert run.raised is None and run.session["failed_step"] is None
+    assert "!! FAILED" not in run.out and run.session["failed_step"] is None
     _no_engine_left(run)
     res = run.land(remote[0])
     assert res.report.problems == [] and res.status == "complete"
@@ -324,19 +359,19 @@ def test_a_good_run_writes_a_zip_that_lands_complete(tmp_path, monkeypatch, remo
     assert set(s["steps_min"]) == set(land.STEPS)
     names = set(zipfile.ZipFile(run.ns["ZIP"]).namelist())
     run_id = run.ns["RUN"]
-    for name in ("session.json", "prereg.json", "llm-smoke.json", "pip-freeze.txt", "vllm.log"):
+    for name in ("session.json", "prereg.json", "llm-smoke.json", "backend-smoke.json", "pip-freeze.txt", "vllm.log"):
         assert f"results/raw/{run_id}-{name}" in names, name
     # The engine and every model load got the pinned revisions; the install got the pinned vLLM.
     vllm_args = " ".join(run.calls("vllm")[0]["args"])
     for flag in land.REQUIRED_SERVE_ARGS:
         assert flag in vllm_args, flag
     installs = [" ".join(c["args"]) for c in run.calls("uv") if c["args"][:2] == ["pip", "install"]]
-    assert any('vllm==0.32.0' in i and "cu129" in i for i in installs), installs
+    assert any('vllm==0.34.0' in i and "-c notebooks/kaggle/venv-cuda13.txt" in i for i in installs), installs
     loads = run.calls("SentenceTransformer") + run.calls("AutoTokenizer") + run.calls("AutoModelForSequenceClassification")
     assert loads and all(c["revision"] in backends.MODEL_REVISIONS.values() for c in loads)
     chats = run.calls("chat")
     assert chats and all(c["body"]["top_k"] == -1 and c["body"]["repetition_penalty"] == 1.0 for c in chats)
-    assert "vllm==0.32.0" in (run.raw / f"{run_id}-pip-freeze.txt").read_text(), "the venv's packages are recorded"
+    assert "vllm==0.34.0" in (run.raw / f"{run_id}-pip-freeze.txt").read_text(), "the venv's packages are recorded"
     verdict = json.loads((run.raw / f"{run_id}-prereg.json").read_text())
     assert set(verdict["runs"]) == {"r0", "r1"} and verdict["reranker_gain_pp"] is not None  # D-14: r0 judged, r1 agrees
 
@@ -346,7 +381,7 @@ def test_a_good_run_writes_a_zip_that_lands_complete(tmp_path, monkeypatch, remo
 def test_a_failed_setup_step_still_writes_the_session_and_a_zip_that_lands_partial(tmp_path, monkeypatch, remote, fail, step):
     run = run_notebook(tmp_path, monkeypatch, remote, fail=fail)
     assert run.session["failed_step"] == step and run.session["error"] and isinstance(run.session["error_tail"], list)
-    assert isinstance(run.raised, RuntimeError) and step in str(run.raised), "the last cell fails, after the zip"
+    assert f"!! FAILED step {step}" in run.out, "the last cell prints the banner, after the zip"
     assert not list(run.raw.glob("*-r0")), "no eval ran after the failure"
     res = run.land(remote[0])
     assert res.report.problems == [] and res.status == "partial", res.report.problems
@@ -423,9 +458,9 @@ def test_an_engine_that_dies_mid_run_stops_the_eval_early(tmp_path, monkeypatch,
     assert res.report.problems == [] and res.status == "partial" and res.incomplete == ["r0"]
 
 
-def test_a_newer_driver_takes_the_same_cu129_install_and_lands_complete(tmp_path, monkeypatch, remote):
-    run = run_notebook(tmp_path, monkeypatch, remote, FAKE_CUDA="13.0")
-    assert run.session["failed_step"] is None and run.session["driver_cuda"] == 13.0
+def test_an_older_driver_takes_the_cu129_install_and_lands_complete(tmp_path, monkeypatch, remote):
+    run = run_notebook(tmp_path, monkeypatch, remote, FAKE_CUDA="12.4")
+    assert run.session["failed_step"] is None and run.session["driver_cuda"] == 12.4
     installs = [" ".join(c["args"]) for c in run.calls("uv") if c["args"][:2] == ["pip", "install"]]
     assert any("vllm==0.32.0" in i and "--torch-backend=cu129" in i for i in installs), installs
     assert run.land(remote[0]).status == "complete"
@@ -443,7 +478,7 @@ def test_the_zip_leaves_out_hidden_temporary_files(tmp_path):
     (raw / f"{ns['RUN']}-r0").mkdir(parents=True)
     (raw / f"{ns['RUN']}-r0" / "turns.jsonl").write_text("{}\n")
     (raw / f".{ns['RUN']}-r0-summary.json.tmp").write_text("{")  # a summary write killed half-way
-    exec(compile(_code()[9], "cell 10", "exec"), ns)  # noqa: S102 - our own notebook
+    exec(compile(_code()[-1], "the zip cell", "exec"), ns)  # noqa: S102 - our own notebook
     names = zipfile.ZipFile(ns["ZIP"]).namelist()
     assert names == [f"results/raw/{ns['RUN']}-r0/turns.jsonl"], names
 
@@ -493,16 +528,17 @@ def test_the_verdict_printout_never_stops_run_all(tmp_path):
     (raw / f"{ns['RUN']}-r0").mkdir(parents=True)
     (raw / f"{ns['RUN']}-prereg.json").write_text("{}")  # not what the printout expects
     (raw / f"{ns['RUN']}-r0" / "config.json").write_text("[1]")
-    exec(compile(_code()[7], "cell 8", "exec"), ns)  # noqa: S102 - our own notebook
+    exec(compile(next(c for c in _code() if "verdict_path" in c), "the verdict cell", "exec"), ns)  # noqa: S102
 
 
 def test_the_session_takes_the_versions_the_venv_check_recorded(tmp_path, monkeypatch, remote):
     run = run_notebook(tmp_path, monkeypatch, remote)
     rec = json.loads((Path(run.ns["WORK_DIR"]) / "venv-versions.json").read_text())
-    assert rec == {"vllm": "0.32.0+fake", "torch": "2.9.0+fake", "torch_cuda": "12.9", "transformers": "4.57.0+fake",
-                   "sentence_transformers": "5.1.0+fake"}
+    assert rec == {"vllm": "0.34.0+fake", "torch": "2.14.0+fake", "torch_cuda": "13.0", "transformers": "5.22.2+fake",
+                   "sentence_transformers": "6.3.0+fake"}
     assert {k: run.session[k] for k in rec} == rec
-    assert "VERSIONS_CODE" not in _code()[8], "no second import in the session cell: a slow import cannot null them"
+    session_cell = next(c for c in _code() if "session = {" in c)
+    assert "VERSIONS_CODE" not in session_cell, "no second import in the session cell: a slow import cannot null them"
 
 
 def test_a_missing_gpu_fails_the_first_step(tmp_path, monkeypatch, remote):

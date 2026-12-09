@@ -1,6 +1,12 @@
-"""LLM smoke before the baseline (pre-run review 1, D-13): three questions through the real engine and prompt.
+"""Smokes before the baseline: the LLM (pre-run review 1, D-13) and the embed and rerank backends (pre-run review 2, D-15).
 
     python -m vrag.evaluate llm-smoke --questions <jsonl> --llm-base-url <url> --llm-model <name> --out <json>
+    python -m vrag.evaluate backend-smoke --embed-device cuda:0 --rerank-device cuda:0 --dtype float16 --out <json>
+
+The backend smoke (run_backend_smoke, at the end) runs the real embed, store and rerank code on four probe passages
+on the GPU before the engine starts, so a CUDA-side clash fails within minutes as its own step.
+
+LLM smoke:
 
 Each of the first three questions is shown with its own evidence spans and another question's, labelled [P1]..[Pk]
 as in the real prompt. An answer passes when it came back without an LLM error, is not empty, cites a passage
@@ -124,3 +130,66 @@ def run_smoke(client, questions: Sequence[dict], revision: str, n: int = SMOKE_N
     return {"ok": not problems, "n": len(results), "llm_model": client.model, "llm_revision": revision,
             "llm_base_url": client.base_url, "label": client.label, "sampling": client.sampling,
             "max_tokens": client.max_tokens, "results": results, "problems": problems}
+
+
+# ---------- the backend smoke (pre-run review 2, finding 3) ----------
+
+
+def _finite_or_none(x):
+    return round(float(x), 6) if isinstance(x, (int, float)) and math.isfinite(x) else None
+
+
+def run_backend_smoke(embed_model: str, rerank_model: str, embed_revision: str, rerank_revision: str,
+                      embed_device: str, rerank_device: str, dtype: str) -> dict:
+    """The real embed, store and rerank code on tiny inputs, before the engine starts (D-15).
+
+    Loads NemotronEmbedder and NemotronReranker at their pinned revisions, each with its fp16-vs-fp32 check
+    (backends.pick_precision), embeds the four probe passages, searches them in the eval's store (backends.NumpyStore)
+    and reranks them. It passes when every number is finite, the vectors have one size, and the passage about Secrets is
+    both the top search hit and the top reranked passage for the probe question. A load or CUDA error is recorded,
+    with its traceback printed, so a clash between the venv's torch and the models' remote code fails within minutes."""
+    import traceback
+
+    from vrag import backends
+
+    texts, query = list(backends.PROBE_TEXTS), backends.PROBE_QUERY
+    ids = [f"p{i}" for i in range(len(texts))]
+    rec = {"ok": False, "embed_model": embed_model, "rerank_model": rerank_model, "embed_revision": embed_revision,
+           "rerank_revision": rerank_revision, "embed_device": embed_device, "rerank_device": rerank_device,
+           "dtype": dtype, "embed_precision": None, "embed_precision_check": None, "rerank_precision": None,
+           "rerank_precision_check": None, "store": backends.NumpyStore.__name__, "n_docs": len(texts), "dim": None,
+           "search_ids": None, "search_scores": None, "rerank_scores": None, "error": None, "problems": []}
+    problems = rec["problems"]
+    try:
+        embedder = backends.NemotronEmbedder(embed_model, device=embed_device, dtype=dtype, revision=embed_revision)
+        rec.update(embed_precision=embedder.precision, embed_precision_check=embedder.precision_check)
+        docs = embedder.embed_documents(texts)
+        q = embedder.embed_query(query)
+        store = backends.NumpyStore()
+        store.add(ids, docs)
+        hits = store.search(q, len(texts))
+        reranker = backends.NemotronReranker(rerank_model, device=rerank_device, dtype=dtype, revision=rerank_revision)
+        rec.update(rerank_precision=reranker.precision, rerank_precision_check=reranker.precision_check)
+        scores = reranker.rerank(query, texts)
+    except Exception as exc:  # noqa: BLE001 - recorded; the step fails on it
+        traceback.print_exc()
+        rec["error"] = f"{type(exc).__name__}: {exc}"
+        problems.append(f"ERROR: {rec['error']}")
+        return rec
+    dims = {len(v) for v in [*docs, q]}
+    rec.update(dim=len(q), search_ids=[i for i, _ in hits], search_scores=[_finite_or_none(s) for _, s in hits],
+               rerank_scores=[_finite_or_none(s) for s in scores])
+    if len(dims) != 1 or not len(q):
+        problems.append(f"EMBED_SHAPE: vector sizes {sorted(dims)}")
+    if not backends.finite([*docs, q]):
+        problems.append("EMBED_NOT_FINITE: NaN or infinite embedding values")
+    if len(hits) != len(texts) or None in rec["search_scores"]:
+        problems.append(f"SEARCH: {len(hits)} hits for {len(texts)} passages, or a non-finite score")
+    elif hits[0][0] != "p0":
+        problems.append(f"SEARCH_TOP: the top hit is {hits[0][0]}, not p0 (the passage about Secrets)")
+    if len(scores) != len(texts) or None in rec["rerank_scores"]:
+        problems.append(f"RERANK: {len(scores)} scores for {len(texts)} passages, or a non-finite score")
+    elif max(range(len(scores)), key=scores.__getitem__) != 0:
+        problems.append("RERANK_TOP: the top reranked passage is not p0 (the passage about Secrets)")
+    rec["ok"] = not problems
+    return rec

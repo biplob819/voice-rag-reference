@@ -1,6 +1,6 @@
 # Voice RAG Reference
 
-A voice-to-voice RAG assistant on NVIDIA's stack (Parakeet ASR, NeMo Retriever, NIM), with a latency budget per stage, cited answers checked against retrieved passages, and a reference architecture and workshop kit.
+A voice-to-voice RAG assistant on NVIDIA's open models (Parakeet ASR, NeMo Retriever embed and rerank) and an open-weight LLM (Qwen/Qwen3-4B-Instruct-2507, served by vLLM), with a latency budget per stage, cited answers checked against retrieved passages, and a reference architecture and workshop kit. Every measured number comes from open weights run directly; NIM appears only as the production packaging the architecture maps onto (D-3).
 
 **Status:** in build. Built node by node with [Build Harness](https://github.com/biplob819/build-harness); progress is in [docs/graph/graph.md](docs/graph/graph.md). Results, the dashboard and the walkthrough appear here as each node ships. No numbers are published until they come from committed results.
 

@@ -692,6 +692,20 @@ def _cmd_smoke(args) -> int:
     return 0 if record["ok"] else 1
 
 
+def _cmd_backend_smoke(args) -> int:
+    from vrag.smoke import run_backend_smoke
+
+    record = run_backend_smoke(args.embed_model, args.rerank_model, args.embed_revision, args.rerank_revision,
+                               args.embed_device, args.rerank_device, args.dtype)
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    args.out.write_text(json.dumps(record, indent=1, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    for p in record["problems"]:
+        print(f"  - {p}")
+    print(f"backend-smoke: {'OK' if record['ok'] else 'FAIL'} (embed {record['embed_precision']}, rerank "
+          f"{record['rerank_precision']}, {record['n_docs']} passages); wrote {args.out}", flush=True)
+    return 0 if record["ok"] else 1
+
+
 def _cmd_verdict(args) -> int:
     summaries = {}
     for rep in ("r0", "r1", "norerank"):  # norerank may be missing: the gain is then unavailable
@@ -771,6 +785,15 @@ def main(argv: list[str] | None = None) -> int:
     sm.add_argument("--max-tokens", type=int, default=512)
     sm.add_argument("--n", type=int, default=3)
     sm.add_argument("--out", type=Path, required=True)
+    bs = sub.add_parser("backend-smoke", help="the embed and rerank models on the GPU before the engine (D-15)")
+    bs.add_argument("--embed-model", default="nvidia/llama-nemotron-embed-1b-v2")
+    bs.add_argument("--rerank-model", default="nvidia/llama-nemotron-rerank-1b-v2")
+    bs.add_argument("--embed-revision", type=_revision, default=MODEL_REVISIONS["nvidia/llama-nemotron-embed-1b-v2"])
+    bs.add_argument("--rerank-revision", type=_revision, default=MODEL_REVISIONS["nvidia/llama-nemotron-rerank-1b-v2"])
+    bs.add_argument("--embed-device", default="cuda:0")
+    bs.add_argument("--rerank-device", default="cuda:0")
+    bs.add_argument("--dtype", default="float16")
+    bs.add_argument("--out", type=Path, required=True)
     vd = sub.add_parser("verdict", help="write <RUN>-prereg.json from the three summaries (D-12)")
     vd.add_argument("--raw", type=Path, required=True, help="the folder holding <RUN>-r0, <RUN>-r1, <RUN>-norerank")
     vd.add_argument("--run", required=True)
@@ -783,7 +806,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"verify-questions: {len(questions) - len(problems)}/{len(questions)} grounded"
               + (" FAIL" if problems else " OK"))
         return 1 if problems else 0
-    return {"run": _cmd_run, "llm-smoke": _cmd_smoke, "verdict": _cmd_verdict}[args.cmd](args)
+    return {"run": _cmd_run, "llm-smoke": _cmd_smoke, "backend-smoke": _cmd_backend_smoke,
+            "verdict": _cmd_verdict}[args.cmd](args)
 
 
 if __name__ == "__main__":

@@ -10,8 +10,9 @@ Server modes (FAKE_LLM): ok | degenerate | nan | length | flaky:N (request N get
 the engine is gone: the vllm stand-in exits, the in-process server drops the connection) | nan-after:N and
 degenerate-after:N (from request N+1) | slow:S (each answer takes S seconds) | never-up (never listens) | exit.
 
-GPU names (FAKE_GPU_NAMES, comma-separated; default two Tesla T4s) and the driver's CUDA version (FAKE_CUDA) set what
-the nvidia-smi stand-in reports.
+GPU names (FAKE_GPU_NAMES, comma-separated; default two Tesla T4s) and the driver's CUDA version (FAKE_CUDA; default
+13.0, Kaggle's driver 580.178.04 in inference-bench's sessions) set what the nvidia-smi stand-in reports. The uv
+stand-in fails an install whose `-c` lock file is not in the clone (or FAKE_DROP_LOCK=1).
 """
 from __future__ import annotations
 
@@ -196,19 +197,24 @@ def _nvidia_smi(args: list[str]) -> int:
     if "--query-gpu=name" in args:
         print("\n".join(names))
     elif any(a.startswith("--query-gpu") for a in args):
-        print("\n".join(f"{n}, 550.54.15, 15360 MiB" for n in names))
+        print("\n".join(f"{n}, 580.178.04, 15360 MiB" for n in names))
     else:
-        cuda = os.environ.get("FAKE_CUDA", "12.4")
-        print(f"| NVIDIA-SMI 550.54.15    Driver Version: 550.54.15    CUDA Version: {cuda}     |")
+        cuda = os.environ.get("FAKE_CUDA", "13.0")
+        print(f"| NVIDIA-SMI 580.178.04    Driver Version: 580.178.04    CUDA Version: {cuda}     |")
     return 0
 
 
 def _uv(args: list[str]) -> int:
     _log({"kind": "uv", "args": args})
     if args[:2] == ["pip", "install"]:
+        if "-c" in args:
+            lock = Path(args[args.index("-c") + 1])
+            if os.environ.get("FAKE_DROP_LOCK") == "1" or not lock.is_file():
+                print(f"error: File not found: `{lock}`", file=sys.stderr)
+                return 2
         return 1 if _fail("install") else 0
     if args[:2] == ["pip", "freeze"]:
-        print("vllm==0.32.0+fake\ntorch==2.9.0+fake\nsentence-transformers==5.1.0+fake")
+        print("vllm==0.34.0+fake\ntorch==2.14.0+fake\nsentence-transformers==6.3.0+fake")
     return 0
 
 

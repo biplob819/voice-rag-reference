@@ -65,3 +65,14 @@
   - land recomputes `degenerate` from the answer, and `logprob_ok` false needs a low or missing log-probability;
   - tests now cover the cut-line and lookalike-host mutants that had survived;
   - gpu-check accepts `(Tesla |NVIDIA )?T4`, and land requires 2 T4s in a complete run.
+- 2026-12-09: pre-run review 2 fixes; the notebook clones `n11-measured-v2` (review 2 of `n11-measured-v1` was NOT READY; D-15, L-17):
+  - on a CUDA 13 driver the notebook installs vllm 0.34.0 from PyPI, the path inference-bench's Kaggle sessions ran, with every package pinned by `notebooks/kaggle/venv-cuda13.txt` (`tools/lock_kaggle_venv.sh`). The cu129 build of 0.32.0 is kept only for older drivers, labelled `cu129-untried`; `install_branch` is in the session record and checked by land;
+  - no cell raises: the last cell prints a `!! FAILED` banner;
+  - a `backend-smoke` step (`python -m vrag.evaluate backend-smoke`) runs the real embed, store and rerank code on GPU 0 before the engine starts;
+  - a non-empty `/kaggle/working` is refused, only this run's `<RUN>-*` files are zipped, and the first cell says to use Save Version, then Save & Run All;
+  - an optional `HF_TOKEN` Kaggle secret is supported, never printed (`hf_token_set`);
+  - `CUDA_DEVICE_ORDER=PCI_BUS_ID` is set and recorded;
+  - land's D-2 scan of the session record refuses only requests to hosted inference endpoints (`vrag.hosted.hosted_requests`), so a pip or CUDA error that cites an nvidia.com page no longer refuses a failed run;
+  - the N1.1 graph row and the README tagline name the open-weight LLM through vLLM (D-3, D-8);
+  - `tools/degenerate_runs_check.py` and `tools/remote_code_check.py` reproduce the diff-check counts and the remote-code check;
+  - `notebooks/kaggle/kernel-metadata.json` was added.

@@ -13,9 +13,10 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HOSTED_LABEL = "hosted, network included"
 HOSTED_DIR = Path("cache") / "hosted"
-# Any nvidia.com host in a run's records means hosted output (D-2), unless it is one of these text hosts: torch's
-# "driver too old" error names www.nvidia.com/Download, and CUDA and vLLM errors cite docs and developer pages
-# (diff check of 0380905: the check is inverted, so a new hosted host is caught without a list update).
+# In a record of model output, any nvidia.com host means hosted output (D-2), unless it is one of these text hosts:
+# torch's "driver too old" error names www.nvidia.com/Download, and CUDA and vLLM errors cite docs and developer pages
+# (diff check of 0380905: the check is inverted, so a new hosted host is caught without a list update). In free text
+# (error messages and output tails) only a request to a hosted inference endpoint counts: see hosted_requests.
 NVIDIA_TEXT_HOSTS = ("nvidia.com", "www.nvidia.com", "docs.nvidia.com", "developer.nvidia.com", "download.nvidia.com")
 # Known hosted endpoints, for tests and messages only; the check does not depend on this list.
 HOSTED_ENDPOINT_HOSTS = ("integrate.api.nvidia.com", "build.nvidia.com", "api.nvcf.nvidia.com", "grpc.nvcf.nvidia.com",
@@ -32,6 +33,32 @@ def nvidia_hosted_hosts(text: str) -> list[str]:
     for m in _NVIDIA_HOST.finditer(text):
         host = m.group(1).lower()
         if host not in NVIDIA_TEXT_HOSTS and host not in out:
+            out.append(host)
+    return out
+
+
+# Hosts that serve hosted inference: the known endpoints and every host under their API domains
+# (*.api.nvidia.com, *.nvcf.nvidia.com, build.nvidia.com). In free text any other nvidia.com host counts only when it is
+# addressed at a versioned API path (/v1/..., /v2/...), which is how a request to an inference endpoint is written.
+HOSTED_INFERENCE_DOMAINS = ("api.nvidia.com", "nvcf.nvidia.com", "build.nvidia.com")
+_API_PATH = re.compile(r"/v\d+(?![\w.-])")
+
+
+def _inference_host(host: str) -> bool:
+    return any(host == d or host.endswith("." + d) for d in HOSTED_INFERENCE_DOMAINS)
+
+
+def hosted_requests(text: str) -> list[str]:
+    """The nvidia.com hosts in free text (an error message, an output tail) that name a request to a hosted inference
+    endpoint, lower-cased, in order (repeats removed): a host under HOSTED_INFERENCE_DOMAINS, or any other non-text
+    nvidia.com host followed by a versioned API path. Package indexes (pypi.nvidia.com, pypi.ngc.nvidia.com), forums,
+    catalogue and download pages that pip or CUDA errors cite are not requests (pre-run review 2, finding 7)."""
+    out: list[str] = []
+    for m in _NVIDIA_HOST.finditer(text):
+        host = m.group(1).lower()
+        if host in NVIDIA_TEXT_HOSTS or host in out:
+            continue
+        if _inference_host(host) or _API_PATH.match(text, m.end()):
             out.append(host)
     return out
 

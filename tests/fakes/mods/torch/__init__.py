@@ -5,14 +5,14 @@ FAKE_NO_CUDA=1 makes cuda.is_available() False; FAKE_GPUS sets the device count 
 import contextlib
 import os
 
-__version__ = "2.9.0+fake"
+__version__ = "2.14.0+fake"
 float16 = "float16"
 float32 = "float32"
 bfloat16 = "bfloat16"
 
 
 class version:
-    cuda = "12.9"
+    cuda = "13.0"
 
 
 class cuda:

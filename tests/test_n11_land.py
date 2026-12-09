@@ -46,7 +46,7 @@ def _resolve_the_shared_repo_once(base_repo, monkeypatch):
     def cached(repo, expect_sha, tag, rep):
         if Path(repo) != base_repo[0]:
             return real(repo, expect_sha, tag, rep)
-        key = (expect_sha, tag)
+        key = (str(repo), expect_sha, tag)  # each module that uses these fixtures has its own shared repo
         if key not in _EXPECTED_CACHE:
             fresh = land_mod.Report()
             _EXPECTED_CACHE[key] = (real(repo, expect_sha, tag, fresh), list(fresh.problems))
@@ -525,7 +525,8 @@ def test_norerank_must_have_no_reranker_and_the_others_must(env):
 @pytest.mark.parametrize("key", ["provider", "repo_tag", "run", "llm_model", "llm_serve_args", "vllm_spec", "vllm", "torch",
                                  "torch_cuda", "transformers", "sentence_transformers", "kernel_python", "finished_at",
                                  "driver_cuda", "session_hours", "gpus", "prereg_sha256", "model_revisions", "commit",
-                                 "model_licences", "steps_min", "error", "error_tail"])
+                                 "model_licences", "steps_min", "error", "error_tail", "install_branch",
+                                 "cuda_device_order", "hf_token_set"])
 def test_every_session_field_is_required(env, key):
     b = Bundle(env[1])
     b.edit(f"{RUN}-session.json", lambda s: s.pop(key))
@@ -651,7 +652,7 @@ def test_a_prereg_verdict_over_a_run_with_llm_errors_is_refused(env):
 def test_the_notebooks_tag_is_the_repo_tag_the_session_must_name_when_no_argument_is_given(env):
     b = Bundle(env[1])
     b.edit(f"{RUN}-session.json", lambda s: s.update(repo_tag="main"))
-    assert has(attempt(env, b, tag=None), "repo_tag is 'main', expected 'n11-measured-v1'")
+    assert has(attempt(env, b, tag=None), "repo_tag is 'main', expected 'n11-measured-v2'")
     assert not has(attempt(env, b, tag=None, expect_sha=env[1]), "repo_tag"), "a bare sha names no tag to compare"
 
 
@@ -1056,7 +1057,7 @@ def test_a_landed_partial_run_checks_again_as_partial(private):
     ("a turn dropped", lambda raw: _rewrite(raw / f"{RUN}-r0" / "turns.jsonl", None, None), "question(s) missing"),
     ("status edited", lambda raw: _rewrite(raw / f"{RUN}-landing.json", b'"status": "complete"', b'"status": "partial"'), "status is 'partial'"),
     ("secret", lambda raw: (raw / f"{RUN}-vllm.log").write_text("token " + "hf_" + "A" * 34), "never landed"),
-    ("tag edited", lambda raw: _rewrite(raw / f"{RUN}-session.json", b'"repo_tag": "n11-measured-v1"', b'"repo_tag": "main"'), "repo_tag is 'main'"),
+    ("tag edited", lambda raw: _rewrite(raw / f"{RUN}-session.json", b'"repo_tag": "n11-measured-v2"', b'"repo_tag": "main"'), "repo_tag is 'main'"),
     ("a stray run", lambda raw: (raw / "n11-20260101T000000Z-vllm.log").write_text("x"), "without a landing record"),
 ])
 def test_tampered_landed_results_are_reported(private, name, tamper, needle):
@@ -1119,7 +1120,7 @@ def test_the_compute_log_row_and_next_commands(private, capsys):
     assert out.splitlines()[0].startswith("zip: ")
     assert "PASS (complete)" in out and f"run {RUN}" in out
     row = [ln for ln in out.splitlines() if ln.startswith("| 2026-12-07 | Kaggle |")]
-    want = ("| 2026-12-07 | Kaggle | 2 x Tesla T4 (driver 550.54.15) | 1.234 | 0 | N1.1 text RAG baseline on "
+    want = ("| 2026-12-07 | Kaggle | 2 x Tesla T4 (driver 580.178.04) | 1.234 | 0 | N1.1 text RAG baseline on "
             f"{EXPECTED_LLM}: baseline, seeded rerun, no-rerank run; tag {TAG} | {RUN}-r0, {RUN}-r1, {RUN}-norerank |")
     assert row == [want]
     gates = next(ln.split("\t")[2] for ln in (repo / "harness" / "gates.tsv").read_text().splitlines() if ln.startswith("tests\t"))
@@ -1303,7 +1304,7 @@ def test_environment_fields_may_be_null_only_in_a_failed_run(env, key):
 
 def test_the_null_environment_fields_are_the_ones_a_failed_setup_cannot_know():
     assert land_mod.PARTIAL_MAY_BE_NULL == {"commit", "prereg_sha256", "driver_cuda", "gpus", "vllm_spec", "vllm", "torch",
-                                            "torch_cuda", "transformers", "sentence_transformers"}
+                                            "torch_cuda", "transformers", "sentence_transformers", "install_branch"}
 
 
 # ---------- config: precision, revisions, sampling ----------

@@ -1,6 +1,6 @@
 """Land the N1.1 Kaggle results zip into results/raw/, after checking it against the contract.
 
-    python -m vrag.land path/to/n11_results.zip [--tag n11-measured-v1 | --expect-sha <40 hex>] [--check]
+    python -m vrag.land path/to/n11_results.zip [--tag n11-measured-v2 | --expect-sha <40 hex>] [--check]
     make land ZIP=path/to/n11_results.zip [TAG=...|SHA=...]
 
 The zip is untrusted. It is read, never run: every member name and type is checked before anything is written,
@@ -57,7 +57,7 @@ from vrag.backends import (
     RERANK_MIN_PEARSON,
 )
 from vrag.corpus import PINNED_COMMIT
-from vrag.hosted import HOSTED_LABEL, REPO_ROOT, nvidia_hosted_hosts
+from vrag.hosted import HOSTED_LABEL, REPO_ROOT, hosted_requests, nvidia_hosted_hosts
 from vrag.llm import NEUTRAL_SAMPLING, OPEN_WEIGHTS_LABEL, is_hosted_url
 
 NOTEBOOK = Path("notebooks/kaggle/n11_text_rag_baseline.ipynb")
@@ -78,7 +78,7 @@ MAX_MEMBERS = 64
 RUN_ID = r"n11-\d{8}T\d{6}Z"
 _NAME = re.compile(rf"^results/raw/(?:{RUN_ID}-(?:r0|r1|norerank)/(?:config|summary)\.json"
                    rf"|{RUN_ID}-(?:r0|r1|norerank)/(?:turns|spans)\.jsonl|{RUN_ID}-session\.json|{RUN_ID}-vllm\.log"
-                   rf"|{RUN_ID}-(?:prereg|llm-smoke)\.json|{RUN_ID}-pip-freeze\.txt)$")
+                   rf"|{RUN_ID}-(?:prereg|llm-smoke|backend-smoke)\.json|{RUN_ID}-pip-freeze\.txt)$")
 _DIR = re.compile(rf"^(?:results/?|results/raw/?|results/raw/{RUN_ID}-(?:r0|r1|norerank)/?)$")
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -91,18 +91,25 @@ SECRETS = {
     "github token": re.compile(r"\bgh[pousr]_[A-Za-z0-9]{36,}\b"),
     "private key": re.compile(r"-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED )?PRIVATE KEY-----"),
 }
-# Any nvidia.com host that is not a text host (www, docs, developer, download) means hosted output (D-2); see
-# vrag.hosted.nvidia_hosted_hosts. torch's "driver too old" error and CUDA or vLLM doc links are text.
+# D-2 in the records: a record of model output (the LLM smoke) is refused for any nvidia.com host that is not a text host
+# (vrag.hosted.nvidia_hosted_hosts). The session record holds error text and output tails, so there only a request to a
+# hosted inference endpoint refuses the zip (vrag.hosted.hosted_requests; pre-run review 2, D-15): pip and CUDA errors
+# cite package indexes, forums and download pages.
 T4 = re.compile(r"^(?:Tesla |NVIDIA )?T4$")
 SESSION_TYPES = {"provider": str, "repo_tag": str, "run": str, "llm_model": str, "llm_serve_args": str,
                  "vllm_spec": str, "vllm": str, "torch": str, "torch_cuda": str, "transformers": str,
-                 "sentence_transformers": str, "kernel_python": str, "finished_at": str}
+                 "sentence_transformers": str, "kernel_python": str, "finished_at": str, "install_branch": str}
 # The notebook's steps, in order (its BUDGET_MIN). failed_step and steps_min name these.
-STEPS = ("gpu-check", "clone", "install", "venv-check", "prereg", "snapshot", "verify-questions", "vllm-start",
+STEPS = ("gpu-check", "clone", "install", "venv-check", "backend-smoke", "prereg", "snapshot", "verify-questions", "vllm-start",
          "llm-smoke", "eval-r0", "eval-r1", "eval-norerank", "verdict")
 # What a failed setup cannot know: in a partial run these may be null (present, but null).
 PARTIAL_MAY_BE_NULL = {"commit", "prereg_sha256", "driver_cuda", "gpus", "vllm_spec", "vllm", "torch", "torch_cuda",
-                       "transformers", "sentence_transformers"}
+                       "transformers", "sentence_transformers", "install_branch"}
+# The notebook's install branches (its vllm_choice; D-15) and the vLLM each one installs. cuda13-pypi is the branch
+# inference-bench's Kaggle sessions ran; cu129-untried has never run.
+INSTALL_BRANCHES = {"cuda13-pypi": "vllm==0.34.0", "cu129-untried": "vllm==0.32.0"}
+CUDA13 = 13.0
+PRECISIONS = ("float16", "float32")
 LLM_REVISION = MODEL_REVISIONS[EXPECTED_LLM]
 # Every engine setting the run depends on is explicit in `vllm serve`, never left to a default (L-9, D-13).
 REQUIRED_SERVE_ARGS = {
@@ -428,6 +435,12 @@ def check_session(session, run: str, exp: Expected, tag: str | None, rep: Report
                 rep.bad(f"{w}: llm_serve_args lacks {flag!r} ({why})")
     if not null_ok("driver_cuda") and not _is_num(session.get("driver_cuda")):
         rep.bad(f"{w}: driver_cuda must be a number")
+    check_install(session, w, rep)
+    if session.get("cuda_device_order") != "PCI_BUS_ID":
+        rep.bad(f"{w}: cuda_device_order is {session.get('cuda_device_order')!r}; the notebook sets PCI_BUS_ID, so CUDA's "
+                "GPU numbers are nvidia-smi's")
+    if not isinstance(session.get("hf_token_set"), bool):
+        rep.bad(f"{w}: hf_token_set must be true or false (whether the optional HF_TOKEN secret was attached)")
     hours = session.get("session_hours")
     if not _is_num(hours) or not 0 <= hours <= 12.5:
         rep.bad(f"{w}: session_hours must be a number from 0 to 12.5 (Kaggle's session limit)")
@@ -492,6 +505,20 @@ def check_session(session, run: str, exp: Expected, tag: str | None, rep: Report
         extra = sorted(set(got) - set(pinned), key=str)
         if extra:
             rep.bad(f"{w}: {key} names models this run does not use: {extra}")
+
+
+def check_install(session: dict, w: str, rep: Report) -> None:
+    """install_branch names one of the notebook's branches and fits the driver and the vLLM spec (D-15)."""
+    branch, cuda, spec = session.get("install_branch"), session.get("driver_cuda"), session.get("vllm_spec")
+    if branch is None:
+        return  # null is allowed only in a partial run; SESSION_TYPES reports it otherwise
+    if branch not in INSTALL_BRANCHES:
+        rep.bad(f"{w}: install_branch {branch!r} is not one of the notebook's ({', '.join(INSTALL_BRANCHES)})")
+        return
+    if _is_num(cuda) and (branch == "cuda13-pypi") != (cuda >= CUDA13):
+        rep.bad(f"{w}: install_branch {branch!r} does not fit driver_cuda {cuda} (CUDA {CUDA13} or later takes cuda13-pypi)")
+    if isinstance(spec, str) and spec != INSTALL_BRANCHES[branch]:
+        rep.bad(f"{w}: vllm_spec {spec!r} is not {INSTALL_BRANCHES[branch]!r}, which install_branch {branch!r} installs")
 
 
 def check_hosted(label: str, config, summary, turns: list[dict] | None, rep: Report) -> None:
@@ -842,6 +869,34 @@ def check_smoke(run: str, files: dict[str, Path], session: dict, rep: Report) ->
         rep.bad(f"{rel}: results must be a list")
 
 
+def check_backend_smoke(run: str, files: dict[str, Path], session: dict, rep: Report) -> None:
+    """<RUN>-backend-smoke.json: required once the backend-smoke step has run, and passing unless that step failed (D-15)."""
+    rel = f"{run}-backend-smoke.json"
+    step = session.get("failed_step") if _failed(session) else None
+    if rel not in files:
+        if step is None or (step in STEPS and STEPS.index(step) > STEPS.index("backend-smoke")):
+            rep.bad(f"zip: {rel} is missing (the backend smoke runs before the engine)")
+        return
+    sm = _json(files[rel], rep, rel)
+    if sm is None:
+        return
+    if not isinstance(sm, dict):
+        rep.bad(f"{rel}: not an object")
+        return
+    ok = sm.get("ok")
+    if not isinstance(ok, bool):
+        rep.bad(f"{rel}: ok must be true or false")
+    elif ok is False and step != "backend-smoke":
+        rep.bad(f"{rel}: the backend smoke failed, so failed_step must be 'backend-smoke', not {step!r}")
+    for key, model in (("embed_revision", EXPECTED_EMBED), ("rerank_revision", EXPECTED_RERANK)):
+        if sm.get(key) != MODEL_REVISIONS[model]:
+            rep.bad(f"{rel}: {key} is {sm.get(key)!r}, the pinned commit is {MODEL_REVISIONS[model]}")
+    if ok is True:
+        for key in ("embed_precision", "rerank_precision"):
+            if sm.get(key) not in PRECISIONS:
+                rep.bad(f"{rel}: {key} is {sm.get(key)!r}, not one of {PRECISIONS}")
+
+
 def validate(files: dict[str, Path], exp: Expected, tag: str | None, rep: Report, questions: list[dict]) -> Landing:
     run = re.match(rf"^({RUN_ID})-", min(files)).group(1) if files else None
     land = Landing(rep, run=run)
@@ -858,14 +913,15 @@ def validate(files: dict[str, Path], exp: Expected, tag: str | None, rep: Report
         if session is not None:
             check_session(session, run, exp, tag, rep)
             for key, val in _walk_strings(session):
-                for host in nvidia_hosted_hosts(val):
-                    rep.bad(f"{run}-session.json: D-2: {key} names the hosted endpoint {host}")
+                for host in hosted_requests(val):
+                    rep.bad(f"{run}-session.json: D-2: {key} names a request to the hosted endpoint {host}")
         session = session if isinstance(session, dict) else {}
     land.session = session
     failed = _failed(session)
     land.status = "partial" if failed else "complete"
     if f"{run}-pip-freeze.txt" not in files:
         rep.bad(f"zip: {run}-pip-freeze.txt is missing (the venv's packages, written by the session cell)")
+    check_backend_smoke(run, files, session, rep)
     check_smoke(run, files, session, rep)
     configs = {}
     for rep_name in REPS:

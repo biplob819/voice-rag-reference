@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DOCS = Path(__file__).parent / "fixtures" / "k8s_docs"
 QUESTIONS = ROOT / "data" / "questions" / "k8s_text_v1.jsonl"
 RUN = "n11-20261207T101500Z"
-TAG = "n11-measured-v1"
+TAG = "n11-measured-v2"
 REVISION = dict(MODEL_REVISIONS)
 KAGGLE_URL = "http://127.0.0.1:8000/v1"
 SERVE_ARGS = (f"--revision {MODEL_REVISIONS[EXPECTED_LLM]} --tokenizer-revision {MODEL_REVISIONS[EXPECTED_LLM]} "
@@ -73,6 +73,10 @@ def _written() -> dict[str, bytes]:
             assert code == 0, f"the real writer failed for {rep} ({code})"
             for name in ("config.json", "summary.json", "turns.jsonl", "spans.jsonl"):
                 files[f"{RUN}-{rep}/{name}"] = (out / name).read_bytes()
+        backend = Path(tmp) / "backend-smoke.json"
+        assert evaluate.main(["backend-smoke", "--embed-device", "cuda:0", "--rerank-device", "cuda:0", "--dtype", "float16",
+                              "--out", str(backend)]) == 0
+        files[f"{RUN}-backend-smoke.json"] = backend.read_bytes()
         smoke = Path(tmp) / "smoke.json"
         assert evaluate.main(["llm-smoke", "--questions", str(QUESTIONS), "--llm-base-url", srv.url, "--llm-model",
                               EXPECTED_LLM, "--seed", "0", "--out", str(smoke)]) == 0
@@ -107,10 +111,12 @@ def session(sha: str, failed_step: str | None = None) -> dict:
     prereg = (ROOT / "docs" / "prereg.md").read_bytes()
     s = {
         "provider": "kaggle", "repo_tag": TAG, "commit": sha, "llm_model": EXPECTED_LLM, "llm_serve_args": SERVE_ARGS,
-        "llm_extra_body": "", "vllm_spec": "vllm==0.32.0", "vllm_extra": "--extra-index-url https://wheels.vllm.ai/0.32.0/cu129 --torch-backend=cu129",
-        "driver_cuda": 12.4, "run": RUN,
-        "gpus": ["Tesla T4, 550.54.15, 15360 MiB", "Tesla T4, 550.54.15, 15360 MiB"], "kernel_python": "3.11.13",
-        "vllm": "0.32.0", "torch": "2.9.0", "torch_cuda": "12.9", "transformers": "4.57.0", "sentence_transformers": "5.1.0",
+        "llm_extra_body": "", "vllm_spec": "vllm==0.34.0", "vllm_extra": "-c notebooks/kaggle/venv-cuda13.txt",
+        "install_branch": "cuda13-pypi", "driver_cuda": 13.0, "run": RUN, "cuda_device_order": "PCI_BUS_ID",
+        "hf_token_set": False,
+        "gpus": ["Tesla T4, 580.178.04, 15360 MiB", "Tesla T4, 580.178.04, 15360 MiB"], "kernel_python": "3.11.13",
+        "vllm": "0.34.0", "torch": "2.14.0+cu130", "torch_cuda": "13.0", "transformers": "5.22.2",
+        "sentence_transformers": "6.3.0",
         "steps_min": {"clone": 0.2, "install": 6.1, "eval-r0": 21.0}, "deadline_h": 9.0,
         "session_hours": 1.234, "finished_at": "2026-12-07T11:30:00Z", "failed_step": failed_step, "error": None,
         "error_tail": None, "prereg_sha256": hashlib.sha256(prereg).hexdigest(), "model_revisions": dict(MODEL_REVISIONS),
@@ -127,11 +133,12 @@ def _files(sha: str, failed_step: str | None, reps: tuple[str, ...]) -> dict[str
     files = {rel: data for rel, data in written.items() if rel.split("/")[0].removeprefix(f"{RUN}-") in reps}
     if failed_step != "llm-smoke":
         files[f"{RUN}-llm-smoke.json"] = written[f"{RUN}-llm-smoke.json"]
+    files[f"{RUN}-backend-smoke.json"] = written[f"{RUN}-backend-smoke.json"]
     if {"r0", "r1"} <= set(reps) and failed_step in (None, "eval-norerank"):  # the verdict step runs after both
         files[f"{RUN}-prereg.json"] = verdict_bytes(files)
     files[f"{RUN}-session.json"] = (json.dumps(session(sha, failed_step), indent=1, sort_keys=True) + "\n").encode()
     files[f"{RUN}-vllm.log"] = b"INFO vllm started\nINFO served 303 requests\n"
-    files[f"{RUN}-pip-freeze.txt"] = b"vllm==0.32.0\ntorch==2.9.0+cu129\n"
+    files[f"{RUN}-pip-freeze.txt"] = b"vllm==0.34.0\ntorch==2.14.0\n"
     return files
 
 
