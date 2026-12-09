@@ -1,30 +1,48 @@
 """N2.1: the owner's readings of the prereg for the voice verdict, and the verdict itself.
 
-Every reading is OWNER TO SET in vrag.voice_prereg; the builder sets none of them. The verdict tests below pass
-readings in explicitly; they never change the module's values.
+The readings in vrag.voice_prereg are the owner's answers of 2026-12-09 (D-19); the builder set none of them on its
+own. The verdict tests below pass readings in explicitly; they never change the module's values.
 """
 import copy
 from pathlib import Path
 
 import pytest
 
-from vrag import voice_prereg
+from vrag import voice_eval, voice_prereg
 from vrag.voice_eval import VerdictError, main, voice_verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 
+OWNER_ANSWERS = {  # D-19, the owner's widget answers of 2026-12-09
+    "question_audio": "recorded",
+    "wer_aggregate": "corpus",
+    "latency_pooling": "pooled",
+    "speak_mode": "after-check",
+    "voice_quality": "report",
+    "speech_models": "confirmed",
+}
 
-def test_every_reading_is_owner_to_set_now():
-    """Unconditional (L-2): flips only when the owner's answers are recorded, in a commit that changes this test."""
+
+def test_the_readings_are_the_owners_answers():
+    """Unconditional (L-2): changes only with a recorded owner decision, in a commit that changes this test."""
     assert set(voice_prereg.READINGS) == set(voice_prereg.CHOICES)
-    assert all(v == voice_prereg.OWNER_TO_SET for v in voice_prereg.READINGS.values())
-    assert voice_prereg.readings_problems() == [f"{k}: OWNER TO SET" for k in voice_prereg.READINGS]
+    assert voice_prereg.READINGS == OWNER_ANSWERS
+    assert voice_prereg.readings_problems() == []
+    decisions = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
+    assert "## D-19" in decisions and "I record, private (Recommended)" in decisions
 
 
-def test_the_readings_command_exits_1_while_any_reading_is_unset(capsys):
+def test_the_readings_command_exits_0_once_every_reading_is_set(capsys):
+    assert main(["readings"]) == 0
+    out = capsys.readouterr().out
+    assert all(f"{k}: {v}" in out for k, v in OWNER_ANSWERS.items())
+
+
+def test_the_readings_command_exits_1_while_any_reading_is_unset(capsys, monkeypatch):
+    monkeypatch.setattr(voice_eval, "READINGS", dict.fromkeys(OWNER_ANSWERS, voice_prereg.OWNER_TO_SET))
     assert main(["readings"]) == 1
     out = capsys.readouterr().out
-    assert all(k in out for k in voice_prereg.READINGS) and "OWNER TO SET" in out
+    assert all(k in out for k in OWNER_ANSWERS) and "OWNER TO SET" in out
 
 
 def test_a_reading_outside_its_choices_is_a_problem():
@@ -65,7 +83,7 @@ READ = {"question_audio": "recorded", "wer_aggregate": "corpus", "latency_poolin
 
 def test_the_verdict_refuses_unset_readings():
     with pytest.raises(VerdictError, match="OWNER TO SET"):
-        voice_verdict(_runs(), "n21-x", dict(voice_prereg.READINGS))
+        voice_verdict(_runs(), "n21-x", dict.fromkeys(voice_prereg.CHOICES, voice_prereg.OWNER_TO_SET))
 
 
 def test_wer_is_strictly_under_the_bar_on_integer_counts():

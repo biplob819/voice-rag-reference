@@ -378,6 +378,24 @@
 **Why it loses:** The rule is deterministic and its output is committed, so a reader reads the committed text and every row can be checked. If the owner's recordings depart from it, the rule is changed and the file remade before the run, in the open.
 **Reopen if:** the owner's readings or recordings need a different spoken form, or the pre-run review finds the normaliser folding something it should not.
 
+## D-19: N2.1 readings: the owner records the questions privately; Parakeet v3 and Kokoro; corpus WER, pooled p50, after-check, quality reported (owner, 2026-12-09)
+
+**Date:** 2026-12-09 · **Decided by:** owner (answers in the question widget, 2026-12-09 at about 17:20Z; recorded by the builder). This sets the readings D-18 left OWNER TO SET. The thresholds in docs/prereg.md are unchanged.
+
+**Context:** N2.1 was built on CPU with every reading of the voice prereg OWNER TO SET (D-17, D-18). Three questions were put to the owner.
+**Decision:**
+- Question 1: "voice-rag-reference N2.1 (voice loop): how should the spoken test questions be made? Word error rate (your target: under 8%) is judged on this audio, and the prereg says "on the recorded questions". Recording means reading the 102 short questions aloud once, about 15–20 minutes."
+  - The owner's answer: "I record, private (Recommended)". The option read: "You record them. The audio sits in a private Kaggle dataset, and the public repo holds only a list of file checksums, so your voice isn't published."
+- Question 2: "voice-rag-reference N2.1: which speech models? Recommended: NVIDIA Parakeet TDT 0.6B v3 for speech recognition (CC-BY-4.0, runs through transformers, no NeMo needed) and Kokoro-82M for speech output (Apache-2.0). Both are pinned to exact versions and run on your own Kaggle GPU, not hosted."
+  - The owner's answer: "Parakeet v3 + Kokoro (Recommended)".
+- Question 3: "voice-rag-reference N2.1, the scoring choices, as recommended: word error rate = total errors / total words across all questions; the 2.5 s latency target uses one median over all three repeats pooled; the answer is spoken only after the citation check passes (the PRD's order, built); voice answer quality is reported next to N1.1's text results, not judged again against the 80%/90% bars. Accept these?"
+  - The owner's answer: "Accept all (Recommended)".
+**Recorded as** (builder, the mapping only): `vrag.voice_prereg.READINGS` = `question_audio: recorded`, `speech_models: confirmed` (D-17's pins), `wer_aggregate: corpus`, `latency_pooling: pooled`, `speak_mode: after-check`, `voice_quality: report`. The recordings live only in the owner's private Kaggle dataset `biplob819/vrag-voice-questions`. The repo commits only their checksum manifest, `data/questions/k8s_voice_v1_audio_manifest.json`, and refuses audio files (`.gitignore`, tests/test_n21_recording.py). The kit is in `docs/recording/`.
+**Noted for the pre-run review** (builder; facts, nothing decided):
+- The question set has 100 questions, not 102. The warm-up turns reuse recorded questions.
+- The built `after-check` mode speaks the answer after the citation check has run, whether the check passed or not. Question 3 says "only after the citation check passes". What is spoken when the check fails is not changed without the owner.
+**Reopen if:** The owner changes an answer, or the prereg (a new dated line in docs/prereg.md, before any measured voice run).
+
 ## Owner-written decisions
 
 The owner writes these entries in the owner's own words, once the evidence exists. Build sessions leave them alone and never draft them.

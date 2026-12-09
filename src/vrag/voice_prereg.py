@@ -1,9 +1,9 @@
 """The owner's readings of docs/prereg.md for the voice verdict (N2.1), and the thresholds in the prereg's words.
 
-Every reading is OWNER TO SET. The builder sets none of them: a measured voice run (`--backend local`) and the voice
-verdict refuse while any is unset, and the Kaggle notebook stops at its `owner-set` step before it installs anything.
-The choices below are the options written out in specs/N2.1-voice-loop/spec.md ("Owner decisions"); the owner picks
-one per key, or adds a choice, in a commit that also changes tests/test_n21_prereg.py.
+The readings are the owner's answers in the question widget on 2026-12-09 (D-19), recorded by the builder. The
+builder never sets or changes them otherwise. A measured voice run (`--backend local`) and the voice verdict refuse
+while any is OWNER TO SET or outside its choices, and the Kaggle notebook then stops at its `owner-set` step before it
+installs anything. A change is the owner's, in a commit that also changes tests/test_n21_prereg.py.
 """
 from __future__ import annotations
 
@@ -31,13 +31,13 @@ CHOICES: dict[str, tuple[str, ...]] = {
     "speech_models": ("confirmed",),
 }
 
-READINGS = {  # the owner sets each value; the notebook tests rewrite this literal in their clone
-    "question_audio": OWNER_TO_SET,
-    "wer_aggregate": OWNER_TO_SET,
-    "latency_pooling": OWNER_TO_SET,
-    "speak_mode": OWNER_TO_SET,
-    "voice_quality": OWNER_TO_SET,
-    "speech_models": OWNER_TO_SET,
+READINGS = {  # the owner's answers of 2026-12-09 (D-19); the notebook tests rewrite this literal in their clone
+    "question_audio": "recorded",
+    "wer_aggregate": "corpus",
+    "latency_pooling": "pooled",
+    "speak_mode": "after-check",
+    "voice_quality": "report",
+    "speech_models": "confirmed",
 }
 
 BUILT_SPEAK_MODES = ("after-check",)

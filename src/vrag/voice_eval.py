@@ -659,7 +659,7 @@ def _cmd_run(args) -> int:
         print(f"run: {args.llm_base_url} is not a local engine; the voice loop is self-run on open weights (D-2, D-3)")
         return 2
     if args.backend != "fake":
-        problems = readings_problems()
+        problems = readings_problems(READINGS)
         if problems:
             print(f"run: refused, the owner's readings are unset: {'; '.join(problems)} (src/vrag/voice_prereg.py)")
             return 2

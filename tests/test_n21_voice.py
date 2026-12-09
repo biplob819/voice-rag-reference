@@ -276,7 +276,8 @@ def test_a_voice_run_refuses_a_hosted_llm(tmp_path, monkeypatch):
     assert code == 2 and not (tmp_path / "o").exists(), "the voice loop is self-run on open weights only (D-2, D-3)"
 
 
-def test_a_measured_voice_run_refuses_while_the_owner_readings_are_unset(tmp_path):
+def test_a_measured_voice_run_refuses_while_the_owner_readings_are_unset(tmp_path, monkeypatch):
+    monkeypatch.setattr(voice_eval, "READINGS", dict.fromkeys(voice_eval.READINGS, "OWNER TO SET"))
     spoken, audio = _fixture_audio(tmp_path)
     with LLMServer() as srv:
         code = voice_eval.main(["run", "--backend", "local", "--retrieval", "fake", "--asr", "fake", "--tts", "fake",

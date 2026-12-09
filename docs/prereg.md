@@ -9,3 +9,5 @@ Written and committed before the first measured run. Values are filled by the ow
 - If a threshold fails, the page says so.
 
 Committed on: 2026-12-05 (repeatability line added 2026-12-05; the 90% bar moved from citation accuracy to grounded-correct by the owner on 2026-12-05, D-10; all before any measured run) · git SHA of this commit is the prereg reference.
+
+N2.1 readings, set by the owner on 2026-12-09 before any measured voice run (D-19; the thresholds above are unchanged): the word error rate line is judged on the owner's own recordings of the 100 questions, kept in a private Kaggle dataset, with only their checksums committed; word error rate is total word errors over total reference words across all questions; the 2.5-second p50 is one median over the turns of all three repeats pooled; the answer is spoken after the citation check; voice answer correctness and grounded-correct are reported next to N1.1's text results and not judged again against the 80% and 90% bars.
