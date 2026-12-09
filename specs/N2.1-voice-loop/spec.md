@@ -13,7 +13,7 @@ CPU part delivers:
 - `vrag.llm`: a streaming call on the same OpenAI-compatible client, which records the time to first token; `vrag.rag.TextRAG.answer(stream=True)` puts it on the `llm` span. The N1.1 path is unchanged.
 - `vrag.voice`: the voice loop. Audio in, then ASR, then N1.1's pipeline (embed, search, rerank, LLM, citation check), then TTS, with one span per stage in N1.1's spans format and the voice-to-voice time.
 - `vrag.voice_eval`: the spoken question set, the question audio (made or checked), the voice run writer and summary, the speech smoke, the owner's readings check and the voice verdict.
-- `vrag.voice_prereg`: the readings of the prereg the voice verdict needs. Every one is `OWNER TO SET`; the verdict, a measured voice run (`--backend local`) and the notebook refuse while any is unset. A fake run is allowed, and is labelled simulated.
+- `vrag.voice_prereg`: the readings of the prereg the voice verdict needs. Each was `OWNER TO SET` until the owner answered on 2026-12-09 (D-19); the verdict, a measured voice run (`--backend local`) and the notebook refuse while any is unset. A fake run is allowed, and is labelled simulated.
 - `vrag.land_voice`: the check (and landing) of the N2.1 Kaggle zip as untrusted input.
 - `vrag.demo` and `web/index.html`: the local voice-to-voice demo (push-to-talk in the browser, stdlib HTTP server).
 - `data/questions/k8s_voice_v1.jsonl`: the spoken form of each of the 100 N1.1 questions (the text a reader or a TTS says; also the WER reference), made by a fixed rule (D-18).
@@ -39,15 +39,22 @@ Does not deliver: streaming ASR (N3.1 lists it as an optimisation), speaking bef
 - **Hosted endpoints are refused** by the voice run and the landing check: the loop is self-run on open weights only (D-2, D-3).
 - **Spans and ibench.** N1.1 task 6b deferred moving the turns and spans files to ibench's schemas. ibench (inference-bench at v0.3.0) has run, request, GPU, quality and cost tables but no spans or turns table, so N2.1 keeps vrag's format. That is an engineering item for the engineering manager, not a change made here.
 
-## Owner decisions this node needs (all OWNER TO SET in `vrag.voice_prereg.READINGS`)
-The builder never sets these. Each is asked as a question with options and a recommendation (RUN-STATE). Until all are set, `voice_eval readings` exits 1, and so do the notebook's `owner-set` step (before anything is installed), a measured voice run (`--backend local`, exit 2) and the verdict.
-- `question_audio`: how the spoken questions are made, and which audio the WER bar is judged on.
-- `wer_aggregate`: corpus WER or the mean of per-question WERs.
-- `latency_pooling`: one p50 over all three repeats, or each repeat's p50 under the bar.
-- `speak_mode`: speak after the check (built), or speak each sentence before the check (not built).
-- `voice_quality`: whether the voice run's answer correctness and grounded-correct are judged against the prereg bars again, or reported next to N1.1's text baseline.
-- `speech_models`: confirm the drafted ASR and TTS checkpoints (D-17).
-The prereg thresholds themselves are not changed: "End-to-end voice-to-voice latency p50 under 2.5 seconds" and "ASR word error rate under 8% on the recorded questions" stay as written.
+## Owner decisions this node needs (answered 2026-12-09, D-19)
+The builder never sets these. They were asked as questions with options and a recommendation; the owner's answers of 2026-12-09 are in D-19, and `vrag.voice_prereg.READINGS` holds them. While any is OWNER TO SET, `voice_eval readings` exits 1, and so do the notebook's `owner-set` step (before anything is installed), a measured voice run (`--backend local`, exit 2) and the verdict.
+- `question_audio`: `recorded`. The owner reads the questions; the audio sits in a private Kaggle dataset and the repo holds only its checksum manifest (`docs/recording/`).
+- `wer_aggregate`: `corpus` (total errors over total reference words).
+- `latency_pooling`: `pooled` (one p50 over all three repeats' turns).
+- `speak_mode`: `after-check` (built).
+- `voice_quality`: `report` (next to N1.1's text results, not judged again).
+- `speech_models`: `confirmed` (Parakeet TDT 0.6B v3 and Kokoro-82M, D-17).
+The prereg thresholds themselves are not changed: "End-to-end voice-to-voice latency p50 under 2.5 seconds" and "ASR word error rate under 8% on the recorded questions" stay as written; docs/prereg.md has a dated line with the readings.
+
+## Recorded question audio (D-19)
+- The owner records `k8s-001.wav` ... `k8s-100.wav` (16 kHz mono 16-bit PCM) outside the repo, following `docs/recording/README.md`, and reads `docs/recording/questions-to-read.txt` (`voice_eval reading-list` checks it against the spoken set).
+- `python -m vrag.voice_eval record-manifest --audio-dir <folder>` checks the folder (every id, no other audio, format, a duration that fits the question, not silent or very quiet) and writes the folder's `manifest.json` and the committed copy `data/questions/k8s_voice_v1_audio_manifest.json`. It writes nothing when any check fails.
+- The folder goes to the private Kaggle dataset `biplob819/vrag-voice-questions` (`kaggle datasets create` without `-u`; private is the CLI's default).
+- The notebook's `question-audio` step runs right after `owner-set`, before the install. It finds the dataset under `/kaggle/input` and runs `check-audio --expect-manifest`: every file against the dataset's manifest, and that manifest byte for byte against the committed one. `vrag.land_voice` checks the zip's audio manifest against the committed one at the run's commit.
+- Audio files are gitignored, and a test fails if any is tracked.
 
 ## Metrics on errors, timeouts and retries
 No stage is retried. A failure of the infrastructure is never scored as a result (as D-13 did for the LLM).

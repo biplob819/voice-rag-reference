@@ -12,8 +12,8 @@
 9. Run `python3 harness/node_converge.py N2.1` until it passes; record D-17, D-18, the changelog `[N2.1]` and RUN-STATE.
 
 ## Before the measured run
-10. The owner answers the open decisions (RUN-STATE). The builder records them (a new D entry) and sets `vrag.voice_prereg.READINGS` from them, and nothing else.
-11. If the owner chooses recorded questions: the owner records the 100 spoken questions (16 kHz mono WAV, one file per id) and puts them where the owner chooses (a private Kaggle dataset, or the repo). `check-audio` checks them and the manifest. If synthesised: the owner names the question TTS; the builder adds it as a `make-audio` backend, with its licence and pinned commit.
+10. ~~The owner answers the open decisions (RUN-STATE). The builder records them (a new D entry) and sets `vrag.voice_prereg.READINGS` from them, and nothing else.~~ Done 2026-12-09: D-19; READINGS set; the recording kit in `docs/recording/`.
+11. The owner records the 100 spoken questions (16 kHz mono WAV, one file per id; `docs/recording/README.md`), runs `record-manifest`, commits `data/questions/k8s_voice_v1_audio_manifest.json`, and uploads the folder as the private Kaggle dataset `biplob819/vrag-voice-questions`. The notebook's `question-audio` step checks it against the committed manifest.
 12. Pre-run review of the notebook on the real stack (L-9): the real Parakeet and Kokoro classes (`vrag.asr.ParakeetASR`, `vrag.tts.KokoroTTS`) against the real packages, Kokoro and misaki on the Kaggle image (spaCy model, espeak fallback), Parakeet through transformers 5.22.2 on a T4, GPU 0 memory with embed, rerank, ASR and TTS together, the budgets.
 13. Tag the reviewed commit (`n21-measured-v1`); the notebook clones the tag. Push only under D-16 (a READY review) or an explicit go.
 
