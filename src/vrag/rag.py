@@ -22,6 +22,7 @@ class RagAnswer:
     finish_reason: str | None = None  # the engine's ("stop", "length" at the token cap); None on an LLM error
     logprobs: list[float] | None = None  # the chosen tokens' log-probabilities, when the LLM was asked for them
     logprobs_asked: bool = False
+    ttft_ms: float | None = None  # time to first token, when the answer was streamed (N2.1)
 
 
 class TextRAG:
@@ -29,14 +30,21 @@ class TextRAG:
         self.retriever, self.llm = retriever, llm
         self.known_ids = known_ids if known_ids is not None else set(retriever.by_id)
 
-    def answer(self, question: str, trace_id: str = "t0") -> RagAnswer:
+    def answer(self, question: str, trace_id: str = "t0", stream: bool = False) -> RagAnswer:
+        """`stream=True` (the voice loop, N2.1) streams the LLM's answer and puts its time to first token on the `llm`
+        span as `ttft_ms`; the text, the check and the scoring are the same as the N1.1 path."""
         spans: list[dict] = []
         passages, search_ids = self.retriever.search(question, spans=spans)
-        error = finish = logprobs = None
+        error = finish = logprobs = ttft = None
         asked = bool(getattr(self.llm, "logprobs", False))
         try:
-            with span(spans, "llm"):
-                text = self.llm.complete(build_messages(question, passages))
+            with span(spans, "llm") as rec:
+                if stream:
+                    rec["ttft_ms"] = None
+                    text = self.llm.complete_stream(build_messages(question, passages))
+                    rec["ttft_ms"] = ttft = getattr(self.llm, "last_ttft_ms", None)
+                else:
+                    text = self.llm.complete(build_messages(question, passages))
             finish = getattr(self.llm, "last_finish_reason", None)
             logprobs = getattr(self.llm, "last_logprobs", None) if asked else None
         except LLMError as exc:  # recorded as a failed turn, never dropped (the run then fails its step; D-13)
@@ -50,4 +58,4 @@ class TextRAG:
             s["trace_id"] = trace_id
         search_chunks = [self.retriever.by_id[i] for i in search_ids]
         return RagAnswer(question, text, passages, search_ids, report, search_chunks, spans, error, finish, logprobs,
-                         asked)
+                         asked, ttft)

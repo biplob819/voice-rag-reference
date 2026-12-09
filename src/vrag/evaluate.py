@@ -734,13 +734,11 @@ def _cmd_verdict(args) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
+def add_run_args(r, backends: tuple[str, ...] = ("fake", "local", "hosted")) -> None:
+    """The `run` arguments; vrag.voice_eval's voice run takes the same ones (without the hosted backend, D-2, D-3)."""
     from vrag.backends import MODEL_REVISIONS
 
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("run", help="answer and score every question")
-    r.add_argument("--backend", choices=("fake", "local", "hosted"), required=True,
+    r.add_argument("--backend", choices=backends, required=True,
                    help="fake: offline test doubles; local: open weights (D-3); hosted: comparison only (D-2)")
     r.add_argument("--docs", type=Path, required=True, help="the snapshot's content/en/docs folder")
     r.add_argument("--questions", type=Path, required=True)
@@ -773,6 +771,15 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--max-tokens", type=int, default=512)
     r.add_argument("--max-consecutive-llm-errors", type=int, default=MAX_CONSECUTIVE_LLM_ERRORS,
                    help="stop the run after this many LLM errors in a row (0: never)")
+
+
+def main(argv: list[str] | None = None) -> int:
+    from vrag.backends import MODEL_REVISIONS
+
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run", help="answer and score every question")
+    add_run_args(r)
     v = sub.add_parser("verify-questions", help="check every gold quote against a snapshot")
     v.add_argument("--questions", type=Path, required=True)
     v.add_argument("--docs", type=Path, required=True)

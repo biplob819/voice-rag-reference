@@ -12,7 +12,17 @@ import re
 from pathlib import Path
 
 import pytest
-from n21_fakes import READINGS_OK, ROOT, code_cells, helpers, make_recorded_audio, make_remote, notebook, run_notebook, text
+from n21_fakes import (
+    READINGS_OK,
+    ROOT,
+    code_cells,
+    helpers,
+    make_recorded_audio,
+    make_remote,
+    notebook,
+    run_notebook,
+    text,
+)
 
 from vrag import asr, backends, land_voice, tts, voice_prereg
 

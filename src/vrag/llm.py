@@ -9,6 +9,7 @@ import json
 import logging
 import os
 import re
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -158,6 +159,67 @@ class OpenAICompatClient:
         return content
 
 
+    def complete_stream(self, messages: list[dict], logprobs: bool | None = None) -> str:
+        """The same request with "stream": true (server-sent events), for the voice loop's time to first token (N2.1).
+
+        After the call `last_ttft_ms` holds the milliseconds from sending the request to the first piece of answer
+        text, and `last_finish_reason` and `last_logprobs` are set as by `complete`. A stream that ends before its
+        finish reason is an LLMError. Hosted clients are not streamed: the voice loop is self-run only (D-2, D-3)."""
+        if self.hosted:
+            raise LLMError("the streaming call is for the self-run engine only (D-2, D-3)")
+        logprobs = self.logprobs if logprobs is None else logprobs
+        self.last_finish_reason = self.last_logprobs = self.last_ttft_ms = None
+        body = {"model": self.model, "messages": messages, **self.sampling, "max_tokens": self.max_tokens,
+                **self.extra_body, "stream": True}
+        if logprobs:
+            body["logprobs"] = True
+        key = self._api_key()
+        url = f"{self.base_url}/chat/completions"
+        headers = {"Content-Type": "application/json", "Accept": "text/event-stream"}
+        if key:
+            headers["Authorization"] = f"Bearer {key}"
+        req = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="POST")
+        parts: list[str] = []
+        lps: list[float] = []
+        lp_ok = True
+        finish = None
+        start = time.perf_counter()
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                for raw in resp:
+                    line = raw.decode("utf-8", "replace").strip()
+                    if not line.startswith("data:"):
+                        continue
+                    data = line[5:].strip()
+                    if data == "[DONE]":
+                        break
+                    try:
+                        choice = json.loads(data)["choices"][0]
+                        piece = (choice.get("delta") or {}).get("content") or ""
+                    except (KeyError, IndexError, TypeError, ValueError):
+                        raise LLMError(_redact(f"unexpected stream event from {url}: {data[:300]}", key)) from None
+                    if piece and self.last_ttft_ms is None:
+                        self.last_ttft_ms = round((time.perf_counter() - start) * 1000, 3)
+                    parts.append(piece)
+                    if logprobs:
+                        try:
+                            lps.extend(float(t["logprob"]) for t in (choice.get("logprobs") or {}).get("content") or [])
+                        except (KeyError, TypeError, ValueError):
+                            lp_ok = False
+                    finish = choice.get("finish_reason") or finish
+        except urllib.error.HTTPError as exc:
+            detail = exc.read()[:300].decode("utf-8", "replace")
+            raise LLMError(_redact(f"HTTP {exc.code} from {url}: {detail}", key)) from None
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            raise LLMError(_redact(f"request to {url} failed: {exc}", key)) from None
+        if finish is None:
+            raise LLMError(f"the stream ended before the answer finished (no finish reason) at {url}")
+        self.last_finish_reason = finish
+        if logprobs:
+            self.last_logprobs = lps if lp_ok else None
+        return THINK.sub("", "".join(parts)).strip()
+
+
 def hosted_client(model: str, root: Path = REPO_ROOT, base_url: str = HOSTED_BASE_URL,
                   **kwargs) -> OpenAICompatClient:
     """build.nvidia.com endpoint: comparison only, labelled, responses cached under cache/hosted/ (D-2, D-3)."""
@@ -189,6 +251,13 @@ class ExtractiveFakeLLM:
             return ABSTAIN
         return f"{best[2].rstrip('.')} [{best[1]}]."
 
+    def complete_stream(self, messages: list[dict]) -> str:
+        """The whole answer at once; the time to first token is the time to make it (N2.1)."""
+        start = time.perf_counter()
+        text = self.complete(messages)
+        self.last_ttft_ms = round((time.perf_counter() - start) * 1000, 3)
+        return text
+
 
 class ScriptedFakeLLM:
     """Returns a fixed answer (for testing what the check does with a bad one)."""
@@ -201,3 +270,7 @@ class ScriptedFakeLLM:
 
     def complete(self, messages: list[dict]) -> str:
         return self.answer
+
+    def complete_stream(self, messages: list[dict]) -> str:
+        self.last_ttft_ms = 0.0
+        return self.complete(messages)

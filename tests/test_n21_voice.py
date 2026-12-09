@@ -75,7 +75,7 @@ def test_the_text_pipeline_puts_the_time_to_first_token_on_the_llm_span():
     [llm] = [s for s in res.spans if s["stage"] == "llm"]
     assert llm["ttft_ms"] is not None and 0 <= llm["ttft_ms"] <= llm["dur_ms"] and res.ttft_ms == llm["ttft_ms"]
     plain = _rag(ExtractiveFakeLLM()).answer(_questions()[0]["question"])
-    assert "ttft_ms" not in [s for s in plain.spans if s["stage"] == "llm"][0], "the N1.1 path is unchanged"
+    assert "ttft_ms" not in next(s for s in plain.spans if s["stage"] == "llm"), "the N1.1 path is unchanged"
     assert plain.answer == res.answer
 
 

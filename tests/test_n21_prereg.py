@@ -82,11 +82,11 @@ def test_mean_wer_reading():
 
 def test_latency_pooling_readings():
     runs = _runs()
-    runs["v2"]["voice_to_voice_values_ms"] = [2600, 2700, 2800]
+    runs["v2"]["voice_to_voice_values_ms"] = [2000, 2600, 2700]
     pooled = voice_verdict(runs, "n21-x", READ)["latency"]
-    assert pooled["p50_ms"] == 2000 and pooled["pass"] is True                      # nearest-rank over 9 values
+    assert pooled["p50_ms"] == 2000 and pooled["pass"] is True                      # nearest-rank: 5th of 9 values
     each = voice_verdict(runs, "n21-x", dict(READ, latency_pooling="each-repeat"))["latency"]
-    assert each["pass"] is False and each["p50_ms_per_repeat"] == {"v0": 2000, "v1": 2000, "v2": 2700}
+    assert each["pass"] is False and each["p50_ms_per_repeat"] == {"v0": 2000, "v1": 2000, "v2": 2600}
     runs = _runs(v2v=(2500, 2500, 2500))
     assert voice_verdict(runs, "n21-x", READ)["latency"]["pass"] is False, "2.5 s is not under 2.5 s"
 

@@ -7,7 +7,16 @@ import wave
 import pytest
 
 from vrag.asr import align, corpus_wer, normalise, number_words, wer
-from vrag.audio import Audio, AudioError, audio_problem, concat, decode_text_audio, encode_text_audio, read_wav, write_wav
+from vrag.audio import (
+    Audio,
+    AudioError,
+    audio_problem,
+    concat,
+    decode_text_audio,
+    encode_text_audio,
+    read_wav,
+    write_wav,
+)
 
 
 def _wav(channels=1, width=2, rate=16000, frames=b"\x01\x00" * 10) -> bytes:
@@ -100,14 +109,14 @@ def test_the_normaliser_folds_both_sides_the_same_way():
 
 
 def test_alignment_counts_substitutions_deletions_and_insertions_exactly():
-    assert align("a b c d".split(), "a b c d".split()) == {"sub": 0, "dele": 0, "ins": 0, "ref_words": 4}
-    assert align("a b c d".split(), "a x c d".split()) == {"sub": 1, "dele": 0, "ins": 0, "ref_words": 4}
-    assert align("a b c d".split(), "a c d".split()) == {"sub": 0, "dele": 1, "ins": 0, "ref_words": 4}
-    assert align("a b c d".split(), "a b y c d".split()) == {"sub": 0, "dele": 0, "ins": 1, "ref_words": 4}
-    assert align("a b".split(), []) == {"sub": 0, "dele": 2, "ins": 0, "ref_words": 2}
-    assert align([], "a".split()) == {"sub": 0, "dele": 0, "ins": 1, "ref_words": 0}
+    assert align(["a", "b", "c", "d"], ["a", "b", "c", "d"]) == {"sub": 0, "dele": 0, "ins": 0, "ref_words": 4}
+    assert align(["a", "b", "c", "d"], ["a", "x", "c", "d"]) == {"sub": 1, "dele": 0, "ins": 0, "ref_words": 4}
+    assert align(["a", "b", "c", "d"], ["a", "c", "d"]) == {"sub": 0, "dele": 1, "ins": 0, "ref_words": 4}
+    assert align(["a", "b", "c", "d"], ["a", "b", "y", "c", "d"]) == {"sub": 0, "dele": 0, "ins": 1, "ref_words": 4}
+    assert align(["a", "b"], []) == {"sub": 0, "dele": 2, "ins": 0, "ref_words": 2}
+    assert align([], ["a"]) == {"sub": 0, "dele": 0, "ins": 1, "ref_words": 0}
     # the kitten/sitting classic, on words: 2 substitutions and 1 insertion
-    assert align("k i t t e n".split(), "s i t t i n g".split()) == {"sub": 2, "dele": 0, "ins": 1, "ref_words": 6}
+    assert align(["k", "i", "t", "t", "e", "n"], ["s", "i", "t", "t", "i", "n", "g"]) == {"sub": 2, "dele": 0, "ins": 1, "ref_words": 6}
 
 
 def test_wer_on_known_pairs():
