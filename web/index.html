@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>voice-rag-reference: voice demo</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 46rem; margin: 2rem auto; padding: 0 1rem; color: #1b1f24; }
+  h1 { font-size: 1.3rem; }
+  button { font-size: 1.05rem; padding: .7rem 1.4rem; border-radius: .4rem; border: 1px solid #555; cursor: pointer; }
+  button.on { background: #b3261e; color: #fff; }
+  .muted { color: #57606a; font-size: .9rem; }
+  .sim { background: #fff4ce; padding: .4rem .7rem; border-radius: .3rem; display: none; }
+  table { border-collapse: collapse; margin-top: .5rem; }
+  td, th { border-bottom: 1px solid #ddd; padding: .2rem .7rem; text-align: left; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bad { color: #b3261e; }
+</style>
+</head>
+<body>
+<h1>Voice RAG over the Kubernetes docs</h1>
+<p class="sim" id="sim">Simulated: fake speech recognition, LLM and speech synthesis. Nothing here is a measured result.</p>
+<p>Hold the button (or the space bar) and ask a question about Kubernetes; release to send. Push to talk.</p>
+<button id="talk">Hold to talk</button>
+<span class="muted" id="state"></span>
+<form id="typed" style="margin-top:1rem; display:none">
+  <input id="text" size="60" placeholder="or type a question (simulated demo only)"> <button>Ask</button>
+</form>
+<h2>You said</h2><p id="transcript" class="muted">-</p>
+<h2>Answer</h2><p id="answer" class="muted">-</p>
+<p id="check" class="muted"></p>
+<ol id="cites"></ol>
+<audio id="player" controls></audio>
+<h2>Where the time went</h2>
+<table id="spans"><thead><tr><th>stage</th><th>ms</th><th>ok</th></tr></thead><tbody></tbody></table>
+<p id="v2v" class="muted"></p>
+<script>
+"use strict";
+const RATE = 16000;
+let stream = null, ctx = null, node = null, chunks = [], recording = false;
+
+function wav16(samples) {
+  const buf = new ArrayBuffer(44 + samples.length * 2), v = new DataView(buf);
+  const str = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  str(0, "RIFF"); v.setUint32(4, 36 + samples.length * 2, true); str(8, "WAVE"); str(12, "fmt ");
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, RATE, true);
+  v.setUint32(28, RATE * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); str(36, "data");
+  v.setUint32(40, samples.length * 2, true);
+  samples.forEach((s, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 0x7fff, true));
+  return new Blob([buf], { type: "audio/wav" });
+}
+
+function resample(data, from) {
+  if (from === RATE) return data;
+  const out = new Float32Array(Math.floor(data.length * RATE / from));
+  for (let i = 0; i < out.length; i++) out[i] = data[Math.floor(i * from / RATE)];
+  return out;
+}
+
+async function start() {
+  if (recording) return;
+  recording = true; chunks = [];
+  document.getElementById("talk").classList.add("on");
+  document.getElementById("state").textContent = "listening...";
+  stream = stream || await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } });
+  ctx = new AudioContext();
+  const src = ctx.createMediaStreamSource(stream);
+  node = ctx.createScriptProcessor(4096, 1, 1);
+  node.onaudioprocess = e => chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+  src.connect(node); node.connect(ctx.destination);
+}
+
+async function stop() {
+  if (!recording) return;
+  recording = false;
+  document.getElementById("talk").classList.remove("on");
+  node.disconnect();
+  const rate = ctx.sampleRate; await ctx.close();
+  const all = new Float32Array(chunks.reduce((n, c) => n + c.length, 0));
+  let o = 0; chunks.forEach(c => { all.set(c, o); o += c.length; });
+  send("/api/turn", wav16(resample(all, rate)), "audio/wav");
+}
+
+async function send(path, body, ctype) {
+  document.getElementById("state").textContent = "thinking...";
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": ctype }, body });
+  const out = await r.json();
+  document.getElementById("state").textContent = r.ok ? "" : "error: " + out.error;
+  if (r.ok) show(out);
+}
+
+function show(out) {
+  document.getElementById("sim").style.display = out.simulated ? "block" : "none";
+  document.getElementById("transcript").textContent = out.transcript || "(nothing heard)";
+  document.getElementById("answer").textContent = out.answer || Object.values(out.errors).join("; ") || "-";
+  const check = document.getElementById("check");
+  check.textContent = out.citation_check_ok ? "Citation check: passed" : "Citation check: failed";
+  check.className = out.citation_check_ok ? "muted" : "bad";
+  const cites = document.getElementById("cites"); cites.replaceChildren();
+  out.citations.forEach(c => {
+    const li = document.createElement("li"), a = document.createElement("a");
+    a.href = c.url; a.textContent = `[${c.label}] ${c.title}`; a.target = "_blank"; a.rel = "noopener";
+    li.append(a); cites.append(li);
+  });
+  const tbody = document.querySelector("#spans tbody"); tbody.replaceChildren();
+  out.spans.forEach(s => {
+    const tr = document.createElement("tr");
+    [s.stage, s.dur_ms.toFixed(1), s.ok ? "ok" : "failed"].forEach((t, i) => {
+      const td = document.createElement("td"); td.textContent = t; if (i === 1) td.className = "num"; tr.append(td);
+    });
+    tbody.append(tr);
+  });
+  document.getElementById("v2v").textContent = out.voice_to_voice_ms == null ? "" :
+    `Voice to voice: ${out.voice_to_voice_ms.toFixed(0)} ms (end of question to first answer audio; ${out.label})`;
+  if (out.audio_wav_b64) {
+    const p = document.getElementById("player");
+    p.src = "data:audio/wav;base64," + out.audio_wav_b64; p.play().catch(() => {});
+  }
+}
+
+const talk = document.getElementById("talk");
+talk.addEventListener("pointerdown", start);
+talk.addEventListener("pointerup", stop);
+talk.addEventListener("pointerleave", stop);
+document.addEventListener("keydown", e => { if (e.code === "Space" && e.target.tagName !== "INPUT") { e.preventDefault(); start(); } });
+document.addEventListener("keyup", e => { if (e.code === "Space" && e.target.tagName !== "INPUT") { e.preventDefault(); stop(); } });
+document.getElementById("typed").addEventListener("submit", e => {
+  e.preventDefault();
+  send("/api/turn-text", JSON.stringify({ text: document.getElementById("text").value }), "application/json");
+});
+fetch("/api/turn-text", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+  .then(r => r.json()).then(o => { if (!/simulated demo only/.test(o.error || "")) document.getElementById("typed").style.display = "block"; });
+</script>
+</body>
+</html>
