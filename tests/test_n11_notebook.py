@@ -314,7 +314,7 @@ def run_notebook(tmp: Path, monkeypatch, remote, fail: str = "", llm: str = "ok"
     """Every code cell after cell 1, in order, as Run All would. No cell may raise: Kaggle may not keep a failed
     version's output (pre-run review 2, MAJOR-2). `keep_work`: the work dir already exists (a stale-run test)."""
     real_git = shutil.which("git")
-    bin_dir, venv, work = tmp / "bin", tmp / "venv", tmp / "work"
+    bin_dir, venv, work, clone = tmp / "bin", tmp / "venv", tmp / "work", tmp / "clone"
     work.mkdir(exist_ok=keep_work)
     monkeypatch.setitem(sys.modules, "kaggle_secrets", _secrets_module(hf_secret))
     monkeypatch.setenv("HF_TOKEN", "")  # recorded as unset, so the token a test attaches is removed afterwards
@@ -323,7 +323,7 @@ def run_notebook(tmp: Path, monkeypatch, remote, fail: str = "", llm: str = "ok"
     install_tools(bin_dir, venv)
     monkeypatch.setenv("PATH", f"{bin_dir}{os.pathsep}{os.environ['PATH']}")
     for key, value in {"FAKE_REAL_GIT": real_git, "FAKE_REMOTE": str(remote[0]), "FAKE_CALLS": str(tmp / "calls.jsonl"),
-                       "FAKE_REPO_SRC": str(work / "voice-rag-reference" / "src"), "FAKE_FAIL": fail, "FAKE_LLM": llm,
+                       "FAKE_REPO_SRC": str(clone / "voice-rag-reference" / "src"), "FAKE_FAIL": fail, "FAKE_LLM": llm,
                        **env}.items():
         monkeypatch.setenv(key, value)
     cells = _code()
@@ -331,7 +331,7 @@ def run_notebook(tmp: Path, monkeypatch, remote, fail: str = "", llm: str = "ok"
     ns = {}
     try:
         with contextlib.redirect_stdout(out):
-            ns = _helpers(WORK_DIR=str(work), VENV=str(venv), LLM_PORT=free_port())
+            ns = _helpers(WORK_DIR=str(work), VENV=str(venv), CLONE_DIR=str(clone), LLM_PORT=free_port())
             ns["BUDGET_MIN"].update(budgets or {})
             for n, src in enumerate(cells[1:], start=2):
                 exec(compile(src, f"cell {n}", "exec"), ns)  # noqa: S102 - our own notebook; no cell may raise
@@ -402,12 +402,13 @@ def test_an_engine_that_never_comes_up_is_stopped_at_its_budget(tmp_path, monkey
 
 def test_the_engine_is_stopped_the_moment_its_start_budget_runs_out(tmp_path, monkeypatch):
     """Not only later by the session cell: a late engine must not hold GPU 1 while the session record is written."""
-    venv, work = tmp_path / "venv", tmp_path / "work"
+    venv, work, clone = tmp_path / "venv", tmp_path / "work", tmp_path / "clone"
     install_tools(tmp_path / "bin", venv)
-    (work / "voice-rag-reference").mkdir(parents=True)
+    (clone / "voice-rag-reference").mkdir(parents=True)
+    work.mkdir()  # the engine log goes here; the clone is outside it (L-18)
     monkeypatch.setenv("FAKE_LLM", "never-up")
     monkeypatch.setenv("FAKE_REPO_SRC", str(ROOT / "src"))
-    ns = _helpers(WORK_DIR=str(work), VENV=str(venv), LLM_PORT=free_port())
+    ns = _helpers(WORK_DIR=str(work), VENV=str(venv), CLONE_DIR=str(clone), LLM_PORT=free_port())
     ns["BUDGET_MIN"]["vllm-start"] = 0.05
     try:
         with pytest.raises(RuntimeError, match="did not come up"):
@@ -545,3 +546,31 @@ def test_a_missing_gpu_fails_the_first_step(tmp_path, monkeypatch, remote):
     run = run_notebook(tmp_path, monkeypatch, remote, fail="nvidia-smi")
     assert run.session["failed_step"] == "gpu-check" and run.session["driver_cuda"] is None
     assert run.land(remote[0]).report.problems == []
+
+
+# ---------- L-18: the clone is never saved as the kernel's output ----------
+
+SAVED_OK = {"n11_results.zip", "vllm.log", "venv-versions.json", "venv_check.py"}  # what a run may leave in /kaggle/working
+
+
+def test_the_clone_is_made_outside_the_saved_working_dir():
+    """Kaggle saves everything in /kaggle/working as the kernel's output. Run n11-20261209T131404Z cloned the repo
+    there, so its saved output held a copy of the repo, .git included, and results/raw beside the zip (L-18)."""
+    ns = _helpers()
+    assert ns["WORK_DIR"] == "/kaggle/working"
+    work, clone = os.path.realpath(ns["WORK_DIR"]), os.path.realpath(ns["CLONE_DIR"])
+    assert os.path.commonpath([work, clone]) != work, "the clone must not be under /kaggle/working"
+    assert ns["REPO"] == f"{ns['CLONE_DIR']}/voice-rag-reference" and ns["RAW"] == f"{ns['REPO']}/results/raw"
+    assert "L-18" in _text()
+
+
+@pytest.mark.parametrize("fail", ["", "verify-questions"])
+def test_a_run_leaves_no_clone_and_no_git_in_the_saved_working_dir(tmp_path, monkeypatch, remote, fail):
+    run = run_notebook(tmp_path, monkeypatch, remote, fail=fail)
+    work = Path(run.ns["WORK_DIR"])
+    saved = sorted(p.relative_to(work).as_posix() for p in work.rglob("*"))
+    assert not [p for p in saved if ".git" in p.split("/") or "results" in p.split("/")], saved
+    assert set(saved) <= SAVED_OK and "n11_results.zip" in saved, saved
+    assert (Path(run.ns["REPO"]) / ".git").is_dir(), "the clone itself is still made, outside the saved folder"
+    res = run.land(remote[0])
+    assert res.report.problems == [] and res.status == ("partial" if fail else "complete")

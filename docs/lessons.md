@@ -170,3 +170,13 @@ It also found:
 - A claim that another repo proved something cites that repo's run record, and a test reads it when the sibling checkout is there. `tests/test_n11_prerun2.py::test_the_cuda13_branch_is_the_one_inference_bench_ran_on_kaggle` reads inference-bench's session. `test_the_lock_agrees_with_inference_benchs_kaggle_freeze_on_every_shared_package` compares the lock with its pip freeze.
 - A branch no run has taken is labelled untried in the data (`install_branch: cu129-untried`), not just in the prose.
 - The numbers a status file quotes are reproduced by a committed script (`tools/`), not one left in a scratch folder (L-12).
+
+## L-18: The notebook cloned the repo into the folder Kaggle saves, so the kernel's output held the repo and its .git
+
+**What happened:** The N1.1 measured run (`n11-20261209T131404Z`, 2026-12-09) cloned voice-rag-reference into `/kaggle/working/voice-rag-reference`. Kaggle saves everything in `/kaggle/working` as the kernel's output. `kaggle kernels files` for the saved version listed the clone, including `voice-rag-reference/.git/hooks/...` and `results/raw/`, next to `n11_results.zip`. The run itself was not affected: the zip held only this run's `<RUN>-*` files and landed complete. But the output carried a second, unchecked copy of the results and the repo's git metadata. That copy is visible to anyone who can see the kernel's output, and it never went through `vrag.land`.
+**Why:** Pre-run review 2 (item 5) made sure that nothing stale goes into the zip. Nobody asked what else Kaggle saves from the working folder. The venv was already kept out (`/tmp/vragvenv`), but the clone was not.
+**Control:**
+- The notebook clones into `CLONE_DIR = "/tmp/vragclone"`, outside `/kaggle/working`. `results/raw` lives in the clone, so only the zip, the engine log, `venv-versions.json` and `venv_check.py` are left in the saved folder.
+- `tests/test_n11_notebook.py::test_the_clone_is_made_outside_the_saved_working_dir` checks the setting. `test_a_run_leaves_no_clone_and_no_git_in_the_saved_working_dir` runs the notebook end to end, once clean and once failed, and checks what is left in the working folder: no `.git`, no `results/`, nothing outside that list. Putting the clone back under `/kaggle/working` fails both.
+- After every Kaggle run, list the saved output (`kaggle kernels files`) before calling the run clean, and treat any file there that is not the zip as a finding.
+- The fix applies to later runs. The saved output of the kernel version that ran `n11-20261209T131404Z` still holds the clone. Deleting that kernel version or its output on Kaggle is the owner's call. The committed results came only from the zip.
