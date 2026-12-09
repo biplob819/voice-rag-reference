@@ -31,7 +31,7 @@ CHOICES: dict[str, tuple[str, ...]] = {
     "speech_models": ("confirmed",),
 }
 
-READINGS: dict[str, str] = {
+READINGS = {  # the owner sets each value; the notebook tests rewrite this literal in their clone
     "question_audio": OWNER_TO_SET,
     "wer_aggregate": OWNER_TO_SET,
     "latency_pooling": OWNER_TO_SET,
