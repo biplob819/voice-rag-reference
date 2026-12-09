@@ -1,0 +1,32 @@
+{
+ "error": null,
+ "expected_git_sha": "0831fe0b34a9d76b1e94d903ecdd2d5f621216f9",
+ "expected_tag": "n11-measured-v2",
+ "failed_step": null,
+ "files": [
+  "n11-20261209T131404Z-backend-smoke.json",
+  "n11-20261209T131404Z-llm-smoke.json",
+  "n11-20261209T131404Z-norerank/config.json",
+  "n11-20261209T131404Z-norerank/spans.jsonl",
+  "n11-20261209T131404Z-norerank/summary.json",
+  "n11-20261209T131404Z-norerank/turns.jsonl",
+  "n11-20261209T131404Z-pip-freeze.txt",
+  "n11-20261209T131404Z-prereg.json",
+  "n11-20261209T131404Z-r0/config.json",
+  "n11-20261209T131404Z-r0/spans.jsonl",
+  "n11-20261209T131404Z-r0/summary.json",
+  "n11-20261209T131404Z-r0/turns.jsonl",
+  "n11-20261209T131404Z-r1/config.json",
+  "n11-20261209T131404Z-r1/spans.jsonl",
+  "n11-20261209T131404Z-r1/summary.json",
+  "n11-20261209T131404Z-r1/turns.jsonl",
+  "n11-20261209T131404Z-session.json",
+  "n11-20261209T131404Z-vllm.log"
+ ],
+ "incomplete_runs": [],
+ "landed_by": "vrag.land",
+ "prereg_sha256": "133b3ff891afa1484a1dc0203fd269cb73fa230aa5d384952750f1e0bc7e2b57",
+ "run": "n11-20261209T131404Z",
+ "status": "complete",
+ "zip_sha256": "578a99012a87f85eefa608736ad764758036e6e3d42ff4d34de5ff44411f6a43"
+}

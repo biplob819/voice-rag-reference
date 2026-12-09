@@ -1,0 +1,62 @@
+{
+ "baseline": {
+  "answer_correctness_pass": true,
+  "grounded_correct_pass": false
+ },
+ "baseline_pass": false,
+ "prereg_pass": false,
+ "reading": "D-12 (owner, 2026-12-07): \"90% of all 100 questions\": grounded-correct counts out of all 100 questions; the 80% correctness bar stays and is reported, and is implied by the 90% bar. D-14 (owner, 2026-12-07): r0 is the measured result and must clear the bars; r1 must agree with r0 to within 2 questions on each metric, or the repeatability check fails. Builder reading (D-13): the bars and the repeatability check use integer counts out of n_questions; 'each metric' is answer correctness and grounded-correct, the two the prereg names.",
+ "reranker_gain_pp": {
+  "answer_correctness": 1.0,
+  "citation_accuracy": 0.0,
+  "exact_evidence_match": 3.0,
+  "grounded_correct": 5.0,
+  "retrieval_hit_at_k": 1.0
+ },
+ "reranker_gain_unavailable": null,
+ "rerun": {
+  "answer_correctness": {
+   "diff": 0,
+   "diff_pp": 0.0,
+   "pass": true
+  },
+  "grounded_correct": {
+   "diff": 0,
+   "diff_pp": 0.0,
+   "pass": true
+  }
+ },
+ "rerun_pass": true,
+ "rubric_version": "vrag-evalkit-3",
+ "run": "n11-20261209T131404Z",
+ "runs": {
+  "r0": {
+   "counts": {
+    "citation_check_ok": 81,
+    "citation_ok": 55,
+    "correct": 88,
+    "evidence_in_search": 100,
+    "evidence_match": 91,
+    "evidence_retrieved": 99,
+    "grounded_correct": 68
+   }
+  },
+  "r1": {
+   "counts": {
+    "citation_check_ok": 81,
+    "citation_ok": 55,
+    "correct": 88,
+    "evidence_in_search": 100,
+    "evidence_match": 91,
+    "evidence_retrieved": 99,
+    "grounded_correct": 68
+   }
+  }
+ },
+ "thresholds": {
+  "answer_correctness_min_count": 80,
+  "grounded_correct_min_count": 90,
+  "n_questions": 100,
+  "rerun_max_diff_count": 2
+ }
+}

@@ -76,3 +76,4 @@
   - the N1.1 graph row and the README tagline name the open-weight LLM through vLLM (D-3, D-8);
   - `tools/degenerate_runs_check.py` and `tools/remote_code_check.py` reproduce the diff-check counts and the remote-code check;
   - `notebooks/kaggle/kernel-metadata.json` was added.
+- 2026-12-09: measured baseline landed and published as preregistered: run `n11-20261209T131404Z` (Kaggle, 2 x T4, tag `n11-measured-v2`, vllm 0.34.0, all steps passed, 0.617 h, free tier), `make land` PASS (complete). r0 has answer correctness 0.88 (PASS against 0.80), grounded-correct 0.68 (FAIL against 0.90), citation accuracy 0.55 and hit@5 0.99. The seeded rerun r1 is identical (0 apart, PASS). The no-rerank run has 0.87 / 0.63 / 0.55 / 0.98. Prereg FAIL. Results, the per-line verdict and the post hoc observations are in the spec's RUN-STATE; the compute-log row is added. All outputs are self-run open weights (D-2, D-3).

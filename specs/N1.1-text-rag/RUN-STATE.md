@@ -1,10 +1,43 @@
 # N1.1 run state
 
-**Now:** CPU part done, including the verifier FAIL follow-up (D-9) and the owner's answers (D-8). The measured baseline waits for its GPU turn (queue order: inference-bench, train-to-serve, voice-rag-reference, gpu-cluster-scheduler). VR-01 stays `building`; a separate verifier flips it after the measured run.
+**Now:** the measured baseline ran on Kaggle (run `n11-20261209T131404Z`, tag `n11-measured-v2`, 2026-12-09) and is landed in `results/raw/`. Published as preregistered: **prereg FAIL**. Answer correctness passes (88 of 100), grounded-correct fails (68 of 100 against 90), and the seeded rerun agrees exactly. VR-01 stays `building`; a separate verifier checks the landing and flips the row.
 
 **Before the measured run:** pre-run review 1 returned NOT READY (fixed in 9d829d6). The re-review of 9d829d6 was READY with changes (fixed in 0380905). The diff check of 0380905 was NOT READY on one item (fixed in d525f74, tagged `n11-measured-v1`). Pre-run review 2 of `n11-measured-v1` returned NOT READY. Its fixes (D-15) are in the commit tagged `n11-measured-v2`, which is created locally and not pushed. The notebook now clones that tag. On Kaggle's CUDA 13.0 driver it installs vllm 0.34.0 from PyPI, the install path inference-bench's Kaggle sessions actually ran. The cu129 branch for older drivers is untried. Next: a fresh pre-run review of `n11-measured-v2`, then the owner pushes the commits and the tag.
 
 **After the run:** `make land ZIP=<path to n11_results.zip>` (D-11, D-13) checks the zip and lands it in `results/raw/`; it prints the compute-log row and the next commands. The notebook now writes everything the tool requires, and a test lands the zip of a simulated run of the notebook itself.
+
+## Results: measured baseline (run n11-20261209T131404Z, 2026-12-09)
+
+**Run.** Kaggle kernel `biplob819/voice-rag-reference-n11-text-rag`, a saved version (Save & Run All) of the notebook cloning tag `n11-measured-v2` (commit 0831fe0, which the owner pushed with main before the run). 2 x Tesla T4, driver 580.178.04 (CUDA 13.0), install branch `cuda13-pypi`: vllm 0.34.0, torch 2.14.0+cu130, transformers 5.22.2, sentence-transformers 6.3.0. All 14 steps passed (`failed_step` null), 0.617 session hours, finished 2026-12-09T13:51:06Z. Free tier, no paid GPU time.
+
+**Landing.** `make land ZIP=<n11_results.zip>` (zip sha256 `578a9901…4f6a43`): `PASS (complete)`, first with `CHECK=1`, then for real. 18 files from the zip plus the landing record are in `results/raw/n11-20261209T131404Z-*`. The landing tool checked the commit against the tag and the questions hash, and the session's `prereg_sha256` (`133b3ff8…2b57`) against `docs/prereg.md` at that commit; the file is unchanged since. It recomputed every summary and `<RUN>-prereg.json` from the turns. `tests/test_n11_results.py` now runs on the landed files instead of skipping. `tools/degenerate_runs_check.py` on the pinned docs (31bcbb6) gives the counts quoted below (48 files, 13 gold pages, 27 gold lines, 59 corpus lines, 1 word-run line, 0 flagged). Every turn of the three runs has `degenerate` false, `logprob_ok` true and `finish_reason` `stop`; the lowest token log-probability is -1.41.
+
+**D-2 / D-3.** Every number and answer here is self-run on open weights on Kaggle: Qwen/Qwen3-4B-Instruct-2507 served by vLLM on 127.0.0.1, plus the NVIDIA Nemotron embed and rerank weights loaded locally at their pinned revisions. No config, turn or log names a hosted endpoint: every config has `backend` `local` and an `llm_base_url` of `http://127.0.0.1:8000/v1`, every turn has the label `open weights, self-run`, and the only IP in the logs is 127.0.0.1. Nothing NVIDIA-hosted is published. The landing tool's hosted refusal passed.
+
+| Run | Answer correctness | Grounded-correct | Citation accuracy | Exact evidence match | Citation check pass | Hit@5 | Hit@20 | Abstained | LLM errors / degenerate / bad log-prob / truncated |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| r0 baseline (judged) | 0.88 (88/100) | 0.68 (68/100) | 0.55 | 0.91 | 0.81 | 0.99 | 1.00 | 0 | 0 / 0 / 0 / 0 |
+| r1 seeded rerun | 0.88 (88/100) | 0.68 (68/100) | 0.55 | 0.91 | 0.81 | 0.99 | 1.00 | 0 | 0 / 0 / 0 / 0 |
+| no-rerank | 0.87 (87/100) | 0.63 (63/100) | 0.55 | 0.88 | 0.82 | 0.98 | 1.00 | 0 | 0 / 0 / 0 / 0 |
+
+Source: `results/raw/n11-20261209T131404Z-{r0,r1,norerank}/summary.json` and `results/raw/n11-20261209T131404Z-prereg.json` (rubric `vrag-evalkit-3`).
+
+**Against the prereg** (docs/prereg.md, read as D-12 and D-14 say: r0 is judged, counts out of all 100 questions):
+
+| Prereg line | Threshold | r0 | Verdict |
+| --- | --- | --- | --- |
+| Answer correctness | at least 80% (80 of 100) | 88 of 100 | **PASS** |
+| Grounded-correct | at least 90% (90 of 100) | 68 of 100 | **FAIL** (22 short) |
+| Seeded rerun reproduces answer correctness | within 2 pp (2 questions) | r1 88, 0 apart | **PASS** |
+| Seeded rerun reproduces grounded-correct | within 2 pp (2 questions) | r1 68, 0 apart | **PASS** |
+| Voice-to-voice latency p50, ASR WER | under 2.5 s, under 8% | not measured at N1.1 (text only) | no verdict here |
+
+`baseline_pass` false, `rerun_pass` true, `prereg_pass` false. The thresholds are unchanged. The reranker gain (r0 minus no-rerank, in points) is in the verdict file: grounded-correct +5, exact evidence match +3, answer correctness +1, hit@5 +1, citation accuracy 0. The no-rerank run is a planned comparison, not a prereg line.
+
+**Post hoc observations** (made after seeing the results; none of them changes a number, a rule or a threshold):
+- r0 and r1 match on every field of every turn, including all 100 answers word for word. Greedy decoding with seed 0 and prefix caching off was deterministic in this session. So the repeatability check passed with no room to spare, but it measures only rerun noise inside one session on the same two GPUs. It says nothing about a new session or other hardware.
+- Where r0 lost grounded-correct (32 questions): 12 answers were wrong. The other 20 were correct but not grounded. 16 of the 20 failed the citation check: the question counts by problem kind are 11 irrelevant citation, 7 number missing, 2 too many citations and 1 uncited claim, and a question can have more than one kind. The other 4 passed the check but had no exact evidence match.
+- 8 number-missing problems on r0. For 7 of them the number does appear on the cited page, but the rule judges the cited passage (a chunk), not the page. Whether each passage held it was not checked here. One flagged token is `k8s` from `coordination.k8s.io`, so the number rule counts a token with a digit as a number. These are leads for the owner and the verifier, not a re-score.
 
 ## History
 - 2026-12-05: spec written; node started (GO, baseline 40a1324). Failing tests written first: 7 collection errors (no code).
@@ -197,6 +230,8 @@
     - 11: the diff-check counts above are reproduced by `tools/degenerate_runs_check.py`. On the pinned commit it gives 48 files (28 in the corpus's sections; runs of `-` 160, `─` 8, `9` 1, `=` 1), the same 13 gold pages, 27 gold lines, 59 corpus lines and 1 word-run line, with 0 flagged.
     - 12: `notebooks/kaggle/kernel-metadata.json`.
   - **Tests first:** the new and changed tests were run on the code before the change: the new file `tests/test_n11_prerun2.py` has 78 cases, and 77 fail. The one that passes reads only inference-bench's notebook and session; it pins the outside fact behind MAJOR-1. The land-based twins (a hosted request still refused, model output still refused) fail on the old code only because the fixture builder calls the new `backend-smoke` command. In `tests/test_n11_notebook.py`, 28 of 47 cases fail: 26 end-to-end runs error at setup, because the clone needs `venv-cuda13.txt`, plus the tag and the install-branch cases. `tests/test_n11_land.py` fails across the board on the old code, for the same fixture reason; its own edits are the tag, the 580.178.04 driver in the compute-log row, `install_branch` in `PARTIAL_MAY_BE_NULL`, and 3 new required session keys.
+
+- 2026-12-09: **measured run landed**: `n11-20261209T131404Z` (Kaggle, 2 x T4, tag `n11-measured-v2`, all steps passed, 0.617 h, free tier). `make land` PASS (complete); compute-log row added. Prereg FAIL: grounded-correct is 68 of 100 against 90. Answer correctness (88) and the rerun check (0 apart) pass. Published as preregistered; see "Results" above.
 
 ## Verification of the CPU part (2026-12-06)
 - Verifier rounds: FAIL (cd22979: gameable citation and correctness metrics, D-2 leaks, missed L-2 breaks) → builder D-9 rework (b1d19cd) → FAIL (negated wrong answers, unprefixed regex distractors, echo rule unguarded, lenient citation metric; owner chose grounded-correct for the 90% bar, D-10) → 51733eb → FAIL (grounded-correct ignored the citation check) → dd815a3 → PASS with one low finding (negation scope ran past a new clause), fixed by the engineering manager with failing tests first.
