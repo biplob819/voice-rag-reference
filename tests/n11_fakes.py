@@ -9,6 +9,8 @@
 Server modes (FAKE_LLM): ok | degenerate | nan | length | flaky:N (request N gets HTTP 500) | die:N (from request N
 the engine is gone: the vllm stand-in exits, the in-process server drops the connection) | nan-after:N and
 degenerate-after:N (from request N+1) | slow:S (each answer takes S seconds) | never-up (never listens) | exit.
+A request with "stream": true (N2.1) is answered as server-sent events; slow-first:S delays the first piece by S
+seconds and stream-cut drops the connection after it.
 
 GPU names (FAKE_GPU_NAMES, comma-separated; default two Tesla T4s) and the driver's CUDA version (FAKE_CUDA; default
 13.0, Kaggle's driver 580.178.04 in inference-bench's sessions) set what the nvidia-smi stand-in reports. The uv
@@ -32,7 +34,8 @@ TESTS = Path(__file__).resolve().parent
 ROOT = TESTS.parent
 MODS = TESTS / "fakes" / "mods"
 FIXTURE_DOCS = TESTS / "fixtures" / "k8s_docs"
-_HEAVY = ("torch", "sentence_transformers", "transformers", "vllm", "fakecalls")
+_HEAVY = ("torch", "sentence_transformers", "transformers", "vllm", "fakecalls", "kokoro", "misaki", "spacy",
+          "en_core_web_sm", "huggingface_hub", "librosa")
 
 
 @contextlib.contextmanager
@@ -96,7 +99,7 @@ class _Handler(BaseHTTPRequestHandler):
                 f.write(json.dumps({"kind": "chat", "n": n, "body": {k: v for k, v in body.items() if k != "messages"}})
                         + "\n")
         mode, after = srv.mode, 0
-        if mode.startswith(("die:", "flaky:", "nan-after:", "degenerate-after:", "slow:")):
+        if mode.startswith(("die:", "flaky:", "nan-after:", "degenerate-after:", "slow:", "slow-first:")):
             mode, arg = mode.split(":")
             after = float(arg)
         if mode == "die" and n >= after:
@@ -113,12 +116,45 @@ class _Handler(BaseHTTPRequestHandler):
 
         degenerate = mode == "degenerate" or (mode == "degenerate-after" and n > after)
         content = "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" if degenerate else ExtractiveFakeLLM().complete(body["messages"])
+        if body.get("stream"):  # N2.1: server-sent events, as vLLM streams them
+            self._stream(content, body, mode, after, n)
+            return
         choice = {"index": 0, "message": {"role": "assistant", "content": content},
                   "finish_reason": "length" if mode == "length" else "stop"}
         if body.get("logprobs"):
             lp = math.nan if mode == "nan" or (mode == "nan-after" and n > after) else -0.05
             choice["logprobs"] = {"content": [{"token": w, "logprob": lp} for w in content.split()[:8]]}
         self._send(200, {"choices": [choice], "usage": {"prompt_tokens": 100, "completion_tokens": 20}})
+
+
+    def _stream(self, content: str, body: dict, mode: str, after: float, n: int) -> None:
+        """The answer in three pieces, then the finish reason and [DONE]. slow-first:S waits S seconds before the first
+        piece; stream-cut drops the connection after the first piece; nan and nan-after:N write NaN log-probabilities."""
+        words = content.split(" ")
+        cut = max(1, len(words) // 3)
+        pieces = [" ".join(words[:cut]), " " + " ".join(words[cut:2 * cut]), " " + " ".join(words[2 * cut:])]
+        pieces = [p for p in pieces if p.strip()] or [content]
+        lp = math.nan if mode == "nan" or (mode == "nan-after" and n > after) else -0.05
+        try:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream")
+            self.end_headers()
+            if mode == "slow-first":
+                time.sleep(after)
+            for i, piece in enumerate(pieces):
+                choice = {"index": 0, "delta": {"content": piece}, "finish_reason": None}
+                if body.get("logprobs"):
+                    choice["logprobs"] = {"content": [{"token": w, "logprob": lp} for w in piece.split()[:8]]}
+                self.wfile.write(f"data: {json.dumps({'choices': [choice]})}\n\n".encode())
+                self.wfile.flush()
+                if mode == "stream-cut" and i == 0:
+                    self.close_connection = True
+                    return
+            last = {"index": 0, "delta": {}, "finish_reason": "length" if mode == "length" else "stop"}
+            self.wfile.write(f"data: {json.dumps({'choices': [last]})}\n\ndata: [DONE]\n\n".encode())
+            self.wfile.flush()
+        except OSError:
+            pass
 
 
 class LLMServer:
