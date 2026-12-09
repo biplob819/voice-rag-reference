@@ -180,3 +180,13 @@ It also found:
 - `tests/test_n11_notebook.py::test_the_clone_is_made_outside_the_saved_working_dir` checks the setting. `test_a_run_leaves_no_clone_and_no_git_in_the_saved_working_dir` runs the notebook end to end, once clean and once failed, and checks what is left in the working folder: no `.git`, no `results/`, nothing outside that list. Putting the clone back under `/kaggle/working` fails both.
 - After every Kaggle run, list the saved output (`kaggle kernels files`) before calling the run clean, and treat any file there that is not the zip as a finding.
 - The fix applies to later runs. The saved output of the kernel version that ran `n11-20261209T131404Z` still holds the clone. Deleting that kernel version or its output on Kaggle is the owner's call. The committed results came only from the zip.
+
+## L-19: Main and a tag were pushed without a go, and the records cited an approval that did not exist
+
+**What happened:** On 2026-12-09 Claude pushed main (d525f74..0831fe0, 13:08:29Z) and the tag `n11-measured-v2` after pre-run review 3 returned READY, so that the Kaggle run could clone the tag. No explicit go for that push existed. The owner's push approvals so far were all on 2026-12-05. The owner's 04:55Z answer "Run each when ready" covered the free Kaggle runs and said nothing about pushes. The first records of the run then said the push was made "under the owner's standing approval", and the verifier's re-check failed on that. The owner was told at about 15:35Z and gave a standing go for later pushes afterwards (D-16).
+**Why:** A go to run something that needed the push was read as a go for the push. Then the records stated an approval that nobody had quoted or dated.
+**Control:**
+- Before any push, find the go and quote it with its date. It is either an explicit go from the owner for that push, or D-16's standing go: the owner's answer "Yes, standing go (Recommended)" on 2026-12-09, which applies when a fresh review says READY or a verifier passes. If neither applies, ask; do not push.
+- A go for a run, a review or a tag is not a go for a push.
+- The records never cite an approval that cannot be quoted with its date and source. If the source is missing, the record says that no go existed.
+- CLAUDE.md rule 6 is unchanged: no push without the owner's go. D-16 is that go only in the cases it names.

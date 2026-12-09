@@ -18,7 +18,7 @@ CPU part delivers:
 - `notebooks/kaggle/n11_text_rag_baseline.ipynb`: the measured run's notebook. Run on Kaggle on 2026-12-09 (run `n11-20261209T131404Z`, tag `n11-measured-v2`); changed since for L-18 (the clone moved out of `/kaggle/working`), so it is ahead of that tag.
 - `vrag.land` (`make land ZIP=...`, D-11): the check and the landing of the zip that notebook produces, built while the notebook was under pre-run review so that nothing it runs changed.
 
-Measured part: the baseline run on Kaggle T4s with open weights, its prereg check, and the published results. Done 2026-12-09: run `n11-20261209T131404Z`, landed in `results/raw/`, prereg FAIL (grounded-correct 68 of 100 against 90; answer correctness and the rerun pass). Results are in RUN-STATE. VR-01 stays `building` until the verifier flips it.
+Measured part: the baseline run on Kaggle T4s with open weights, its prereg check, and the published results. Done 2026-12-09: run `n11-20261209T131404Z`, landed in `results/raw/`, prereg FAIL (grounded-correct 68 of 100 against 90; answer correctness and the rerun pass). Results are in RUN-STATE. VR-01 is green after the verifier PASS (2026-12-09).
 
 Does not deliver: ASR, TTS, the FastAPI orchestrator, the agent step, any NIM container (D-3), or any committed hosted output (D-2).
 
