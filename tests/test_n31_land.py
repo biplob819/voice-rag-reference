@@ -171,7 +171,8 @@ WRONG = {"opt_config": "o2-specdec", "opt_flags": ["ttft"], "speak_mode": "per-s
          "serve_args": "--seed 1", "prefix_caching": True, "spec_decode": {"method": "ngram"}, "repeat": "v2",
          "simulated": True, "backend": "fake", "asr_revision": "0" * 40, "tts_revision": "0" * 40,
          "llm_revision": "0" * 40, "embed_revision": "0" * 40, "rerank_revision": "0" * 40,
-         "audio_synthesiser": "kokoro", "label": "x", "asr_model": "x", "tts_model": "x", "readings": {}}
+         "audio_synthesiser": "kokoro", "label": "x", "asr_model": "x", "tts_model": "x", "readings": {},
+         "n31_readings": {}}
 
 
 def test_every_checked_config_key_has_a_case():
