@@ -7,22 +7,24 @@ ASR to the first answer audio (spec.md), so it is the sum of the stage spans bef
 and the gaps between spans. The answer is spoken only after the full answer passes the citation check (D-20), so the
 whole LLM span counts, split here into the time to the first token and the rest of the generation.
 
-Percentiles are nearest-rank (vrag.voice_eval.percentile), pooled over the three repeats' turns, as the prereg's p50 is
-(D-19). Per-stage p50s do not add up to the voice-to-voice p50; the means do, so the shares are of the mean.
+Percentiles are nearest-rank, pooled over the three repeats' turns, as the prereg's p50 is (D-19): the value at
+index ceil(p/100 x n) - 1 of the sorted values, never interpolated. The tool computes them itself and imports nothing
+from vrag (the verifier's check of N2.1): it is an independent check of the summaries and the verdict, which
+vrag.voice_eval computed, so a fault in that code cannot agree with itself here. Per-stage p50s do not add up to the
+voice-to-voice p50; the means do, so the shares are of the mean.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
-
-from vrag.voice_eval import REPEATS, percentile
-
 RAW = ROOT / "results" / "raw"
+REPEATS = ("v0", "v1", "v2")  # the three repeats of the 100 questions (spec.md, "Repeats")
 # The parts of one turn's voice-to-voice time, in order; they add up to it exactly.
 COMPONENTS = ("asr", "embed", "search", "rerank", "llm_ttft", "llm_rest", "cite", "tts_ttfa", "gaps")
 LABELS = {"asr": "ASR (Parakeet, batch)", "embed": "embed the transcript", "search": "search",
@@ -31,13 +33,23 @@ LABELS = {"asr": "ASR (Parakeet, batch)", "embed": "embed the transcript", "sear
 SPAN_STAGES = ("asr", "embed", "search", "rerank", "llm", "cite", "tts")
 
 
+def nearest_rank(values, p: float) -> float | None:
+    """The value at index ceil(p/100 x n) - 1 of the sorted values (at least the first); None when there are none.
+    The rank is computed with exact fractions, so 50 of 100 values is the 50th, not a float's neighbour."""
+    vals = sorted(values)
+    if not vals:
+        return None
+    k = math.ceil(Fraction(p) * len(vals) / 100)
+    return vals[min(max(k, 1), len(vals)) - 1]
+
+
 def _jsonl(path: Path) -> list[dict]:
     return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
 def _stats(values: list[float], total_mean: float | None = None) -> dict:
     mean = sum(values) / len(values)
-    out = {"n": len(values), "p50": percentile(values, 50), "p95": percentile(values, 95), "mean_ms": round(mean, 3)}
+    out = {"n": len(values), "p50": nearest_rank(values, 50), "p95": nearest_rank(values, 95), "mean_ms": round(mean, 3)}
     if total_mean:
         out["share_pct"] = round(100 * mean / total_mean, 3)
     return out
@@ -77,10 +89,10 @@ def breakdown(raw: Path, run: str) -> dict:
                    "tts_ttfa": s["tts"]["ttfa_ms"]}
             row["gaps"] = v2v - sum(row[c] for c in COMPONENTS if c != "gaps")
             rows.append(row)
-        per_repeat[rep] = {k: percentile(v, 50) for k, v in vals.items()}
+        per_repeat[rep] = {k: nearest_rank(v, 50) for k, v in vals.items()}
     v2v_all = [r["voice_to_voice_ms"] for r in rows]
     total_mean = sum(v2v_all) / len(v2v_all)
-    p50 = percentile(v2v_all, 50)
+    p50 = nearest_rank(v2v_all, 50)
     median = next(r for r in rows if r["voice_to_voice_ms"] == p50)
     return {
         "run": run, "repeats": list(REPEATS), "n_turns": len(rows),
