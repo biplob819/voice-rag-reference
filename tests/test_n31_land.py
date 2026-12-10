@@ -82,7 +82,16 @@ def test_model_weights_are_refused(good, tmp_path, suffix):
     _refused(_rewrite(good, tmp_path, add=[(_raw(good, f"x{suffix}"), b"w")]), good, "weights")
 
 
-@pytest.mark.parametrize("suffix", land_opt.AUDIO_SUFFIXES)
+AUDIO = (".wav", ".flac", ".mp3", ".ogg", ".opus", ".m4a", ".webm", ".aac")
+NEEDS = ("session.json", "backend-smoke.json", "speech-smoke.json", "audio-manifest.json", "verdict.json",
+         *(f"llm-smoke-{g}.json" for g in ("base", "spec", "prefix", "both")))
+
+
+def test_the_refusal_lists_are_the_ones_tested():
+    assert land_opt.AUDIO_SUFFIXES == AUDIO and land_opt.COMPLETE_NEEDS == NEEDS
+
+
+@pytest.mark.parametrize("suffix", AUDIO)
 def test_audio_is_refused(good, tmp_path, suffix):
     _refused(_rewrite(good, tmp_path, add=[(_raw(good, f"x{suffix}"), b"a")]), good, "audio")
 
@@ -291,7 +300,7 @@ def test_the_cli_checks_and_refuses(good, tmp_path, capsys, monkeypatch):
 # ---------- one case per key of the remaining refusal sets (L-11) ----------
 
 
-@pytest.mark.parametrize("fname", land_opt.COMPLETE_NEEDS)
+@pytest.mark.parametrize("fname", NEEDS)
 def test_each_file_a_complete_run_needs_is_required(good, tmp_path, fname):
     _refused(_rewrite(good, tmp_path, drop=[_raw(good, fname)]), good, fname)
 
