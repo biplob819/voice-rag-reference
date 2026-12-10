@@ -85,3 +85,34 @@ def test_the_breakdown_tool_prints_a_table(capsys):
     out = capsys.readouterr().out
     for word in ("ASR", "rerank", "LLM to first token", "TTS to first audio", "voice-to-voice", run):
         assert word in out
+
+
+def test_the_breakdown_tool_imports_nothing_from_vrag():
+    """Verifier FAIL (N2.1): the tool checked the summaries with the very percentile function that made them, so a
+    fault there would agree with itself. It has its own nearest-rank and repeats, and imports no vrag module."""
+    import ast
+
+    src = (ROOT / "tools" / "n21_stage_breakdown.py").read_text(encoding="utf-8")
+    names = set()
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.Import):
+            names |= {a.name for a in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            names.add(node.module or "")
+    assert not [n for n in names if n == "vrag" or n.startswith("vrag.")], names
+    assert "sys.path.insert" not in src, "nothing put on the path to reach src/"
+    assert _tool().REPEATS == ("v0", "v1", "v2")
+
+
+@pytest.mark.parametrize("values, p, want", [
+    ([5.0], 50, 5.0), ([5.0], 95, 5.0),
+    ([3.0, 1.0, 2.0], 50, 2.0),            # ceil(1.5) = 2nd of 1, 2, 3
+    ([4.0, 1.0, 3.0, 2.0], 50, 2.0),       # ceil(2.0) = 2nd: nearest rank never interpolates
+    ([float(i) for i in range(1, 101)], 95, 95.0),
+    ([float(i) for i in range(1, 101)], 50, 50.0),
+    ([float(i) for i in range(1, 301)], 50, 150.0),
+    ([1.0, 2.0], 0, 1.0), ([1.0, 2.0], 100, 2.0),
+    ([], 50, None),
+])
+def test_the_tools_own_nearest_rank(values, p, want):
+    assert _tool().nearest_rank(values, p) == want
