@@ -1,8 +1,8 @@
 """The owner's readings of docs/prereg.md for the voice verdict (N2.1), and the thresholds in the prereg's words.
 
 The readings are the owner's answers in the question widget on 2026-12-09 (D-19) and 2026-12-10 (D-20), and the
-owner's design A of 2026-12-10 (D-22, which replaced D-19's `question_audio: recorded` after D-21), recorded by the
-builder. The builder never sets or changes them otherwise. A measured voice run (`--backend local`) and the voice
+owner's design A of 2026-12-10 (D-22, which replaced D-19's `question_audio: recorded` after D-21) and the owner's
+answers to OD-1 and OD-2 of 2026-12-10 (D-24), recorded by the builder. The builder never sets or changes them otherwise. A measured voice run (`--backend local`) and the voice
 verdict refuse while any is OWNER TO SET or outside its choices, and the Kaggle notebook then stops at its `owner-set`
 step before it installs anything. A change is the owner's, with tests/test_n21_prereg.py changed in the same commit or
 in the tests-first commit right before it.
@@ -39,9 +39,14 @@ CHOICES: dict[str, tuple[str, ...]] = {
     "voice_quality": ("report", "judge"),
     # The speech models (D-17): Parakeet TDT 0.6B v3 for ASR, Kokoro-82M for TTS.
     "speech_models": ("confirmed",),
+    # D-24: every HeySQuAD row stays judged; the WER on the frozen suspect rows (vrag.wer_sets.SUSPECT_REL) is reported,
+    # never judged.
+    "wer_suspect_rows": ("report",),
+    # D-24: the reported LibriSpeech set has no bound; its result or completeness never decides the judged WER line.
+    "wer_check_bound": ("none",),
 }
 
-READINGS = {  # the owner's answers: D-19 (2026-12-09), D-20 and D-22 (2026-12-10); the notebook tests rewrite this
+READINGS = {  # the owner's answers: D-19 (2026-12-09), D-20, D-22 and D-24 (2026-12-10); the notebook tests rewrite this
     "wer_set": "heysquad-human-validation",  # D-22
     "wer_check": "librispeech-test-clean",  # D-22
     "loop_audio": "piper-ljspeech-high",  # D-22
@@ -50,6 +55,8 @@ READINGS = {  # the owner's answers: D-19 (2026-12-09), D-20 and D-22 (2026-12-1
     "speak_mode": "after-check-pass",  # D-20 (2026-12-10): a failed answer is never spoken
     "voice_quality": "report",
     "speech_models": "confirmed",
+    "wer_suspect_rows": "report",  # D-24: "Keep all, report the 52 (Recommended)"
+    "wer_check_bound": "none",  # D-24: "Report only, no bound (Recommended)"
 }
 
 BUILT_SPEAK_MODES = ("after-check-pass",)

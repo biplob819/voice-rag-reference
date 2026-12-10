@@ -2,7 +2,8 @@
 
     the judged set    HeySQuAD_human validation (yijingwu/HeySQuAD_human, CC BY 4.0): 4,158 SQuAD 2.0 questions read
                       aloud by people. Reference = each row's original `question` text. The dataset's `transcription`
-                      field is another model's ASR output and is never read.
+                      field is another model's ASR output: never a reference, and read only by
+                      tools/heysquad_suspect_rows.py, once, to pick the suspect rows (D-24).
     the reported set  LibriSpeech test-clean (openslr/librispeech_asr, CC BY 4.0): 2,620 utterances, reference = `text`,
                       reported next to the 1.93% the Parakeet v3 model card states; not judged.
 
@@ -14,7 +15,12 @@ anything else with soundfile) and heard by the ASR one row at a time. WER uses v
 
 The record holds ids, word-error counts and aggregates only: no audio, no transcript and no reference text, so nothing
 of either dataset is redistributed (D-22). An ASR error scores the row as all deletions and is counted; any error means
-the set is never judged (as D-13), and 3 in a row stop it. Nothing heavy is imported at module level.
+the set is never judged (as D-13), and 3 in a row stop it. The rows are checkpointed every CHECKPOINT_EVERY rows,
+so a set killed at its budget leaves the rows scored so far, marked incomplete (pre-run review 3, major 1).
+
+D-24: every HeySQuAD row is judged. The rows whose audio may not be their question (`suspect_row`, a fixed rule over
+the dataset's own text) are frozen in SUSPECT_REL before the tag, and the WER on them is reported next to the judged
+WER, never judged. Nothing heavy is imported at module level.
 """
 from __future__ import annotations
 
@@ -31,6 +37,9 @@ from vrag.asr import ASRError, normalise, word_errors
 from vrag.audio import Audio, AudioError, read_wav
 
 MAX_CONSECUTIVE_ERRORS = 3
+CHECKPOINT_EVERY = 200
+INCOMPLETE = "incomplete"  # how a checkpoint's `stopped` starts: the step had not finished when it was written
+REPO_ROOT = Path(__file__).resolve().parents[2]
 NORMALISER = "vrag.asr.normalise and vrag.asr.align (D-18)"
 CONTENTS = "ids and word-error counts per row, and aggregates; no audio, no transcripts, no reference text (D-22)"
 
@@ -86,10 +95,65 @@ FILE_SHA256 = {
         "7113aa4c3cf963fb54697145719a7725f984c8836d1c494a554cbb9f1a017df0",
 }
 
+# D-24: the suspect HeySQuAD rows, frozen before the tag (tools/heysquad_suspect_rows.py made the list once, from the
+# dataset's text at the pinned commit). The prereg's second 2026-12-10 amendment quotes this sha256.
+SUSPECT_REL = "data/wer/heysquad_suspect_rows_v1.json"
+SUSPECT_SHA256 = "ff2fa1ffb86333680de712a7a8d6a1990c5c00c89145c609a2a88e8a649f9fd3"
+SUSPECT_THRESHOLD = Fraction(1, 4)
+SUSPECT_RULE = ("fewer than 1/4 of the question's distinct words, after vrag.asr.normalise, are among the distinct "
+                "words of the row's own `transcription` (the dataset's ASR output); a question with no words is never "
+                "suspect")
+SUSPECT_FIELDS = ("set", "repo_id", "revision", "split", "n_rows_checked", "rule", "input_sha256", "source", "tool",
+                  "n", "ids")
+
 RECORD_FIELDS = ("set", "repo_id", "revision", "split", "files", "n_expected", "n_rows", "reference_field",
                  "normaliser", "judged", "licence", "attribution", "published_wer_pct", "asr_model", "asr_revision",
                  "asr_precision", "simulated", "n_asr_errors", "n_empty_transcripts", "stopped", "audio_s_total",
                  "asr_s_total", "rows", "wer_counts", "wer", "wer_mean", "contents")
+
+
+def suspect_row(question: str | None, transcription: str | None) -> bool:
+    """SUSPECT_RULE: the dataset's own transcript shares under a quarter of the question's distinct words."""
+    q = set(normalise(question or ""))
+    if not q:
+        return False
+    return Fraction(len(q & set(normalise(transcription or ""))), len(q)) < SUSPECT_THRESHOLD
+
+
+def load_suspect(data: bytes | None = None, path: Path | None = None, sha256: str | None = None) -> dict:
+    """The frozen suspect-row list: `data` (bytes, e.g. read at a commit), else the file at `path` (default the repo's
+    SUSPECT_REL). Refused unless its sha256 is `sha256` (default SUSPECT_SHA256) and its shape is the list's."""
+    want = SUSPECT_SHA256 if sha256 is None else sha256
+    if data is None:
+        path = REPO_ROOT / SUSPECT_REL if path is None else Path(path)
+        try:
+            data = path.read_bytes()
+        except OSError as exc:
+            raise WerSetError(f"{SUSPECT_REL}: cannot be read ({exc}); its pinned sha256 is {want}") from None
+    got = hashlib.sha256(data).hexdigest()
+    if got != want:
+        raise WerSetError(f"{SUSPECT_REL}: sha256 {got} is not the pinned {want}")
+    import json
+
+    try:
+        s = json.loads(data)
+    except ValueError as exc:
+        raise WerSetError(f"{SUSPECT_REL}: not JSON: {exc}") from None
+    problems = []
+    if not isinstance(s, dict) or set(s) != set(SUSPECT_FIELDS):
+        raise WerSetError(f"{SUSPECT_REL}: fields are not {SUSPECT_FIELDS}")
+    for key, value in (("set", HEYSQUAD.name), ("repo_id", HEYSQUAD.repo_id), ("revision", HEYSQUAD.revision),
+                       ("split", HEYSQUAD.split), ("n_rows_checked", HEYSQUAD.n_rows), ("rule", SUSPECT_RULE)):
+        if s.get(key) != value:
+            problems.append(f"{key} is {s.get(key)!r}, not {value!r}")
+    ids = s.get("ids")
+    if not isinstance(ids, list) or not all(isinstance(i, str) and i for i in ids) or ids != sorted(set(ids)):
+        problems.append("ids is not a sorted list of distinct ids")
+    elif s.get("n") != len(ids):
+        problems.append(f"n is {s.get('n')!r} for {len(ids)} ids")
+    if problems:
+        raise WerSetError(f"{SUSPECT_REL}: {'; '.join(problems)}")
+    return s
 
 
 def pins_for(ws: WerSet, file_pins: Mapping[str, str] | None = None) -> dict[str, str]:
