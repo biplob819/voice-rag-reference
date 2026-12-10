@@ -7,6 +7,10 @@ Licences checked against each source page on 2026-12-05, before any download. We
 | --- | --- | --- | --- | --- |
 | Kubernetes documentation (content/en/docs: concepts, tasks, tutorials) | https://github.com/kubernetes/website | CC-BY-4.0 (https://github.com/kubernetes/website/blob/main/LICENSE) | snapshot commit 31bcbb60202f8148265e25efcbba08bf9c0596b5 (main on 2026-12-05), pinned at N1.1; fetched with `python -m vrag.corpus snapshot` into gitignored `data/corpus/` (D-6) | English only; `reference/` excluded unless a question needs it |
 | Text question set v1 (`data/questions/k8s_text_v1.jsonl`; authored for this repo) | https://github.com/biplob819/voice-rag-reference | Apache-2.0 + CC-BY-4.0 | authored 2026-12-05 | 100 questions written for this repo (D-8) over 96 pages, each grounded in one page at the pinned commit, in the D-9 format (key facts, distractors, evidence spans). The questions, answers, key facts and distractors are Apache-2.0. The short verbatim `evidence` excerpts are Kubernetes documentation text under CC-BY-4.0 (attribution: The Kubernetes Authors, https://kubernetes.io/docs/; each row names its source page in `evidence_source`) |
+| HeySQuAD_human, validation split (the N2.1 judged WER set, D-22: 4,158 questions read aloud by people, Wu et al., 2023, arXiv:2304.13689) | https://huggingface.co/datasets/yijingwu/HeySQuAD_human | CC-BY-4.0 (the dataset card); the question text is from SQuAD 2.0, CC-BY-SA-4.0 (Rajpurkar et al., 2018) | commit `2a9aff6032a76185b98eff703144a2a896313e49`, read from the HF API on 2026-12-10; fetched in the Kaggle session only, by `hf_hub_download(revision=...)`, each file checked against its sha256 (`src/vrag/wer_sets.py`) | all rows of `data/validation-00000-of-00002.parquet` (sha256 `c49d31ab316824d8bdb4ed377fbefc40fa8aa5038f60e57ad0ff0f0787f7466f`) and `data/validation-00001-of-00002.parquet` (`23305f46f551cf0e27c5a90888d029634f0a48f8cf7158e2ca6f8d0dcc66c3ce`); the reference is each row's `question`, never its `transcription`. A text probe on 2026-12-10 (dataset text only, no audio) found 52 rows whose `transcription` reads as a different question, and typos in some SQuAD questions; they stay in the set (D-22, spec.md OD-1) |
+| LibriSpeech ASR corpus, test-clean (N2.1 reported WER set, not judged, D-22: 2,620 utterances, Panayotov et al., 2015) | https://huggingface.co/datasets/openslr/librispeech_asr | CC-BY-4.0 | commit `71cacbfb7e2354c4226d01e70d77d5fca3d04ba1`, read from the HF API on 2026-12-10; fetched the same way | `clean/test/0000.parquet` (sha256 `7113aa4c3cf963fb54697145719a7725f984c8836d1c494a554cbb9f1a017df0`), all rows; reference `text` |
+
+Neither set is redistributed. A run's results hold only row ids, word counts (substitutions, deletions, insertions, reference words), aggregates and the attribution above: no audio, no reference text, no transcripts of these sets.
 
 ## Models
 | Model | Source | Licence | Weights redistributed? |
@@ -16,6 +20,7 @@ Licences checked against each source page on 2026-12-05, before any download. We
 | nvidia/llama-nemotron-rerank-1b-v2 (rerank NIM) | https://huggingface.co/nvidia/llama-nemotron-rerank-1b-v2 | OpenMDW-1.1 + "Built with Llama" | No |
 | Qwen/Qwen3-4B-Instruct-2507 (LLM; chosen by the owner on 2026-12-05, D-8: 4B params, about 8 GB in fp16, fits one T4 next to embed and rerank; no thinking mode; licence checked 2026-12-05) | https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507 | Apache-2.0 (https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507/blob/main/LICENSE) | No |
 | hexgrad/Kokoro-82M (TTS, D-17: 82M params, 24 kHz, voice `af_heart`; run with the `kokoro` 0.9.4 package, Apache-2.0; licence read from the HF API and model card on 2026-12-09) | https://huggingface.co/hexgrad/Kokoro-82M | Apache-2.0 | No |
+| rhasspy/piper-voices `en_US-ljspeech-high` (the k8s loop's question audio, D-22; VITS voice, 22.05 kHz, resampled to 16 kHz; run on the CPU with piper-tts 1.9.0 (GPL-3.0-or-later, OHF-Voice/piper1-gpl); trained on the LJ Speech Dataset, public domain, per the voice's MODEL_CARD; licence read from the HF API on 2026-12-10) | https://huggingface.co/rhasspy/piper-voices | MIT (the voice); LJ Speech is public domain | No (fetched in the session, each file checked against its sha256) |
 | nvidia/magpie_tts_multilingual_357m (Riva TTS, if the hosted free tier works; not used by N2.1, D-17) | https://huggingface.co/nvidia/magpie_tts_multilingual_357m | NVIDIA Open Model License | No |
 
 ## Pinned model revisions
@@ -28,10 +33,15 @@ The N1.1 measured run loads each model at a fixed Hugging Face commit (`revision
 | nvidia/llama-nemotron-rerank-1b-v2 | `828765652b05bd439c9789d2a6d093db1caa1443` | 2026-12-07 | other: openmdw-1.1 |
 | nvidia/parakeet-tdt-0.6b-v3 | `541d1f99c6b0c3cd0b11a95167540bb8edefd82b` | 2026-12-09 (HF API; lastModified 2026-08-05) | cc-by-4.0 |
 | hexgrad/Kokoro-82M | `f3ff3571791e39611d31c381e3a41a3af07b4987` | 2026-12-09 (HF API; lastModified 2025-04-10) | apache-2.0 |
+| rhasspy/piper-voices | `3aa81dc90fa03bbac332095ba85e1f705d495d13` | 2026-12-10 (HF API) | mit |
 
 The N2.1 speech models (D-17) are pinned the same way, read from the same API on 2026-12-09, in `src/vrag/asr.py` (`ASR_REVISION`) and `src/vrag/tts.py` (`TTS_REVISION`). Kokoro's three files (`config.json`, `kokoro-v1_0.pth`, `voices/af_heart.pt`) are fetched at that commit with `hf_hub_download(revision=...)`. The parakeet v3 repo holds transformers weights (`model.safetensors`, about 2.5 GB in fp32), which is why v3 is used rather than v2.
 
-Speech packages installed on Kaggle by the N2.1 notebook (pinned in `notebooks/kaggle/venv-n21-cuda13.txt`; installed at run time, never committed or redistributed). Licences read from PyPI on 2026-12-09:
+The Piper voice's three files are fetched at the piper-voices commit and checked against these sha256 values before the voice loads (`src/vrag/tts_questions.py`, `PIPER_VOICE_FILES`): `en/en_US/ljspeech/high/en_US-ljspeech-high.onnx` `5d4f08ba6a2a48c44592eed3ce56bf85e9de3dd4e20df90541ae68a8310c029a`, `en_US-ljspeech-high.onnx.json` `7e1f4634af596d83cca997fb7a931ba80b70f8a316a2655ee69c55365e0ace14`, `MODEL_CARD` `289f7421072d689a3d91f6c632f486af46f9b8b04417536104a4ea667b8a394b`.
+
+The Parakeet v3 model card states 1.93% WER under "LibriSpeech (clean)", but its machine-readable results list that number with config `other`. The repo reports its LibriSpeech test-clean number next to 1.93% and judges nothing on it (D-22).
+
+Speech packages installed on Kaggle by the N2.1 notebook (pinned in `notebooks/kaggle/venv-n21-cuda13.txt`; installed at run time, never committed or redistributed). Licences read from PyPI on 2026-12-09 (piper-tts and its dependencies on 2026-12-10):
 
 | Package | Version | Licence |
 | --- | --- | --- |
@@ -42,13 +52,16 @@ Speech packages installed on Kaggle by the N2.1 notebook (pinned in `notebooks/k
 | num2words | 0.5.14 | LGPL |
 | spacy-curated-transformers | 0.3.1 | MIT |
 | en-core-web-sm | 3.8.0 | not read in this session (spaCy's model releases page) |
+| piper-tts | 1.9.0 | GPL-3.0-or-later (installed from PyPI, never vendored) |
+| onnxruntime | 1.32.0 | MIT |
+| flatbuffers | 25.12.19 | Apache-2.0 |
+| pathvalidate | 3.3.1 | MIT |
+| pyarrow | 26.0.1 | Apache-2.0 |
 
 The GPL and LGPL packages are used at run time only. Packaging them into an image others download (N5.1) would distribute them, so their licences need a look before that.
 
-## Private data (not redistributed)
-| Name | Where | Licence | Date | What the repo holds |
-| --- | --- | --- | --- | --- |
-| Spoken question recordings (the owner reading the 100 spoken forms of `data/questions/k8s_voice_v1.jsonl`; D-19) | the owner's private Kaggle dataset `biplob819/vrag-voice-questions` (not uploaded yet) | the owner's own recordings; `copyright-authors`, all rights reserved, no reuse granted (the owner's choice, D-20; `docs/recording/dataset-metadata.json`) | to be recorded | only the checksum manifest `data/questions/k8s_voice_v1_audio_manifest.json` (sha256, duration and sample rate per file). The audio is never committed (`.gitignore`; tests/test_n21_recording.py) and never in a run's zip. The ASR transcripts of the recordings are text and are published with the per-turn results. |
+## Private data
+None. The owner's own recordings (D-19, D-20) were retired by D-22 before any were made: no private dataset, no owner recordings and no recording manifest are used or kept.
 
 ## Excluded
 | Model | Source | Licence | Why excluded |
