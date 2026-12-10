@@ -1,0 +1,156 @@
+{
+ "latency": {
+  "max_ms": 2500,
+  "p50_ms": 4878.058,
+  "p50_ms_per_repeat": {
+   "v0": 4844.339,
+   "v1": 4878.058,
+   "v2": 4874.787
+  },
+  "pass": false,
+  "pooling": "pooled"
+ },
+ "n_questions": 100,
+ "prereg_pass": false,
+ "quality": {
+  "answer_correctness": 73,
+  "grounded_correct": 66,
+  "judged": false,
+  "n_questions": 100,
+  "pass": null
+ },
+ "reading": "Owner readings in vrag.voice_prereg.READINGS (recorded in this file; D-19, D-20, D-22, D-24). Builder reading (D-18, D-23): the bars are strict ('under'); WER is judged on the wer_set record only, from integer counts (corpus) or exact fractions (mean), and only when that record is complete and clean, else the WER line is not judged and neither is the prereg as a whole (prereg_pass null); the reported sets never decide it (D-24); latency from measured values (nearest-rank p50); the seeded rerun is v1 against v0 on integer counts, within 2 points (D-12).",
+ "readings": {
+  "latency_pooling": "pooled",
+  "loop_audio": "piper-ljspeech-high",
+  "speak_mode": "after-check-pass",
+  "speech_models": "confirmed",
+  "voice_quality": "report",
+  "wer_aggregate": "corpus",
+  "wer_check": "librispeech-test-clean",
+  "wer_check_bound": "none",
+  "wer_set": "heysquad-human-validation",
+  "wer_suspect_rows": "report"
+ },
+ "rerun": {
+  "answer_correctness": {
+   "diff": 0,
+   "pass": true
+  },
+  "grounded_correct": {
+   "diff": 0,
+   "pass": true
+  }
+ },
+ "rerun_pass": true,
+ "rubric_version": "vrag-evalkit-3",
+ "run": "n21-20261210T190959Z",
+ "runs": {
+  "v0": {
+   "counts": {
+    "correct": 73,
+    "grounded_correct": 66
+   },
+   "voice_to_voice_p50_ms": 4844.339,
+   "wer_counts": {
+    "dele": 6,
+    "errors": 99,
+    "ins": 26,
+    "ref_words": 1465,
+    "sub": 67
+   }
+  },
+  "v1": {
+   "counts": {
+    "correct": 73,
+    "grounded_correct": 66
+   },
+   "voice_to_voice_p50_ms": 4878.058,
+   "wer_counts": {
+    "dele": 6,
+    "errors": 99,
+    "ins": 26,
+    "ref_words": 1465,
+    "sub": 67
+   }
+  },
+  "v2": {
+   "counts": {
+    "correct": 73,
+    "grounded_correct": 66
+   },
+   "voice_to_voice_p50_ms": 4874.787,
+   "wer_counts": {
+    "dele": 6,
+    "errors": 99,
+    "ins": 26,
+    "ref_words": 1465,
+    "sub": 67
+   }
+  }
+ },
+ "thresholds": {
+  "rerun_max_diff_count": 2,
+  "v2v_p50_max_ms": 2500,
+  "wer_max_pct": 8
+ },
+ "wer": {
+  "aggregate": "corpus",
+  "attribution": "HeySQuAD human-spoken validation split (Wu et al., 2023, arXiv:2304.13689), Hugging Face dataset yijingwu/HeySQuAD_human; questions from SQuAD 2.0 (Rajpurkar et al., 2018)",
+  "corpus_pct": 5.5410569484574514,
+  "errors": 2378,
+  "judged": true,
+  "max_pct": 8,
+  "mean_pct": 5.883073297656565,
+  "n_rows": 4158,
+  "pass": true,
+  "ref_words": 42916,
+  "reference_field": "question",
+  "repo_id": "yijingwu/HeySQuAD_human",
+  "revision": "2a9aff6032a76185b98eff703144a2a896313e49",
+  "set": "heysquad-human-validation",
+  "why": null
+ },
+ "wer_reported": {
+  "heysquad-suspect-rows": {
+   "computed": true,
+   "corpus_pct": 64.68330134357005,
+   "errors": 337,
+   "judged": false,
+   "list": "data/wer/heysquad_suspect_rows_v1.json",
+   "list_sha256": "ff2fa1ffb86333680de712a7a8d6a1990c5c00c89145c609a2a88e8a649f9fd3",
+   "mean_pct": 60.91396996404141,
+   "n_rows": 52,
+   "ref_words": 521,
+   "rule": "fewer than 1/4 of the question's distinct words, after vrag.asr.normalise, are among the distinct words of the row's own `transcription` (the dataset's ASR output); a question with no words is never suspect",
+   "why": null
+  },
+  "k8s-loop-piper": {
+   "corpus_pct": 6.757679180887372,
+   "errors": 297,
+   "judged": false,
+   "mean_pct": 7.001729191860771,
+   "ref_words": 4395,
+   "repeats": [
+    "v0",
+    "v1",
+    "v2"
+   ],
+   "synthesiser": "piper-tts/en_US-ljspeech-high"
+  },
+  "librispeech-test-clean": {
+   "attribution": "LibriSpeech ASR corpus, test-clean (Panayotov et al., 2015), Hugging Face dataset openslr/librispeech_asr",
+   "complete": true,
+   "corpus_pct": 2.118837492391966,
+   "errors": 1114,
+   "judged": false,
+   "mean_pct": 2.560504275322068,
+   "n_rows": 2620,
+   "published_pct": 1.93,
+   "ref_words": 52576,
+   "repo_id": "openslr/librispeech_asr",
+   "revision": "71cacbfb7e2354c4226d01e70d77d5fca3d04ba1",
+   "why": null
+  }
+ }
+}

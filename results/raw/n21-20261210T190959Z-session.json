@@ -1,0 +1,163 @@
+{
+  "provider": "kaggle",
+  "repo_tag": "n21-measured-v2",
+  "commit": "c4c1a2ad6f4adbb25970620cab675c7f1b93e1fd",
+  "run": "n21-20261210T190959Z",
+  "llm_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "llm_serve_args": "--revision cdbee75f17c01a7cc42f958dc650907174af0554 --tokenizer-revision cdbee75f17c01a7cc42f958dc650907174af0554 --dtype half --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --generation-config vllm --attention-backend TRITON_ATTN --seed 0",
+  "vllm_spec": "vllm==0.34.0",
+  "vllm_extra": "-c notebooks/kaggle/venv-n21-cuda13.txt",
+  "install_branch": "cuda13-pypi",
+  "driver_cuda": 13.0,
+  "cuda_device_order": "PCI_BUS_ID",
+  "hf_token_set": false,
+  "gpus": [
+    "Tesla T4, 580.178.04, 15360 MiB",
+    "Tesla T4, 580.178.04, 15360 MiB"
+  ],
+  "kernel_python": "3.13.16",
+  "vllm": "0.34.0",
+  "torch": "2.14.0+cu130",
+  "torch_cuda": "13.0",
+  "transformers": "5.22.2",
+  "sentence_transformers": "6.3.0",
+  "kokoro": "0.9.4",
+  "misaki": "0.9.4",
+  "librosa": "0.11.0",
+  "spacy": "3.8.18",
+  "en_core_web_sm": "3.8.0",
+  "piper_tts": "1.9.0",
+  "pyarrow": "26.0.1",
+  "onnxruntime": "1.32.0",
+  "asr_model": "nvidia/parakeet-tdt-0.6b-v3",
+  "tts_model": "hexgrad/Kokoro-82M",
+  "tts_voice": "af_heart",
+  "speech_packages": [
+    "librosa>=0.10",
+    "soundfile>=0.12",
+    "kokoro==0.9.4",
+    "misaki[en]==0.9.4",
+    "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+    "piper-tts==1.9.0",
+    "pyarrow>=15"
+  ],
+  "model_revisions": {
+    "Qwen/Qwen3-4B-Instruct-2507": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "nvidia/llama-nemotron-embed-1b-v2": "113abe4acafa848e77ead9c0623205e511932348",
+    "nvidia/llama-nemotron-rerank-1b-v2": "828765652b05bd439c9789d2a6d093db1caa1443",
+    "nvidia/parakeet-tdt-0.6b-v3": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b",
+    "hexgrad/Kokoro-82M": "f3ff3571791e39611d31c381e3a41a3af07b4987"
+  },
+  "model_licences": {
+    "Qwen/Qwen3-4B-Instruct-2507": "Apache-2.0",
+    "nvidia/llama-nemotron-embed-1b-v2": "NVIDIA Open Model License + Llama 3.2 Community Licence",
+    "nvidia/llama-nemotron-rerank-1b-v2": "OpenMDW-1.1 + \"Built with Llama\"",
+    "nvidia/parakeet-tdt-0.6b-v3": "CC-BY-4.0",
+    "hexgrad/Kokoro-82M": "Apache-2.0"
+  },
+  "readings": {
+    "latency_pooling": "pooled",
+    "loop_audio": "piper-ljspeech-high",
+    "speak_mode": "after-check-pass",
+    "speech_models": "confirmed",
+    "voice_quality": "report",
+    "wer_aggregate": "corpus",
+    "wer_check": "librispeech-test-clean",
+    "wer_check_bound": "none",
+    "wer_set": "heysquad-human-validation",
+    "wer_suspect_rows": "report"
+  },
+  "question_tts": {
+    "package": "piper-tts==1.9.0",
+    "licence": "GPL-3.0-or-later",
+    "voices_repo": "rhasspy/piper-voices",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high",
+    "files": {
+      "en/en_US/ljspeech/high/en_US-ljspeech-high.onnx": "5d4f08ba6a2a48c44592eed3ce56bf85e9de3dd4e20df90541ae68a8310c029a",
+      "en/en_US/ljspeech/high/en_US-ljspeech-high.onnx.json": "7e1f4634af596d83cca997fb7a931ba80b70f8a316a2655ee69c55365e0ace14",
+      "en/en_US/ljspeech/high/MODEL_CARD": "289f7421072d689a3d91f6c632f486af46f9b8b04417536104a4ea667b8a394b"
+    }
+  },
+  "wer_sets": {
+    "heysquad-human-validation": {
+      "repo_id": "yijingwu/HeySQuAD_human",
+      "revision": "2a9aff6032a76185b98eff703144a2a896313e49",
+      "split": "validation",
+      "n_rows": 4158,
+      "files": {
+        "data/validation-00000-of-00002.parquet": "c49d31ab316824d8bdb4ed377fbefc40fa8aa5038f60e57ad0ff0f0787f7466f",
+        "data/validation-00001-of-00002.parquet": "23305f46f551cf0e27c5a90888d029634f0a48f8cf7158e2ca6f8d0dcc66c3ce"
+      },
+      "licence": "CC-BY-4.0 (the dataset, its card); the question text is from SQuAD 2.0, CC-BY-SA-4.0",
+      "judged": true
+    },
+    "librispeech-test-clean": {
+      "repo_id": "openslr/librispeech_asr",
+      "revision": "71cacbfb7e2354c4226d01e70d77d5fca3d04ba1",
+      "split": "test",
+      "n_rows": 2620,
+      "files": {
+        "clean/test/0000.parquet": "7113aa4c3cf963fb54697145719a7725f984c8836d1c494a554cbb9f1a017df0"
+      },
+      "licence": "CC-BY-4.0",
+      "judged": false
+    }
+  },
+  "repeats": [
+    "v0",
+    "v1",
+    "v2"
+  ],
+  "warmup": 2,
+  "prereg_sha256": "02914ea693ed0fe6397ddf1d25509e31ec54411c8270e63839c0fe8bbf8cbaa5",
+  "steps_min": {
+    "gpu-check": 0.01,
+    "clone": 0.02,
+    "owner-set": 0.0,
+    "install": 1.83,
+    "venv-check": 0.38,
+    "backend-smoke": 1.0,
+    "speech-smoke": 1.24,
+    "prereg": 0.0,
+    "question-audio": 3.76,
+    "snapshot": 0.04,
+    "verify-questions": 0.01,
+    "vllm-start": 3.37,
+    "llm-smoke": 0.06,
+    "eval-v0": 11.98,
+    "eval-v1": 12.16,
+    "eval-v2": 12.18,
+    "wer-heysquad": 9.35,
+    "wer-librispeech": 7.93,
+    "verdict": 0.0
+  },
+  "budget_min": {
+    "gpu-check": 2,
+    "clone": 10,
+    "owner-set": 1,
+    "install": 40,
+    "venv-check": 5,
+    "backend-smoke": 20,
+    "speech-smoke": 20,
+    "prereg": 1,
+    "question-audio": 15,
+    "snapshot": 15,
+    "verify-questions": 10,
+    "vllm-start": 30,
+    "llm-smoke": 10,
+    "eval-v0": 60,
+    "eval-v1": 60,
+    "eval-v2": 60,
+    "wer-heysquad": 60,
+    "wer-librispeech": 60,
+    "verdict": 5
+  },
+  "deadline_h": 9.0,
+  "failed_step": null,
+  "error": null,
+  "wer_failed": {},
+  "error_tail": null,
+  "session_hours": 1.089,
+  "finished_at": "2026-12-10T20:15:20Z"
+}

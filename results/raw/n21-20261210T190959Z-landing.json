@@ -1,0 +1,32 @@
+{
+ "files": [
+  "n21-20261210T190959Z-audio-manifest.json",
+  "n21-20261210T190959Z-backend-smoke.json",
+  "n21-20261210T190959Z-llm-smoke.json",
+  "n21-20261210T190959Z-pip-freeze.txt",
+  "n21-20261210T190959Z-prereg.json",
+  "n21-20261210T190959Z-session.json",
+  "n21-20261210T190959Z-speech-smoke.json",
+  "n21-20261210T190959Z-v0/config.json",
+  "n21-20261210T190959Z-v0/spans.jsonl",
+  "n21-20261210T190959Z-v0/summary.json",
+  "n21-20261210T190959Z-v0/turns.jsonl",
+  "n21-20261210T190959Z-v1/config.json",
+  "n21-20261210T190959Z-v1/spans.jsonl",
+  "n21-20261210T190959Z-v1/summary.json",
+  "n21-20261210T190959Z-v1/turns.jsonl",
+  "n21-20261210T190959Z-v2/config.json",
+  "n21-20261210T190959Z-v2/spans.jsonl",
+  "n21-20261210T190959Z-v2/summary.json",
+  "n21-20261210T190959Z-v2/turns.jsonl",
+  "n21-20261210T190959Z-vllm.log",
+  "n21-20261210T190959Z-wer-heysquad.json",
+  "n21-20261210T190959Z-wer-librispeech.json"
+ ],
+ "incomplete": [],
+ "landed_utc": "2026-12-10T20:20:48+00:00",
+ "notes": [],
+ "run": "n21-20261210T190959Z",
+ "status": "complete",
+ "zip_sha256": "84f310ceff94e57204eb828ead6e4eb2db162c37e0e30478abb3acef4a53ebc2"
+}

@@ -1,0 +1,700 @@
+{"config_id": "voice", "dur_ms": 135.871, "ok": true, "stage": "asr", "start_ms": 1796930685626.703, "trace_id": "voice-k8s-001"}
+{"config_id": "voice", "dur_ms": 22.732, "ok": true, "stage": "embed", "start_ms": 1796930685762.61, "trace_id": "voice-k8s-001"}
+{"config_id": "voice", "dur_ms": 2.649, "ok": true, "stage": "search", "start_ms": 1796930685785.365, "trace_id": "voice-k8s-001"}
+{"config_id": "voice", "dur_ms": 712.5, "ok": true, "stage": "rerank", "start_ms": 1796930685788.06, "trace_id": "voice-k8s-001"}
+{"config_id": "voice", "dur_ms": 2127.449, "ok": true, "stage": "llm", "start_ms": 1796930686500.705, "trace_id": "voice-k8s-001", "ttft_ms": 1067.022}
+{"config_id": "voice", "dur_ms": 0.857, "ok": true, "stage": "cite", "start_ms": 1796930688628.184, "trace_id": "voice-k8s-001"}
+{"config_id": "voice", "dur_ms": 288.117, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930688629.113, "trace_id": "voice-k8s-001", "ttfa_ms": 288.02}
+{"config_id": "voice", "dur_ms": 125.395, "ok": true, "stage": "asr", "start_ms": 1796930688920.267, "trace_id": "voice-k8s-002"}
+{"config_id": "voice", "dur_ms": 22.474, "ok": true, "stage": "embed", "start_ms": 1796930689045.702, "trace_id": "voice-k8s-002"}
+{"config_id": "voice", "dur_ms": 2.687, "ok": true, "stage": "search", "start_ms": 1796930689068.2, "trace_id": "voice-k8s-002"}
+{"config_id": "voice", "dur_ms": 844.001, "ok": true, "stage": "rerank", "start_ms": 1796930689070.932, "trace_id": "voice-k8s-002"}
+{"config_id": "voice", "dur_ms": 1753.155, "ok": true, "stage": "llm", "start_ms": 1796930689915.086, "trace_id": "voice-k8s-002", "ttft_ms": 949.56}
+{"config_id": "voice", "dur_ms": 0.754, "ok": true, "stage": "cite", "start_ms": 1796930691668.271, "trace_id": "voice-k8s-002"}
+{"config_id": "voice", "dur_ms": 236.368, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930691669.1, "trace_id": "voice-k8s-002", "ttfa_ms": 236.247}
+{"config_id": "voice", "dur_ms": 139.287, "ok": true, "stage": "asr", "start_ms": 1796930691908.106, "trace_id": "voice-k8s-003"}
+{"config_id": "voice", "dur_ms": 22.834, "ok": true, "stage": "embed", "start_ms": 1796930692047.451, "trace_id": "voice-k8s-003"}
+{"config_id": "voice", "dur_ms": 2.692, "ok": true, "stage": "search", "start_ms": 1796930692070.312, "trace_id": "voice-k8s-003"}
+{"config_id": "voice", "dur_ms": 932.785, "ok": true, "stage": "rerank", "start_ms": 1796930692073.057, "trace_id": "voice-k8s-003"}
+{"config_id": "voice", "dur_ms": 4862.848, "ok": true, "stage": "llm", "start_ms": 1796930693005.978, "trace_id": "voice-k8s-003", "ttft_ms": 1565.464}
+{"config_id": "voice", "dur_ms": 1.048, "ok": true, "stage": "cite", "start_ms": 1796930697868.855, "trace_id": "voice-k8s-003"}
+{"config_id": "voice", "dur_ms": 1103.572, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930697869.989, "trace_id": "voice-k8s-003", "ttfa_ms": 486.312}
+{"config_id": "voice", "dur_ms": 162.688, "ok": true, "stage": "asr", "start_ms": 1796930698979.79, "trace_id": "voice-k8s-004"}
+{"config_id": "voice", "dur_ms": 23.527, "ok": true, "stage": "embed", "start_ms": 1796930699142.527, "trace_id": "voice-k8s-004"}
+{"config_id": "voice", "dur_ms": 2.712, "ok": true, "stage": "search", "start_ms": 1796930699166.082, "trace_id": "voice-k8s-004"}
+{"config_id": "voice", "dur_ms": 791.053, "ok": true, "stage": "rerank", "start_ms": 1796930699168.847, "trace_id": "voice-k8s-004"}
+{"config_id": "voice", "dur_ms": 2629.256, "ok": true, "stage": "llm", "start_ms": 1796930699960.036, "trace_id": "voice-k8s-004", "ttft_ms": 1498.874}
+{"config_id": "voice", "dur_ms": 1.002, "ok": true, "stage": "cite", "start_ms": 1796930702589.32, "trace_id": "voice-k8s-004"}
+{"config_id": "voice", "dur_ms": 205.855, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930702590.366, "trace_id": "voice-k8s-004", "ttfa_ms": 205.779}
+{"config_id": "voice", "dur_ms": 163.571, "ok": true, "stage": "asr", "start_ms": 1796930702799.316, "trace_id": "voice-k8s-005"}
+{"config_id": "voice", "dur_ms": 22.732, "ok": true, "stage": "embed", "start_ms": 1796930702962.921, "trace_id": "voice-k8s-005"}
+{"config_id": "voice", "dur_ms": 2.566, "ok": true, "stage": "search", "start_ms": 1796930702985.675, "trace_id": "voice-k8s-005"}
+{"config_id": "voice", "dur_ms": 886.392, "ok": true, "stage": "rerank", "start_ms": 1796930702988.283, "trace_id": "voice-k8s-005"}
+{"config_id": "voice", "dur_ms": 2818.108, "ok": true, "stage": "llm", "start_ms": 1796930703874.84, "trace_id": "voice-k8s-005", "ttft_ms": 1466.944}
+{"config_id": "voice", "dur_ms": 0.953, "ok": true, "stage": "cite", "start_ms": 1796930706692.976, "trace_id": "voice-k8s-005"}
+{"config_id": "voice", "dur_ms": 200.532, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930706693.969, "trace_id": "voice-k8s-005", "ttfa_ms": 200.429}
+{"config_id": "voice", "dur_ms": 147.744, "ok": true, "stage": "asr", "start_ms": 1796930706897.086, "trace_id": "voice-k8s-006"}
+{"config_id": "voice", "dur_ms": 22.025, "ok": true, "stage": "embed", "start_ms": 1796930707044.864, "trace_id": "voice-k8s-006"}
+{"config_id": "voice", "dur_ms": 2.692, "ok": true, "stage": "search", "start_ms": 1796930707066.915, "trace_id": "voice-k8s-006"}
+{"config_id": "voice", "dur_ms": 831.469, "ok": true, "stage": "rerank", "start_ms": 1796930707069.655, "trace_id": "voice-k8s-006"}
+{"config_id": "voice", "dur_ms": 6064.05, "ok": true, "stage": "llm", "start_ms": 1796930707901.269, "trace_id": "voice-k8s-006", "ttft_ms": 967.841}
+{"config_id": "voice", "dur_ms": 1.266, "ok": true, "stage": "cite", "start_ms": 1796930713965.347, "trace_id": "voice-k8s-006"}
+{"config_id": "voice", "dur_ms": 1548.62, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930713966.701, "trace_id": "voice-k8s-006", "ttfa_ms": 557.493}
+{"config_id": "voice", "dur_ms": 107.068, "ok": true, "stage": "asr", "start_ms": 1796930715524.037, "trace_id": "voice-k8s-007"}
+{"config_id": "voice", "dur_ms": 23.696, "ok": true, "stage": "embed", "start_ms": 1796930715631.14, "trace_id": "voice-k8s-007"}
+{"config_id": "voice", "dur_ms": 2.6, "ok": true, "stage": "search", "start_ms": 1796930715654.859, "trace_id": "voice-k8s-007"}
+{"config_id": "voice", "dur_ms": 915.229, "ok": true, "stage": "rerank", "start_ms": 1796930715657.506, "trace_id": "voice-k8s-007"}
+{"config_id": "voice", "dur_ms": 2186.072, "ok": true, "stage": "llm", "start_ms": 1796930716572.865, "trace_id": "voice-k8s-007", "ttft_ms": 1437.478}
+{"config_id": "voice", "dur_ms": 0.397, "ok": true, "stage": "cite", "start_ms": 1796930718758.966, "trace_id": "voice-k8s-007"}
+{"config_id": "voice", "dur_ms": 225.563, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930718759.492, "trace_id": "voice-k8s-007", "ttfa_ms": 225.479}
+{"config_id": "voice", "dur_ms": 138.208, "ok": true, "stage": "asr", "start_ms": 1796930718988.933, "trace_id": "voice-k8s-008"}
+{"config_id": "voice", "dur_ms": 22.13, "ok": true, "stage": "embed", "start_ms": 1796930719127.177, "trace_id": "voice-k8s-008"}
+{"config_id": "voice", "dur_ms": 2.601, "ok": true, "stage": "search", "start_ms": 1796930719149.329, "trace_id": "voice-k8s-008"}
+{"config_id": "voice", "dur_ms": 1251.139, "ok": true, "stage": "rerank", "start_ms": 1796930719151.972, "trace_id": "voice-k8s-008"}
+{"config_id": "voice", "dur_ms": 4161.472, "ok": true, "stage": "llm", "start_ms": 1796930720403.253, "trace_id": "voice-k8s-008", "ttft_ms": 1048.06}
+{"config_id": "voice", "dur_ms": 1.523, "ok": true, "stage": "cite", "start_ms": 1796930724564.752, "trace_id": "voice-k8s-008"}
+{"config_id": "voice", "dur_ms": 201.231, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930724566.321, "trace_id": "voice-k8s-008", "ttfa_ms": 201.155}
+{"config_id": "voice", "dur_ms": 168.229, "ok": true, "stage": "asr", "start_ms": 1796930724771.234, "trace_id": "voice-k8s-009"}
+{"config_id": "voice", "dur_ms": 23.093, "ok": true, "stage": "embed", "start_ms": 1796930724939.502, "trace_id": "voice-k8s-009"}
+{"config_id": "voice", "dur_ms": 2.584, "ok": true, "stage": "search", "start_ms": 1796930724962.619, "trace_id": "voice-k8s-009"}
+{"config_id": "voice", "dur_ms": 863.647, "ok": true, "stage": "rerank", "start_ms": 1796930724965.257, "trace_id": "voice-k8s-009"}
+{"config_id": "voice", "dur_ms": 4406.257, "ok": true, "stage": "llm", "start_ms": 1796930725829.037, "trace_id": "voice-k8s-009", "ttft_ms": 1348.252}
+{"config_id": "voice", "dur_ms": 1.077, "ok": true, "stage": "cite", "start_ms": 1796930730235.323, "trace_id": "voice-k8s-009"}
+{"config_id": "voice", "dur_ms": 1000.365, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930730236.524, "trace_id": "voice-k8s-009", "ttfa_ms": 371.88}
+{"config_id": "voice", "dur_ms": 141.518, "ok": true, "stage": "asr", "start_ms": 1796930731242.775, "trace_id": "voice-k8s-010"}
+{"config_id": "voice", "dur_ms": 22.169, "ok": true, "stage": "embed", "start_ms": 1796930731384.334, "trace_id": "voice-k8s-010"}
+{"config_id": "voice", "dur_ms": 2.653, "ok": true, "stage": "search", "start_ms": 1796930731406.53, "trace_id": "voice-k8s-010"}
+{"config_id": "voice", "dur_ms": 663.64, "ok": true, "stage": "rerank", "start_ms": 1796930731409.227, "trace_id": "voice-k8s-010"}
+{"config_id": "voice", "dur_ms": 5293.204, "ok": true, "stage": "llm", "start_ms": 1796930732073.017, "trace_id": "voice-k8s-010", "ttft_ms": 1076.077}
+{"config_id": "voice", "dur_ms": 1.94, "ok": true, "stage": "cite", "start_ms": 1796930737366.248, "trace_id": "voice-k8s-010"}
+{"config_id": "voice", "dur_ms": 1344.524, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930737368.279, "trace_id": "voice-k8s-010", "ttfa_ms": 501.027}
+{"config_id": "voice", "dur_ms": 121.068, "ok": true, "stage": "asr", "start_ms": 1796930738724.536, "trace_id": "voice-k8s-011"}
+{"config_id": "voice", "dur_ms": 22.591, "ok": true, "stage": "embed", "start_ms": 1796930738845.637, "trace_id": "voice-k8s-011"}
+{"config_id": "voice", "dur_ms": 2.621, "ok": true, "stage": "search", "start_ms": 1796930738868.249, "trace_id": "voice-k8s-011"}
+{"config_id": "voice", "dur_ms": 899.394, "ok": true, "stage": "rerank", "start_ms": 1796930738870.906, "trace_id": "voice-k8s-011"}
+{"config_id": "voice", "dur_ms": 2201.731, "ok": true, "stage": "llm", "start_ms": 1796930739770.489, "trace_id": "voice-k8s-011", "ttft_ms": 1409.925}
+{"config_id": "voice", "dur_ms": 0.561, "ok": true, "stage": "cite", "start_ms": 1796930741972.25, "trace_id": "voice-k8s-011"}
+{"config_id": "voice", "dur_ms": 279.902, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930741972.866, "trace_id": "voice-k8s-011", "ttfa_ms": 279.817}
+{"config_id": "voice", "dur_ms": 131.458, "ok": true, "stage": "asr", "start_ms": 1796930742255.157, "trace_id": "voice-k8s-012"}
+{"config_id": "voice", "dur_ms": 24.144, "ok": true, "stage": "embed", "start_ms": 1796930742386.65, "trace_id": "voice-k8s-012"}
+{"config_id": "voice", "dur_ms": 2.632, "ok": true, "stage": "search", "start_ms": 1796930742410.816, "trace_id": "voice-k8s-012"}
+{"config_id": "voice", "dur_ms": 674.55, "ok": true, "stage": "rerank", "start_ms": 1796930742413.495, "trace_id": "voice-k8s-012"}
+{"config_id": "voice", "dur_ms": 1530.079, "ok": true, "stage": "llm", "start_ms": 1796930743088.196, "trace_id": "voice-k8s-012", "ttft_ms": 472.451}
+{"config_id": "voice", "dur_ms": 0.58, "ok": true, "stage": "cite", "start_ms": 1796930744618.301, "trace_id": "voice-k8s-012"}
+{"config_id": "voice", "dur_ms": 265.268, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930744618.935, "trace_id": "voice-k8s-012", "ttfa_ms": 265.148}
+{"config_id": "voice", "dur_ms": 164.016, "ok": true, "stage": "asr", "start_ms": 1796930744886.984, "trace_id": "voice-k8s-013"}
+{"config_id": "voice", "dur_ms": 21.888, "ok": true, "stage": "embed", "start_ms": 1796930745051.036, "trace_id": "voice-k8s-013"}
+{"config_id": "voice", "dur_ms": 2.604, "ok": true, "stage": "search", "start_ms": 1796930745072.945, "trace_id": "voice-k8s-013"}
+{"config_id": "voice", "dur_ms": 892.997, "ok": true, "stage": "rerank", "start_ms": 1796930745075.585, "trace_id": "voice-k8s-013"}
+{"config_id": "voice", "dur_ms": 3288.74, "ok": true, "stage": "llm", "start_ms": 1796930745968.714, "trace_id": "voice-k8s-013", "ttft_ms": 2214.681}
+{"config_id": "voice", "dur_ms": 0.721, "ok": true, "stage": "cite", "start_ms": 1796930749257.487, "trace_id": "voice-k8s-013"}
+{"config_id": "voice", "dur_ms": 337.472, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930749258.256, "trace_id": "voice-k8s-013", "ttfa_ms": 337.37}
+{"config_id": "voice", "dur_ms": 181.605, "ok": true, "stage": "asr", "start_ms": 1796930749599.377, "trace_id": "voice-k8s-014"}
+{"config_id": "voice", "dur_ms": 23.658, "ok": true, "stage": "embed", "start_ms": 1796930749781.017, "trace_id": "voice-k8s-014"}
+{"config_id": "voice", "dur_ms": 2.637, "ok": true, "stage": "search", "start_ms": 1796930749804.699, "trace_id": "voice-k8s-014"}
+{"config_id": "voice", "dur_ms": 750.776, "ok": true, "stage": "rerank", "start_ms": 1796930749807.381, "trace_id": "voice-k8s-014"}
+{"config_id": "voice", "dur_ms": 4957.48, "ok": true, "stage": "llm", "start_ms": 1796930750558.304, "trace_id": "voice-k8s-014", "ttft_ms": 918.487}
+{"config_id": "voice", "dur_ms": 1.322, "ok": true, "stage": "cite", "start_ms": 1796930755515.816, "trace_id": "voice-k8s-014"}
+{"config_id": "voice", "dur_ms": 991.652, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930755517.217, "trace_id": "voice-k8s-014", "ttfa_ms": 356.749}
+{"config_id": "voice", "dur_ms": 122.987, "ok": true, "stage": "asr", "start_ms": 1796930756514.158, "trace_id": "voice-k8s-015"}
+{"config_id": "voice", "dur_ms": 23.952, "ok": true, "stage": "embed", "start_ms": 1796930756637.18, "trace_id": "voice-k8s-015"}
+{"config_id": "voice", "dur_ms": 2.534, "ok": true, "stage": "search", "start_ms": 1796930756661.152, "trace_id": "voice-k8s-015"}
+{"config_id": "voice", "dur_ms": 760.183, "ok": true, "stage": "rerank", "start_ms": 1796930756663.727, "trace_id": "voice-k8s-015"}
+{"config_id": "voice", "dur_ms": 3493.496, "ok": true, "stage": "llm", "start_ms": 1796930757424.047, "trace_id": "voice-k8s-015", "ttft_ms": 847.328}
+{"config_id": "voice", "dur_ms": 1.303, "ok": true, "stage": "cite", "start_ms": 1796930760917.574, "trace_id": "voice-k8s-015"}
+{"config_id": "voice", "dur_ms": 878.861, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930760918.955, "trace_id": "voice-k8s-015", "ttfa_ms": 300.006}
+{"config_id": "voice", "dur_ms": 131.524, "ok": true, "stage": "asr", "start_ms": 1796930761804.775, "trace_id": "voice-k8s-016"}
+{"config_id": "voice", "dur_ms": 22.255, "ok": true, "stage": "embed", "start_ms": 1796930761936.332, "trace_id": "voice-k8s-016"}
+{"config_id": "voice", "dur_ms": 2.612, "ok": true, "stage": "search", "start_ms": 1796930761958.609, "trace_id": "voice-k8s-016"}
+{"config_id": "voice", "dur_ms": 631.357, "ok": true, "stage": "rerank", "start_ms": 1796930761961.261, "trace_id": "voice-k8s-016"}
+{"config_id": "voice", "dur_ms": 4344.892, "ok": true, "stage": "llm", "start_ms": 1796930762592.756, "trace_id": "voice-k8s-016", "ttft_ms": 581.65}
+{"config_id": "voice", "dur_ms": 1.15, "ok": true, "stage": "cite", "start_ms": 1796930766937.681, "trace_id": "voice-k8s-016"}
+{"config_id": "voice", "dur_ms": 1305.661, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930766938.924, "trace_id": "voice-k8s-016", "ttfa_ms": 516.22}
+{"config_id": "voice", "dur_ms": 148.766, "ok": true, "stage": "asr", "start_ms": 1796930768253.193, "trace_id": "voice-k8s-017"}
+{"config_id": "voice", "dur_ms": 23.496, "ok": true, "stage": "embed", "start_ms": 1796930768401.994, "trace_id": "voice-k8s-017"}
+{"config_id": "voice", "dur_ms": 2.44, "ok": true, "stage": "search", "start_ms": 1796930768425.512, "trace_id": "voice-k8s-017"}
+{"config_id": "voice", "dur_ms": 781.213, "ok": true, "stage": "rerank", "start_ms": 1796930768427.992, "trace_id": "voice-k8s-017"}
+{"config_id": "voice", "dur_ms": 2903.857, "ok": true, "stage": "llm", "start_ms": 1796930769209.342, "trace_id": "voice-k8s-017", "ttft_ms": 1972.278}
+{"config_id": "voice", "dur_ms": 0.687, "ok": true, "stage": "cite", "start_ms": 1796930772113.231, "trace_id": "voice-k8s-017"}
+{"config_id": "voice", "dur_ms": 398.093, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930772113.984, "trace_id": "voice-k8s-017", "ttfa_ms": 398.003}
+{"config_id": "voice", "dur_ms": 145.278, "ok": true, "stage": "asr", "start_ms": 1796930772515.565, "trace_id": "voice-k8s-018"}
+{"config_id": "voice", "dur_ms": 24.794, "ok": true, "stage": "embed", "start_ms": 1796930772660.875, "trace_id": "voice-k8s-018"}
+{"config_id": "voice", "dur_ms": 2.513, "ok": true, "stage": "search", "start_ms": 1796930772685.691, "trace_id": "voice-k8s-018"}
+{"config_id": "voice", "dur_ms": 828.297, "ok": true, "stage": "rerank", "start_ms": 1796930772688.244, "trace_id": "voice-k8s-018"}
+{"config_id": "voice", "dur_ms": 2107.168, "ok": true, "stage": "llm", "start_ms": 1796930773516.683, "trace_id": "voice-k8s-018", "ttft_ms": 829.428}
+{"config_id": "voice", "dur_ms": 0.858, "ok": true, "stage": "cite", "start_ms": 1796930775623.884, "trace_id": "voice-k8s-018"}
+{"config_id": "voice", "dur_ms": 357.836, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930775624.807, "trace_id": "voice-k8s-018", "ttfa_ms": 357.741}
+{"config_id": "voice", "dur_ms": 116.892, "ok": true, "stage": "asr", "start_ms": 1796930775985.604, "trace_id": "voice-k8s-019"}
+{"config_id": "voice", "dur_ms": 24.178, "ok": true, "stage": "embed", "start_ms": 1796930776102.529, "trace_id": "voice-k8s-019"}
+{"config_id": "voice", "dur_ms": 2.59, "ok": true, "stage": "search", "start_ms": 1796930776126.729, "trace_id": "voice-k8s-019"}
+{"config_id": "voice", "dur_ms": 908.182, "ok": true, "stage": "rerank", "start_ms": 1796930776129.364, "trace_id": "voice-k8s-019"}
+{"config_id": "voice", "dur_ms": 5695.769, "ok": true, "stage": "llm", "start_ms": 1796930777037.704, "trace_id": "voice-k8s-019", "ttft_ms": 2092.32}
+{"config_id": "voice", "dur_ms": 1.194, "ok": true, "stage": "cite", "start_ms": 1796930782733.512, "trace_id": "voice-k8s-019"}
+{"config_id": "voice", "dur_ms": 1097.295, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930782734.782, "trace_id": "voice-k8s-019", "ttfa_ms": 617.888}
+{"config_id": "voice", "dur_ms": 150.986, "ok": true, "stage": "asr", "start_ms": 1796930783838.408, "trace_id": "voice-k8s-020"}
+{"config_id": "voice", "dur_ms": 22.447, "ok": true, "stage": "embed", "start_ms": 1796930783989.494, "trace_id": "voice-k8s-020"}
+{"config_id": "voice", "dur_ms": 2.562, "ok": true, "stage": "search", "start_ms": 1796930784011.963, "trace_id": "voice-k8s-020"}
+{"config_id": "voice", "dur_ms": 807.141, "ok": true, "stage": "rerank", "start_ms": 1796930784014.568, "trace_id": "voice-k8s-020"}
+{"config_id": "voice", "dur_ms": 2189.555, "ok": true, "stage": "llm", "start_ms": 1796930784821.848, "trace_id": "voice-k8s-020", "ttft_ms": 1627.303}
+{"config_id": "voice", "dur_ms": 0.407, "ok": true, "stage": "cite", "start_ms": 1796930787011.474, "trace_id": "voice-k8s-020"}
+{"config_id": "voice", "dur_ms": 253.147, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930787011.929, "trace_id": "voice-k8s-020", "ttfa_ms": 253.071}
+{"config_id": "voice", "dur_ms": 124.827, "ok": true, "stage": "asr", "start_ms": 1796930787267.819, "trace_id": "voice-k8s-021"}
+{"config_id": "voice", "dur_ms": 22.361, "ok": true, "stage": "embed", "start_ms": 1796930787392.679, "trace_id": "voice-k8s-021"}
+{"config_id": "voice", "dur_ms": 2.727, "ok": true, "stage": "search", "start_ms": 1796930787415.062, "trace_id": "voice-k8s-021"}
+{"config_id": "voice", "dur_ms": 1014.052, "ok": true, "stage": "rerank", "start_ms": 1796930787417.836, "trace_id": "voice-k8s-021"}
+{"config_id": "voice", "dur_ms": 5132.524, "ok": true, "stage": "llm", "start_ms": 1796930788432.019, "trace_id": "voice-k8s-021", "ttft_ms": 1281.106}
+{"config_id": "voice", "dur_ms": 1.247, "ok": true, "stage": "cite", "start_ms": 1796930793564.57, "trace_id": "voice-k8s-021"}
+{"config_id": "voice", "dur_ms": 1046.003, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930793565.884, "trace_id": "voice-k8s-021", "ttfa_ms": 436.852}
+{"config_id": "voice", "dur_ms": 143.931, "ok": true, "stage": "asr", "start_ms": 1796930794618.755, "trace_id": "voice-k8s-022"}
+{"config_id": "voice", "dur_ms": 22.519, "ok": true, "stage": "embed", "start_ms": 1796930794762.721, "trace_id": "voice-k8s-022"}
+{"config_id": "voice", "dur_ms": 2.7, "ok": true, "stage": "search", "start_ms": 1796930794785.262, "trace_id": "voice-k8s-022"}
+{"config_id": "voice", "dur_ms": 805.161, "ok": true, "stage": "rerank", "start_ms": 1796930794788.012, "trace_id": "voice-k8s-022"}
+{"config_id": "voice", "dur_ms": 3835.671, "ok": true, "stage": "llm", "start_ms": 1796930795593.311, "trace_id": "voice-k8s-022", "ttft_ms": 1365.235}
+{"config_id": "voice", "dur_ms": 0.872, "ok": true, "stage": "cite", "start_ms": 1796930799429.011, "trace_id": "voice-k8s-022"}
+{"config_id": "voice", "dur_ms": 822.594, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930799429.946, "trace_id": "voice-k8s-022", "ttfa_ms": 525.823}
+{"config_id": "voice", "dur_ms": 118.803, "ok": true, "stage": "asr", "start_ms": 1796930800257.759, "trace_id": "voice-k8s-023"}
+{"config_id": "voice", "dur_ms": 22.362, "ok": true, "stage": "embed", "start_ms": 1796930800376.606, "trace_id": "voice-k8s-023"}
+{"config_id": "voice", "dur_ms": 2.628, "ok": true, "stage": "search", "start_ms": 1796930800398.992, "trace_id": "voice-k8s-023"}
+{"config_id": "voice", "dur_ms": 826.603, "ok": true, "stage": "rerank", "start_ms": 1796930800401.661, "trace_id": "voice-k8s-023"}
+{"config_id": "voice", "dur_ms": 1984.527, "ok": true, "stage": "llm", "start_ms": 1796930801228.488, "trace_id": "voice-k8s-023", "ttft_ms": 722.09}
+{"config_id": "voice", "dur_ms": 0.56, "ok": true, "stage": "cite", "start_ms": 1796930803213.049, "trace_id": "voice-k8s-023"}
+{"config_id": "voice", "dur_ms": 466.557, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930803213.678, "trace_id": "voice-k8s-023", "ttfa_ms": 466.466}
+{"config_id": "voice", "dur_ms": 125.945, "ok": true, "stage": "asr", "start_ms": 1796930803683.622, "trace_id": "voice-k8s-024"}
+{"config_id": "voice", "dur_ms": 24.054, "ok": true, "stage": "embed", "start_ms": 1796930803809.603, "trace_id": "voice-k8s-024"}
+{"config_id": "voice", "dur_ms": 2.605, "ok": true, "stage": "search", "start_ms": 1796930803833.681, "trace_id": "voice-k8s-024"}
+{"config_id": "voice", "dur_ms": 681.808, "ok": true, "stage": "rerank", "start_ms": 1796930803836.329, "trace_id": "voice-k8s-024"}
+{"config_id": "voice", "dur_ms": 2272.645, "ok": true, "stage": "llm", "start_ms": 1796930804518.276, "trace_id": "voice-k8s-024", "ttft_ms": 354.838}
+{"config_id": "voice", "dur_ms": 0.9, "ok": true, "stage": "cite", "start_ms": 1796930806790.956, "trace_id": "voice-k8s-024"}
+{"config_id": "voice", "dur_ms": 565.623, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930806791.933, "trace_id": "voice-k8s-024", "ttfa_ms": 261.457}
+{"config_id": "voice", "dur_ms": 109.63, "ok": true, "stage": "asr", "start_ms": 1796930807360.874, "trace_id": "voice-k8s-025"}
+{"config_id": "voice", "dur_ms": 24.082, "ok": true, "stage": "embed", "start_ms": 1796930807470.537, "trace_id": "voice-k8s-025"}
+{"config_id": "voice", "dur_ms": 2.69, "ok": true, "stage": "search", "start_ms": 1796930807494.643, "trace_id": "voice-k8s-025"}
+{"config_id": "voice", "dur_ms": 771.837, "ok": true, "stage": "rerank", "start_ms": 1796930807497.376, "trace_id": "voice-k8s-025"}
+{"config_id": "voice", "dur_ms": 1975.115, "ok": true, "stage": "llm", "start_ms": 1796930808269.353, "trace_id": "voice-k8s-025", "ttft_ms": 1090.788}
+{"config_id": "voice", "dur_ms": 0.798, "ok": true, "stage": "cite", "start_ms": 1796930810244.493, "trace_id": "voice-k8s-025"}
+{"config_id": "voice", "dur_ms": 236.994, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930810245.341, "trace_id": "voice-k8s-025", "ttfa_ms": 236.915}
+{"config_id": "voice", "dur_ms": 147.344, "ok": true, "stage": "asr", "start_ms": 1796930810484.545, "trace_id": "voice-k8s-026"}
+{"config_id": "voice", "dur_ms": 21.418, "ok": true, "stage": "embed", "start_ms": 1796930810631.921, "trace_id": "voice-k8s-026"}
+{"config_id": "voice", "dur_ms": 2.685, "ok": true, "stage": "search", "start_ms": 1796930810653.359, "trace_id": "voice-k8s-026"}
+{"config_id": "voice", "dur_ms": 965.51, "ok": true, "stage": "rerank", "start_ms": 1796930810656.086, "trace_id": "voice-k8s-026"}
+{"config_id": "voice", "dur_ms": 2417.407, "ok": true, "stage": "llm", "start_ms": 1796930811621.742, "trace_id": "voice-k8s-026", "ttft_ms": 1265.912}
+{"config_id": "voice", "dur_ms": 0.895, "ok": true, "stage": "cite", "start_ms": 1796930814039.176, "trace_id": "voice-k8s-026"}
+{"config_id": "voice", "dur_ms": 198.243, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930814040.114, "trace_id": "voice-k8s-026", "ttfa_ms": 198.174}
+{"config_id": "voice", "dur_ms": 162.331, "ok": true, "stage": "asr", "start_ms": 1796930814240.832, "trace_id": "voice-k8s-027"}
+{"config_id": "voice", "dur_ms": 22.064, "ok": true, "stage": "embed", "start_ms": 1796930814403.206, "trace_id": "voice-k8s-027"}
+{"config_id": "voice", "dur_ms": 2.605, "ok": true, "stage": "search", "start_ms": 1796930814425.305, "trace_id": "voice-k8s-027"}
+{"config_id": "voice", "dur_ms": 851.571, "ok": true, "stage": "rerank", "start_ms": 1796930814427.953, "trace_id": "voice-k8s-027"}
+{"config_id": "voice", "dur_ms": 3372.661, "ok": true, "stage": "llm", "start_ms": 1796930815279.661, "trace_id": "voice-k8s-027", "ttft_ms": 1845.954}
+{"config_id": "voice", "dur_ms": 1.399, "ok": true, "stage": "cite", "start_ms": 1796930818652.355, "trace_id": "voice-k8s-027"}
+{"config_id": "voice", "dur_ms": 206.626, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930818653.803, "trace_id": "voice-k8s-027", "ttfa_ms": 206.537}
+{"config_id": "voice", "dur_ms": 128.124, "ok": true, "stage": "asr", "start_ms": 1796930818863.209, "trace_id": "voice-k8s-028"}
+{"config_id": "voice", "dur_ms": 21.618, "ok": true, "stage": "embed", "start_ms": 1796930818991.367, "trace_id": "voice-k8s-028"}
+{"config_id": "voice", "dur_ms": 2.574, "ok": true, "stage": "search", "start_ms": 1796930819013.009, "trace_id": "voice-k8s-028"}
+{"config_id": "voice", "dur_ms": 769.906, "ok": true, "stage": "rerank", "start_ms": 1796930819015.626, "trace_id": "voice-k8s-028"}
+{"config_id": "voice", "dur_ms": 4335.533, "ok": true, "stage": "llm", "start_ms": 1796930819785.679, "trace_id": "voice-k8s-028", "ttft_ms": 837.022}
+{"config_id": "voice", "dur_ms": 1.449, "ok": true, "stage": "cite", "start_ms": 1796930824121.239, "trace_id": "voice-k8s-028"}
+{"config_id": "voice", "dur_ms": 1099.991, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930824122.764, "trace_id": "voice-k8s-028", "ttfa_ms": 464.043}
+{"config_id": "voice", "dur_ms": 148.122, "ok": true, "stage": "asr", "start_ms": 1796930825230.522, "trace_id": "voice-k8s-029"}
+{"config_id": "voice", "dur_ms": 22.419, "ok": true, "stage": "embed", "start_ms": 1796930825378.686, "trace_id": "voice-k8s-029"}
+{"config_id": "voice", "dur_ms": 2.555, "ok": true, "stage": "search", "start_ms": 1796930825401.127, "trace_id": "voice-k8s-029"}
+{"config_id": "voice", "dur_ms": 726.675, "ok": true, "stage": "rerank", "start_ms": 1796930825403.724, "trace_id": "voice-k8s-029"}
+{"config_id": "voice", "dur_ms": 5041.588, "ok": true, "stage": "llm", "start_ms": 1796930826130.548, "trace_id": "voice-k8s-029", "ttft_ms": 1339.173}
+{"config_id": "voice", "dur_ms": 1.508, "ok": true, "stage": "cite", "start_ms": 1796930831172.164, "trace_id": "voice-k8s-029"}
+{"config_id": "voice", "dur_ms": 1067.876, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930831173.751, "trace_id": "voice-k8s-029", "ttfa_ms": 420.547}
+{"config_id": "voice", "dur_ms": 147.848, "ok": true, "stage": "asr", "start_ms": 1796930832248.197, "trace_id": "voice-k8s-030"}
+{"config_id": "voice", "dur_ms": 23.483, "ok": true, "stage": "embed", "start_ms": 1796930832396.078, "trace_id": "voice-k8s-030"}
+{"config_id": "voice", "dur_ms": 2.555, "ok": true, "stage": "search", "start_ms": 1796930832419.584, "trace_id": "voice-k8s-030"}
+{"config_id": "voice", "dur_ms": 915.509, "ok": true, "stage": "rerank", "start_ms": 1796930832422.184, "trace_id": "voice-k8s-030"}
+{"config_id": "voice", "dur_ms": 3904.765, "ok": true, "stage": "llm", "start_ms": 1796930833337.853, "trace_id": "voice-k8s-030", "ttft_ms": 1945.794}
+{"config_id": "voice", "dur_ms": 0.872, "ok": true, "stage": "cite", "start_ms": 1796930837242.643, "trace_id": "voice-k8s-030"}
+{"config_id": "voice", "dur_ms": 694.715, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930837243.577, "trace_id": "voice-k8s-030", "ttfa_ms": 270.779}
+{"config_id": "voice", "dur_ms": 126.017, "ok": true, "stage": "asr", "start_ms": 1796930837942.666, "trace_id": "voice-k8s-031"}
+{"config_id": "voice", "dur_ms": 21.82, "ok": true, "stage": "embed", "start_ms": 1796930838068.716, "trace_id": "voice-k8s-031"}
+{"config_id": "voice", "dur_ms": 2.6, "ok": true, "stage": "search", "start_ms": 1796930838090.556, "trace_id": "voice-k8s-031"}
+{"config_id": "voice", "dur_ms": 985.994, "ok": true, "stage": "rerank", "start_ms": 1796930838093.201, "trace_id": "voice-k8s-031"}
+{"config_id": "voice", "dur_ms": 3462.063, "ok": true, "stage": "llm", "start_ms": 1796930839079.335, "trace_id": "voice-k8s-031", "ttft_ms": 2221.366}
+{"config_id": "voice", "dur_ms": 1.04, "ok": true, "stage": "cite", "start_ms": 1796930842541.462, "trace_id": "voice-k8s-031"}
+{"config_id": "voice", "dur_ms": 372.99, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930842542.578, "trace_id": "voice-k8s-031", "ttfa_ms": 372.903}
+{"config_id": "voice", "dur_ms": 152.229, "ok": true, "stage": "asr", "start_ms": 1796930842919.031, "trace_id": "voice-k8s-032"}
+{"config_id": "voice", "dur_ms": 24.388, "ok": true, "stage": "embed", "start_ms": 1796930843071.294, "trace_id": "voice-k8s-032"}
+{"config_id": "voice", "dur_ms": 2.553, "ok": true, "stage": "search", "start_ms": 1796930843095.707, "trace_id": "voice-k8s-032"}
+{"config_id": "voice", "dur_ms": 1031.555, "ok": true, "stage": "rerank", "start_ms": 1796930843098.306, "trace_id": "voice-k8s-032"}
+{"config_id": "voice", "dur_ms": 4382.216, "ok": true, "stage": "llm", "start_ms": 1796930844129.996, "trace_id": "voice-k8s-032", "ttft_ms": 1015.524}
+{"config_id": "voice", "dur_ms": 1.348, "ok": true, "stage": "cite", "start_ms": 1796930848512.243, "trace_id": "voice-k8s-032"}
+{"config_id": "voice", "dur_ms": 201.154, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930848513.638, "trace_id": "voice-k8s-032", "ttfa_ms": 201.088}
+{"config_id": "voice", "dur_ms": 166.644, "ok": true, "stage": "asr", "start_ms": 1796930848717.684, "trace_id": "voice-k8s-033"}
+{"config_id": "voice", "dur_ms": 22.329, "ok": true, "stage": "embed", "start_ms": 1796930848884.359, "trace_id": "voice-k8s-033"}
+{"config_id": "voice", "dur_ms": 2.731, "ok": true, "stage": "search", "start_ms": 1796930848906.71, "trace_id": "voice-k8s-033"}
+{"config_id": "voice", "dur_ms": 791.955, "ok": true, "stage": "rerank", "start_ms": 1796930848909.483, "trace_id": "voice-k8s-033"}
+{"config_id": "voice", "dur_ms": 5252.514, "ok": true, "stage": "llm", "start_ms": 1796930849701.665, "trace_id": "voice-k8s-033", "ttft_ms": 1014.517}
+{"config_id": "voice", "dur_ms": 1.629, "ok": true, "stage": "cite", "start_ms": 1796930854954.214, "trace_id": "voice-k8s-033"}
+{"config_id": "voice", "dur_ms": 1317.42, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930854955.927, "trace_id": "voice-k8s-033", "ttfa_ms": 638.946}
+{"config_id": "voice", "dur_ms": 116.564, "ok": true, "stage": "asr", "start_ms": 1796930856281.714, "trace_id": "voice-k8s-034"}
+{"config_id": "voice", "dur_ms": 22.793, "ok": true, "stage": "embed", "start_ms": 1796930856398.312, "trace_id": "voice-k8s-034"}
+{"config_id": "voice", "dur_ms": 2.545, "ok": true, "stage": "search", "start_ms": 1796930856421.126, "trace_id": "voice-k8s-034"}
+{"config_id": "voice", "dur_ms": 977.041, "ok": true, "stage": "rerank", "start_ms": 1796930856423.715, "trace_id": "voice-k8s-034"}
+{"config_id": "voice", "dur_ms": 2667.159, "ok": true, "stage": "llm", "start_ms": 1796930857400.897, "trace_id": "voice-k8s-034", "ttft_ms": 1583.057}
+{"config_id": "voice", "dur_ms": 0.881, "ok": true, "stage": "cite", "start_ms": 1796930860068.085, "trace_id": "voice-k8s-034"}
+{"config_id": "voice", "dur_ms": 198.805, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930860069.002, "trace_id": "voice-k8s-034", "ttfa_ms": 198.739}
+{"config_id": "voice", "dur_ms": 147.372, "ok": true, "stage": "asr", "start_ms": 1796930860270.004, "trace_id": "voice-k8s-035"}
+{"config_id": "voice", "dur_ms": 21.114, "ok": true, "stage": "embed", "start_ms": 1796930860417.407, "trace_id": "voice-k8s-035"}
+{"config_id": "voice", "dur_ms": 2.494, "ok": true, "stage": "search", "start_ms": 1796930860438.542, "trace_id": "voice-k8s-035"}
+{"config_id": "voice", "dur_ms": 789.001, "ok": true, "stage": "rerank", "start_ms": 1796930860441.076, "trace_id": "voice-k8s-035"}
+{"config_id": "voice", "dur_ms": 1866.615, "ok": true, "stage": "llm", "start_ms": 1796930861230.229, "trace_id": "voice-k8s-035", "ttft_ms": 1473.0}
+{"config_id": "voice", "dur_ms": 0.057, "ok": true, "stage": "cite", "start_ms": 1796930863096.888, "trace_id": "voice-k8s-035"}
+{"config_id": "voice", "dur_ms": 231.451, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930863097.015, "trace_id": "voice-k8s-035", "ttfa_ms": 231.357}
+{"config_id": "voice", "dur_ms": 130.14, "ok": true, "stage": "asr", "start_ms": 1796930863331.631, "trace_id": "voice-k8s-036"}
+{"config_id": "voice", "dur_ms": 24.83, "ok": true, "stage": "embed", "start_ms": 1796930863461.804, "trace_id": "voice-k8s-036"}
+{"config_id": "voice", "dur_ms": 2.573, "ok": true, "stage": "search", "start_ms": 1796930863486.658, "trace_id": "voice-k8s-036"}
+{"config_id": "voice", "dur_ms": 837.876, "ok": true, "stage": "rerank", "start_ms": 1796930863489.273, "trace_id": "voice-k8s-036"}
+{"config_id": "voice", "dur_ms": 5821.427, "ok": true, "stage": "llm", "start_ms": 1796930864327.292, "trace_id": "voice-k8s-036", "ttft_ms": 734.035}
+{"config_id": "voice", "dur_ms": 0.923, "ok": true, "stage": "cite", "start_ms": 1796930870148.747, "trace_id": "voice-k8s-036"}
+{"config_id": "voice", "dur_ms": 1555.469, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930870149.797, "trace_id": "voice-k8s-036", "ttfa_ms": 697.464}
+{"config_id": "voice", "dur_ms": 145.85, "ok": true, "stage": "asr", "start_ms": 1796930871714.682, "trace_id": "voice-k8s-037"}
+{"config_id": "voice", "dur_ms": 21.95, "ok": true, "stage": "embed", "start_ms": 1796930871860.567, "trace_id": "voice-k8s-037"}
+{"config_id": "voice", "dur_ms": 2.566, "ok": true, "stage": "search", "start_ms": 1796930871882.541, "trace_id": "voice-k8s-037"}
+{"config_id": "voice", "dur_ms": 789.434, "ok": true, "stage": "rerank", "start_ms": 1796930871885.151, "trace_id": "voice-k8s-037"}
+{"config_id": "voice", "dur_ms": 1720.143, "ok": true, "stage": "llm", "start_ms": 1796930872674.734, "trace_id": "voice-k8s-037", "ttft_ms": 1333.483}
+{"config_id": "voice", "dur_ms": 0.029, "ok": true, "stage": "cite", "start_ms": 1796930874394.906, "trace_id": "voice-k8s-037"}
+{"config_id": "voice", "dur_ms": 172.156, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930874394.99, "trace_id": "voice-k8s-037", "ttfa_ms": 172.09}
+{"config_id": "voice", "dur_ms": 169.806, "ok": true, "stage": "asr", "start_ms": 1796930874569.345, "trace_id": "voice-k8s-038"}
+{"config_id": "voice", "dur_ms": 21.938, "ok": true, "stage": "embed", "start_ms": 1796930874739.184, "trace_id": "voice-k8s-038"}
+{"config_id": "voice", "dur_ms": 2.554, "ok": true, "stage": "search", "start_ms": 1796930874761.144, "trace_id": "voice-k8s-038"}
+{"config_id": "voice", "dur_ms": 977.901, "ok": true, "stage": "rerank", "start_ms": 1796930874763.737, "trace_id": "voice-k8s-038"}
+{"config_id": "voice", "dur_ms": 5397.861, "ok": true, "stage": "llm", "start_ms": 1796930875741.783, "trace_id": "voice-k8s-038", "ttft_ms": 1467.403}
+{"config_id": "voice", "dur_ms": 1.857, "ok": true, "stage": "cite", "start_ms": 1796930881139.672, "trace_id": "voice-k8s-038"}
+{"config_id": "voice", "dur_ms": 1204.059, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930881141.623, "trace_id": "voice-k8s-038", "ttfa_ms": 448.481}
+{"config_id": "voice", "dur_ms": 144.864, "ok": true, "stage": "asr", "start_ms": 1796930882353.643, "trace_id": "voice-k8s-039"}
+{"config_id": "voice", "dur_ms": 21.848, "ok": true, "stage": "embed", "start_ms": 1796930882498.538, "trace_id": "voice-k8s-039"}
+{"config_id": "voice", "dur_ms": 2.6, "ok": true, "stage": "search", "start_ms": 1796930882520.413, "trace_id": "voice-k8s-039"}
+{"config_id": "voice", "dur_ms": 646.653, "ok": true, "stage": "rerank", "start_ms": 1796930882523.059, "trace_id": "voice-k8s-039"}
+{"config_id": "voice", "dur_ms": 5100.513, "ok": true, "stage": "llm", "start_ms": 1796930883169.853, "trace_id": "voice-k8s-039", "ttft_ms": 551.668}
+{"config_id": "voice", "dur_ms": 0.921, "ok": true, "stage": "cite", "start_ms": 1796930888270.396, "trace_id": "voice-k8s-039"}
+{"config_id": "voice", "dur_ms": 1297.391, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930888271.406, "trace_id": "voice-k8s-039", "ttfa_ms": 527.006}
+{"config_id": "voice", "dur_ms": 157.697, "ok": true, "stage": "asr", "start_ms": 1796930889575.962, "trace_id": "voice-k8s-040"}
+{"config_id": "voice", "dur_ms": 26.576, "ok": true, "stage": "embed", "start_ms": 1796930889733.721, "trace_id": "voice-k8s-040"}
+{"config_id": "voice", "dur_ms": 2.615, "ok": true, "stage": "search", "start_ms": 1796930889760.322, "trace_id": "voice-k8s-040"}
+{"config_id": "voice", "dur_ms": 907.557, "ok": true, "stage": "rerank", "start_ms": 1796930889762.995, "trace_id": "voice-k8s-040"}
+{"config_id": "voice", "dur_ms": 4052.759, "ok": true, "stage": "llm", "start_ms": 1796930890670.729, "trace_id": "voice-k8s-040", "ttft_ms": 3011.405}
+{"config_id": "voice", "dur_ms": 1.039, "ok": true, "stage": "cite", "start_ms": 1796930894723.523, "trace_id": "voice-k8s-040"}
+{"config_id": "voice", "dur_ms": 266.698, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930894724.637, "trace_id": "voice-k8s-040", "ttfa_ms": 266.606}
+{"config_id": "voice", "dur_ms": 177.225, "ok": true, "stage": "asr", "start_ms": 1796930894994.561, "trace_id": "voice-k8s-041"}
+{"config_id": "voice", "dur_ms": 25.234, "ok": true, "stage": "embed", "start_ms": 1796930895171.823, "trace_id": "voice-k8s-041"}
+{"config_id": "voice", "dur_ms": 2.679, "ok": true, "stage": "search", "start_ms": 1796930895197.082, "trace_id": "voice-k8s-041"}
+{"config_id": "voice", "dur_ms": 812.782, "ok": true, "stage": "rerank", "start_ms": 1796930895199.81, "trace_id": "voice-k8s-041"}
+{"config_id": "voice", "dur_ms": 3305.378, "ok": true, "stage": "llm", "start_ms": 1796930896012.732, "trace_id": "voice-k8s-041", "ttft_ms": 739.069}
+{"config_id": "voice", "dur_ms": 1.236, "ok": true, "stage": "cite", "start_ms": 1796930899318.142, "trace_id": "voice-k8s-041"}
+{"config_id": "voice", "dur_ms": 854.235, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930899319.517, "trace_id": "voice-k8s-041", "ttfa_ms": 295.506}
+{"config_id": "voice", "dur_ms": 178.407, "ok": true, "stage": "asr", "start_ms": 1796930900178.463, "trace_id": "voice-k8s-042"}
+{"config_id": "voice", "dur_ms": 23.366, "ok": true, "stage": "embed", "start_ms": 1796930900356.907, "trace_id": "voice-k8s-042"}
+{"config_id": "voice", "dur_ms": 2.56, "ok": true, "stage": "search", "start_ms": 1796930900380.294, "trace_id": "voice-k8s-042"}
+{"config_id": "voice", "dur_ms": 804.888, "ok": true, "stage": "rerank", "start_ms": 1796930900382.898, "trace_id": "voice-k8s-042"}
+{"config_id": "voice", "dur_ms": 2100.961, "ok": true, "stage": "llm", "start_ms": 1796930901187.922, "trace_id": "voice-k8s-042", "ttft_ms": 1195.483}
+{"config_id": "voice", "dur_ms": 1.072, "ok": true, "stage": "cite", "start_ms": 1796930903288.913, "trace_id": "voice-k8s-042"}
+{"config_id": "voice", "dur_ms": 256.065, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930903290.053, "trace_id": "voice-k8s-042", "ttfa_ms": 255.967}
+{"config_id": "voice", "dur_ms": 136.347, "ok": true, "stage": "asr", "start_ms": 1796930903548.807, "trace_id": "voice-k8s-043"}
+{"config_id": "voice", "dur_ms": 24.127, "ok": true, "stage": "embed", "start_ms": 1796930903685.188, "trace_id": "voice-k8s-043"}
+{"config_id": "voice", "dur_ms": 2.657, "ok": true, "stage": "search", "start_ms": 1796930903709.34, "trace_id": "voice-k8s-043"}
+{"config_id": "voice", "dur_ms": 872.29, "ok": true, "stage": "rerank", "start_ms": 1796930903712.053, "trace_id": "voice-k8s-043"}
+{"config_id": "voice", "dur_ms": 4562.528, "ok": true, "stage": "llm", "start_ms": 1796930904584.502, "trace_id": "voice-k8s-043", "ttft_ms": 733.688}
+{"config_id": "voice", "dur_ms": 1.704, "ok": true, "stage": "cite", "start_ms": 1796930909147.066, "trace_id": "voice-k8s-043"}
+{"config_id": "voice", "dur_ms": 1187.043, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930909148.862, "trace_id": "voice-k8s-043", "ttfa_ms": 484.856}
+{"config_id": "voice", "dur_ms": 134.531, "ok": true, "stage": "asr", "start_ms": 1796930910343.715, "trace_id": "voice-k8s-044"}
+{"config_id": "voice", "dur_ms": 22.417, "ok": true, "stage": "embed", "start_ms": 1796930910478.285, "trace_id": "voice-k8s-044"}
+{"config_id": "voice", "dur_ms": 2.653, "ok": true, "stage": "search", "start_ms": 1796930910500.726, "trace_id": "voice-k8s-044"}
+{"config_id": "voice", "dur_ms": 749.234, "ok": true, "stage": "rerank", "start_ms": 1796930910503.45, "trace_id": "voice-k8s-044"}
+{"config_id": "voice", "dur_ms": 1460.809, "ok": true, "stage": "llm", "start_ms": 1796930911252.818, "trace_id": "voice-k8s-044", "ttft_ms": 640.396}
+{"config_id": "voice", "dur_ms": 0.278, "ok": true, "stage": "cite", "start_ms": 1796930912713.655, "trace_id": "voice-k8s-044"}
+{"config_id": "voice", "dur_ms": 232.813, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930912713.982, "trace_id": "voice-k8s-044", "ttfa_ms": 232.734}
+{"config_id": "voice", "dur_ms": 139.164, "ok": true, "stage": "asr", "start_ms": 1796930912948.939, "trace_id": "voice-k8s-045"}
+{"config_id": "voice", "dur_ms": 24.56, "ok": true, "stage": "embed", "start_ms": 1796930913088.136, "trace_id": "voice-k8s-045"}
+{"config_id": "voice", "dur_ms": 2.553, "ok": true, "stage": "search", "start_ms": 1796930913112.719, "trace_id": "voice-k8s-045"}
+{"config_id": "voice", "dur_ms": 949.037, "ok": true, "stage": "rerank", "start_ms": 1796930913115.311, "trace_id": "voice-k8s-045"}
+{"config_id": "voice", "dur_ms": 3043.43, "ok": true, "stage": "llm", "start_ms": 1796930914064.536, "trace_id": "voice-k8s-045", "ttft_ms": 1836.581}
+{"config_id": "voice", "dur_ms": 0.837, "ok": true, "stage": "cite", "start_ms": 1796930917107.996, "trace_id": "voice-k8s-045"}
+{"config_id": "voice", "dur_ms": 325.665, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930917108.893, "trace_id": "voice-k8s-045", "ttfa_ms": 325.569}
+{"config_id": "voice", "dur_ms": 176.895, "ok": true, "stage": "asr", "start_ms": 1796930917437.996, "trace_id": "voice-k8s-046"}
+{"config_id": "voice", "dur_ms": 24.011, "ok": true, "stage": "embed", "start_ms": 1796930917614.93, "trace_id": "voice-k8s-046"}
+{"config_id": "voice", "dur_ms": 2.6, "ok": true, "stage": "search", "start_ms": 1796930917638.974, "trace_id": "voice-k8s-046"}
+{"config_id": "voice", "dur_ms": 846.774, "ok": true, "stage": "rerank", "start_ms": 1796930917641.62, "trace_id": "voice-k8s-046"}
+{"config_id": "voice", "dur_ms": 2345.072, "ok": true, "stage": "llm", "start_ms": 1796930918488.548, "trace_id": "voice-k8s-046", "ttft_ms": 1092.643}
+{"config_id": "voice", "dur_ms": 0.701, "ok": true, "stage": "cite", "start_ms": 1796930920833.647, "trace_id": "voice-k8s-046"}
+{"config_id": "voice", "dur_ms": 386.041, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930920834.399, "trace_id": "voice-k8s-046", "ttfa_ms": 385.931}
+{"config_id": "voice", "dur_ms": 126.007, "ok": true, "stage": "asr", "start_ms": 1796930921223.913, "trace_id": "voice-k8s-047"}
+{"config_id": "voice", "dur_ms": 23.646, "ok": true, "stage": "embed", "start_ms": 1796930921349.954, "trace_id": "voice-k8s-047"}
+{"config_id": "voice", "dur_ms": 2.61, "ok": true, "stage": "search", "start_ms": 1796930921373.621, "trace_id": "voice-k8s-047"}
+{"config_id": "voice", "dur_ms": 714.086, "ok": true, "stage": "rerank", "start_ms": 1796930921376.272, "trace_id": "voice-k8s-047"}
+{"config_id": "voice", "dur_ms": 1705.04, "ok": true, "stage": "llm", "start_ms": 1796930922090.518, "trace_id": "voice-k8s-047", "ttft_ms": 890.032}
+{"config_id": "voice", "dur_ms": 0.342, "ok": true, "stage": "cite", "start_ms": 1796930923795.587, "trace_id": "voice-k8s-047"}
+{"config_id": "voice", "dur_ms": 162.021, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930923795.986, "trace_id": "voice-k8s-047", "ttfa_ms": 161.953}
+{"config_id": "voice", "dur_ms": 137.028, "ok": true, "stage": "asr", "start_ms": 1796930923959.944, "trace_id": "voice-k8s-048"}
+{"config_id": "voice", "dur_ms": 23.923, "ok": true, "stage": "embed", "start_ms": 1796930924097.005, "trace_id": "voice-k8s-048"}
+{"config_id": "voice", "dur_ms": 2.583, "ok": true, "stage": "search", "start_ms": 1796930924120.958, "trace_id": "voice-k8s-048"}
+{"config_id": "voice", "dur_ms": 686.29, "ok": true, "stage": "rerank", "start_ms": 1796930924123.58, "trace_id": "voice-k8s-048"}
+{"config_id": "voice", "dur_ms": 4354.744, "ok": true, "stage": "llm", "start_ms": 1796930924810.001, "trace_id": "voice-k8s-048", "ttft_ms": 981.808}
+{"config_id": "voice", "dur_ms": 0.999, "ok": true, "stage": "cite", "start_ms": 1796930929164.771, "trace_id": "voice-k8s-048"}
+{"config_id": "voice", "dur_ms": 224.649, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930929165.806, "trace_id": "voice-k8s-048", "ttfa_ms": 224.529}
+{"config_id": "voice", "dur_ms": 184.575, "ok": true, "stage": "asr", "start_ms": 1796930929393.604, "trace_id": "voice-k8s-049"}
+{"config_id": "voice", "dur_ms": 24.732, "ok": true, "stage": "embed", "start_ms": 1796930929578.242, "trace_id": "voice-k8s-049"}
+{"config_id": "voice", "dur_ms": 2.687, "ok": true, "stage": "search", "start_ms": 1796930929603.001, "trace_id": "voice-k8s-049"}
+{"config_id": "voice", "dur_ms": 705.628, "ok": true, "stage": "rerank", "start_ms": 1796930929605.731, "trace_id": "voice-k8s-049"}
+{"config_id": "voice", "dur_ms": 2028.615, "ok": true, "stage": "llm", "start_ms": 1796930930311.573, "trace_id": "voice-k8s-049", "ttft_ms": 734.103}
+{"config_id": "voice", "dur_ms": 0.727, "ok": true, "stage": "cite", "start_ms": 1796930932340.221, "trace_id": "voice-k8s-049"}
+{"config_id": "voice", "dur_ms": 398.999, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930932341.018, "trace_id": "voice-k8s-049", "ttfa_ms": 398.906}
+{"config_id": "voice", "dur_ms": 133.37, "ok": true, "stage": "asr", "start_ms": 1796930932742.916, "trace_id": "voice-k8s-050"}
+{"config_id": "voice", "dur_ms": 22.634, "ok": true, "stage": "embed", "start_ms": 1796930932876.318, "trace_id": "voice-k8s-050"}
+{"config_id": "voice", "dur_ms": 2.611, "ok": true, "stage": "search", "start_ms": 1796930932898.974, "trace_id": "voice-k8s-050"}
+{"config_id": "voice", "dur_ms": 824.958, "ok": true, "stage": "rerank", "start_ms": 1796930932901.626, "trace_id": "voice-k8s-050"}
+{"config_id": "voice", "dur_ms": 3418.99, "ok": true, "stage": "llm", "start_ms": 1796930933726.718, "trace_id": "voice-k8s-050", "ttft_ms": 1836.603}
+{"config_id": "voice", "dur_ms": 0.655, "ok": true, "stage": "cite", "start_ms": 1796930937145.742, "trace_id": "voice-k8s-050"}
+{"config_id": "voice", "dur_ms": 440.811, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930937146.527, "trace_id": "voice-k8s-050", "ttfa_ms": 440.713}
+{"config_id": "voice", "dur_ms": 160.434, "ok": true, "stage": "asr", "start_ms": 1796930937590.751, "trace_id": "voice-k8s-051"}
+{"config_id": "voice", "dur_ms": 21.682, "ok": true, "stage": "embed", "start_ms": 1796930937751.217, "trace_id": "voice-k8s-051"}
+{"config_id": "voice", "dur_ms": 2.668, "ok": true, "stage": "search", "start_ms": 1796930937772.922, "trace_id": "voice-k8s-051"}
+{"config_id": "voice", "dur_ms": 729.416, "ok": true, "stage": "rerank", "start_ms": 1796930937775.631, "trace_id": "voice-k8s-051"}
+{"config_id": "voice", "dur_ms": 3985.949, "ok": true, "stage": "llm", "start_ms": 1796930938505.182, "trace_id": "voice-k8s-051", "ttft_ms": 1468.48}
+{"config_id": "voice", "dur_ms": 1.287, "ok": true, "stage": "cite", "start_ms": 1796930942491.158, "trace_id": "voice-k8s-051"}
+{"config_id": "voice", "dur_ms": 662.894, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930942492.532, "trace_id": "voice-k8s-051", "ttfa_ms": 311.234}
+{"config_id": "voice", "dur_ms": 167.74, "ok": true, "stage": "asr", "start_ms": 1796930943159.88, "trace_id": "voice-k8s-052"}
+{"config_id": "voice", "dur_ms": 22.62, "ok": true, "stage": "embed", "start_ms": 1796930943327.651, "trace_id": "voice-k8s-052"}
+{"config_id": "voice", "dur_ms": 2.631, "ok": true, "stage": "search", "start_ms": 1796930943350.294, "trace_id": "voice-k8s-052"}
+{"config_id": "voice", "dur_ms": 869.719, "ok": true, "stage": "rerank", "start_ms": 1796930943352.969, "trace_id": "voice-k8s-052"}
+{"config_id": "voice", "dur_ms": 2364.505, "ok": true, "stage": "llm", "start_ms": 1796930944222.836, "trace_id": "voice-k8s-052", "ttft_ms": 1118.984}
+{"config_id": "voice", "dur_ms": 0.612, "ok": true, "stage": "cite", "start_ms": 1796930946587.372, "trace_id": "voice-k8s-052"}
+{"config_id": "voice", "dur_ms": 406.002, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930946588.05, "trace_id": "voice-k8s-052", "ttfa_ms": 405.907}
+{"config_id": "voice", "dur_ms": 150.877, "ok": true, "stage": "asr", "start_ms": 1796930946997.065, "trace_id": "voice-k8s-053"}
+{"config_id": "voice", "dur_ms": 24.384, "ok": true, "stage": "embed", "start_ms": 1796930947147.978, "trace_id": "voice-k8s-053"}
+{"config_id": "voice", "dur_ms": 2.649, "ok": true, "stage": "search", "start_ms": 1796930947172.385, "trace_id": "voice-k8s-053"}
+{"config_id": "voice", "dur_ms": 799.261, "ok": true, "stage": "rerank", "start_ms": 1796930947175.078, "trace_id": "voice-k8s-053"}
+{"config_id": "voice", "dur_ms": 6155.0, "ok": true, "stage": "llm", "start_ms": 1796930947974.511, "trace_id": "voice-k8s-053", "ttft_ms": 1471.966}
+{"config_id": "voice", "dur_ms": 1.852, "ok": true, "stage": "cite", "start_ms": 1796930954129.539, "trace_id": "voice-k8s-053"}
+{"config_id": "voice", "dur_ms": 1628.132, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930954131.504, "trace_id": "voice-k8s-053", "ttfa_ms": 650.309}
+{"config_id": "voice", "dur_ms": 157.385, "ok": true, "stage": "asr", "start_ms": 1796930955769.46, "trace_id": "voice-k8s-054"}
+{"config_id": "voice", "dur_ms": 24.644, "ok": true, "stage": "embed", "start_ms": 1796930955926.882, "trace_id": "voice-k8s-054"}
+{"config_id": "voice", "dur_ms": 2.607, "ok": true, "stage": "search", "start_ms": 1796930955951.552, "trace_id": "voice-k8s-054"}
+{"config_id": "voice", "dur_ms": 807.919, "ok": true, "stage": "rerank", "start_ms": 1796930955954.207, "trace_id": "voice-k8s-054"}
+{"config_id": "voice", "dur_ms": 3235.131, "ok": true, "stage": "llm", "start_ms": 1796930956762.261, "trace_id": "voice-k8s-054", "ttft_ms": 1581.719}
+{"config_id": "voice", "dur_ms": 0.74, "ok": true, "stage": "cite", "start_ms": 1796930959997.477, "trace_id": "voice-k8s-054"}
+{"config_id": "voice", "dur_ms": 488.859, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930959998.279, "trace_id": "voice-k8s-054", "ttfa_ms": 488.712}
+{"config_id": "voice", "dur_ms": 141.557, "ok": true, "stage": "asr", "start_ms": 1796930960491.039, "trace_id": "voice-k8s-055"}
+{"config_id": "voice", "dur_ms": 23.203, "ok": true, "stage": "embed", "start_ms": 1796930960632.633, "trace_id": "voice-k8s-055"}
+{"config_id": "voice", "dur_ms": 2.64, "ok": true, "stage": "search", "start_ms": 1796930960655.86, "trace_id": "voice-k8s-055"}
+{"config_id": "voice", "dur_ms": 839.212, "ok": true, "stage": "rerank", "start_ms": 1796930960658.543, "trace_id": "voice-k8s-055"}
+{"config_id": "voice", "dur_ms": 2011.39, "ok": true, "stage": "llm", "start_ms": 1796930961497.903, "trace_id": "voice-k8s-055", "ttft_ms": 737.789}
+{"config_id": "voice", "dur_ms": 0.46, "ok": true, "stage": "cite", "start_ms": 1796930963509.32, "trace_id": "voice-k8s-055"}
+{"config_id": "voice", "dur_ms": 202.959, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930963509.818, "trace_id": "voice-k8s-055", "ttfa_ms": 202.877}
+{"config_id": "voice", "dur_ms": 212.771, "ok": true, "stage": "asr", "start_ms": 1796930963714.966, "trace_id": "voice-k8s-056"}
+{"config_id": "voice", "dur_ms": 24.131, "ok": true, "stage": "embed", "start_ms": 1796930963927.773, "trace_id": "voice-k8s-056"}
+{"config_id": "voice", "dur_ms": 2.611, "ok": true, "stage": "search", "start_ms": 1796930963951.927, "trace_id": "voice-k8s-056"}
+{"config_id": "voice", "dur_ms": 744.038, "ok": true, "stage": "rerank", "start_ms": 1796930963954.58, "trace_id": "voice-k8s-056"}
+{"config_id": "voice", "dur_ms": 3754.194, "ok": true, "stage": "llm", "start_ms": 1796930964698.757, "trace_id": "voice-k8s-056", "ttft_ms": 1109.951}
+{"config_id": "voice", "dur_ms": 1.67, "ok": true, "stage": "cite", "start_ms": 1796930968452.985, "trace_id": "voice-k8s-056"}
+{"config_id": "voice", "dur_ms": 204.197, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796930968454.702, "trace_id": "voice-k8s-056", "ttfa_ms": 204.116}
+{"config_id": "voice", "dur_ms": 129.507, "ok": true, "stage": "asr", "start_ms": 1796930968663.633, "trace_id": "voice-k8s-057"}
+{"config_id": "voice", "dur_ms": 23.104, "ok": true, "stage": "embed", "start_ms": 1796930968793.174, "trace_id": "voice-k8s-057"}
+{"config_id": "voice", "dur_ms": 2.725, "ok": true, "stage": "search", "start_ms": 1796930968816.303, "trace_id": "voice-k8s-057"}
+{"config_id": "voice", "dur_ms": 799.111, "ok": true, "stage": "rerank", "start_ms": 1796930968819.081, "trace_id": "voice-k8s-057"}
+{"config_id": "voice", "dur_ms": 1006.724, "ok": true, "stage": "llm", "start_ms": 1796930969618.336, "trace_id": "voice-k8s-057", "ttft_ms": 623.377}
+{"config_id": "voice", "dur_ms": 0.033, "ok": true, "stage": "cite", "start_ms": 1796930970625.101, "trace_id": "voice-k8s-057"}
+{"config_id": "voice", "dur_ms": 177.258, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930970625.207, "trace_id": "voice-k8s-057", "ttfa_ms": 177.157}
+{"config_id": "voice", "dur_ms": 127.622, "ok": true, "stage": "asr", "start_ms": 1796930970803.919, "trace_id": "voice-k8s-058"}
+{"config_id": "voice", "dur_ms": 23.174, "ok": true, "stage": "embed", "start_ms": 1796930970931.573, "trace_id": "voice-k8s-058"}
+{"config_id": "voice", "dur_ms": 2.535, "ok": true, "stage": "search", "start_ms": 1796930970954.769, "trace_id": "voice-k8s-058"}
+{"config_id": "voice", "dur_ms": 735.244, "ok": true, "stage": "rerank", "start_ms": 1796930970957.349, "trace_id": "voice-k8s-058"}
+{"config_id": "voice", "dur_ms": 3308.651, "ok": true, "stage": "llm", "start_ms": 1796930971692.736, "trace_id": "voice-k8s-058", "ttft_ms": 1578.176}
+{"config_id": "voice", "dur_ms": 0.844, "ok": true, "stage": "cite", "start_ms": 1796930975001.449, "trace_id": "voice-k8s-058"}
+{"config_id": "voice", "dur_ms": 619.745, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930975002.365, "trace_id": "voice-k8s-058", "ttfa_ms": 322.833}
+{"config_id": "voice", "dur_ms": 136.27, "ok": true, "stage": "asr", "start_ms": 1796930975625.977, "trace_id": "voice-k8s-059"}
+{"config_id": "voice", "dur_ms": 22.084, "ok": true, "stage": "embed", "start_ms": 1796930975762.281, "trace_id": "voice-k8s-059"}
+{"config_id": "voice", "dur_ms": 2.661, "ok": true, "stage": "search", "start_ms": 1796930975784.385, "trace_id": "voice-k8s-059"}
+{"config_id": "voice", "dur_ms": 769.168, "ok": true, "stage": "rerank", "start_ms": 1796930975787.088, "trace_id": "voice-k8s-059"}
+{"config_id": "voice", "dur_ms": 4939.436, "ok": true, "stage": "llm", "start_ms": 1796930976556.398, "trace_id": "voice-k8s-059", "ttft_ms": 738.535}
+{"config_id": "voice", "dur_ms": 1.827, "ok": true, "stage": "cite", "start_ms": 1796930981495.867, "trace_id": "voice-k8s-059"}
+{"config_id": "voice", "dur_ms": 1261.75, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930981497.792, "trace_id": "voice-k8s-059", "ttfa_ms": 373.65}
+{"config_id": "voice", "dur_ms": 141.554, "ok": true, "stage": "asr", "start_ms": 1796930982766.783, "trace_id": "voice-k8s-060"}
+{"config_id": "voice", "dur_ms": 22.151, "ok": true, "stage": "embed", "start_ms": 1796930982908.371, "trace_id": "voice-k8s-060"}
+{"config_id": "voice", "dur_ms": 2.654, "ok": true, "stage": "search", "start_ms": 1796930982930.544, "trace_id": "voice-k8s-060"}
+{"config_id": "voice", "dur_ms": 783.894, "ok": true, "stage": "rerank", "start_ms": 1796930982933.238, "trace_id": "voice-k8s-060"}
+{"config_id": "voice", "dur_ms": 1969.415, "ok": true, "stage": "llm", "start_ms": 1796930983717.269, "trace_id": "voice-k8s-060", "ttft_ms": 1066.997}
+{"config_id": "voice", "dur_ms": 0.538, "ok": true, "stage": "cite", "start_ms": 1796930985686.711, "trace_id": "voice-k8s-060"}
+{"config_id": "voice", "dur_ms": 282.948, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930985687.298, "trace_id": "voice-k8s-060", "ttfa_ms": 282.866}
+{"config_id": "voice", "dur_ms": 137.736, "ok": true, "stage": "asr", "start_ms": 1796930985973.115, "trace_id": "voice-k8s-061"}
+{"config_id": "voice", "dur_ms": 25.141, "ok": true, "stage": "embed", "start_ms": 1796930986110.886, "trace_id": "voice-k8s-061"}
+{"config_id": "voice", "dur_ms": 2.676, "ok": true, "stage": "search", "start_ms": 1796930986136.065, "trace_id": "voice-k8s-061"}
+{"config_id": "voice", "dur_ms": 771.224, "ok": true, "stage": "rerank", "start_ms": 1796930986138.786, "trace_id": "voice-k8s-061"}
+{"config_id": "voice", "dur_ms": 894.121, "ok": true, "stage": "llm", "start_ms": 1796930986910.164, "trace_id": "voice-k8s-061", "ttft_ms": 515.673}
+{"config_id": "voice", "dur_ms": 0.035, "ok": true, "stage": "cite", "start_ms": 1796930987804.318, "trace_id": "voice-k8s-061"}
+{"config_id": "voice", "dur_ms": 184.24, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930987804.459, "trace_id": "voice-k8s-061", "ttfa_ms": 184.17}
+{"config_id": "voice", "dur_ms": 165.823, "ok": true, "stage": "asr", "start_ms": 1796930987990.765, "trace_id": "voice-k8s-062"}
+{"config_id": "voice", "dur_ms": 24.887, "ok": true, "stage": "embed", "start_ms": 1796930988156.623, "trace_id": "voice-k8s-062"}
+{"config_id": "voice", "dur_ms": 2.474, "ok": true, "stage": "search", "start_ms": 1796930988181.534, "trace_id": "voice-k8s-062"}
+{"config_id": "voice", "dur_ms": 820.738, "ok": true, "stage": "rerank", "start_ms": 1796930988184.05, "trace_id": "voice-k8s-062"}
+{"config_id": "voice", "dur_ms": 3712.429, "ok": true, "stage": "llm", "start_ms": 1796930989004.937, "trace_id": "voice-k8s-062", "ttft_ms": 1150.166}
+{"config_id": "voice", "dur_ms": 1.139, "ok": true, "stage": "cite", "start_ms": 1796930992717.398, "trace_id": "voice-k8s-062"}
+{"config_id": "voice", "dur_ms": 728.709, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796930992718.614, "trace_id": "voice-k8s-062", "ttfa_ms": 416.457}
+{"config_id": "voice", "dur_ms": 148.08, "ok": true, "stage": "asr", "start_ms": 1796930993452.654, "trace_id": "voice-k8s-063"}
+{"config_id": "voice", "dur_ms": 22.508, "ok": true, "stage": "embed", "start_ms": 1796930993600.776, "trace_id": "voice-k8s-063"}
+{"config_id": "voice", "dur_ms": 2.595, "ok": true, "stage": "search", "start_ms": 1796930993623.309, "trace_id": "voice-k8s-063"}
+{"config_id": "voice", "dur_ms": 772.146, "ok": true, "stage": "rerank", "start_ms": 1796930993625.95, "trace_id": "voice-k8s-063"}
+{"config_id": "voice", "dur_ms": 6320.41, "ok": true, "stage": "llm", "start_ms": 1796930994398.333, "trace_id": "voice-k8s-063", "ttft_ms": 2207.582}
+{"config_id": "voice", "dur_ms": 2.651, "ok": true, "stage": "cite", "start_ms": 1796931000718.776, "trace_id": "voice-k8s-063"}
+{"config_id": "voice", "dur_ms": 1235.775, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931000721.601, "trace_id": "voice-k8s-063", "ttfa_ms": 572.757}
+{"config_id": "voice", "dur_ms": 149.37, "ok": true, "stage": "asr", "start_ms": 1796931001964.385, "trace_id": "voice-k8s-064"}
+{"config_id": "voice", "dur_ms": 21.4, "ok": true, "stage": "embed", "start_ms": 1796931002113.787, "trace_id": "voice-k8s-064"}
+{"config_id": "voice", "dur_ms": 2.63, "ok": true, "stage": "search", "start_ms": 1796931002135.211, "trace_id": "voice-k8s-064"}
+{"config_id": "voice", "dur_ms": 822.997, "ok": true, "stage": "rerank", "start_ms": 1796931002137.878, "trace_id": "voice-k8s-064"}
+{"config_id": "voice", "dur_ms": 2943.537, "ok": true, "stage": "llm", "start_ms": 1796931002961.011, "trace_id": "voice-k8s-064", "ttft_ms": 1581.442}
+{"config_id": "voice", "dur_ms": 0.95, "ok": true, "stage": "cite", "start_ms": 1796931005904.577, "trace_id": "voice-k8s-064"}
+{"config_id": "voice", "dur_ms": 195.972, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796931005905.57, "trace_id": "voice-k8s-064", "ttfa_ms": 195.906}
+{"config_id": "voice", "dur_ms": 128.948, "ok": true, "stage": "asr", "start_ms": 1796931006104.089, "trace_id": "voice-k8s-065"}
+{"config_id": "voice", "dur_ms": 24.287, "ok": true, "stage": "embed", "start_ms": 1796931006233.084, "trace_id": "voice-k8s-065"}
+{"config_id": "voice", "dur_ms": 2.592, "ok": true, "stage": "search", "start_ms": 1796931006257.396, "trace_id": "voice-k8s-065"}
+{"config_id": "voice", "dur_ms": 766.945, "ok": true, "stage": "rerank", "start_ms": 1796931006260.031, "trace_id": "voice-k8s-065"}
+{"config_id": "voice", "dur_ms": 2888.369, "ok": true, "stage": "llm", "start_ms": 1796931007027.12, "trace_id": "voice-k8s-065", "ttft_ms": 640.1}
+{"config_id": "voice", "dur_ms": 0.959, "ok": true, "stage": "cite", "start_ms": 1796931009915.522, "trace_id": "voice-k8s-065"}
+{"config_id": "voice", "dur_ms": 792.749, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931009916.557, "trace_id": "voice-k8s-065", "ttfa_ms": 292.694}
+{"config_id": "voice", "dur_ms": 146.78, "ok": true, "stage": "asr", "start_ms": 1796931010713.302, "trace_id": "voice-k8s-066"}
+{"config_id": "voice", "dur_ms": 21.954, "ok": true, "stage": "embed", "start_ms": 1796931010860.114, "trace_id": "voice-k8s-066"}
+{"config_id": "voice", "dur_ms": 2.569, "ok": true, "stage": "search", "start_ms": 1796931010882.091, "trace_id": "voice-k8s-066"}
+{"config_id": "voice", "dur_ms": 810.267, "ok": true, "stage": "rerank", "start_ms": 1796931010884.697, "trace_id": "voice-k8s-066"}
+{"config_id": "voice", "dur_ms": 1603.687, "ok": true, "stage": "llm", "start_ms": 1796931011695.122, "trace_id": "voice-k8s-066", "ttft_ms": 1214.309}
+{"config_id": "voice", "dur_ms": 0.028, "ok": true, "stage": "cite", "start_ms": 1796931013298.837, "trace_id": "voice-k8s-066"}
+{"config_id": "voice", "dur_ms": 176.405, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931013298.915, "trace_id": "voice-k8s-066", "ttfa_ms": 176.32}
+{"config_id": "voice", "dur_ms": 114.705, "ok": true, "stage": "asr", "start_ms": 1796931013477.647, "trace_id": "voice-k8s-067"}
+{"config_id": "voice", "dur_ms": 24.51, "ok": true, "stage": "embed", "start_ms": 1796931013592.385, "trace_id": "voice-k8s-067"}
+{"config_id": "voice", "dur_ms": 2.55, "ok": true, "stage": "search", "start_ms": 1796931013616.917, "trace_id": "voice-k8s-067"}
+{"config_id": "voice", "dur_ms": 761.587, "ok": true, "stage": "rerank", "start_ms": 1796931013619.509, "trace_id": "voice-k8s-067"}
+{"config_id": "voice", "dur_ms": 4141.385, "ok": true, "stage": "llm", "start_ms": 1796931014381.239, "trace_id": "voice-k8s-067", "ttft_ms": 1101.017}
+{"config_id": "voice", "dur_ms": 1.092, "ok": true, "stage": "cite", "start_ms": 1796931018522.651, "trace_id": "voice-k8s-067"}
+{"config_id": "voice", "dur_ms": 969.648, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931018523.814, "trace_id": "voice-k8s-067", "ttfa_ms": 282.311}
+{"config_id": "voice", "dur_ms": 152.36, "ok": true, "stage": "asr", "start_ms": 1796931019499.513, "trace_id": "voice-k8s-068"}
+{"config_id": "voice", "dur_ms": 29.642, "ok": true, "stage": "embed", "start_ms": 1796931019651.927, "trace_id": "voice-k8s-068"}
+{"config_id": "voice", "dur_ms": 4.136, "ok": true, "stage": "search", "start_ms": 1796931019681.603, "trace_id": "voice-k8s-068"}
+{"config_id": "voice", "dur_ms": 1074.289, "ok": true, "stage": "rerank", "start_ms": 1796931019685.789, "trace_id": "voice-k8s-068"}
+{"config_id": "voice", "dur_ms": 6407.605, "ok": true, "stage": "llm", "start_ms": 1796931020760.225, "trace_id": "voice-k8s-068", "ttft_ms": 2815.35}
+{"config_id": "voice", "dur_ms": 1.435, "ok": true, "stage": "cite", "start_ms": 1796931027167.864, "trace_id": "voice-k8s-068"}
+{"config_id": "voice", "dur_ms": 1075.283, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931027169.381, "trace_id": "voice-k8s-068", "ttfa_ms": 360.144}
+{"config_id": "voice", "dur_ms": 173.276, "ok": true, "stage": "asr", "start_ms": 1796931028251.084, "trace_id": "voice-k8s-069"}
+{"config_id": "voice", "dur_ms": 22.332, "ok": true, "stage": "embed", "start_ms": 1796931028424.393, "trace_id": "voice-k8s-069"}
+{"config_id": "voice", "dur_ms": 2.526, "ok": true, "stage": "search", "start_ms": 1796931028446.748, "trace_id": "voice-k8s-069"}
+{"config_id": "voice", "dur_ms": 1318.193, "ok": true, "stage": "rerank", "start_ms": 1796931028449.318, "trace_id": "voice-k8s-069"}
+{"config_id": "voice", "dur_ms": 7629.985, "ok": true, "stage": "llm", "start_ms": 1796931029767.654, "trace_id": "voice-k8s-069", "ttft_ms": 1228.982}
+{"config_id": "voice", "dur_ms": 1.062, "ok": true, "stage": "cite", "start_ms": 1796931037397.669, "trace_id": "voice-k8s-069"}
+{"config_id": "voice", "dur_ms": 1896.858, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931037398.823, "trace_id": "voice-k8s-069", "ttfa_ms": 884.05}
+{"config_id": "voice", "dur_ms": 140.438, "ok": true, "stage": "asr", "start_ms": 1796931039306.061, "trace_id": "voice-k8s-070"}
+{"config_id": "voice", "dur_ms": 22.301, "ok": true, "stage": "embed", "start_ms": 1796931039446.535, "trace_id": "voice-k8s-070"}
+{"config_id": "voice", "dur_ms": 2.619, "ok": true, "stage": "search", "start_ms": 1796931039468.86, "trace_id": "voice-k8s-070"}
+{"config_id": "voice", "dur_ms": 635.385, "ok": true, "stage": "rerank", "start_ms": 1796931039471.521, "trace_id": "voice-k8s-070"}
+{"config_id": "voice", "dur_ms": 1959.812, "ok": true, "stage": "llm", "start_ms": 1796931040107.032, "trace_id": "voice-k8s-070", "ttft_ms": 1102.73}
+{"config_id": "voice", "dur_ms": 0.902, "ok": true, "stage": "cite", "start_ms": 1796931042066.872, "trace_id": "voice-k8s-070"}
+{"config_id": "voice", "dur_ms": 308.552, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931042067.832, "trace_id": "voice-k8s-070", "ttfa_ms": 308.478}
+{"config_id": "voice", "dur_ms": 110.065, "ok": true, "stage": "asr", "start_ms": 1796931042379.6, "trace_id": "voice-k8s-071"}
+{"config_id": "voice", "dur_ms": 21.966, "ok": true, "stage": "embed", "start_ms": 1796931042489.699, "trace_id": "voice-k8s-071"}
+{"config_id": "voice", "dur_ms": 2.544, "ok": true, "stage": "search", "start_ms": 1796931042511.689, "trace_id": "voice-k8s-071"}
+{"config_id": "voice", "dur_ms": 902.883, "ok": true, "stage": "rerank", "start_ms": 1796931042514.271, "trace_id": "voice-k8s-071"}
+{"config_id": "voice", "dur_ms": 5360.265, "ok": true, "stage": "llm", "start_ms": 1796931043417.297, "trace_id": "voice-k8s-071", "ttft_ms": 1471.959}
+{"config_id": "voice", "dur_ms": 2.411, "ok": true, "stage": "cite", "start_ms": 1796931048777.593, "trace_id": "voice-k8s-071"}
+{"config_id": "voice", "dur_ms": 1141.956, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931048780.101, "trace_id": "voice-k8s-071", "ttfa_ms": 600.416}
+{"config_id": "voice", "dur_ms": 141.348, "ok": true, "stage": "asr", "start_ms": 1796931049928.812, "trace_id": "voice-k8s-072"}
+{"config_id": "voice", "dur_ms": 21.298, "ok": true, "stage": "embed", "start_ms": 1796931050070.193, "trace_id": "voice-k8s-072"}
+{"config_id": "voice", "dur_ms": 2.569, "ok": true, "stage": "search", "start_ms": 1796931050091.51, "trace_id": "voice-k8s-072"}
+{"config_id": "voice", "dur_ms": 780.728, "ok": true, "stage": "rerank", "start_ms": 1796931050094.116, "trace_id": "voice-k8s-072"}
+{"config_id": "voice", "dur_ms": 4902.111, "ok": true, "stage": "llm", "start_ms": 1796931050874.976, "trace_id": "voice-k8s-072", "ttft_ms": 1386.385}
+{"config_id": "voice", "dur_ms": 1.887, "ok": true, "stage": "cite", "start_ms": 1796931055777.114, "trace_id": "voice-k8s-072"}
+{"config_id": "voice", "dur_ms": 1106.994, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931055779.088, "trace_id": "voice-k8s-072", "ttfa_ms": 536.442}
+{"config_id": "voice", "dur_ms": 130.238, "ok": true, "stage": "asr", "start_ms": 1796931056892.676, "trace_id": "voice-k8s-073"}
+{"config_id": "voice", "dur_ms": 23.298, "ok": true, "stage": "embed", "start_ms": 1796931057022.945, "trace_id": "voice-k8s-073"}
+{"config_id": "voice", "dur_ms": 2.541, "ok": true, "stage": "search", "start_ms": 1796931057046.264, "trace_id": "voice-k8s-073"}
+{"config_id": "voice", "dur_ms": 975.699, "ok": true, "stage": "rerank", "start_ms": 1796931057048.844, "trace_id": "voice-k8s-073"}
+{"config_id": "voice", "dur_ms": 4785.784, "ok": true, "stage": "llm", "start_ms": 1796931058024.718, "trace_id": "voice-k8s-073", "ttft_ms": 1597.379}
+{"config_id": "voice", "dur_ms": 1.349, "ok": true, "stage": "cite", "start_ms": 1796931062810.542, "trace_id": "voice-k8s-073"}
+{"config_id": "voice", "dur_ms": 962.867, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931062811.962, "trace_id": "voice-k8s-073", "ttfa_ms": 411.244}
+{"config_id": "voice", "dur_ms": 151.531, "ok": true, "stage": "asr", "start_ms": 1796931063780.441, "trace_id": "voice-k8s-074"}
+{"config_id": "voice", "dur_ms": 22.391, "ok": true, "stage": "embed", "start_ms": 1796931063932.005, "trace_id": "voice-k8s-074"}
+{"config_id": "voice", "dur_ms": 2.656, "ok": true, "stage": "search", "start_ms": 1796931063954.434, "trace_id": "voice-k8s-074"}
+{"config_id": "voice", "dur_ms": 805.82, "ok": true, "stage": "rerank", "start_ms": 1796931063957.129, "trace_id": "voice-k8s-074"}
+{"config_id": "voice", "dur_ms": 4328.896, "ok": true, "stage": "llm", "start_ms": 1796931064763.093, "trace_id": "voice-k8s-074", "ttft_ms": 825.415}
+{"config_id": "voice", "dur_ms": 1.531, "ok": true, "stage": "cite", "start_ms": 1796931069092.039, "trace_id": "voice-k8s-074"}
+{"config_id": "voice", "dur_ms": 1228.72, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931069093.653, "trace_id": "voice-k8s-074", "ttfa_ms": 571.698}
+{"config_id": "voice", "dur_ms": 143.702, "ok": true, "stage": "asr", "start_ms": 1796931070329.758, "trace_id": "voice-k8s-075"}
+{"config_id": "voice", "dur_ms": 21.241, "ok": true, "stage": "embed", "start_ms": 1796931070473.493, "trace_id": "voice-k8s-075"}
+{"config_id": "voice", "dur_ms": 2.499, "ok": true, "stage": "search", "start_ms": 1796931070494.754, "trace_id": "voice-k8s-075"}
+{"config_id": "voice", "dur_ms": 1157.537, "ok": true, "stage": "rerank", "start_ms": 1796931070497.291, "trace_id": "voice-k8s-075"}
+{"config_id": "voice", "dur_ms": 5379.256, "ok": true, "stage": "llm", "start_ms": 1796931071654.973, "trace_id": "voice-k8s-075", "ttft_ms": 2354.553}
+{"config_id": "voice", "dur_ms": 2.412, "ok": true, "stage": "cite", "start_ms": 1796931077034.261, "trace_id": "voice-k8s-075"}
+{"config_id": "voice", "dur_ms": 840.859, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931077036.755, "trace_id": "voice-k8s-075", "ttfa_ms": 339.97}
+{"config_id": "voice", "dur_ms": 120.388, "ok": true, "stage": "asr", "start_ms": 1796931077883.134, "trace_id": "voice-k8s-076"}
+{"config_id": "voice", "dur_ms": 21.825, "ok": true, "stage": "embed", "start_ms": 1796931078003.555, "trace_id": "voice-k8s-076"}
+{"config_id": "voice", "dur_ms": 2.587, "ok": true, "stage": "search", "start_ms": 1796931078025.401, "trace_id": "voice-k8s-076"}
+{"config_id": "voice", "dur_ms": 834.015, "ok": true, "stage": "rerank", "start_ms": 1796931078028.039, "trace_id": "voice-k8s-076"}
+{"config_id": "voice", "dur_ms": 4742.156, "ok": true, "stage": "llm", "start_ms": 1796931078862.195, "trace_id": "voice-k8s-076", "ttft_ms": 1796.199}
+{"config_id": "voice", "dur_ms": 1.474, "ok": true, "stage": "cite", "start_ms": 1796931083604.383, "trace_id": "voice-k8s-076"}
+{"config_id": "voice", "dur_ms": 935.176, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931083605.936, "trace_id": "voice-k8s-076", "ttfa_ms": 308.247}
+{"config_id": "voice", "dur_ms": 150.527, "ok": true, "stage": "asr", "start_ms": 1796931084546.43, "trace_id": "voice-k8s-077"}
+{"config_id": "voice", "dur_ms": 22.159, "ok": true, "stage": "embed", "start_ms": 1796931084696.987, "trace_id": "voice-k8s-077"}
+{"config_id": "voice", "dur_ms": 2.497, "ok": true, "stage": "search", "start_ms": 1796931084719.169, "trace_id": "voice-k8s-077"}
+{"config_id": "voice", "dur_ms": 837.594, "ok": true, "stage": "rerank", "start_ms": 1796931084721.707, "trace_id": "voice-k8s-077"}
+{"config_id": "voice", "dur_ms": 6510.359, "ok": true, "stage": "llm", "start_ms": 1796931085559.475, "trace_id": "voice-k8s-077", "ttft_ms": 2123.684}
+{"config_id": "voice", "dur_ms": 2.002, "ok": true, "stage": "cite", "start_ms": 1796931092069.866, "trace_id": "voice-k8s-077"}
+{"config_id": "voice", "dur_ms": 1254.269, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931092071.953, "trace_id": "voice-k8s-077", "ttfa_ms": 581.273}
+{"config_id": "voice", "dur_ms": 128.281, "ok": true, "stage": "asr", "start_ms": 1796931093334.496, "trace_id": "voice-k8s-078"}
+{"config_id": "voice", "dur_ms": 22.522, "ok": true, "stage": "embed", "start_ms": 1796931093462.811, "trace_id": "voice-k8s-078"}
+{"config_id": "voice", "dur_ms": 2.67, "ok": true, "stage": "search", "start_ms": 1796931093485.358, "trace_id": "voice-k8s-078"}
+{"config_id": "voice", "dur_ms": 760.872, "ok": true, "stage": "rerank", "start_ms": 1796931093488.077, "trace_id": "voice-k8s-078"}
+{"config_id": "voice", "dur_ms": 2961.388, "ok": true, "stage": "llm", "start_ms": 1796931094249.116, "trace_id": "voice-k8s-078", "ttft_ms": 1855.144}
+{"config_id": "voice", "dur_ms": 0.947, "ok": true, "stage": "cite", "start_ms": 1796931097210.531, "trace_id": "voice-k8s-078"}
+{"config_id": "voice", "dur_ms": 286.073, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931097211.533, "trace_id": "voice-k8s-078", "ttfa_ms": 285.989}
+{"config_id": "voice", "dur_ms": 120.192, "ok": true, "stage": "asr", "start_ms": 1796931097500.349, "trace_id": "voice-k8s-079"}
+{"config_id": "voice", "dur_ms": 22.322, "ok": true, "stage": "embed", "start_ms": 1796931097620.573, "trace_id": "voice-k8s-079"}
+{"config_id": "voice", "dur_ms": 2.577, "ok": true, "stage": "search", "start_ms": 1796931097642.919, "trace_id": "voice-k8s-079"}
+{"config_id": "voice", "dur_ms": 662.609, "ok": true, "stage": "rerank", "start_ms": 1796931097645.543, "trace_id": "voice-k8s-079"}
+{"config_id": "voice", "dur_ms": 2084.218, "ok": true, "stage": "llm", "start_ms": 1796931098308.307, "trace_id": "voice-k8s-079", "ttft_ms": 889.696}
+{"config_id": "voice", "dur_ms": 0.694, "ok": true, "stage": "cite", "start_ms": 1796931100392.552, "trace_id": "voice-k8s-079"}
+{"config_id": "voice", "dur_ms": 287.214, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931100393.308, "trace_id": "voice-k8s-079", "ttfa_ms": 287.123}
+{"config_id": "voice", "dur_ms": 130.085, "ok": true, "stage": "asr", "start_ms": 1796931100682.995, "trace_id": "voice-k8s-080"}
+{"config_id": "voice", "dur_ms": 21.731, "ok": true, "stage": "embed", "start_ms": 1796931100813.115, "trace_id": "voice-k8s-080"}
+{"config_id": "voice", "dur_ms": 2.608, "ok": true, "stage": "search", "start_ms": 1796931100834.868, "trace_id": "voice-k8s-080"}
+{"config_id": "voice", "dur_ms": 701.653, "ok": true, "stage": "rerank", "start_ms": 1796931100837.519, "trace_id": "voice-k8s-080"}
+{"config_id": "voice", "dur_ms": 4489.164, "ok": true, "stage": "llm", "start_ms": 1796931101539.32, "trace_id": "voice-k8s-080", "ttft_ms": 736.825}
+{"config_id": "voice", "dur_ms": 0.676, "ok": true, "stage": "cite", "start_ms": 1796931106028.512, "trace_id": "voice-k8s-080"}
+{"config_id": "voice", "dur_ms": 198.367, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796931106029.224, "trace_id": "voice-k8s-080", "ttfa_ms": 198.288}
+{"config_id": "voice", "dur_ms": 108.991, "ok": true, "stage": "asr", "start_ms": 1796931106230.136, "trace_id": "voice-k8s-081"}
+{"config_id": "voice", "dur_ms": 21.171, "ok": true, "stage": "embed", "start_ms": 1796931106339.17, "trace_id": "voice-k8s-081"}
+{"config_id": "voice", "dur_ms": 2.603, "ok": true, "stage": "search", "start_ms": 1796931106360.36, "trace_id": "voice-k8s-081"}
+{"config_id": "voice", "dur_ms": 678.563, "ok": true, "stage": "rerank", "start_ms": 1796931106363.001, "trace_id": "voice-k8s-081"}
+{"config_id": "voice", "dur_ms": 5032.217, "ok": true, "stage": "llm", "start_ms": 1796931107041.715, "trace_id": "voice-k8s-081", "ttft_ms": 716.764}
+{"config_id": "voice", "dur_ms": 0.995, "ok": true, "stage": "cite", "start_ms": 1796931112073.969, "trace_id": "voice-k8s-081"}
+{"config_id": "voice", "dur_ms": 195.94, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796931112075.014, "trace_id": "voice-k8s-081", "ttfa_ms": 195.867}
+{"config_id": "voice", "dur_ms": 155.44, "ok": true, "stage": "asr", "start_ms": 1796931112273.699, "trace_id": "voice-k8s-082"}
+{"config_id": "voice", "dur_ms": 20.514, "ok": true, "stage": "embed", "start_ms": 1796931112429.172, "trace_id": "voice-k8s-082"}
+{"config_id": "voice", "dur_ms": 2.56, "ok": true, "stage": "search", "start_ms": 1796931112449.707, "trace_id": "voice-k8s-082"}
+{"config_id": "voice", "dur_ms": 932.382, "ok": true, "stage": "rerank", "start_ms": 1796931112452.312, "trace_id": "voice-k8s-082"}
+{"config_id": "voice", "dur_ms": 5184.364, "ok": true, "stage": "llm", "start_ms": 1796931113384.833, "trace_id": "voice-k8s-082", "ttft_ms": 1460.643}
+{"config_id": "voice", "dur_ms": 1.22, "ok": true, "stage": "cite", "start_ms": 1796931118569.224, "trace_id": "voice-k8s-082"}
+{"config_id": "voice", "dur_ms": 1008.775, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931118570.535, "trace_id": "voice-k8s-082", "ttfa_ms": 327.007}
+{"config_id": "voice", "dur_ms": 187.933, "ok": true, "stage": "asr", "start_ms": 1796931119586.123, "trace_id": "voice-k8s-083"}
+{"config_id": "voice", "dur_ms": 23.126, "ok": true, "stage": "embed", "start_ms": 1796931119774.092, "trace_id": "voice-k8s-083"}
+{"config_id": "voice", "dur_ms": 2.534, "ok": true, "stage": "search", "start_ms": 1796931119797.238, "trace_id": "voice-k8s-083"}
+{"config_id": "voice", "dur_ms": 825.805, "ok": true, "stage": "rerank", "start_ms": 1796931119799.812, "trace_id": "voice-k8s-083"}
+{"config_id": "voice", "dur_ms": 2620.72, "ok": true, "stage": "llm", "start_ms": 1796931120625.752, "trace_id": "voice-k8s-083", "ttft_ms": 1583.706}
+{"config_id": "voice", "dur_ms": 0.741, "ok": true, "stage": "cite", "start_ms": 1796931123246.498, "trace_id": "voice-k8s-083"}
+{"config_id": "voice", "dur_ms": 342.358, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931123247.293, "trace_id": "voice-k8s-083", "ttfa_ms": 342.274}
+{"config_id": "voice", "dur_ms": 138.371, "ok": true, "stage": "asr", "start_ms": 1796931123592.485, "trace_id": "voice-k8s-084"}
+{"config_id": "voice", "dur_ms": 20.993, "ok": true, "stage": "embed", "start_ms": 1796931123730.887, "trace_id": "voice-k8s-084"}
+{"config_id": "voice", "dur_ms": 2.438, "ok": true, "stage": "search", "start_ms": 1796931123751.899, "trace_id": "voice-k8s-084"}
+{"config_id": "voice", "dur_ms": 770.313, "ok": true, "stage": "rerank", "start_ms": 1796931123754.372, "trace_id": "voice-k8s-084"}
+{"config_id": "voice", "dur_ms": 3633.964, "ok": true, "stage": "llm", "start_ms": 1796931124524.816, "trace_id": "voice-k8s-084", "ttft_ms": 1459.136}
+{"config_id": "voice", "dur_ms": 1.169, "ok": true, "stage": "cite", "start_ms": 1796931128158.809, "trace_id": "voice-k8s-084"}
+{"config_id": "voice", "dur_ms": 602.827, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931128160.045, "trace_id": "voice-k8s-084", "ttfa_ms": 602.723}
+{"config_id": "voice", "dur_ms": 134.367, "ok": true, "stage": "asr", "start_ms": 1796931128767.321, "trace_id": "voice-k8s-085"}
+{"config_id": "voice", "dur_ms": 21.237, "ok": true, "stage": "embed", "start_ms": 1796931128901.719, "trace_id": "voice-k8s-085"}
+{"config_id": "voice", "dur_ms": 2.492, "ok": true, "stage": "search", "start_ms": 1796931128922.977, "trace_id": "voice-k8s-085"}
+{"config_id": "voice", "dur_ms": 964.269, "ok": true, "stage": "rerank", "start_ms": 1796931128925.508, "trace_id": "voice-k8s-085"}
+{"config_id": "voice", "dur_ms": 6656.639, "ok": true, "stage": "llm", "start_ms": 1796931129889.926, "trace_id": "voice-k8s-085", "ttft_ms": 1182.879}
+{"config_id": "voice", "dur_ms": 1.154, "ok": true, "stage": "cite", "start_ms": 1796931136546.591, "trace_id": "voice-k8s-085"}
+{"config_id": "voice", "dur_ms": 1352.747, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931136547.821, "trace_id": "voice-k8s-085", "ttfa_ms": 392.269}
+{"config_id": "voice", "dur_ms": 124.479, "ok": true, "stage": "asr", "start_ms": 1796931137908.038, "trace_id": "voice-k8s-086"}
+{"config_id": "voice", "dur_ms": 21.314, "ok": true, "stage": "embed", "start_ms": 1796931138032.55, "trace_id": "voice-k8s-086"}
+{"config_id": "voice", "dur_ms": 2.514, "ok": true, "stage": "search", "start_ms": 1796931138053.882, "trace_id": "voice-k8s-086"}
+{"config_id": "voice", "dur_ms": 792.827, "ok": true, "stage": "rerank", "start_ms": 1796931138056.462, "trace_id": "voice-k8s-086"}
+{"config_id": "voice", "dur_ms": 2084.722, "ok": true, "stage": "llm", "start_ms": 1796931138849.413, "trace_id": "voice-k8s-086", "ttft_ms": 1024.08}
+{"config_id": "voice", "dur_ms": 0.437, "ok": true, "stage": "cite", "start_ms": 1796931140934.159, "trace_id": "voice-k8s-086"}
+{"config_id": "voice", "dur_ms": 343.573, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931140934.655, "trace_id": "voice-k8s-086", "ttfa_ms": 343.495}
+{"config_id": "voice", "dur_ms": 141.103, "ok": true, "stage": "asr", "start_ms": 1796931141280.482, "trace_id": "voice-k8s-087"}
+{"config_id": "voice", "dur_ms": 21.912, "ok": true, "stage": "embed", "start_ms": 1796931141421.619, "trace_id": "voice-k8s-087"}
+{"config_id": "voice", "dur_ms": 2.474, "ok": true, "stage": "search", "start_ms": 1796931141443.551, "trace_id": "voice-k8s-087"}
+{"config_id": "voice", "dur_ms": 876.537, "ok": true, "stage": "rerank", "start_ms": 1796931141446.065, "trace_id": "voice-k8s-087"}
+{"config_id": "voice", "dur_ms": 4246.887, "ok": true, "stage": "llm", "start_ms": 1796931142322.734, "trace_id": "voice-k8s-087", "ttft_ms": 737.516}
+{"config_id": "voice", "dur_ms": 0.635, "ok": true, "stage": "cite", "start_ms": 1796931146569.653, "trace_id": "voice-k8s-087"}
+{"config_id": "voice", "dur_ms": 1059.285, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931146570.364, "trace_id": "voice-k8s-087", "ttfa_ms": 512.162}
+{"config_id": "voice", "dur_ms": 126.577, "ok": true, "stage": "asr", "start_ms": 1796931147635.572, "trace_id": "voice-k8s-088"}
+{"config_id": "voice", "dur_ms": 20.615, "ok": true, "stage": "embed", "start_ms": 1796931147762.179, "trace_id": "voice-k8s-088"}
+{"config_id": "voice", "dur_ms": 2.429, "ok": true, "stage": "search", "start_ms": 1796931147782.813, "trace_id": "voice-k8s-088"}
+{"config_id": "voice", "dur_ms": 758.955, "ok": true, "stage": "rerank", "start_ms": 1796931147785.28, "trace_id": "voice-k8s-088"}
+{"config_id": "voice", "dur_ms": 2931.661, "ok": true, "stage": "llm", "start_ms": 1796931148544.385, "trace_id": "voice-k8s-088", "ttft_ms": 1603.309}
+{"config_id": "voice", "dur_ms": 1.028, "ok": true, "stage": "cite", "start_ms": 1796931151476.078, "trace_id": "voice-k8s-088"}
+{"config_id": "voice", "dur_ms": 361.628, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931151477.174, "trace_id": "voice-k8s-088", "ttfa_ms": 361.545}
+{"config_id": "voice", "dur_ms": 144.17, "ok": true, "stage": "asr", "start_ms": 1796931151841.738, "trace_id": "voice-k8s-089"}
+{"config_id": "voice", "dur_ms": 22.023, "ok": true, "stage": "embed", "start_ms": 1796931151985.937, "trace_id": "voice-k8s-089"}
+{"config_id": "voice", "dur_ms": 2.505, "ok": true, "stage": "search", "start_ms": 1796931152007.981, "trace_id": "voice-k8s-089"}
+{"config_id": "voice", "dur_ms": 808.613, "ok": true, "stage": "rerank", "start_ms": 1796931152010.542, "trace_id": "voice-k8s-089"}
+{"config_id": "voice", "dur_ms": 4826.297, "ok": true, "stage": "llm", "start_ms": 1796931152819.3, "trace_id": "voice-k8s-089", "ttft_ms": 1194.214}
+{"config_id": "voice", "dur_ms": 2.238, "ok": true, "stage": "cite", "start_ms": 1796931157645.645, "trace_id": "voice-k8s-089"}
+{"config_id": "voice", "dur_ms": 194.328, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1796931157647.929, "trace_id": "voice-k8s-089", "ttfa_ms": 194.269}
+{"config_id": "voice", "dur_ms": 135.774, "ok": true, "stage": "asr", "start_ms": 1796931157845.053, "trace_id": "voice-k8s-090"}
+{"config_id": "voice", "dur_ms": 23.292, "ok": true, "stage": "embed", "start_ms": 1796931157980.861, "trace_id": "voice-k8s-090"}
+{"config_id": "voice", "dur_ms": 2.504, "ok": true, "stage": "search", "start_ms": 1796931158004.174, "trace_id": "voice-k8s-090"}
+{"config_id": "voice", "dur_ms": 837.408, "ok": true, "stage": "rerank", "start_ms": 1796931158006.715, "trace_id": "voice-k8s-090"}
+{"config_id": "voice", "dur_ms": 2642.666, "ok": true, "stage": "llm", "start_ms": 1796931158844.26, "trace_id": "voice-k8s-090", "ttft_ms": 1709.033}
+{"config_id": "voice", "dur_ms": 0.836, "ok": true, "stage": "cite", "start_ms": 1796931161486.953, "trace_id": "voice-k8s-090"}
+{"config_id": "voice", "dur_ms": 285.352, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931161487.852, "trace_id": "voice-k8s-090", "ttfa_ms": 285.268}
+{"config_id": "voice", "dur_ms": 144.964, "ok": true, "stage": "asr", "start_ms": 1796931161775.479, "trace_id": "voice-k8s-091"}
+{"config_id": "voice", "dur_ms": 21.729, "ok": true, "stage": "embed", "start_ms": 1796931161920.481, "trace_id": "voice-k8s-091"}
+{"config_id": "voice", "dur_ms": 2.518, "ok": true, "stage": "search", "start_ms": 1796931161942.232, "trace_id": "voice-k8s-091"}
+{"config_id": "voice", "dur_ms": 776.846, "ok": true, "stage": "rerank", "start_ms": 1796931161944.789, "trace_id": "voice-k8s-091"}
+{"config_id": "voice", "dur_ms": 2314.742, "ok": true, "stage": "llm", "start_ms": 1796931162721.776, "trace_id": "voice-k8s-091", "ttft_ms": 1226.218}
+{"config_id": "voice", "dur_ms": 0.53, "ok": true, "stage": "cite", "start_ms": 1796931165036.546, "trace_id": "voice-k8s-091"}
+{"config_id": "voice", "dur_ms": 425.648, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931165037.127, "trace_id": "voice-k8s-091", "ttfa_ms": 425.562}
+{"config_id": "voice", "dur_ms": 135.445, "ok": true, "stage": "asr", "start_ms": 1796931165466.306, "trace_id": "voice-k8s-092"}
+{"config_id": "voice", "dur_ms": 24.449, "ok": true, "stage": "embed", "start_ms": 1796931165601.786, "trace_id": "voice-k8s-092"}
+{"config_id": "voice", "dur_ms": 2.563, "ok": true, "stage": "search", "start_ms": 1796931165626.258, "trace_id": "voice-k8s-092"}
+{"config_id": "voice", "dur_ms": 918.118, "ok": true, "stage": "rerank", "start_ms": 1796931165628.864, "trace_id": "voice-k8s-092"}
+{"config_id": "voice", "dur_ms": 2370.205, "ok": true, "stage": "llm", "start_ms": 1796931166547.117, "trace_id": "voice-k8s-092", "ttft_ms": 983.736}
+{"config_id": "voice", "dur_ms": 0.948, "ok": true, "stage": "cite", "start_ms": 1796931168917.353, "trace_id": "voice-k8s-092"}
+{"config_id": "voice", "dur_ms": 353.71, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931168918.368, "trace_id": "voice-k8s-092", "ttfa_ms": 353.616}
+{"config_id": "voice", "dur_ms": 132.559, "ok": true, "stage": "asr", "start_ms": 1796931169275.155, "trace_id": "voice-k8s-093"}
+{"config_id": "voice", "dur_ms": 22.886, "ok": true, "stage": "embed", "start_ms": 1796931169407.743, "trace_id": "voice-k8s-093"}
+{"config_id": "voice", "dur_ms": 2.529, "ok": true, "stage": "search", "start_ms": 1796931169430.651, "trace_id": "voice-k8s-093"}
+{"config_id": "voice", "dur_ms": 599.489, "ok": true, "stage": "rerank", "start_ms": 1796931169433.219, "trace_id": "voice-k8s-093"}
+{"config_id": "voice", "dur_ms": 4466.726, "ok": true, "stage": "llm", "start_ms": 1796931170032.855, "trace_id": "voice-k8s-093", "ttft_ms": 562.519}
+{"config_id": "voice", "dur_ms": 1.027, "ok": true, "stage": "cite", "start_ms": 1796931174499.614, "trace_id": "voice-k8s-093"}
+{"config_id": "voice", "dur_ms": 1184.152, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931174500.726, "trace_id": "voice-k8s-093", "ttfa_ms": 614.596}
+{"config_id": "voice", "dur_ms": 149.609, "ok": true, "stage": "asr", "start_ms": 1796931175691.294, "trace_id": "voice-k8s-094"}
+{"config_id": "voice", "dur_ms": 21.709, "ok": true, "stage": "embed", "start_ms": 1796931175840.935, "trace_id": "voice-k8s-094"}
+{"config_id": "voice", "dur_ms": 2.599, "ok": true, "stage": "search", "start_ms": 1796931175862.665, "trace_id": "voice-k8s-094"}
+{"config_id": "voice", "dur_ms": 684.667, "ok": true, "stage": "rerank", "start_ms": 1796931175865.301, "trace_id": "voice-k8s-094"}
+{"config_id": "voice", "dur_ms": 3518.511, "ok": true, "stage": "llm", "start_ms": 1796931176550.116, "trace_id": "voice-k8s-094", "ttft_ms": 1619.837}
+{"config_id": "voice", "dur_ms": 1.399, "ok": true, "stage": "cite", "start_ms": 1796931180068.655, "trace_id": "voice-k8s-094"}
+{"config_id": "voice", "dur_ms": 474.807, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931180070.115, "trace_id": "voice-k8s-094", "ttfa_ms": 317.869}
+{"config_id": "voice", "dur_ms": 138.031, "ok": true, "stage": "asr", "start_ms": 1796931180550.651, "trace_id": "voice-k8s-095"}
+{"config_id": "voice", "dur_ms": 23.138, "ok": true, "stage": "embed", "start_ms": 1796931180688.717, "trace_id": "voice-k8s-095"}
+{"config_id": "voice", "dur_ms": 2.614, "ok": true, "stage": "search", "start_ms": 1796931180711.877, "trace_id": "voice-k8s-095"}
+{"config_id": "voice", "dur_ms": 1074.798, "ok": true, "stage": "rerank", "start_ms": 1796931180714.536, "trace_id": "voice-k8s-095"}
+{"config_id": "voice", "dur_ms": 4506.808, "ok": true, "stage": "llm", "start_ms": 1796931181789.498, "trace_id": "voice-k8s-095", "ttft_ms": 992.08}
+{"config_id": "voice", "dur_ms": 1.351, "ok": true, "stage": "cite", "start_ms": 1796931186296.337, "trace_id": "voice-k8s-095"}
+{"config_id": "voice", "dur_ms": 1067.531, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931186297.776, "trace_id": "voice-k8s-095", "ttfa_ms": 432.399}
+{"config_id": "voice", "dur_ms": 191.477, "ok": true, "stage": "asr", "start_ms": 1796931187372.232, "trace_id": "voice-k8s-096"}
+{"config_id": "voice", "dur_ms": 25.962, "ok": true, "stage": "embed", "start_ms": 1796931187563.75, "trace_id": "voice-k8s-096"}
+{"config_id": "voice", "dur_ms": 2.708, "ok": true, "stage": "search", "start_ms": 1796931187589.737, "trace_id": "voice-k8s-096"}
+{"config_id": "voice", "dur_ms": 885.342, "ok": true, "stage": "rerank", "start_ms": 1796931187592.496, "trace_id": "voice-k8s-096"}
+{"config_id": "voice", "dur_ms": 7337.297, "ok": true, "stage": "llm", "start_ms": 1796931188478.007, "trace_id": "voice-k8s-096", "ttft_ms": 2974.348}
+{"config_id": "voice", "dur_ms": 1.717, "ok": true, "stage": "cite", "start_ms": 1796931195815.333, "trace_id": "voice-k8s-096"}
+{"config_id": "voice", "dur_ms": 1231.672, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931195817.141, "trace_id": "voice-k8s-096", "ttfa_ms": 673.234}
+{"config_id": "voice", "dur_ms": 156.95, "ok": true, "stage": "asr", "start_ms": 1796931197056.292, "trace_id": "voice-k8s-097"}
+{"config_id": "voice", "dur_ms": 24.417, "ok": true, "stage": "embed", "start_ms": 1796931197213.283, "trace_id": "voice-k8s-097"}
+{"config_id": "voice", "dur_ms": 2.742, "ok": true, "stage": "search", "start_ms": 1796931197237.726, "trace_id": "voice-k8s-097"}
+{"config_id": "voice", "dur_ms": 1256.468, "ok": true, "stage": "rerank", "start_ms": 1796931197240.525, "trace_id": "voice-k8s-097"}
+{"config_id": "voice", "dur_ms": 6160.713, "ok": true, "stage": "llm", "start_ms": 1796931198497.177, "trace_id": "voice-k8s-097", "ttft_ms": 2355.897}
+{"config_id": "voice", "dur_ms": 1.825, "ok": true, "stage": "cite", "start_ms": 1796931204657.918, "trace_id": "voice-k8s-097"}
+{"config_id": "voice", "dur_ms": 1035.088, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931204659.832, "trace_id": "voice-k8s-097", "ttfa_ms": 429.547}
+{"config_id": "voice", "dur_ms": 130.353, "ok": true, "stage": "asr", "start_ms": 1796931205700.611, "trace_id": "voice-k8s-098"}
+{"config_id": "voice", "dur_ms": 23.582, "ok": true, "stage": "embed", "start_ms": 1796931205831.016, "trace_id": "voice-k8s-098"}
+{"config_id": "voice", "dur_ms": 2.561, "ok": true, "stage": "search", "start_ms": 1796931205854.624, "trace_id": "voice-k8s-098"}
+{"config_id": "voice", "dur_ms": 1470.003, "ok": true, "stage": "rerank", "start_ms": 1796931205857.234, "trace_id": "voice-k8s-098"}
+{"config_id": "voice", "dur_ms": 3430.69, "ok": true, "stage": "llm", "start_ms": 1796931207327.373, "trace_id": "voice-k8s-098", "ttft_ms": 802.735}
+{"config_id": "voice", "dur_ms": 1.003, "ok": true, "stage": "cite", "start_ms": 1796931210758.098, "trace_id": "voice-k8s-098"}
+{"config_id": "voice", "dur_ms": 849.778, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931210759.173, "trace_id": "voice-k8s-098", "ttfa_ms": 284.334}
+{"config_id": "voice", "dur_ms": 122.204, "ok": true, "stage": "asr", "start_ms": 1796931211613.719, "trace_id": "voice-k8s-099"}
+{"config_id": "voice", "dur_ms": 20.815, "ok": true, "stage": "embed", "start_ms": 1796931211735.955, "trace_id": "voice-k8s-099"}
+{"config_id": "voice", "dur_ms": 2.475, "ok": true, "stage": "search", "start_ms": 1796931211756.79, "trace_id": "voice-k8s-099"}
+{"config_id": "voice", "dur_ms": 881.77, "ok": true, "stage": "rerank", "start_ms": 1796931211759.305, "trace_id": "voice-k8s-099"}
+{"config_id": "voice", "dur_ms": 2832.61, "ok": true, "stage": "llm", "start_ms": 1796931212641.211, "trace_id": "voice-k8s-099", "ttft_ms": 987.153}
+{"config_id": "voice", "dur_ms": 1.048, "ok": true, "stage": "cite", "start_ms": 1796931215473.858, "trace_id": "voice-k8s-099"}
+{"config_id": "voice", "dur_ms": 613.24, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931215474.984, "trace_id": "voice-k8s-099", "ttfa_ms": 360.333}
+{"config_id": "voice", "dur_ms": 130.726, "ok": true, "stage": "asr", "start_ms": 1796931216092.589, "trace_id": "voice-k8s-100"}
+{"config_id": "voice", "dur_ms": 22.57, "ok": true, "stage": "embed", "start_ms": 1796931216223.348, "trace_id": "voice-k8s-100"}
+{"config_id": "voice", "dur_ms": 2.619, "ok": true, "stage": "search", "start_ms": 1796931216245.94, "trace_id": "voice-k8s-100"}
+{"config_id": "voice", "dur_ms": 820.57, "ok": true, "stage": "rerank", "start_ms": 1796931216248.602, "trace_id": "voice-k8s-100"}
+{"config_id": "voice", "dur_ms": 1957.968, "ok": true, "stage": "llm", "start_ms": 1796931217069.318, "trace_id": "voice-k8s-100", "ttft_ms": 740.875}
+{"config_id": "voice", "dur_ms": 0.729, "ok": true, "stage": "cite", "start_ms": 1796931219027.321, "trace_id": "voice-k8s-100"}
+{"config_id": "voice", "dur_ms": 339.706, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1796931219028.125, "trace_id": "voice-k8s-100", "ttfa_ms": 339.61}

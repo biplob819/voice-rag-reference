@@ -1,0 +1,1408 @@
+{
+ "attribution": "Question audio synthesised with Piper (piper-tts 1.9.0, GPL-3.0-or-later, OHF-Voice/piper1-gpl), voice en_US-ljspeech-high from rhasspy/piper-voices (MIT), trained on the LJ Speech Dataset (public domain); not redistributed",
+ "repeat_identical": false,
+ "rows": [
+  {
+   "duration_s": 5.4335,
+   "file": "k8s-001.wav",
+   "id": "k8s-001",
+   "sample_rate": 16000,
+   "sha256": "08264b72084ab5435784fb2617b06fd6e6a53d63ff6d1519612a54e6baaa34e2",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.08675,
+   "file": "k8s-002.wav",
+   "id": "k8s-002",
+   "sample_rate": 16000,
+   "sha256": "bf90cd9c9e84e2c3182ed7a0e46e1cea971b13344256751214e6f4eee7f31285",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.736875,
+   "file": "k8s-003.wav",
+   "id": "k8s-003",
+   "sample_rate": 16000,
+   "sha256": "5d7dc1020b9b61f98197fabff413579736de4d8293e0401be6d60c49ecf810d8",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.51325,
+   "file": "k8s-004.wav",
+   "id": "k8s-004",
+   "sample_rate": 16000,
+   "sha256": "31e1a0c9cf994f548fd1d42fab5d35818ba1e78f2e7d0a92b86d364aa9a0e850",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.3275,
+   "file": "k8s-005.wav",
+   "id": "k8s-005",
+   "sample_rate": 16000,
+   "sha256": "058354a07440e0de249acca4c2ca7b918cec31224e6db2f31d4645fa63690b88",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.526375,
+   "file": "k8s-006.wav",
+   "id": "k8s-006",
+   "sample_rate": 16000,
+   "sha256": "2a66191141c6e1c9def37af79995aeb623d76663c29c13e453794b5a98187849",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 2.92575,
+   "file": "k8s-007.wav",
+   "id": "k8s-007",
+   "sample_rate": 16000,
+   "sha256": "3a4f91eeb997301fe48220e87312ddbc9c45e38ef4e1b35f8f5be6bfc0afcbbf",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.4815,
+   "file": "k8s-008.wav",
+   "id": "k8s-008",
+   "sample_rate": 16000,
+   "sha256": "a8ea8df89e9c91e1f10ea67c0d9d1b96354d5f634ee9527fd4c119e94c734241",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.897875,
+   "file": "k8s-009.wav",
+   "id": "k8s-009",
+   "sample_rate": 16000,
+   "sha256": "f608fe348dbc1ad6a2078c771cfa766f27d96e22e8c629b9459804a4eade4fca",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.87625,
+   "file": "k8s-010.wav",
+   "id": "k8s-010",
+   "sample_rate": 16000,
+   "sha256": "c5145c78ab9240115c507f772d8488175cb829f6e7d94736f67ccfafac7d67a2",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.250812,
+   "file": "k8s-011.wav",
+   "id": "k8s-011",
+   "sample_rate": 16000,
+   "sha256": "810dbfbdc55a42fbffc36eb721c96bfc72c327115a9d61af907012eac7965359",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.435062,
+   "file": "k8s-012.wav",
+   "id": "k8s-012",
+   "sample_rate": 16000,
+   "sha256": "4c5d794f7a4cf88dbb222c0aa58e1a7e07190f7aec7b12392a265c51acc3eec5",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.234625,
+   "file": "k8s-013.wav",
+   "id": "k8s-013",
+   "sample_rate": 16000,
+   "sha256": "2aea26d7a97eab804e4946669b1eac58becf3c8eb711a83f8a6c880ce98424d9",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.549625,
+   "file": "k8s-014.wav",
+   "id": "k8s-014",
+   "sample_rate": 16000,
+   "sha256": "baefffbda87fe9ba9796f74c44435f0a710245b464b2d8a325d643ae98cc7cbc",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.599125,
+   "file": "k8s-015.wav",
+   "id": "k8s-015",
+   "sample_rate": 16000,
+   "sha256": "e6b890d561a0b834ed4ac2183faef24688e3d82ee2330722eabbfbe57bf58e50",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.609187,
+   "file": "k8s-016.wav",
+   "id": "k8s-016",
+   "sample_rate": 16000,
+   "sha256": "8b11cf3019b97a76d55701734619ef60f59349a22619d108b5a3c8040f458b4a",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.7005,
+   "file": "k8s-017.wav",
+   "id": "k8s-017",
+   "sample_rate": 16000,
+   "sha256": "dc0905f1d2f320faead5fba7a7291ad187185d3bfb6aca0f09a9d252897bb998",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.49,
+   "file": "k8s-018.wav",
+   "id": "k8s-018",
+   "sample_rate": 16000,
+   "sha256": "afa5192ac70021a6efa922bcb21450964797ce65df851f5c923c3a1008d75cef",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 2.798062,
+   "file": "k8s-019.wav",
+   "id": "k8s-019",
+   "sample_rate": 16000,
+   "sha256": "f39e884179fed5f119d0197a25dcf696b4d7b56d64a3a8000d0d605f92b560fc",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.82825,
+   "file": "k8s-020.wav",
+   "id": "k8s-020",
+   "sample_rate": 16000,
+   "sha256": "1766901f7edd8bf270c2828ebf2081810daa454726f65cb69ce27818a207cd46",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.307313,
+   "file": "k8s-021.wav",
+   "id": "k8s-021",
+   "sample_rate": 16000,
+   "sha256": "a1ce666398612f139630c9cbd2aaa5faaf8c37884c3d95733e2cd50694957dff",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.864625,
+   "file": "k8s-022.wav",
+   "id": "k8s-022",
+   "sample_rate": 16000,
+   "sha256": "e449a661aa38cbbbf93a0c41dceacd71ef8113bf36004737f5e5b9f990f4fd09",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.564313,
+   "file": "k8s-023.wav",
+   "id": "k8s-023",
+   "sample_rate": 16000,
+   "sha256": "25665722a8bad3103d3c338c5f704607361ef2a86d6346abb522c590b9e445ae",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.50625,
+   "file": "k8s-024.wav",
+   "id": "k8s-024",
+   "sample_rate": 16000,
+   "sha256": "ba90ad21a15779eeb4d487b3a59967129395d92a5b35ea0aaaa403ed76e6f24e",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.332125,
+   "file": "k8s-025.wav",
+   "id": "k8s-025",
+   "sample_rate": 16000,
+   "sha256": "3e0fef1b42fb86d10f16421fece3ec86793b8886ea0d8d47767386d90af35d90",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.48,
+   "file": "k8s-026.wav",
+   "id": "k8s-026",
+   "sample_rate": 16000,
+   "sha256": "5ae2df7016757561bcde1d6d8ddb1d5c936fa1f64dbebfa33b92c8b21823bfd5",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.281,
+   "file": "k8s-027.wav",
+   "id": "k8s-027",
+   "sample_rate": 16000,
+   "sha256": "d9079004376cd81fb6a8a63e5e63550d3a15948474d941b9801d6f6e01749261",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.017062,
+   "file": "k8s-028.wav",
+   "id": "k8s-028",
+   "sample_rate": 16000,
+   "sha256": "3279d778013b181a2aa62d0125e9705c9e5a9118a84c6af7d9f6e45249728cef",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.03875,
+   "file": "k8s-029.wav",
+   "id": "k8s-029",
+   "sample_rate": 16000,
+   "sha256": "27c8b1931a8cf64b3a2928c09023a8eb5a93ed41c4801b49a2d27344123f2766",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.677313,
+   "file": "k8s-030.wav",
+   "id": "k8s-030",
+   "sample_rate": 16000,
+   "sha256": "4d274cace984743b84ce868bc6105111de5f5bf7c24cfe15b9152c6cd5eb6fbf",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.03875,
+   "file": "k8s-031.wav",
+   "id": "k8s-031",
+   "sample_rate": 16000,
+   "sha256": "78753ad280bb87bdb2744eeeb5618d50227857953352127d6cf6ac49aefa4630",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.851438,
+   "file": "k8s-032.wav",
+   "id": "k8s-032",
+   "sample_rate": 16000,
+   "sha256": "d548f84e7bbd82a367031edfc1dbdf7e13f82f214a5e15be12788a93b2107ddb",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.874688,
+   "file": "k8s-033.wav",
+   "id": "k8s-033",
+   "sample_rate": 16000,
+   "sha256": "447131d67317d6a3f7381d9e5d1e38a11c2a118b6b2022dc4ae483237900b70a",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.098375,
+   "file": "k8s-034.wav",
+   "id": "k8s-034",
+   "sample_rate": 16000,
+   "sha256": "fc6673a8ab60bdced2153b76a6765807073473d095f120fee0027c3086c514e8",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.062,
+   "file": "k8s-035.wav",
+   "id": "k8s-035",
+   "sample_rate": 16000,
+   "sha256": "2fa42ed2690e9e0dc36be729e651fee2a10fdfb8c848d008918fcb0f2d829b7c",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.168,
+   "file": "k8s-036.wav",
+   "id": "k8s-036",
+   "sample_rate": 16000,
+   "sha256": "5c4bf1763b1b14b4df307e79d92fe762226998789a201bb31d92db0714841ab5",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.35225,
+   "file": "k8s-037.wav",
+   "id": "k8s-037",
+   "sample_rate": 16000,
+   "sha256": "1b02b7fa08cf84da7eee8c6c9e667e44506d86af1d149b4464368397e1b878b2",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.99075,
+   "file": "k8s-038.wav",
+   "id": "k8s-038",
+   "sample_rate": 16000,
+   "sha256": "ec6638e905dee563d615341456400907a095bf027dee6c8f029f9079837e1aa4",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.387062,
+   "file": "k8s-039.wav",
+   "id": "k8s-039",
+   "sample_rate": 16000,
+   "sha256": "46eebb011954c5d7aeeddd5d41e6b77e5663dbff4e5cee78ab6c53aadcb9f8c6",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.423438,
+   "file": "k8s-040.wav",
+   "id": "k8s-040",
+   "sample_rate": 16000,
+   "sha256": "133830c115c35e9b4ecbb3195a1d0b7d8c8154e929e9d1cd0492b5d92e357030",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.735375,
+   "file": "k8s-041.wav",
+   "id": "k8s-041",
+   "sample_rate": 16000,
+   "sha256": "4db06f36a371fc8f6ce74c2c47f132d6bce3c4e6677c25484da7ebf6c1e67b4c",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.57125,
+   "file": "k8s-042.wav",
+   "id": "k8s-042",
+   "sample_rate": 16000,
+   "sha256": "a5e96910a551dec999df2875e761fe2dfd9e93628ab3d4c68886d91565bbd4a9",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.887812,
+   "file": "k8s-043.wav",
+   "id": "k8s-043",
+   "sample_rate": 16000,
+   "sha256": "b6a1ff282a39e248d9505944a9d204d516399b05b6c9d315034c0a48c8903b3a",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.703625,
+   "file": "k8s-044.wav",
+   "id": "k8s-044",
+   "sample_rate": 16000,
+   "sha256": "c3bbf0d27ff7cb18c1f6c4754fbe83c66a9fc8b956fd3579a2bdbff7af0d1123",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.644,
+   "file": "k8s-045.wav",
+   "id": "k8s-045",
+   "sample_rate": 16000,
+   "sha256": "0d01bf51655c4c794a7a60416c829ae0d6212bd5164f350f7570c7b5ce825d84",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 7.592937,
+   "file": "k8s-046.wav",
+   "id": "k8s-046",
+   "sample_rate": 16000,
+   "sha256": "eb877b4e16e42879fccafc8ee744bb24279ce71c33266c6b5871330aa3e59082",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.365375,
+   "file": "k8s-047.wav",
+   "id": "k8s-047",
+   "sample_rate": 16000,
+   "sha256": "af87d9e298cac33219eea726a1e2c117243cc4d1d031a9efc09b24a6f5b412ff",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.131625,
+   "file": "k8s-048.wav",
+   "id": "k8s-048",
+   "sample_rate": 16000,
+   "sha256": "bf1041dd13af73ca0c7e1d8df346a51d24267f1619f54ecbca5630d5149906f8",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.791875,
+   "file": "k8s-049.wav",
+   "id": "k8s-049",
+   "sample_rate": 16000,
+   "sha256": "648115762a2b44cf8e751c60496daa58de285dd4a0f470ac7af66b3e06523609",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.294187,
+   "file": "k8s-050.wav",
+   "id": "k8s-050",
+   "sample_rate": 16000,
+   "sha256": "3a41769d5f660b8875052f388e3bf0994f93e977ab23c4fe984417e5c9f91e1c",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 7.09375,
+   "file": "k8s-051.wav",
+   "id": "k8s-051",
+   "sample_rate": 16000,
+   "sha256": "f0e639ebfff0c9aef0339d2fc131d66d4c5f77392028b21ab519ef3ef4a82674",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.88475,
+   "file": "k8s-052.wav",
+   "id": "k8s-052",
+   "sample_rate": 16000,
+   "sha256": "2161923d8e0418199392197f874155ea42fb27d8cbd86c9c558613c169fff32a",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.201313,
+   "file": "k8s-053.wav",
+   "id": "k8s-053",
+   "sample_rate": 16000,
+   "sha256": "d007cc98819635302730dc49cab31999d33d5a022d2a31215387d04cb2ed845f",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.072063,
+   "file": "k8s-054.wav",
+   "id": "k8s-054",
+   "sample_rate": 16000,
+   "sha256": "9d1f2daeae1c058286dabc84cfe88cf5a97efe940a0fdf8d9be6514fc645ec55",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.760125,
+   "file": "k8s-055.wav",
+   "id": "k8s-055",
+   "sample_rate": 16000,
+   "sha256": "1e1ea64c680f9906d9314e8b2d2907e520ed9b074bb3ab3e8a0d09b274398a80",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.269438,
+   "file": "k8s-056.wav",
+   "id": "k8s-056",
+   "sample_rate": 16000,
+   "sha256": "20cab6ba99a9705134661cf42f395b3706ea2b010587ce5ce5e1a80c15b0d642",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.992312,
+   "file": "k8s-057.wav",
+   "id": "k8s-057",
+   "sample_rate": 16000,
+   "sha256": "8df7e997135612dbc78a6cc1b27f404815b79423a8bfee4e6a4ac5aea6d4f11c",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.201313,
+   "file": "k8s-058.wav",
+   "id": "k8s-058",
+   "sample_rate": 16000,
+   "sha256": "3454e8ae746f9d457e2bcd1ce4ef1711c2cd1ac4caa815bf37e12fe4db93875d",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.574375,
+   "file": "k8s-059.wav",
+   "id": "k8s-059",
+   "sample_rate": 16000,
+   "sha256": "b708672de7de1e5401206a5ffb209715441c8556e9c5970151ab0a608bc80223",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.189687,
+   "file": "k8s-060.wav",
+   "id": "k8s-060",
+   "sample_rate": 16000,
+   "sha256": "bc22a76c298122ccfda184a919b7e225a4777e8622b8690818a91491ee5ef8fe",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.249313,
+   "file": "k8s-061.wav",
+   "id": "k8s-061",
+   "sample_rate": 16000,
+   "sha256": "9a7db8e48d06eb80398165093c7ce11d97a7f1f85469038212443f684ffed44d",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.640937,
+   "file": "k8s-062.wav",
+   "id": "k8s-062",
+   "sample_rate": 16000,
+   "sha256": "01f668ed4f3b960695b9fdf4ea627abe2ec1058d0f9c222213f147c51c049cfc",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.572813,
+   "file": "k8s-063.wav",
+   "id": "k8s-063",
+   "sample_rate": 16000,
+   "sha256": "f5807f0bed1ee1c9bcde7bec534b8d1343349fd047cfc2b0e06e347660a0c1f4",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.584437,
+   "file": "k8s-064.wav",
+   "id": "k8s-064",
+   "sample_rate": 16000,
+   "sha256": "a66060bab088a2f19456a99b39c10da34e587c0d79faf4433ce56eccfa6f2987",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.924187,
+   "file": "k8s-065.wav",
+   "id": "k8s-065",
+   "sample_rate": 16000,
+   "sha256": "49eb7c3f6df1f467a4a6109309c2bce7f0b9af1dc14f837a54b7ec35648b613b",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.269438,
+   "file": "k8s-066.wav",
+   "id": "k8s-066",
+   "sample_rate": 16000,
+   "sha256": "ef9284eb4368bf7c302d7372946b0496e4e3f6ecbc51de8080d6cb4975959d5f",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.668813,
+   "file": "k8s-067.wav",
+   "id": "k8s-067",
+   "sample_rate": 16000,
+   "sha256": "487812dff55081796cd23f8c1ebd77a53f5a1686fc882430adc9ff4a30b3e58d",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.863062,
+   "file": "k8s-068.wav",
+   "id": "k8s-068",
+   "sample_rate": 16000,
+   "sha256": "ffc50a3d41f6a8833d1ab5ef1144af55e08ae540311f37034ab52e3457ef2eb5",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.826688,
+   "file": "k8s-069.wav",
+   "id": "k8s-069",
+   "sample_rate": 16000,
+   "sha256": "28f9b5890951a39dbc4c0ac3ef05def3e6b70a820d13a82099415dd42232f404",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.99075,
+   "file": "k8s-070.wav",
+   "id": "k8s-070",
+   "sample_rate": 16000,
+   "sha256": "45f7f8260933d914d802edb6e016b63262f4b024b8b5009ad046d71fdd642170",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.703625,
+   "file": "k8s-071.wav",
+   "id": "k8s-071",
+   "sample_rate": 16000,
+   "sha256": "c5d0d9395e0bd4ba0b5eba019a6ad2c174c91a5afe1aa775d9ae72048aaa1de3",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.630937,
+   "file": "k8s-072.wav",
+   "id": "k8s-072",
+   "sample_rate": 16000,
+   "sha256": "b69fcbb31e5182540733a413f1f3be9c7f25b7bee3e4e291f1043b899607a6e7",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.945875,
+   "file": "k8s-073.wav",
+   "id": "k8s-073",
+   "sample_rate": 16000,
+   "sha256": "ad0013b0d448ffad304339dd2259fccfe9e275404459f0a1fe04c9ed64b92fd3",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.781813,
+   "file": "k8s-074.wav",
+   "id": "k8s-074",
+   "sample_rate": 16000,
+   "sha256": "5d0a3979c1811a42e878bd475d92705d9d29c82a0545b5cf5a725f10bbebf38b",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.51475,
+   "file": "k8s-075.wav",
+   "id": "k8s-075",
+   "sample_rate": 16000,
+   "sha256": "5f6009fa3369ed15eee62897bc282e4ef8970229570f6f1dbe182b0c53b4a353",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.226063,
+   "file": "k8s-076.wav",
+   "id": "k8s-076",
+   "sample_rate": 16000,
+   "sha256": "684ed445f3a7cd7b66d2fa356542cc8932e533e871e5119b3fde39c0cb7f6ef7",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.12,
+   "file": "k8s-077.wav",
+   "id": "k8s-077",
+   "sample_rate": 16000,
+   "sha256": "6233ea4d2cd9182d5c4a483c67f0d26b9c5547ebc1b0086f53637c379d6caed4",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.305813,
+   "file": "k8s-078.wav",
+   "id": "k8s-078",
+   "sample_rate": 16000,
+   "sha256": "a1bbbacc22472e7df5bc916310d1a14090baad774e528d5300f15e8da915b94f",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.168,
+   "file": "k8s-079.wav",
+   "id": "k8s-079",
+   "sample_rate": 16000,
+   "sha256": "142708be5115344f37e2b2dfc8156933b7e462101ab92462c620bce6ec78f4c6",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.45825,
+   "file": "k8s-080.wav",
+   "id": "k8s-080",
+   "sample_rate": 16000,
+   "sha256": "3fc94e8ef9b568d152bf1cd2fd3301bcec6c6f0c3370b27b5aa4407464d5ee43",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.423438,
+   "file": "k8s-081.wav",
+   "id": "k8s-081",
+   "sample_rate": 16000,
+   "sha256": "4562b663e59267effee7690901991d5211363a709b4fc1ef5338eec935f52fb2",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.7005,
+   "file": "k8s-082.wav",
+   "id": "k8s-082",
+   "sample_rate": 16000,
+   "sha256": "79c8fac15f2454354fd9f538f8a82a1a2aca0b069941d22a6677971f6f902a17",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.176563,
+   "file": "k8s-083.wav",
+   "id": "k8s-083",
+   "sample_rate": 16000,
+   "sha256": "759199cf6c90a09f5f4346786b8f5b4ec49a80fc6956e0b028983dabc9bb53c3",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.921125,
+   "file": "k8s-084.wav",
+   "id": "k8s-084",
+   "sample_rate": 16000,
+   "sha256": "83ca2296defea1725a9902154a510b58e8fd3b33ebf831eea96d1f2d9bdef536",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.339062,
+   "file": "k8s-085.wav",
+   "id": "k8s-085",
+   "sample_rate": 16000,
+   "sha256": "b06e56872c1c1f7d69b6b7fda7c001775d740ca172965c6ec6930bda45d1e5c1",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.03875,
+   "file": "k8s-086.wav",
+   "id": "k8s-086",
+   "sample_rate": 16000,
+   "sha256": "528ba5c2566e7bfe71b07200d984f1efd5180055dcf4472b97e8996e93bc2cb0",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.955938,
+   "file": "k8s-087.wav",
+   "id": "k8s-087",
+   "sample_rate": 16000,
+   "sha256": "e630bcfa781a537a587c3da87568d6f370277e14ac18cf1f7b63e6e8f7cd9b32",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.085187,
+   "file": "k8s-088.wav",
+   "id": "k8s-088",
+   "sample_rate": 16000,
+   "sha256": "a9d7cd855c43e659efc926add68d14091a8e7e817fbaf6a362af3dc368549c4a",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.967562,
+   "file": "k8s-089.wav",
+   "id": "k8s-089",
+   "sample_rate": 16000,
+   "sha256": "4ad0171d841968a2d2828c99ee1606cc1deb8dc3503da2c25c9808f761a4e6da",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.702063,
+   "file": "k8s-090.wav",
+   "id": "k8s-090",
+   "sample_rate": 16000,
+   "sha256": "13b97d042236a8695b6a88faa3401db27845f054bccb7d07aa971d6253307629",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.538,
+   "file": "k8s-091.wav",
+   "id": "k8s-091",
+   "sample_rate": 16000,
+   "sha256": "755bae1adc750f1ee593cf84462eb37cd32c768072935ed94701c1b84147fcaa",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.468312,
+   "file": "k8s-092.wav",
+   "id": "k8s-092",
+   "sample_rate": 16000,
+   "sha256": "9fafebd518d5ef499e8b8899f999168d93a931e3353c96e3a90ccb1a1f420481",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.204375,
+   "file": "k8s-093.wav",
+   "id": "k8s-093",
+   "sample_rate": 16000,
+   "sha256": "121d220b2c7770cfefc372e88f2c0a2f2da5dcf359f7bfb6b8f2606e98a07cef",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 6.699,
+   "file": "k8s-094.wav",
+   "id": "k8s-094",
+   "sample_rate": 16000,
+   "sha256": "927e717c31872591efc49a5f10b53a75e6e21b4772d5b98a90599bd2262dbd29",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.387062,
+   "file": "k8s-095.wav",
+   "id": "k8s-095",
+   "sample_rate": 16000,
+   "sha256": "8153876e1bae47922778693e1c097508258ffd4823c672c4924591705195a1df",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 7.325938,
+   "file": "k8s-096.wav",
+   "id": "k8s-096",
+   "sample_rate": 16000,
+   "sha256": "166ebb8b38f2bda0ed5dc5beb57a12199fb61717c8428c6f1d30dddcc3382a80",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.551125,
+   "file": "k8s-097.wav",
+   "id": "k8s-097",
+   "sample_rate": 16000,
+   "sha256": "53bdb49dfb453ae2510f4b0d445cb3511fec83aafe0e6bba7e95d85488567a58",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 3.87775,
+   "file": "k8s-098.wav",
+   "id": "k8s-098",
+   "sample_rate": 16000,
+   "sha256": "c0f2d8e2c2a4c0ed377b8364156190e49cd1f779a95c6625d9c651b6d080ba84",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 4.655625,
+   "file": "k8s-099.wav",
+   "id": "k8s-099",
+   "sample_rate": 16000,
+   "sha256": "81196eb92350c55db55310ea0a1be39d629c0107f4b56f45841ef9e64ec514a7",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  },
+  {
+   "duration_s": 5.003938,
+   "file": "k8s-100.wav",
+   "id": "k8s-100",
+   "sample_rate": 16000,
+   "sha256": "977c491fd53d267c7e0c2ab6db56d2441e65483ffe6fae961e69ac3d5a9e8cae",
+   "source": "synthesised",
+   "synthesiser": {
+    "model": "piper-tts/en_US-ljspeech-high",
+    "package": "piper-tts==1.9.0",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high"
+   }
+  }
+ ],
+ "rule": "vrag-spoken-1",
+ "simulated": false
+}
