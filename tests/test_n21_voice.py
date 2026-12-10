@@ -173,7 +173,7 @@ def test_voice_turns_carry_the_transcript_the_wer_and_the_timings():
     s = voice_eval.summarize_voice(turns, spans, CONFIG)
     assert s["n_questions"] == 4 and s["wer_counts"]["sub"] == 4
     assert s["wer"] == s["wer_counts"]["errors"] / s["wer_counts"]["ref_words"]
-    assert set(s["latency_ms"]) == {*STAGES, "ttft", "ttfa", "voice_to_voice"}
+    assert set(s["latency_ms"]) == {*STAGES, "ttft", "ttfa", "voice_to_voice", "voice_to_voice_answered"}
     assert all(v["n"] == 4 and v["p50"] <= v["p95"] for v in s["latency_ms"].values())
     assert "prereg" not in s, "a voice summary carries no verdict; the verdict file does"
     assert s["simulated"] is True and s["audio_sources"] == {"synthesised": 4}

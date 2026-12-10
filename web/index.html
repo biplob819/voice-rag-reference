@@ -94,7 +94,9 @@ function show(out) {
   document.getElementById("transcript").textContent = out.transcript || "(nothing heard)";
   document.getElementById("answer").textContent = out.answer || Object.values(out.errors).join("; ") || "-";
   const check = document.getElementById("check");
-  check.textContent = out.citation_check_ok ? "Citation check: passed" : "Citation check: failed";
+  check.textContent = out.citation_check_ok ? "Citation check: passed"
+    : (out.fallback ? `Citation check: failed, so the answer was not spoken; the voice said: "${out.spoken_text}"`
+                    : "Citation check: failed");
   check.className = out.citation_check_ok ? "muted" : "bad";
   const cites = document.getElementById("cites"); cites.replaceChildren();
   out.citations.forEach(c => {

@@ -53,6 +53,7 @@ def turn_response(va, label: str, simulated: bool) -> dict:
         "citation_check_ok": bool(rag and rag.report.ok and not rag.error),
         "citations": citations,
         "spoken_text": va.spoken_text,
+        "fallback": va.fallback,
         "audio_wav_b64": base64.b64encode(write_wav(va.answer_audio)).decode() if va.answer_audio else None,
         "spans": va.spans,
         "voice_to_voice_ms": va.voice_to_voice_ms,

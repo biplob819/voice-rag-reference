@@ -55,7 +55,7 @@ from vrag.land import (
 )
 from vrag.llm import OPEN_WEIGHTS_LABEL, is_hosted_url
 from vrag.tts import TTS_LICENCE, TTS_MODEL, TTS_REVISION
-from vrag.voice import STAGES
+from vrag.voice import FALLBACK_TEXT, SPEAK_MODES, STAGES
 
 NOTEBOOK = Path("notebooks/kaggle/n21_voice_loop.ipynb")
 QUESTIONS_REL = voice_eval.TEXT_REL
@@ -273,7 +273,7 @@ def check_repeat(rep_name: str, run: str, files: dict[str, Path], session: dict,
     c = f"{w}/config.json"
     for key, want in (("repeat", rep_name), ("simulated", False), ("backend", "local"), ("label", OPEN_WEIGHTS_LABEL),
                       ("asr_model", ASR_MODEL), ("asr_revision", ASR_REVISION), ("tts_model", TTS_MODEL),
-                      ("tts_revision", TTS_REVISION), ("speak_mode", "after-check"),
+                      ("tts_revision", TTS_REVISION), ("speak_mode", SPEAK_MODES[0]),
                       ("llm_revision", MODEL_REVISIONS[backends.LLM_MODEL]),
                       ("embed_revision", MODEL_REVISIONS[backends.EMBED_MODEL]),
                       ("rerank_revision", MODEL_REVISIONS[backends.RERANK_MODEL])):
@@ -305,6 +305,8 @@ def check_repeat(rep_name: str, run: str, files: dict[str, Path], session: dict,
             rep.bad(f"{t}: {qid}: wer {x.get('wer')!r} is not the WER of its transcript against its spoken form")
         if x.get("label") != OPEN_WEIGHTS_LABEL or x.get("config_id") != config.get("config_id"):
             rep.bad(f"{t}: {qid}: label or config_id differs from the config")
+        for p in fallback_problems(x):
+            rep.bad(f"{t}: {qid}: {p}")
     traces = {x.get("trace_id") for x in turns}
     for n, sp in enumerate(spans, start=1):
         if sp.get("stage") not in STAGES:
@@ -328,6 +330,25 @@ def check_repeat(rep_name: str, run: str, files: dict[str, Path], session: dict,
     if bad and session.get("failed_step") != f"eval-{rep_name}":
         rep.bad(f"{w}/summary.json: failure counts {bad} but the session names no failed eval-{rep_name}")
     return summary, True
+
+
+def fallback_problems(turn: Mapping) -> list[str]:
+    """D-20: an answer that failed the citation check is never spoken. Such a turn says FALLBACK_TEXT, is marked
+    `fallback`, and scores nothing correct; a turn that passed is not a fallback. Turns where no answer reached the
+    check's verdict (an ASR or LLM error) are skipped."""
+    if turn.get("asr_error") or turn.get("error"):
+        return []
+    out = []
+    passed, fb = turn.get("citation_check_ok") is True, turn.get("fallback") is True
+    if not passed and not fb:
+        out.append("the answer failed the citation check but was spoken (no fallback, D-20)")
+    if fb and passed:
+        out.append("a fallback on an answer that passed the citation check")
+    if fb and turn.get("spoken_text") != FALLBACK_TEXT:
+        out.append(f"a fallback turn's spoken text {turn.get('spoken_text')!r} is not the fixed fallback line")
+    if fb and any(turn.get(k) for k in ("correct", "grounded_correct", "evidence_match", "citation_ok")):
+        out.append("a fallback turn is scored as correct; it must score as failed (D-20)")
+    return out
 
 
 def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = None,

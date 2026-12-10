@@ -59,7 +59,9 @@ SPOKEN_RULE = "vrag-spoken-1"
 FAILURE_COUNTS = ("n_asr_errors", "n_llm_errors", "n_tts_errors", "n_bad_audio", "n_degenerate", "n_bad_logprob")
 VOICE_TURN_FIELDS = (*evaluate.TURN_FIELDS, "spoken", "wer_counts", "audio_source", "asr_error", "tts_error", "bad_audio",
                      "spoken_text", "ttft_ms", "ttfa_ms", "voice_to_voice_ms", "question_audio_s", "answer_audio_s",
-                     "answer_audio_sha256", "repeat")
+                     "answer_audio_sha256", "repeat", "fallback", "text_scores")
+# A fallback turn (D-20) is scored as failed on these; the text answer's own values are kept in `text_scores`.
+FALLBACK_FAILS = ("correct", "evidence_match")
 MAX_CONSECUTIVE_ERRORS = 3
 EXIT_ERRORS = 3
 EXIT_DOWN = 4
@@ -384,6 +386,10 @@ def score_voice_turn(item: VoiceItem, va, config: dict) -> dict:
     else:
         base = {"trace_id": trace, "question_id": q["id"], "question": q["question"], **_unscored(q, va.asr_error),
                 "config_id": config["config_id"], "label": config["label"]}
+    text_scores = None
+    if va.fallback:  # the caller heard the fixed line, not the answer (D-20); citation_ok and grounded_correct are
+        text_scores = {k: base[k] for k in FALLBACK_FAILS}  # already false, as the check failed
+        base.update(dict.fromkeys(FALLBACK_FAILS, False), citation_ok=False, grounded_correct=False)
     counts = word_errors(item.spoken["spoken"], va.transcript)
     base.update({
         "trace_id": trace,
@@ -403,6 +409,8 @@ def score_voice_turn(item: VoiceItem, va, config: dict) -> dict:
         "answer_audio_s": None if va.answer_audio_s is None else round(va.answer_audio_s, 6),
         "answer_audio_sha256": va.answer_audio.sha256() if va.answer_audio is not None else None,
         "repeat": config.get("repeat"),
+        "fallback": va.fallback,
+        "text_scores": text_scores,
     })
     return base
 
@@ -460,7 +468,9 @@ def summarize_voice(turns: Sequence[dict], spans: Sequence[dict], config: dict) 
     latency["ttft"] = _dist([x["ttft_ms"] for x in ok if x["stage"] == "llm" and x.get("ttft_ms") is not None])
     latency["ttfa"] = _dist([x["ttfa_ms"] for x in ok if x["stage"] == "tts" and x.get("ttfa_ms") is not None])
     v2v = [t["voice_to_voice_ms"] for t in turns if t["voice_to_voice_ms"] is not None]
-    latency["voice_to_voice"] = _dist(v2v)
+    latency["voice_to_voice"] = _dist(v2v)  # fallback turns included: to the first fallback audio (spec)
+    latency["voice_to_voice_answered"] = _dist([t["voice_to_voice_ms"] for t in turns
+                                                if t["voice_to_voice_ms"] is not None and not t["fallback"]])
     s.update({
         "mode": "voice",
         "repeat": config.get("repeat"),
@@ -470,6 +480,7 @@ def summarize_voice(turns: Sequence[dict], spans: Sequence[dict], config: dict) 
         "n_asr_errors": sum(1 for t in turns if t["asr_error"]),
         "n_tts_errors": sum(1 for t in turns if t["tts_error"]),
         "n_bad_audio": sum(1 for t in turns if t["bad_audio"]),
+        "n_fallback": sum(1 for t in turns if t["fallback"]),  # a result (the answer failed the check), not an error
         "n_empty_transcripts": sum(1 for t in turns if not t["asr_error"] and not t["transcript"].strip()),
         "wer_counts": wc,
         "wer": wc["errors"] / wc["ref_words"],
@@ -915,7 +926,7 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--audio-dir", type=Path, required=True)
     r.add_argument("--repeat", choices=REPEATS, default="v0")
     r.add_argument("--warmup", type=int, default=0, help="unrecorded turns before the run (the notebook uses 2)")
-    r.add_argument("--speak-mode", default="after-check", choices=("after-check",))
+    r.add_argument("--speak-mode", default="after-check-pass", choices=("after-check-pass",))
     r.add_argument("--max-consecutive-errors", type=int, default=MAX_CONSECUTIVE_ERRORS)
     vd = sub.add_parser("verdict", help="write <RUN>-prereg.json from the three repeats")
     vd.add_argument("--raw", type=Path, required=True)

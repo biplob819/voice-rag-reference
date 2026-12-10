@@ -5,8 +5,10 @@ One span per stage, in the N1.1 spans format (trace_id, stage, start_ms, dur_ms,
 measured on one clock (time.perf_counter) from the start of ASR to the first answer audio chunk, so it holds every
 stage before the first sound, including the gaps between stages (D-18).
 
-Speak mode `after-check` is the only one built: TTS starts when the citation check is done, and says the checked answer
-without its [P1] labels. Streaming sentences to TTS before the check is an owner decision (speak_mode) and is not built.
+Speak mode `after-check-pass` is the only one built (D-20): TTS starts when the citation check is done. An answer that
+passes is said without its [P1] labels. An answer that fails is never sent to TTS: the voice says FALLBACK_TEXT, the
+tts span carries `fallback: true`, and the turn is scored as failed. Voice-to-voice on a fallback turn runs to the first
+fallback audio (spec, "Fallback turns"). Streaming sentences to TTS before the check is not built.
 """
 from __future__ import annotations
 
@@ -19,7 +21,9 @@ from vrag.trace import span
 from vrag.tts import TTSError, speakable
 
 STAGES = ("asr", "embed", "search", "rerank", "llm", "cite", "tts")
-SPEAK_MODES = ("after-check",)
+SPEAK_MODES = ("after-check-pass",)
+# The one line said instead of an answer that failed the citation check (D-20). Changing it changes every fallback turn.
+FALLBACK_TEXT = "I couldn't find a supported answer in the docs."
 
 
 @dataclass
@@ -37,10 +41,11 @@ class VoiceAnswer:
     voice_to_voice_ms: float | None = None  # None unless the turn had no error and its answer audio is sound
     question_audio_s: float = 0.0
     answer_audio_s: float | None = None
+    fallback: bool = False                  # the answer failed the citation check, so FALLBACK_TEXT was said (D-20)
 
 
 class VoiceRAG:
-    def __init__(self, asr, rag, tts, speak_mode: str = "after-check"):
+    def __init__(self, asr, rag, tts, speak_mode: str = "after-check-pass"):
         if speak_mode not in SPEAK_MODES:
             raise ValueError(f"speak mode {speak_mode!r} is not built; built: {SPEAK_MODES}")
         self.asr, self.rag, self.tts, self.speak_mode = asr, rag, tts, speak_mode
@@ -62,11 +67,13 @@ class VoiceRAG:
         spans.extend(res.spans)
         if res.error:
             return self._done(va, spans, trace_id)
-        va.spoken_text = speakable(res.answer)
+        va.fallback = not res.report.ok
+        va.spoken_text = FALLBACK_TEXT if va.fallback else speakable(res.answer)  # a failed answer never reaches TTS
         chunks: list[Audio] = []
         first = None
         with span(spans, "tts") as rec:
             rec["ttfa_ms"] = None
+            rec["fallback"] = va.fallback
             t_tts = time.perf_counter()
             try:
                 for chunk in self.tts.stream(va.spoken_text):
