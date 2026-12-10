@@ -1,6 +1,7 @@
 """N2.1: vrag.land_voice checks the Kaggle zip as untrusted input against the contract, refuses hosted output (D-2),
 and lands it into results/raw/ without overwriting. The zips come from the notebook itself, run on CPU with stand-ins
 (L-14: fixtures from the real writer). Nothing here is a result."""
+import dataclasses
 import json
 import stat
 import subprocess
@@ -207,7 +208,7 @@ def test_pins_that_are_not_the_commits_are_refused(good, monkeypatch):
     assert any("file_pins" in p and "commit" in p for p in real.problems), real.problems
     hs = land_voice.wer_sets.HEYSQUAD
     monkeypatch.setitem(land_voice.wer_sets.WER_SETS, hs.name,
-                        land_voice.wer_sets.dataclasses.replace(hs, revision="1" * 40))
+                        dataclasses.replace(hs, revision="1" * 40))
     res = _check(good[0], good)
     assert any("differ" in p and "commit" in p for p in res.problems), res.problems
 

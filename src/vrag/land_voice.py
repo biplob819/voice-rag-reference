@@ -28,6 +28,7 @@ A run with `failed_step` set lands as partial; a complete run needs every file a
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import datetime as dt
 import hashlib
 import json
@@ -74,8 +75,12 @@ SPOKEN_REL = voice_eval.SPOKEN_REL
 PREREG_REL = "docs/prereg.md"
 N_QUESTIONS = 100
 STEPS = ("gpu-check", "clone", "owner-set", "install", "venv-check", "backend-smoke", "speech-smoke", "prereg",
-         "question-audio", "wer-heysquad", "wer-librispeech", "snapshot", "verify-questions", "vllm-start", "llm-smoke",
-         "eval-v0", "eval-v1", "eval-v2", "verdict")
+         "question-audio", "snapshot", "verify-questions", "vllm-start", "llm-smoke", "eval-v0", "eval-v1", "eval-v2",
+         "wer-heysquad", "wer-librispeech", "verdict")
+# Pre-run review 3, major 1: the WER sets run after the loop and are soft. A failure or overrun of one is recorded in
+# the session's `wer_failed` ({step: why}); it skips no later step and makes the run partial, not failed.
+WER_STEPS = tuple(f"wer-{ws.short}" for ws in wer_sets.WER_SETS.values())
+WER_SETS_REL = "src/vrag/wer_sets.py"
 REPEATS = voice_eval.REPEATS
 MODEL_REVISIONS = {**backends.MODEL_REVISIONS, ASR_MODEL: ASR_REVISION, TTS_MODEL: TTS_REVISION}
 MODEL_LICENCES = {**backends.MODEL_LICENCES, ASR_MODEL: ASR_LICENCE, TTS_MODEL: TTS_LICENCE}
@@ -115,6 +120,49 @@ class Landing:
     landed: list[Path] = field(default_factory=list)
     zip_sha256: str = ""
     files: dict[str, bytes] = field(default_factory=dict, repr=False)  # the checked files, for land()
+
+
+def _git_show_at(repo: Path, commit: str, rel: str) -> bytes | None:
+    """The file at the commit, or None; never the working tree."""
+    try:
+        out = subprocess.run(["git", "show", f"{commit}:{rel}"], cwd=repo, capture_output=True, check=False, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return out.stdout if out.returncode == 0 else None
+
+
+def wer_pins_at(repo: Path, commit: str) -> dict | None:
+    """Pre-run review 3, minor 6: the dataset pins as the commit holds them (git show, never the working tree), so an
+    edited checkout cannot change what the records are checked against. Read, never run: the module's literals are
+    parsed. Returns {"FILE_SHA256", "SUSPECT_SHA256", "WER_SETS": {name: {field: value}}, "suspect_bytes"}, or None
+    when the file, a pin or the suspect list cannot be read at the commit."""
+    import ast
+
+    src = _git_show_at(repo, commit, WER_SETS_REL)
+    if src is None:
+        return None
+    try:
+        tree = ast.parse(src.decode("utf-8"))
+        consts, sets = {}, {}
+        for node in tree.body:
+            if not (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)):
+                continue
+            name, value = node.targets[0].id, node.value
+            if name in ("FILE_SHA256", "SUSPECT_SHA256", "SUSPECT_REL"):
+                consts[name] = ast.literal_eval(value)
+            elif isinstance(value, ast.Call) and isinstance(value.func, ast.Name) and value.func.id == "WerSet":
+                kw = {k.arg: ast.literal_eval(k.value) for k in value.keywords}
+                sets[kw["name"]] = kw
+        if not (isinstance(consts.get("FILE_SHA256"), dict) and isinstance(consts.get("SUSPECT_SHA256"), str)
+                and isinstance(consts.get("SUSPECT_REL"), str) and sets):
+            return None
+    except (SyntaxError, ValueError, UnicodeDecodeError, KeyError, TypeError):
+        return None
+    suspect = _git_show_at(repo, commit, consts["SUSPECT_REL"])
+    if suspect is None:
+        return None
+    return {"FILE_SHA256": consts["FILE_SHA256"], "SUSPECT_SHA256": consts["SUSPECT_SHA256"], "WER_SETS": sets,
+            "suspect_bytes": suspect}
 
 
 def _git_show(repo: Path, commit: str | None, rel: str) -> bytes | None:
@@ -251,6 +299,14 @@ def check_session(s, run: str, readings: Mapping, expect_commit: str, prereg: by
         rep.bad(f"{w}: a run with no failed step needs prereg_sha256 and no error")
     if failed is not None and not s.get("error"):
         rep.bad(f"{w}: failed_step {failed!r} without an error")
+    wf = s.get("wer_failed", {})
+    if not (isinstance(wf, dict) and all(k in WER_STEPS and isinstance(v, str) and v for k, v in wf.items())):
+        rep.bad(f"{w}: wer_failed {wf!r} must map WER steps ({', '.join(WER_STEPS)}) to why each failed")
+
+
+def wer_failed_steps(session) -> set[str]:
+    wf = session.get("wer_failed") if isinstance(session, dict) else None
+    return set(wf) & set(WER_STEPS) if isinstance(wf, dict) else set()
 
 
 def check_speech_smoke(rec, run: str, failed: str | None, rep: Report) -> None:
@@ -379,9 +435,11 @@ def fallback_problems(turn: Mapping) -> list[str]:
     return out
 
 
-def check_wer_record(rec, rel: str, name: str, failed: str | None, file_pins, rep: Report) -> dict | None:
-    """A WER-set record: its shape, pins and arithmetic always; a record with ASR errors or stopped early only with the
-    session naming its step as failed. Returns the record when it is well formed."""
+def check_wer_record(rec, rel: str, name: str, failed: str | None, file_pins, rep: Report,
+                     wer_failed: frozenset | set = frozenset()) -> dict | None:
+    """A WER-set record: its shape, pins and arithmetic always; a record with ASR errors or stopped early (a
+    checkpoint) only with the session naming its step as failed, in failed_step or wer_failed. Returns the record when
+    it is well formed."""
     ws = wer_sets.WER_SETS[name]
     problems = wer_sets.record_problems(rec, ws, complete=False, file_pins=file_pins)
     for p in problems:
@@ -390,7 +448,7 @@ def check_wer_record(rec, rel: str, name: str, failed: str | None, file_pins, re
         return None
     step = f"wer-{ws.short}"
     bad = rec.get("n_asr_errors") or rec.get("stopped") or len(rec["rows"]) != ws.n_rows
-    if bad and failed != step:
+    if bad and failed != step and step not in wer_failed:
         rep.bad(f"{rel}: {rec.get('n_asr_errors')} ASR errors, stopped {rec.get('stopped')!r}, {len(rec['rows'])} of "
                 f"{ws.n_rows} rows, but the session names no failed {step}")
     return rec
@@ -400,7 +458,7 @@ def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = Non
           expect_commit: str | None = None, file_pins: Mapping[str, str] | None = None) -> Landing:
     """Check the zip against the contract. `readings`: the owner's readings the run must carry (default: the module's);
     `expect_commit`: the commit the run must have cloned (the notebook's tag in `repo` when not given); `file_pins`:
-    the dataset files' sha256 values (default: vrag.wer_sets.FILE_SHA256; tests pass their stand-ins')."""
+    the dataset files' sha256 values, which must be the commit's (default: the commit's, read by wer_pins_at)."""
     from vrag.voice_prereg import READINGS
 
     readings = dict(READINGS if readings is None else readings)
@@ -416,6 +474,26 @@ def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = Non
         zf = zipfile.ZipFile(zip_path)
     except (OSError, zipfile.BadZipFile) as exc:
         res.problems = [f"zip: cannot be opened: {exc}"]
+        return res
+    pins = wer_pins_at(repo, expect_commit)
+    if pins is None:
+        res.problems = [f"expected: {WER_SETS_REL} or its suspect list cannot be read at {expect_commit[:12]} in {repo}"]
+        return res
+    if file_pins is not None and dict(file_pins) != pins["FILE_SHA256"]:
+        res.problems = [f"expected: the file_pins given differ from the commit's {WER_SETS_REL} at {expect_commit[:12]}"]
+        return res
+    for name, ws in wer_sets.WER_SETS.items():
+        theirs = pins["WER_SETS"].get(name)
+        ours = {k: v for k, v in dataclasses.asdict(ws).items() if theirs is not None and k in theirs}
+        if theirs is None or ours != {k: (tuple(v) if isinstance(v, list) else v) for k, v in theirs.items()}:
+            res.problems = [(f"expected: the WER set {name} in this checkout differs from the commit's {WER_SETS_REL} "
+                             f"at {expect_commit[:12]}; land from the code the run cloned")]
+            return res
+    file_pins = pins["FILE_SHA256"]
+    try:
+        suspect = wer_sets.load_suspect(pins["suspect_bytes"], sha256=pins["SUSPECT_SHA256"])
+    except wer_sets.WerSetError as exc:
+        res.problems = [f"expected: the suspect list at {expect_commit[:12]} cannot be read: {exc}"]
         return res
     expected = {rel: _git_show(repo, expect_commit, rel) for rel in (QUESTIONS_REL, SPOKEN_REL, PREREG_REL)}
     try:
@@ -458,6 +536,7 @@ def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = Non
             res.problems = rep.problems
             return res
         failed = session.get("failed_step")
+        wer_failed = wer_failed_steps(session)
         if f"{run}-audio-manifest.json" in files:
             expected["audio-manifest.json"] = files[f"{run}-audio-manifest.json"].read_bytes()
             check_manifest(_json(files[f"{run}-audio-manifest.json"], rep, "audio-manifest.json"), run, spoken, rep)
@@ -465,7 +544,7 @@ def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = Non
         for fname, name in WER_FILES.items():
             rel = f"{run}-{fname}"
             if rel in files:
-                got = check_wer_record(_json(files[rel], rep, fname), rel, name, failed, file_pins, rep)
+                got = check_wer_record(_json(files[rel], rep, fname), rel, name, failed, file_pins, rep, wer_failed)
                 if got is not None:
                     records[name] = got
         if f"{run}-speech-smoke.json" in files:
@@ -483,22 +562,28 @@ def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = Non
             got = _json(files[f"{run}-prereg.json"], rep, "prereg.json")
             try:
                 again = voice_eval.voice_verdict(summaries, run, session.get("readings") or {}, records,
-                                                 file_pins=file_pins)
+                                                 file_pins=file_pins, suspect=suspect,
+                                                 suspect_sha256=pins["SUSPECT_SHA256"])
             except voice_eval.VerdictError as exc:
                 rep.bad(f"{run}-prereg.json: present, but no verdict can be computed from the summaries: {exc}")
             else:
                 if got != json.loads(json.dumps(again)):
                     rep.bad(f"{run}-prereg.json: differs from the verdict recomputed from the summaries and readings")
         if failed is None:
+            # A WER set named in wer_failed may have no record; the verdict then judges no WER, and a run that
+            # stopped there may have no prereg.json either. Everything else is still needed.
+            excused = {f for f, name in WER_FILES.items() if f"wer-{wer_sets.WER_SETS[name].short}" in wer_failed}
+            if wer_failed:
+                excused.add("prereg.json")
             for f in COMPLETE_NEEDS:
-                if f"{run}-{f}" not in files:
+                if f not in excused and f"{run}-{f}" not in files:
                     rep.bad(f"{run}-{f}: missing, and the session names no failed step")
             for rep_name in REPEATS:
                 if rep_name not in summaries:
                     rep.bad(f"{run}-{rep_name}: no summary, and the session names no failed step")
         res.problems, res.notes = rep.problems, rep.notes
         if not res.problems:
-            res.status = "complete" if failed is None else "partial"
+            res.status = "complete" if failed is None and not wer_failed else "partial"
         res.files = {k: v.read_bytes() for k, v in files.items()} if not res.problems else {}
     return res
 

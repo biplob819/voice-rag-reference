@@ -22,6 +22,7 @@ import datetime as dt
 import hashlib
 import json
 import math
+import os
 import re
 import sys
 import time
@@ -66,14 +67,17 @@ MAX_CONSECUTIVE_ERRORS = 3
 # The loop's question audio for each `loop_audio` reading (D-22): the synthesiser every manifest row must name.
 LOOP_AUDIO = {"piper-ljspeech-high": PIPER_NAME}
 LOOP_WER_NAME = "k8s-loop-piper"
+SUSPECT_WER_NAME = "heysquad-suspect-rows"  # D-24: the frozen suspect rows of the judged set, reported only
 EXIT_ERRORS = 3
 EXIT_DOWN = 4
 SMOKE_TEXT = "Which port does the API server listen on? It serves on port 6443 by default."
 SMOKE_MAX_WER = 0.5  # an engineering sanity bound (the models load and roughly work), not a prereg threshold
-VERDICT_READING = ("Owner readings in vrag.voice_prereg.READINGS (recorded in this file; D-19, D-20, D-22). Builder "
-                   "reading (D-18, D-23): the bars are strict ('under'); WER is judged on the wer_set record only, "
-                   "from integer counts (corpus) or exact fractions (mean); latency from measured values (nearest-rank "
-                   "p50); the seeded rerun is v1 against v0 on integer counts, within 2 points (D-12).")
+VERDICT_READING = ("Owner readings in vrag.voice_prereg.READINGS (recorded in this file; D-19, D-20, D-22, D-24). "
+                   "Builder reading (D-18, D-23): the bars are strict ('under'); WER is judged on the wer_set record "
+                   "only, from integer counts (corpus) or exact fractions (mean), and only when that record is complete "
+                   "and clean, else the WER line is not judged and neither is the prereg as a whole (prereg_pass "
+                   "null); the reported sets never decide it (D-24); latency from measured values (nearest-rank p50); "
+                   "the seeded rerun is v1 against v0 on integer counts, within 2 points (D-12).")
 
 
 class VoiceSetError(ValueError):
@@ -494,15 +498,37 @@ def _unusable(rep: str, s) -> str | None:
     return None
 
 
-def _wer_record(wer_records: Mapping[str, dict], name: str, run: str, file_pins) -> dict:
+def _wer_record(wer_records: Mapping[str, dict], name: str, file_pins) -> tuple[dict | None, str | None]:
+    """(the record, None) when it can be judged; (the record or None, why not) otherwise."""
     ws = wer_sets.WER_SETS[name]
     rec = wer_records.get(name)
     if rec is None:
-        raise VerdictError(f"{run}: {name}: no record (python -m vrag.voice_eval wer-set --set {name})")
+        return None, f"{name}: no record (python -m vrag.voice_eval wer-set --set {name})"
     problems = wer_sets.record_problems(rec, ws, complete=True, file_pins=file_pins)
     if problems:
-        raise VerdictError(f"{run}: {name}: {'; '.join(problems)}")
-    return rec
+        return rec, f"{name}: {'; '.join(problems)}"
+    return rec, None
+
+
+def _subset_wer(rec: dict | None, suspect: Mapping, why: str | None = None, sha256: str | None = None) -> dict:
+    """D-24: the corpus and mean WER on the frozen suspect ids of the judged record, reported only. `why`: the judged
+    record cannot be judged, so neither is computed."""
+    out = {"judged": False, "list": wer_sets.SUSPECT_REL, "list_sha256": sha256 or wer_sets.SUSPECT_SHA256,
+           "rule": suspect.get("rule"), "n_rows": len(suspect["ids"]), "computed": False, "why": why,
+           "corpus_pct": None, "mean_pct": None, "errors": None, "ref_words": None}
+    if why is not None or rec is None:
+        return out
+    by_id = {r[0]: r for r in rec["rows"]}
+    missing = [i for i in suspect["ids"] if i not in by_id]
+    if missing:
+        out["why"] = f"{len(missing)} listed ids are not in the record (first: {missing[0]})"
+        return out
+    rows = [by_id[i] for i in suspect["ids"]]
+    errors, ref = sum(r[1] + r[2] + r[3] for r in rows), sum(r[4] for r in rows)
+    mean = sum((Fraction(r[1] + r[2] + r[3], r[4]) for r in rows), Fraction(0)) / len(rows) if rows else None
+    out.update(computed=True, errors=errors, ref_words=ref, corpus_pct=_pct(Fraction(errors, ref)) if ref else None,
+               mean_pct=_pct(mean) if mean is not None else None)
+    return out
 
 
 def _pct(x: Fraction) -> float:
@@ -510,16 +536,22 @@ def _pct(x: Fraction) -> float:
 
 
 def voice_verdict(summaries: Mapping[str, dict], run: str, readings: Mapping[str, str],
-                  wer_records: Mapping[str, dict], file_pins: Mapping[str, str] | None = None) -> dict:
+                  wer_records: Mapping[str, dict], file_pins: Mapping[str, str] | None = None,
+                  suspect: Mapping | None = None, suspect_sha256: str | None = None) -> dict:
     """The voice lines of the prereg, read the owner's way (`readings`; D-19, D-20, D-22).
 
     WER: judged on the `wer_set` record only (HeySQuAD_human validation, every row), strictly under WER_MAX_PCT, as
     corpus WER (integer counts) or the mean of per-row WERs (exact fractions). The `wer_check` record (LibriSpeech) and
-    the loop's own WER over the three repeats (Piper audio) are reported, never judged. Latency: voice-to-voice p50
+    the loop's own WER over the three repeats (Piper audio) are reported, never judged, and so is the WER on the frozen
+    suspect rows of the judged set (`suspect`, default the committed list, with `suspect_sha256`, default
+    wer_sets.SUSPECT_SHA256; D-24). A judged record that is missing,
+    partial, failed or not at its pins leaves the WER line not judged (`pass` null, with why) and `prereg_pass` null;
+    the latency, rerun and quality lines are still computed (pre-run review 3, major 1). A reported record never
+    decides anything: missing or partial, it is reported as such (D-24, minor 4). Latency: voice-to-voice p50
     under V2V_P50_MAX_MS, strictly, nearest rank, pooled over the repeats or each repeat. Rerun: v1 against v0 within
     2 questions per 100 on answer correctness and grounded-correct. Quality: judged against N1.1's bars only if the
-    owner reads it so. Refuses (VerdictError) what it cannot judge: unset readings, a missing, failed or simulated
-    repeat or WER record, loop audio that is not the reading's synthesiser. `file_pins` replaces the dataset files'
+    owner reads it so. Refuses (VerdictError) what it cannot judge at all: unset readings, a missing, failed or
+    simulated repeat, loop audio that is not the reading's synthesiser. `file_pins` replaces the dataset files'
     pinned sha256 values (tests only)."""
     problems = readings_problems(readings)
     if problems:
@@ -542,29 +574,42 @@ def voice_verdict(summaries: Mapping[str, dict], run: str, readings: Mapping[str
             raise VerdictError(f"{run}-{rep}: the loop audio is {x.get('audio_sources')!r} from "
                                f"{x.get('audio_synthesiser')!r}; the reading {readings['loop_audio']!r} is every "
                                f"question synthesised by {synth} (D-22)")
-    judged = _wer_record(wer_records, readings["wer_set"], run, file_pins)
-    check = _wer_record(wer_records, readings["wer_check"], run, file_pins)
-
-    corpus, mean = wer_sets.aggregate(judged, "corpus"), wer_sets.aggregate(judged, "mean")
-    value = corpus if readings["wer_aggregate"] == "corpus" else mean
-    wer = {"judged": True, "set": judged["set"], "repo_id": judged["repo_id"], "revision": judged["revision"],
-           "n_rows": judged["n_rows"], "reference_field": judged["reference_field"],
-           "aggregate": readings["wer_aggregate"], "corpus_pct": _pct(corpus), "mean_pct": _pct(mean),
-           "errors": judged["wer_counts"]["errors"], "ref_words": judged["wer_counts"]["ref_words"],
-           "max_pct": WER_MAX_PCT, "pass": value * 100 < WER_MAX_PCT, "attribution": judged["attribution"]}
+    if suspect is None:
+        suspect = wer_sets.load_suspect()
+    judged, why = _wer_record(wer_records, readings["wer_set"], file_pins)
+    hs = wer_sets.WER_SETS[readings["wer_set"]]
+    wer = {"judged": False, "set": hs.name, "repo_id": hs.repo_id, "revision": hs.revision, "n_rows": None,
+           "reference_field": hs.reference_field, "aggregate": readings["wer_aggregate"], "corpus_pct": None,
+           "mean_pct": None, "errors": None, "ref_words": None, "max_pct": WER_MAX_PCT, "pass": None, "why": why,
+           "attribution": hs.attribution}
+    if why is None:
+        corpus, mean = wer_sets.aggregate(judged, "corpus"), wer_sets.aggregate(judged, "mean")
+        value = corpus if readings["wer_aggregate"] == "corpus" else mean
+        wer.update(judged=True, n_rows=judged["n_rows"], corpus_pct=_pct(corpus), mean_pct=_pct(mean),
+                   errors=judged["wer_counts"]["errors"], ref_words=judged["wer_counts"]["ref_words"])
+        wer["pass"] = value * 100 < WER_MAX_PCT
+    check, check_why = _wer_record(wer_records, readings["wer_check"], file_pins)
+    ls = wer_sets.WER_SETS[readings["wer_check"]]
+    reported_check = {"judged": False, "complete": check_why is None, "why": check_why, "repo_id": ls.repo_id,
+                      "revision": ls.revision, "n_rows": None, "corpus_pct": None, "mean_pct": None, "errors": None,
+                      "ref_words": None, "published_pct": ls.published_wer_pct, "attribution": ls.attribution}
+    if check is not None and not wer_sets.record_problems(check, ls, complete=False, file_pins=file_pins) \
+            and check["rows"]:
+        reported_check.update(n_rows=check["n_rows"], corpus_pct=_pct(wer_sets.aggregate(check, "corpus")),
+                              mean_pct=_pct(wer_sets.aggregate(check, "mean")),
+                              errors=check["wer_counts"]["errors"], ref_words=check["wer_counts"]["ref_words"])
     loop_errors = sum(x["wer_counts"]["errors"] for x in s.values())
     loop_ref = sum(x["wer_counts"]["ref_words"] for x in s.values())
     loop_per_q = [Fraction(e, r) for x in s.values() for e, r in x["wer_per_question"]]
+    reported_suspect = _subset_wer(judged, suspect, None if why is None else f"the judged record cannot be judged ({why})",
+                                   suspect_sha256)
     wer_reported = {
-        check["set"]: {"judged": False, "repo_id": check["repo_id"], "revision": check["revision"],
-                       "n_rows": check["n_rows"], "corpus_pct": _pct(wer_sets.aggregate(check, "corpus")),
-                       "mean_pct": _pct(wer_sets.aggregate(check, "mean")),
-                       "errors": check["wer_counts"]["errors"], "ref_words": check["wer_counts"]["ref_words"],
-                       "published_pct": check["published_wer_pct"], "attribution": check["attribution"]},
+        ls.name: reported_check,
         LOOP_WER_NAME: {"judged": False, "synthesiser": synth, "repeats": list(REPEATS),
                         "corpus_pct": _pct(Fraction(loop_errors, loop_ref)),
                         "mean_pct": _pct(sum(loop_per_q, Fraction(0)) / len(loop_per_q)),
                         "errors": loop_errors, "ref_words": loop_ref},
+        SUSPECT_WER_NAME: reported_suspect,
     }
 
     per_rep = {rep: percentile(x["voice_to_voice_values_ms"], 50) for rep, x in s.items()}
@@ -592,7 +637,7 @@ def voice_verdict(summaries: Mapping[str, dict], run: str, readings: Mapping[str
         quality["pass"] = all(quality[f"{k}_pass"] for k in evaluate.PREREG)
 
     lines = [wer["pass"], latency["pass"], rerun_pass] + ([quality["pass"]] if quality["judged"] else [])
-    prereg_pass = bool(all(lines))
+    prereg_pass = None if wer["pass"] is None else bool(all(lines))
     return {"run": run, "readings": dict(readings), "reading": VERDICT_READING, "n_questions": n,
             "rubric_version": evaluate.RUBRIC_VERSION,
             "thresholds": {"v2v_p50_max_ms": V2V_P50_MAX_MS, "wer_max_pct": WER_MAX_PCT,
@@ -629,9 +674,12 @@ def _tts(kind: str, revision: str, device: str, voice: str):
 
 
 def _write_json(path: Path, obj) -> None:
+    """Written whole: to a temporary file, then renamed over `path`, so a kill mid-write never leaves half a file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=1, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_text(json.dumps(obj, indent=1, sort_keys=True, allow_nan=False) + "\n", encoding="utf-8")
+    os.replace(tmp, path)
 
 
 def _cmd_spoken(args) -> int:
@@ -700,17 +748,22 @@ def _cmd_readings(args) -> int:
 
 
 def _cmd_wer_set(args) -> int:
-    """One WER set, every row (D-22): exit 0 clean, 1 if its files or rows are not the pinned ones (nothing written),
-    3 if any row had an ASR error (record written, never judged), 4 if 3 in a row stopped it (record written)."""
+    """One WER set, every row (D-22): exit 0 clean, 1 if its files or rows are not the pinned ones, 3 if any row had
+    an ASR error (record written, never judged), 4 if 3 in a row stopped it (record written). The record is rewritten
+    whole every CHECKPOINT_EVERY rows, marked incomplete, so a kill at the step budget leaves the rows so far (pre-run
+    review 3, major 1); a bad row leaves the rows before it, marked failed."""
     ws = wer_sets.WER_SETS[args.set]
     try:
         asr = _asr(args.asr, args.asr_revision, args.asr_device)
         paths = wer_sets.fetch(ws)
-        rec = wer_sets.evaluate_set(ws, wer_sets.iter_rows(ws, paths), asr)
+        rec = wer_sets.evaluate_set(ws, wer_sets.iter_rows(ws, paths), asr,
+                                    checkpoint=lambda partial: _write_json(args.out, partial))
         if not rec["rows"]:
             raise wer_sets.WerSetError(f"{ws.name}: the pinned files hold no rows")
     except (wer_sets.WerSetError, OSError, ValueError) as exc:
-        print(f"wer-set {ws.name}: FAIL, nothing written: {type(exc).__name__}: {exc}", flush=True)
+        kept = (f"the rows scored before it are in {args.out}, marked incomplete" if Path(args.out).exists()
+                else "nothing written")
+        print(f"wer-set {ws.name}: FAIL, {kept}: {type(exc).__name__}: {exc}", flush=True)
         return 1
     _write_json(args.out, rec)
     print(f"wer-set {ws.name} ({'judged' if ws.judged else 'reported, not judged'}): {rec['n_rows']} of {ws.n_rows} "
@@ -726,9 +779,51 @@ def _cmd_wer_set(args) -> int:
     return 0
 
 
-def _cmd_speech_smoke(args) -> int:
-    rec = None
+def _load_backends(args, rec: dict):
+    """Embed and rerank on their devices at their pinned commits, each used once on the probe passages, so they hold
+    their memory while the speech models load next to them (pre-run review 3, minor 5). Fills `rec` as it goes."""
+    from vrag import backends
+
+    rec.update(embed_model=backends.EMBED_MODEL, rerank_model=backends.RERANK_MODEL, embed_revision=args.embed_revision,
+               rerank_revision=args.rerank_revision, embed_device=args.embed_device, rerank_device=args.rerank_device,
+               dtype=args.dtype, embed_precision=None, rerank_precision=None, embed_dim=None, rerank_scores=None)
+    embedder = backends.NemotronEmbedder(backends.EMBED_MODEL, device=args.embed_device, dtype=args.dtype,
+                                         revision=args.embed_revision)
+    rec["embed_precision"] = embedder.precision
+    embedder.embed_documents(list(backends.PROBE_TEXTS))
+    rec["embed_dim"] = len(embedder.embed_query(backends.PROBE_QUERY))
+    reranker = backends.NemotronReranker(backends.RERANK_MODEL, device=args.rerank_device, dtype=args.dtype,
+                                         revision=args.rerank_revision)
+    rec["rerank_precision"] = reranker.precision
+    rec["rerank_scores"] = [float(x) for x in reranker.rerank(backends.PROBE_QUERY, list(backends.PROBE_TEXTS))]
+    return embedder, reranker
+
+
+def _gpu_memory() -> dict | None:
+    """GPU 0's peak memory allocated by torch in this process, and its size; None without CUDA."""
     try:
+        import torch
+
+        if not torch.cuda.is_available():
+            return None
+        props = torch.cuda.get_device_properties(0)
+        return {"device": 0, "name": props.name, "max_allocated_mib": round(torch.cuda.max_memory_allocated(0) / 2**20, 1),
+                "total_mib": round(props.total_memory / 2**20, 1)}
+    except Exception:  # noqa: BLE001 - a number for the record, never a failure of its own
+        return None
+
+
+def backends_pins() -> tuple[str, str]:
+    from vrag import backends
+
+    return backends.MODEL_REVISIONS[backends.EMBED_MODEL], backends.MODEL_REVISIONS[backends.RERANK_MODEL]
+
+
+def _cmd_speech_smoke(args) -> int:
+    rec, held, backends_rec = None, None, ({} if args.with_backends else None)
+    try:
+        if args.with_backends:
+            held = _load_backends(args, backends_rec)
         asr = _asr(args.asr, args.asr_revision, args.asr_device)
         tts = _tts(args.tts, args.tts_revision, args.tts_device, args.tts_voice)
     except Exception as exc:  # noqa: BLE001 - a load failure is this step's failure, recorded
@@ -740,11 +835,16 @@ def _cmd_speech_smoke(args) -> int:
                "tts_model": None if args.tts == "fake" else TTS_MODEL, "tts_revision": args.tts_revision}
     if rec is None:
         rec = speech_smoke(asr, tts)
+    rec["backends"] = backends_rec
+    rec["gpu_memory"] = _gpu_memory()
+    del held  # the backends stayed loaded through the smoke
     _write_json(args.out, rec)
     for p in rec["problems"]:
         print(f"  - {p}")
-    print(f"speech-smoke: {'OK' if rec['ok'] else 'FAIL'} (transcript {rec.get('transcript')!r}, WER {rec.get('wer')}); "
-          f"wrote {args.out}", flush=True)
+    mem = rec["gpu_memory"]
+    peak = f"; GPU 0 peak {mem['max_allocated_mib']:.0f} of {mem['total_mib']:.0f} MiB" if mem else ""
+    print(f"speech-smoke: {'OK' if rec['ok'] else 'FAIL'} (transcript {rec.get('transcript')!r}, WER {rec.get('wer')}"
+          f"{', with embed and rerank loaded' if args.with_backends else ''}{peak}); wrote {args.out}", flush=True)
     return 0 if rec["ok"] else 1
 
 
@@ -836,17 +936,22 @@ def _cmd_verdict(args) -> int:
     out = args.raw / f"{args.run}-prereg.json"
     _write_json(out, v)
     w, lat = v["wer"], v["latency"]
-    print(f"WER judged on {w['set']} ({w['aggregate']}, {w['n_rows']} rows): corpus {w['corpus_pct']:.2f}%, mean "
-          f"{w['mean_pct']:.2f}% (bar: under {WER_MAX_PCT}%: {'pass' if w['pass'] else 'FAIL'})")
+    if w["judged"]:
+        print(f"WER judged on {w['set']} ({w['aggregate']}, {w['n_rows']} rows): corpus {w['corpus_pct']:.2f}%, mean "
+              f"{w['mean_pct']:.2f}% (bar: under {WER_MAX_PCT}%: {'pass' if w['pass'] else 'FAIL'})")
+    else:
+        print(f"WER on {w['set']}: NOT JUDGED ({w['why']}); the other lines are computed, the prereg is not judged")
     for name, r in v["wer_reported"].items():
-        print(f"WER reported, not judged, on {name}: corpus {r['corpus_pct']:.2f}%"
-              + (f" (the model card states {r['published_pct']}%)" if r.get("published_pct") is not None else ""))
+        pct = f"corpus {r['corpus_pct']:.2f}%" if r.get("corpus_pct") is not None else "no number"
+        note = f" (the model card states {r['published_pct']}%)" if r.get("published_pct") is not None else ""
+        why = f" [{r['why']}]" if r.get("why") else ""
+        print(f"WER reported, not judged, on {name}: {pct}{note}{why}")
     print(f"voice-to-voice p50 ({lat['pooling']}): {lat['p50_ms']} ms, per repeat {lat['p50_ms_per_repeat']} "
           f"(bar: under {V2V_P50_MAX_MS} ms: {'pass' if lat['pass'] else 'FAIL'})")
     for k, d in v["rerun"].items():
         print(f"seeded rerun v1 vs v0 {k}: {d['diff']} apart ({'ok' if d['pass'] else 'FAIL'})")
     pp = v["prereg_pass"]
-    print(f"prereg (voice lines): {'PASS' if pp else 'FAIL'} (published either way); "
+    print(f"prereg (voice lines): {({True: 'PASS', False: 'FAIL', None: 'NOT JUDGED'})[pp]} (published either way); "
           f"wrote {out}")
     return 0
 
@@ -893,6 +998,13 @@ def main(argv: list[str] | None = None) -> int:
 
     ss = sub.add_parser("speech-smoke", help="TTS into ASR on one sentence, before the engine")
     speech_args(ss)
+    ss.add_argument("--with-backends", action="store_true",
+                    help="load embed and rerank first and keep them, as the voice run does (GPU 0 holds all four)")
+    ss.add_argument("--embed-revision", type=_revision, default=backends_pins()[0])
+    ss.add_argument("--rerank-revision", type=_revision, default=backends_pins()[1])
+    ss.add_argument("--embed-device", default="cuda:0")
+    ss.add_argument("--rerank-device", default="cuda:0")
+    ss.add_argument("--dtype", default="float16", choices=("float16", "float32"))
     ss.add_argument("--out", type=Path, required=True)
     r = sub.add_parser("run", help="one repeat of the voice loop over the question audio")
     evaluate.add_run_args(r, backends=("fake", "local"))

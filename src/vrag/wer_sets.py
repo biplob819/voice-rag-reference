@@ -28,7 +28,7 @@ import hashlib
 import io
 import math
 import time
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
@@ -241,37 +241,54 @@ def make_record(ws: WerSet, rows: list[list], *, asr_model, asr_revision, asr_pr
 
 
 def evaluate_set(ws: WerSet, rows: Iterable[tuple[str, str, bytes]], asr,
-                 max_consecutive_errors: int = MAX_CONSECUTIVE_ERRORS, clock=time.perf_counter) -> dict:
+                 max_consecutive_errors: int = MAX_CONSECUTIVE_ERRORS, clock=time.perf_counter,
+                 checkpoint: Callable[[dict], None] | None = None, every: int = CHECKPOINT_EVERY) -> dict:
     """Every row through the ASR, scored against its reference. Returns the record (see make_record); a run of
-    `max_consecutive_errors` ASR errors stops it early with `stopped` set."""
+    `max_consecutive_errors` ASR errors stops it early with `stopped` set.
+
+    `checkpoint` gets the record so far after every `every` rows, its `stopped` starting INCOMPLETE, so a set killed
+    at its budget leaves those rows on disk (they land, never judged). A row that fails the set (no reference words,
+    audio that cannot be decoded) checkpoints the rows before it, marked failed, then raises."""
     out, n_err, n_empty, streak, stopped = [], 0, 0, 0, None
     audio_s = asr_s = 0.0
-    for rid, ref, data in rows:
-        if not normalise(ref):
-            raise WerSetError(f"{ws.name}: row {rid!r} has no reference words after the normaliser")
-        audio = decode_audio(data)
-        audio_s += audio.duration_s
-        t0 = clock()
-        try:
-            hyp, err = asr.transcribe(audio), None
-        except ASRError as exc:
-            hyp, err = "", str(exc)
-        asr_s += clock() - t0
-        c = word_errors(ref, hyp)
-        out.append([rid, c["sub"], c["dele"], c["ins"], c["ref_words"]])
-        if err:
-            n_err, streak = n_err + 1, streak + 1
-        else:
-            streak = 0
-            n_empty += not hyp.strip()
-        if max_consecutive_errors and streak >= max_consecutive_errors:
-            stopped = (f"{streak} consecutive ASR errors after {len(out)} rows (last: {err}); the ASR is down, so the "
-                       "set stopped early")
-            break
-    return make_record(ws, out, asr_model=getattr(asr, "name", None), asr_revision=getattr(asr, "revision", None),
-                       asr_precision=getattr(asr, "precision", None),
-                       simulated=str(getattr(asr, "name", "")).startswith("fake"), n_asr_errors=n_err,
-                       n_empty_transcripts=n_empty, stopped=stopped, audio_s_total=audio_s, asr_s_total=asr_s)
+
+    def record(why):
+        return make_record(ws, out, asr_model=getattr(asr, "name", None), asr_revision=getattr(asr, "revision", None),
+                           asr_precision=getattr(asr, "precision", None),
+                           simulated=str(getattr(asr, "name", "")).startswith("fake"), n_asr_errors=n_err,
+                           n_empty_transcripts=n_empty, stopped=why, audio_s_total=audio_s, asr_s_total=asr_s)
+
+    try:
+        for rid, ref, data in rows:
+            if not normalise(ref):
+                raise WerSetError(f"{ws.name}: row {rid!r} has no reference words after the normaliser")
+            audio = decode_audio(data)
+            audio_s += audio.duration_s
+            t0 = clock()
+            try:
+                hyp, err = asr.transcribe(audio), None
+            except ASRError as exc:
+                hyp, err = "", str(exc)
+            asr_s += clock() - t0
+            c = word_errors(ref, hyp)
+            out.append([rid, c["sub"], c["dele"], c["ins"], c["ref_words"]])
+            if err:
+                n_err, streak = n_err + 1, streak + 1
+            else:
+                streak = 0
+                n_empty += not hyp.strip()
+            if max_consecutive_errors and streak >= max_consecutive_errors:
+                stopped = (f"{streak} consecutive ASR errors after {len(out)} rows (last: {err}); the ASR is down, so "
+                           "the set stopped early")
+                break
+            if checkpoint and every and len(out) % every == 0 and len(out) < ws.n_rows:
+                checkpoint(record(f"{INCOMPLETE}: {len(out)} of {ws.n_rows} rows scored when this checkpoint was "
+                                  "written; the step did not finish (killed at its budget, or the session ended)"))
+    except (WerSetError, AudioError, ValueError, OSError) as exc:
+        if checkpoint and out:
+            checkpoint(record(f"{INCOMPLETE}: failed after {len(out)} rows: {type(exc).__name__}: {exc}"))
+        raise
+    return record(stopped)
 
 
 def _is_count(x) -> bool:
