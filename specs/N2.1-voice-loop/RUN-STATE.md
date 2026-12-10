@@ -1,6 +1,45 @@
 # N2.1 run state
 
-**Now:** the CPU part is rebuilt for the owner's design D-22 (2026-12-10) and converged (gates below). No owner recordings are needed: the judged WER is on HeySQuAD_human validation and LibriSpeech test-clean is reported, both fetched from the Hub at pinned commits in the session, and the loop hears Piper's audio of the 100 questions. VR-02 stays `building`: nothing is measured yet. The pre-run review of df8d944 came back READY with 2 majors and 5 minors; the owner answered both open decisions (D-24); every review item is addressed (D-23 addendum, task 12b). The tag `n21-measured-v1` is not set. Nothing was run on a GPU, nothing was tagged or pushed, no Kaggle session was started, and no weights, audio or dataset files were downloaded (only Hub and PyPI metadata, the small Piper config and card, and the datasets-server text rows for the probe in spec.md OD-1).
+**Now:** the first measured run, `n21-20261210T160806Z` (tag `n21-measured-v1`, commit 4671c4b, Kaggle 2 x T4, free, 0.484 h, finished 2026-12-10T16:37:08Z), failed at `eval-v0` with an out-of-memory on GPU 0 and is landed as partial (1c8ea90). Its cause is found (L-20). It is fixed tests first (D-25): 81389df the tests, fc12e35 the fix, bb7a789 the suspect-row tool. The notebook now clones `n21-measured-v2`, which is not cut. VR-02 stays `building`. Nothing was tagged or pushed, and no Kaggle session or GPU was started for the fix.
+
+## Run n21-20261210T160806Z (landed partial, 2026-12-10)
+- `vrag.land_voice --tag n21-measured-v1`: exit 0, `partial`, 10 files. `failed_step` is `eval-v0` (exit 1 after 0.55 min). `eval-v1`, `eval-v2` and the verdict did not run: no repeat summary, no `prereg.json`, no verdict.
+- **Measured on this run, reported as measured (records complete and clean at their pins, `wer_failed` empty):**
+  - HeySQuAD_human validation: corpus WER 5.54% (2,378 errors in 42,916 reference words, 4,158 rows, 0 ASR errors, 1 empty transcript; mean of per-row WERs 5.88%; 7.24 h of audio in 8.5 min of ASR).
+  - LibriSpeech test-clean: 2.12% (1,114 of 52,576, 2,620 rows), next to the card's 1.93%.
+  - The 52 suspect HeySQuAD rows: 64.68% (337 of 521), reported (D-24).
+  - The prereg's verdict was not computed for this run, because it needs the three repeats. So the WER line is not judged on this run, and nothing is said here about the voice-loop latency or the quality lines: there is no data for them.
+- Setup steps all passed: install 2.02 min (cuda13-pypi, vllm 0.34.0, torch 2.14.0+cu130), backend smoke (fp16 kept, agreement 0.999999 and 1.0, as N1.1), speech smoke (WER 0.0, GPU 0 peak 14173.4 of 14911.7 MiB), Piper question audio 3.63 min, vLLM on GPU 1 up in 3.43 min, LLM smoke.
+- **Root cause (L-20):** GPU 0 held only the eval process: the OOM line says "this process has 14.50 GiB" of 14.56, with 58.8 MiB free, and vLLM's own log shows it on GPU 1 with 14.41 GiB free there at start. The eval loads, in order, from the Hub API's parameter counts:
+
+  | Model | GiB |
+  | --- | --- |
+  | Parakeet, fp32 | 2.34 |
+  | Kokoro, fp32 | 0.30 |
+  | Embedder, fp16 | 2.30 |
+  | Embedder's fp32 reference copy | 4.60 |
+  | Reranker, fp16 | 2.30 |
+  | Reranker's fp32 reference copy | 4.60 |
+
+  With the copies freed, the peak is 11.85 GiB. The failure came with 14.37 GiB allocated by PyTorch during the reranker's copy, which is only possible with the embedder's copy still allocated: 11.85 GiB resident, plus 2.52 of the 4.60 GiB copy. The full load needs 16.45 GiB. The smoke's 14173.4 MiB is 13.81 GiB, that is both fp16 models and both copies in the smoke's old order (embed and rerank first). Each copy freed would give 9.2 GiB.
+  - So the reference copies were not freed when the next model loaded. `_release` ran while `pick_precision` still held the copy.
+  - N1.1 (embed and rerank on GPU 0, no ASR or TTS) needs 13.81 GiB even with both copies kept, which fits the T4. That is why it never showed.
+- Compute log row added (0.484 h, $0, Kaggle). The downloaded kernel output holds only the zip, `readings.json`, `venv-versions.json`, `venv_check.py` and `vllm.log`, next to the kernel log: no clone and no `.git` (L-18).
+
+## Gates after the fix (2026-12-10, judged by exit status)
+- Full suite (`HF_HUB_OFFLINE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest -q -c pyproject.toml -o addopts=`) at bb7a789 plus the records: exit 1, 1188 passed and 55 errors, all in tests/test_n21_land.py. Its fixture still cut the fake remote at `n21-measured-v1` while the notebook now clones v2, so the fake clone failed (exit 128). The fixture's tag was moved to v2 (125088b); test_n21_land.py then gave exit 0, 55 passed. A first full run was cut off by a pause with no summary.
+- `uv run ruff check .`: exit 0.
+- `python3 harness/node_converge.py N2.1`: see the line below, written after it ran.
+
+## The fix (D-25, L-20; no owner question: no prereg reading, device, precision or check changes)
+- `backends.pick_precision` drops every reference to the copy it discards, `_release` moves its tensors to the meta device, and `_collect` runs gc and `empty_cache`, before it returns. Planned peak on GPU 0: 11.85 GiB, with 7.25 GiB resident, of 14.56 GiB.
+- The speech smoke loads ASR, TTS, then embed and rerank (the run's order). It fails when its peak leaves under 1 GiB of the GPU. The failed run's smoke peak would have failed it.
+- `vrag.gpu_plan`: the notebook's GPU memory plan. A notebook end-to-end test checks every command it runs, with its `CUDA_VISIBLE_DEVICES`, against a T4 next to vLLM's 0.85 of GPU 1.
+- The three review minors:
+  - `prereg_pass` is false when a judged line failed, even with WER not judged (voice_eval.py).
+  - decisions.md (D-23 addendum) and spec.md no longer name a check flag the suspect-row tool lacks. A test checks the flags the docs give the tool.
+  - The suspect-row tool reads the pinned parquet (`--source parquet`, or `auto` when the head has moved). Checked on the real pinned files (downloaded to a scratch cache, never committed): 4,158 rows, 52 suspect, the committed input sha256, "suspect list: OK".
+- Break pass on the new guards (each break applied, its tests run, the code restored), 11 breaks: collect before the reference is dropped, no collect, a backend not collecting, no meta move, the smoke's old order, the headroom not failing the smoke, the old `prereg_pass`, the plan always keeping the copies, no parquet fallback, `compare` checking the source, and vLLM on GPU 0 in the notebook. Every break fails its tests.
 
 ## What is built (CPU part)
 - Speech models (D-17), read from the Hugging Face API on 2026-12-09 with no weights downloaded: ASR nvidia/parakeet-tdt-0.6b-v3 (CC-BY-4.0, `541d1f99c6b0c3cd0b11a95167540bb8edefd82b`) through transformers 5.22.2's `AutoModelForTDT`; TTS hexgrad/Kokoro-82M (Apache-2.0, `f3ff3571791e39611d31c381e3a41a3af07b4987`) with kokoro 0.9.4, voice `af_heart`. parakeet v2 is excluded: its repo has only a `.nemo` file, so it needs NeMo.
@@ -46,9 +85,16 @@ D-21 (2026-12-10, about 08:10Z): the owner will not record the questions. D-22 (
 D-24 (2026-12-10, about 09:35Z, the owner's answers in the question widget): "Keep all, report the 52 (Recommended)" and "Report only, no bound (Recommended)". Every HeySQuAD row stays judged; the WER on the frozen list of 52 of 4,158 suspect rows (data/wer/heysquad_suspect_rows_v1.json) is reported, not judged; LibriSpeech is reported with no bound. Readings `wer_suspect_rows: report`, `wer_check_bound: none`; prereg amendment 2. The reviewer's disclosure (40 judged rows scored on CPU, 7.2% on those 40, not a result) is in D-24; nothing is excluded, so it changes no rule.
 
 ## What happens next, in order
-1. ~~The owner answers OD-1 and OD-2~~ (D-24). ~~The pre-run review of df8d944~~ (READY, 2 majors and 5 minors, all addressed on 2026-12-10: D-23 addendum, task 12b).
-2. A check of the review fixes by the reviewer or verifier, if the orchestrating session asks for one.
-3. The tag `n21-measured-v1` on the reviewed commit (not set by the builder), then the run (free Kaggle; starts after the review, as the owner's standing rule says).
+1. A review of the fix (fc12e35, bb7a789 and the records), by the reviewer or verifier, if the orchestrating session asks for one.
+2. The tag `n21-measured-v2` on the reviewed commit (not set by the builder). Push only under D-16.
+3. The re-run (free Kaggle, the owner's standing rule). The speech smoke's `gpu_memory` is checked first: about 12.1 GiB is expected.
+4. Land it with `python -m vrag.land_voice <zip> --tag n21-measured-v2`, the compute log, then the verdict (pass or fail) and the verifier.
+- Note for the orchestrating session, not decided here: the re-run measures both WER sets again, and its verdict judges its own HeySQuAD record (as built). Run 1's WER records stay published as measured on run 1.
+
+## Re-run plan (tag n21-measured-v2)
+- One Kaggle session, 2 x T4, free, $0.
+- Expected about 1.1 to 1.5 session hours (2.2 to 3.0 T4 GPU-hours), from run 1's measured step times: setup through `llm-smoke` 11.8 min, the WER sets 16.6 min, and the three repeats, never measured, about 12 to 15 min each (N1.1's text repeats took 10.7 min).
+- Worst case 8.1 session hours (the budgets, 484 min, unchanged), or 16.1 with one retry. A repeat of the memory failure now stops at `speech-smoke`, about 10 min in.
 
 ## Run plan (measured part, later, in the GPU queue order)
 - One Kaggle session, 2 x T4, free tier, $0. Expected about 1.5 to 2.1 session hours (about 3 to 4.2 T4 GPU-hours): the earlier 1.0 to 1.3 h, plus Piper on the CPU (2 to 5 min), the speech smoke with embed and rerank loaded (1 to 2 min), and the two WER sets, now after the loop (about 1.1 GB of parquet, 6,778 utterances, roughly 12 h of audio; estimated 10 to 25 min each, never measured). Worst case 8.1 session hours (about 16.1 T4 GPU-hours), the sum of the step budgets, under the 9 h deadline (spec.md, "GPU-hour estimate"); the reorder changed no budget. A WER set killed at its budget now costs only itself: its rows up to the last 200-row checkpoint land as partial.
@@ -72,3 +118,5 @@ D-24 (2026-12-10, about 09:35Z, the owner's answers in the question widget): "Ke
 - 2026-12-10: break pass on the D-22 guards (each break applied, its test run, the code restored): the WER-set sha256 check, the Piper voice sha256 check, the `question` reference field, the record's reference-field check, the verdict judging the HeySQuAD record (not LibriSpeech), the strict bar, the landing and verdict checks of the Piper synthesiser, and the hosted-LLM proof. Every break fails its test. The record's reference-field check survived its first break: no case edited `reference_field`, so one was added (31e767e).
 - 2026-12-10: pins re-read before writing: the three Hub commits (both datasets and piper-voices are still at the pinned `sha`), each file's LFS oid, the two small voice files hashed at the revision, and the five new packages' licences from PyPI. A text-only probe of the HeySQuAD validation rows (datasets-server, no audio) found 52 rows whose dataset transcription shares under a quarter of the question's words (spec.md OD-1).
 - 2026-12-10: the owner's answers to OD-1 and OD-2 recorded as D-24, with the pre-run reviewer's disclosure (65f5ad9). Tests first (137760b). The suspect-row list frozen (52 of 4,158; the rule and the reviewer's token-weighted 48 stated, L-12), with tools/heysquad_suspect_rows.py, prereg amendment 2 and two readings (46a318e). Then the review fixes: WER after the loop, soft, checkpointed every 200 rows, the verdict gated only on the judged record, the speech smoke with embed and rerank and GPU 0's peak, the landing reading the pins at the commit (D-23 addendum).
+- 2026-12-10: run n21-20261210T160806Z (tag n21-measured-v1) on Kaggle: eval-v0 out of memory on GPU 0. Both WER sets complete; landed partial (1c8ea90); compute log. Cause found from the run's own records (L-20). Tests first (81389df; every new test failed, and the notebook tests failed on the tag until the notebook moved to v2). One existing assertion corrected, not weakened: test_n21_backends asserted the smoke loads the backends first, which was the bug. It now asserts the run's order. The fix (fc12e35), the tool (bb7a789), records (D-25, L-20).
+

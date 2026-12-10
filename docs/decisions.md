@@ -480,3 +480,22 @@ The owner writes these entries in the owner's own words, once the evidence exist
 - So the 8% stays judged on every HeySQuAD_human validation row (D-22). The WER on the suspect rows is a reported number, never judged and never used to exclude a row. The rows are a fixed list frozen in the repo before the tag (`data/wer/heysquad_suspect_rows_v1.json`, made by `tools/heysquad_suspect_rows.py` with the rule in `vrag.wer_sets.suspect_row`). LibriSpeech test-clean is reported with no bound: its result, its completeness or its absence never decide whether the HeySQuAD WER is judged. Readings: `wer_suspect_rows: report`, `wer_check_bound: none`.
 **Disclosure (the pre-run reviewer, 2026-12-10):** while checking the real ASR class on CPU, the reviewer of df8d944 scored 40 rows of the judged HeySQuAD set with Parakeet and reported a corpus WER of 7.2% on those 40. It said the errors were mostly real ASR errors plus SQuAD artefacts, such as "preform" and "____" read as "blank". The owner's answers above were given before this disclosure was shown to the owner; the orchestrating session is telling the owner now. Nothing is excluded, so the disclosure changes no rule. The 7.2% is the reviewer's figure, not reproduced by the builder and not a result of this repo (L-12); it is never quoted as one.
 **Reopen if:** the owner changes an answer (a new dated line in docs/prereg.md before the measured run).
+
+## D-25: N2.1 after the eval-v0 out-of-memory: free the precision check's fp32 copy; the smoke in the run's order; re-run at n21-measured-v2 (builder, 2026-12-10)
+
+**Date:** 2026-12-10 · **Decided by:** builder (engineering, after run n21-20261210T160806Z, L-20). Nothing here changes an owner reading, a prereg threshold, a device or a precision. D-9's check (fp16 against fp32 on the GPU, on the same probes, with the same bars) is unchanged.
+**Context:** eval-v0 ran out of memory on GPU 0 because the embedder's fp32 reference copy was still allocated when the reranker's loaded (L-20). The planned peak was 16.45 GiB, on a T4 that torch sees as 14.56 GiB.
+**Options:**
+- (A) Free the copy that the check discards before the next model loads.
+- (B) Run the precision check on the CPU.
+- (C) Move ASR and TTS, or embed and rerank, to GPU 1.
+**Decision:** A. The copy's tensors go to the meta device. Every reference is dropped, then `gc.collect()` and `torch.cuda.empty_cache()` run, inside `pick_precision`, before it returns. The planned peak on GPU 0 is 11.85 GiB, during the reranker's check. The resident load is 7.25 GiB. Also:
+- The speech smoke loads in the voice run's order and fails without 1 GiB of headroom (`vrag.gpu_plan.HEADROOM_BYTES`). This replaces D-23's addendum on the smoke's order.
+- The notebook clones `n21-measured-v2`. The builder does not cut it.
+- Two minors from pre-run review 3: `prereg_pass` is false when a judged line failed, even with the WER line not judged; the suspect-row tool can read the pinned parquet.
+**Why not B:** it moves D-9's float32 reference from the T4 to the CPU, so the agreement it reports would be a different comparison. D-9 is a recorded decision, and A needs no change to it.
+**Why not C:** vLLM at `--gpu-memory-utilization 0.85` caps itself at 12.38 GiB of GPU 1 (its log), which leaves about 2.2 GiB. That is less than Parakeet alone (2.34 GiB) or embed and rerank (4.60 GiB). It would also change the placement the spec's design and the latency are measured on (spec.md, "In-process stages"). That placement is part of what the voice-to-voice numbers describe, so it is not the builder's to move.
+**Strongest argument against:** the meta move and the collect have never run on the real stack (torch 2.14, sentence-transformers 6.3, transformers 5.22.2, remote code).
+**Why it loses:** if they do not free the copy, the speech smoke now loads in the run's order and hits the same out-of-memory, or the headroom bar, before the engine starts. That costs about 10 min of a free session, not the run. The smoke records the real peak, and the plan predicts about 12.1 GiB (11.85 GiB plus the probes).
+**Reopen if:** the v2 smoke's peak is far from the plan (over 13 GiB), the meta move fails on a real model, or the owner wants a different placement or check.
+
