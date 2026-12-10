@@ -197,6 +197,7 @@ def test_the_dataset_metadata_template_fits_kaggles_format():
     assert meta["id"] == "biplob819/vrag-voice-questions"
     assert 6 <= len(meta["title"]) <= 50 and len(meta["licenses"]) == 1
     assert not any(k.lower() in ("ispublic", "public") for k in meta)
+    assert meta["licenses"] == [{"name": "copyright-authors"}], "the owner's choice (D-20): no reuse granted"
 
 
 def test_the_guide_creates_the_dataset_private():

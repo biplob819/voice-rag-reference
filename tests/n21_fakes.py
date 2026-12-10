@@ -25,7 +25,7 @@ from n11_fakes import free_port, install_tools
 ROOT = Path(__file__).resolve().parents[1]
 NB = ROOT / "notebooks" / "kaggle" / "n21_voice_loop.ipynb"
 READINGS_OK = {"question_audio": "recorded", "wer_aggregate": "corpus", "latency_pooling": "pooled",
-               "speak_mode": "after-check", "voice_quality": "report", "speech_models": "confirmed"}
+               "speak_mode": "after-check-pass", "voice_quality": "report", "speech_models": "confirmed"}
 REMOTE_FILES = ("data/questions/k8s_text_v1.jsonl", "data/questions/k8s_voice_v1.jsonl", "docs/prereg.md",
                 "notebooks/kaggle/n21_voice_loop.ipynb", "notebooks/kaggle/venv-n21-cuda13.txt", "pyproject.toml")
 

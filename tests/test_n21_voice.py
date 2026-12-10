@@ -23,7 +23,7 @@ from vrag.tts import FakeTTS, TTSError, speakable
 from vrag.voice import STAGES, VoiceRAG
 
 FIXTURE = Path(__file__).parent / "fixtures"
-CONFIG = {"config_id": "voice-fake", "label": "fake (simulated)", "simulated": True, "speak_mode": "after-check"}
+CONFIG = {"config_id": "voice-fake", "label": "fake (simulated)", "simulated": True, "speak_mode": "after-check-pass"}
 
 
 def _rag(llm):
@@ -106,7 +106,7 @@ def test_speakable_drops_citation_labels_and_keeps_the_abstention():
         "The provided documents do not answer this question."
 
 
-def test_the_speak_mode_is_after_check_only():
+def test_the_speak_mode_is_after_check_pass_only():
     with pytest.raises(ValueError, match="not built"):
         VoiceRAG(FakeASR(), _rag(ExtractiveFakeLLM()), FakeTTS(), speak_mode="sentence-stream")
 
@@ -257,7 +257,7 @@ def test_the_fake_voice_run_cli_writes_a_simulated_run(tmp_path):
     s = json.loads((out / "summary.json").read_text())
     c = json.loads((out / "config.json").read_text())
     assert s["simulated"] is True and s["n_questions"] == 4 and s["wer"] == 0.0
-    assert c["asr_model"] == "fake-asr" and c["tts_model"] == "fake-tts" and c["speak_mode"] == "after-check"
+    assert c["asr_model"] == "fake-asr" and c["tts_model"] == "fake-tts" and c["speak_mode"] == "after-check-pass"
     assert c["repeat"] == "v0" and c["audio_manifest_sha256"] and c["readings"] == dict(voice_eval.READINGS)
     stages = [json.loads(ln)["stage"] for ln in (out / "spans.jsonl").read_text().splitlines()]
     assert stages == list(STAGES) * 4

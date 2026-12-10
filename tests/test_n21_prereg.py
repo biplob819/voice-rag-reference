@@ -13,11 +13,11 @@ from vrag.voice_eval import VerdictError, main, voice_verdict
 
 ROOT = Path(__file__).resolve().parents[1]
 
-OWNER_ANSWERS = {  # D-19, the owner's widget answers of 2026-12-09
+OWNER_ANSWERS = {  # D-19 (the owner's widget answers of 2026-12-09) and D-20 (2026-12-10: speak only a passing answer)
     "question_audio": "recorded",
     "wer_aggregate": "corpus",
     "latency_pooling": "pooled",
-    "speak_mode": "after-check",
+    "speak_mode": "after-check-pass",
     "voice_quality": "report",
     "speech_models": "confirmed",
 }
@@ -30,6 +30,7 @@ def test_the_readings_are_the_owners_answers():
     assert voice_prereg.readings_problems() == []
     decisions = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
     assert "## D-19" in decisions and "I record, private (Recommended)" in decisions
+    assert "## D-20" in decisions and "Speak a fixed fallback (Recommended)" in decisions
 
 
 def test_the_readings_command_exits_0_once_every_reading_is_set(capsys):
@@ -70,7 +71,7 @@ def _summary(errors=60, ref_words=1500, v2v=(1000, 2000, 3000), correct=88, grou
             "n_llm_errors": 0, "n_degenerate": 0, "n_bad_logprob": 0, "n_asr_errors": 0, "n_tts_errors": 0,
             "n_bad_audio": 0, "wer_counts": {"errors": errors, "ref_words": ref_words},
             "wer_per_question": per_q or [[errors // 100, ref_words // 100]] * 100,
-            "voice_to_voice_values_ms": list(v2v), "audio_sources": {source: 100}, "speak_mode": "after-check"}
+            "voice_to_voice_values_ms": list(v2v), "audio_sources": {source: 100}, "speak_mode": "after-check-pass"}
 
 
 def _runs(**kw):
@@ -78,7 +79,7 @@ def _runs(**kw):
 
 
 READ = {"question_audio": "recorded", "wer_aggregate": "corpus", "latency_pooling": "pooled",
-        "speak_mode": "after-check", "voice_quality": "report", "speech_models": "confirmed"}
+        "speak_mode": "after-check-pass", "voice_quality": "report", "speech_models": "confirmed"}
 
 
 def test_the_verdict_refuses_unset_readings():
