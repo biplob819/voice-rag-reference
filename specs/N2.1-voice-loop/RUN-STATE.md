@@ -1,8 +1,75 @@
 # N2.1 run state
 
-**Now:** the first measured run, `n21-20261210T160806Z` (tag `n21-measured-v1`, commit 4671c4b, Kaggle 2 x T4, free, 0.484 h, finished 2026-12-10T16:37:08Z), failed at `eval-v0` with an out-of-memory on GPU 0 and is landed as partial (1c8ea90). Its cause is found (L-20). It is fixed tests first (D-25): 81389df the tests, fc12e35 the fix, bb7a789 the suspect-row tool. The notebook now clones `n21-measured-v2`, which is not cut. VR-02 stays `building`. Nothing was tagged or pushed, and no Kaggle session or GPU was started for the fix.
+**Now:** the re-run `n21-20261210T190959Z` (tag `n21-measured-v2`, commit c4c1a2a, with D-26 recorded before launch) ran clean on Kaggle and is landed complete (b477094). The results are published as preregistered: **prereg FAIL**, on the latency line. Voice-to-voice p50 is 4,878 ms against "under 2.5 seconds". The WER line passes (5.54% against under 8%), and the seeded rerun passes (0 apart). VR-02 stays `building` until the verifier's check; only the verifier flips it green. Nothing was tagged or pushed, and no Kaggle session was started by the builder.
 
-## Run n21-20261210T160806Z (landed partial, 2026-12-10)
+## Results: the re-run (run n21-20261210T190959Z, 2026-12-10)
+**Run.** Kaggle 2 x T4, free tier, kernel version 2, finished 2026-12-10T20:15:20Z, 1.089 session hours, $0, every step passed (`failed_step` null, `wer_failed` empty), including the verdict. vllm 0.34.0 (cuda13-pypi) on GPU 1. Kernel output: the zip, `readings.json`, `venv-versions.json`, `venv_check.py`, `vllm.log`, the same set as v1 (L-18).
+**Step times (min):**
+- install 1.83, smokes 2.24, Piper 3.76, vLLM start 3.37
+- eval-v0 11.98, eval-v1 12.16, eval-v2 12.18
+- wer-heysquad 9.35, wer-librispeech 7.93
+These are inside the 1.1 to 1.5 h estimate.
+**Landing.** `python -m vrag.land_voice --tag n21-measured-v2 <zip>`: exit 0, `complete`, 23 files (zip sha256 in `results/raw/n21-20261210T190959Z-landing.json`). The tool recomputes every summary from the turns and spans, and the verdict from the summaries and WER records. Secret scan OK; no hosted endpoint in any file; no audio or weights.
+
+**The verdict** (`results/raw/n21-20261210T190959Z-prereg.json`; readings D-19 to D-24, D-26):
+
+| Prereg line | Threshold | Measured | Result |
+| --- | --- | --- | --- |
+| Voice-to-voice latency p50, pooled over v0, v1, v2 (300 turns) | under 2,500 ms | 4,878.058 ms (v0 4,844.339, v1 4,878.058, v2 4,874.787) | **FAIL** (2,378 ms over) |
+| ASR word error rate, HeySQuAD_human validation, corpus, all 4,158 rows | under 8% | 5.54% (2,378 of 42,916 words; mean per row 5.88%) | **PASS** |
+| Seeded rerun, v1 against v0 | within 2 points | 0 apart on correctness and grounded-correct | **PASS** |
+| Answer correctness and grounded-correct | 80% and 90% (N1.1's bars) | 73 and 66 of 100 | reported, not judged (`voice_quality: report`, D-19) |
+| **Prereg as a whole** | | | **FAIL** (`prereg_pass` false) |
+
+**Reported, not judged:**
+- LibriSpeech test-clean 2.12% (1,114 of 52,576), next to the card's 1.93% (no bound, D-24).
+- The 52 suspect HeySQuAD rows 64.68% (337 of 521).
+- The loop's own WER on the Piper audio 6.76% (297 of 4,395 words over the three repeats).
+- Both WER records are the same counts as run 1's, so the ASR is deterministic on these sets.
+
+**Voice quality, reported next to N1.1's text results:**
+
+| | Voice (v0; v1 and v2 identical) | N1.1 text (r0) |
+| --- | --- | --- |
+| Correct | 73 of 100 | 88 of 100 |
+| Grounded-correct | 66 of 100 | 68 of 100 |
+| Citation check pass | 85 of 100 | n/a |
+| Retrieval hit at k | 0.97 | n/a |
+
+- The 15 failed-check answers per repeat were spoken as the fallback line and scored as failed (D-20). 0 ASR, LLM or TTS errors, 0 bad audio.
+
+**Where the 4.9 s goes** (`python3 tools/n21_stage_breakdown.py --run n21-20261210T190959Z`; tests/test_n21_results.py checks it):
+- Pooled nearest-rank percentiles over 300 turns. Voice-to-voice runs from the end of the question to the first answer audio, and the answer is spoken only after the whole answer passes the citation check, so the whole LLM generation is on the path.
+- Per-stage p50s do not add up to the voice-to-voice p50; the means do, so the shares are of the mean.
+- The last column is the turn at the pooled p50 itself (one turn, 4,878.1 ms).
+
+| Part of voice-to-voice | p50 ms | p95 ms | mean ms | share of mean | median turn ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ASR (Parakeet TDT 0.6B v3, fp32, batch) | 147.2 | 181.9 | 148.6 | 2.9% | 150.2 |
+| embed the transcript | 23.5 | 26.1 | 23.8 | 0.5% | 23.1 |
+| search | 2.6 | 2.8 | 2.7 | 0.1% | 2.6 |
+| rerank | 816.5 | 1,077.3 | 843.3 | 16.6% | 836.4 |
+| LLM to first token | 1,194.5 | 2,324.9 | 1,294.5 | 25.5% | 1,839.2 |
+| LLM, first token to last | 2,174.8 | 4,683.0 | 2,395.9 | 47.2% | 1,577.7 |
+| citation check | 1.0 | 2.0 | 1.1 | 0.0% | 0.7 |
+| TTS to first audio (Kokoro-82M) | 340.0 | 618.2 | 366.6 | 7.2% | 447.8 |
+| between stages | 0.4 | 0.4 | 0.4 | 0.0% | 0.4 |
+| **voice-to-voice** | **4,878.1** | 8,006.8 | 5,076.8 | 100% | 4,878.1 |
+| voice-to-voice, answered turns only (255) | 4,996.8 | 8,035.8 | 5,146.3 | | |
+
+- The LLM is about 73% of the mean (3.69 s): 1.29 s to the first token and 2.40 s more to the last.
+- The reranker is 17% (0.84 s), TTS to first audio 7%, ASR 3%. Retrieval (embed and search) is 0.5%.
+- These are the targets for N3.1: streaming the answer to TTS (which needs the owner's speak-mode decision), a shorter prompt or answer, a cheaper or smaller rerank step, and streaming ASR. Measured here, not decided here.
+- Per-repeat stage p50s are each summary's `latency_ms` (v0: ASR 141.1, embed 22.6, search 2.6, rerank 810.3, LLM 3,462.1 with TTFT 1,194.2, citation check 1.0, TTS to first audio 339.6, voice-to-voice 4,844.3).
+
+**The D-25 fix on the real stack.**
+- The speech smoke loaded in the run's order and peaked at 12,172.7 of 14,911.7 MiB on GPU 0 (11.89 GiB), with 1,024 MiB of headroom kept. The plan said about 12.1 GiB.
+- D-25's reopen condition, a smoke peak over 13 GiB, is **not met**. eval-v0 to eval-v2 all ran.
+- The fix worked on the real stack (torch 2.14.0+cu130, sentence-transformers 6.3, transformers 5.22.2): fp16 was kept for both backends, as in N1.1.
+
+**What comes next:** the verifier's check of the results and the records (task 15). Only the verifier flips VR-02 green. The owner-written decisions in docs/decisions.md are the owner's.
+
+## Run 1: n21-20261210T160806Z (landed partial, 2026-12-10)
 - `vrag.land_voice --tag n21-measured-v1`: exit 0, `partial`, 10 files. `failed_step` is `eval-v0` (exit 1 after 0.55 min). `eval-v1`, `eval-v2` and the verdict did not run: no repeat summary, no `prereg.json`, no verdict.
 - **Measured on this run, reported as measured (records complete and clean at their pins, `wer_failed` empty):**
   - HeySQuAD_human validation: corpus WER 5.54% (2,378 errors in 42,916 reference words, 4,158 rows, 0 ASR errors, 1 empty transcript; mean of per-row WERs 5.88%; 7.24 h of audio in 8.5 min of ASR).
@@ -85,11 +152,8 @@ D-21 (2026-12-10, about 08:10Z): the owner will not record the questions. D-22 (
 D-24 (2026-12-10, about 09:35Z, the owner's answers in the question widget): "Keep all, report the 52 (Recommended)" and "Report only, no bound (Recommended)". Every HeySQuAD row stays judged; the WER on the frozen list of 52 of 4,158 suspect rows (data/wer/heysquad_suspect_rows_v1.json) is reported, not judged; LibriSpeech is reported with no bound. Readings `wer_suspect_rows: report`, `wer_check_bound: none`; prereg amendment 2. The reviewer's disclosure (40 judged rows scored on CPU, 7.2% on those 40, not a result) is in D-24; nothing is excluded, so it changes no rule.
 
 ## What happens next, in order
-1. A review of the fix (fc12e35, bb7a789 and the records), by the reviewer or verifier, if the orchestrating session asks for one.
-2. The tag `n21-measured-v2` on the reviewed commit (not set by the builder). Push only under D-16.
-3. The re-run (free Kaggle, the owner's standing rule). The speech smoke's `gpu_memory` is checked first: about 12.1 GiB is expected.
-4. Land it with `python -m vrag.land_voice <zip> --tag n21-measured-v2`, the compute log, then the verdict (pass or fail) and the verifier.
-- Note for the orchestrating session, not decided here: the re-run measures both WER sets again, and its verdict judges its own HeySQuAD record (as built). Run 1's WER records stay published as measured on run 1.
+1. ~~A review of the fix~~ (pre-run review 4, READY), ~~the tag `n21-measured-v2`~~ (on c4c1a2a), ~~D-26~~, ~~the re-run~~ (n21-20261210T190959Z, landed complete, prereg FAIL on latency).
+2. The verifier's check of the results and the records. Only the verifier flips VR-02 green (task 15).
 
 ## Re-run plan (tag n21-measured-v2)
 - One Kaggle session, 2 x T4, free, $0.
@@ -119,4 +183,5 @@ D-24 (2026-12-10, about 09:35Z, the owner's answers in the question widget): "Ke
 - 2026-12-10: pins re-read before writing: the three Hub commits (both datasets and piper-voices are still at the pinned `sha`), each file's LFS oid, the two small voice files hashed at the revision, and the five new packages' licences from PyPI. A text-only probe of the HeySQuAD validation rows (datasets-server, no audio) found 52 rows whose dataset transcription shares under a quarter of the question's words (spec.md OD-1).
 - 2026-12-10: the owner's answers to OD-1 and OD-2 recorded as D-24, with the pre-run reviewer's disclosure (65f5ad9). Tests first (137760b). The suspect-row list frozen (52 of 4,158; the rule and the reviewer's token-weighted 48 stated, L-12), with tools/heysquad_suspect_rows.py, prereg amendment 2 and two readings (46a318e). Then the review fixes: WER after the loop, soft, checkpointed every 200 rows, the verdict gated only on the judged record, the speech smoke with embed and rerank and GPU 0's peak, the landing reading the pins at the commit (D-23 addendum).
 - 2026-12-10: run n21-20261210T160806Z (tag n21-measured-v1) on Kaggle: eval-v0 out of memory on GPU 0. Both WER sets complete; landed partial (1c8ea90); compute log. Cause found from the run's own records (L-20). Tests first (81389df; every new test failed, and the notebook tests failed on the tag until the notebook moved to v2). One existing assertion corrected, not weakened: test_n21_backends asserted the smoke loads the backends first, which was the bug. It now asserts the run's order. The fix (fc12e35), the tool (bb7a789), records (D-25, L-20).
+- 2026-12-10: the re-run n21-20261210T190959Z (tag n21-measured-v2, D-26) ran clean on Kaggle (1.089 h, $0) and is landed complete (b477094). Prereg FAIL on latency (p50 4,878 ms), WER PASS (5.54%), rerun PASS. Speech smoke peak 12,172.7 MiB: D-25's fix held, and its reopen condition is not met. Tests first for the stage breakdown (6c47781; the two breakdown tests failed, the two verdict tests passed against the committed records), then tools/n21_stage_breakdown.py (6bea350). No new lesson: nothing went wrong in this run or its landing.
 

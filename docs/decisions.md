@@ -498,6 +498,7 @@ The owner writes these entries in the owner's own words, once the evidence exist
 **Strongest argument against:** the meta move and the collect have never run on the real stack (torch 2.14, sentence-transformers 6.3, transformers 5.22.2, remote code).
 **Why it loses:** if they do not free the copy, the speech smoke now loads in the run's order and hits the same out-of-memory, or the headroom bar, before the engine starts. That costs about 10 min of a free session, not the run. The smoke records the real peak, and the plan predicts about 12.1 GiB (11.85 GiB plus the probes).
 **Reopen if:** the v2 smoke's peak is far from the plan (over 13 GiB), the meta move fails on a real model, or the owner wants a different placement or check.
+**Checked, 2026-12-10 (builder, after run n21-20261210T190959Z):** not met. The v2 speech smoke loaded in the run's order and peaked at 12,172.7 of 14,911.7 MiB (11.89 GiB, against the plan's about 12.1), with fp16 kept for both backends, and eval-v0 to eval-v2 all ran.
 
 
 ## D-26: N2.1 re-run: re-measure both WER sets and judge the re-run's own HeySQuAD record (owner, 2026-12-10)

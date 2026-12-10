@@ -21,4 +21,5 @@
 ## Measured part (GPU turn)
 14. Run the notebook on Kaggle T4 x2 (Save Version, Save & Run All). Check the zip with `python -m vrag.land_voice <zip> --check`, then land it with `python -m vrag.land_voice <zip>`; log the session in docs/compute-log.md; commit `results/raw/<run>-*`. List the kernel's saved output after the run (L-18).
 14a. ~~Run 1 at n21-measured-v1~~: run n21-20261210T160806Z, 2026-12-10, partial: eval-v0 out of memory on GPU 0 (L-20); both WER sets complete; landed; compute log. Fixed tests first (D-25): 81389df tests, fc12e35 the fix, bb7a789 the tool. Next: a review of the fix, the tag n21-measured-v2, and the re-run.
+14b. ~~The re-run at n21-measured-v2~~: run n21-20261210T190959Z, 2026-12-10, complete, landed (b477094); prereg FAIL on latency, WER and rerun PASS; per-stage breakdown in RUN-STATE (tools/n21_stage_breakdown.py).
 15. Compare with the prereg: publish pass or fail; hand off to the verifier. Only the verifier flips VR-02 green.
