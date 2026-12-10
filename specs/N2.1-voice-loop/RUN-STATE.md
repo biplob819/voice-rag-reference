@@ -33,8 +33,10 @@ These are inside the 1.1 to 1.5 h estimate.
 | --- | --- | --- |
 | Correct | 73 of 100 | 88 of 100 |
 | Grounded-correct | 66 of 100 | 68 of 100 |
-| Citation check pass | 85 of 100 | n/a |
-| Retrieval hit at k | 0.97 | n/a |
+| Citation check pass | 85 of 100 | 81 of 100 |
+| Retrieval hit at k | 0.97 | 0.99 |
+
+Sources: `results/raw/n21-20261210T190959Z-v0/summary.json` and `results/raw/n11-20261209T131404Z-r0/summary.json` (`citation_check_pass_rate`, `retrieval_hit_at_k`).
 
 - The 15 failed-check answers per repeat were spoken as the fallback line and scored as failed (D-20). 0 ASR, LLM or TTS errors, 0 bad audio.
 
@@ -63,7 +65,7 @@ These are inside the 1.1 to 1.5 h estimate.
 - Per-repeat stage p50s are each summary's `latency_ms` (v0: ASR 141.1, embed 22.6, search 2.6, rerank 810.3, LLM 3,462.1 with TTFT 1,194.2, citation check 1.0, TTS to first audio 339.6, voice-to-voice 4,844.3).
 
 **The D-25 fix on the real stack.**
-- The speech smoke loaded in the run's order and peaked at 12,172.7 of 14,911.7 MiB on GPU 0 (11.89 GiB), with 1,024 MiB of headroom kept. The plan said about 12.1 GiB.
+- The speech smoke loaded in the run's order and peaked at 12,172.7 of 14,911.7 MiB on GPU 0 (11.89 GiB), leaving 2,739.0 MiB free against the 1,024 MiB headroom bar (`gpu_memory` in `results/raw/n21-20261210T190959Z-speech-smoke.json`). The plan said about 12.1 GiB.
 - D-25's reopen condition, a smoke peak over 13 GiB, is **not met**. eval-v0 to eval-v2 all ran.
 - The fix worked on the real stack (torch 2.14.0+cu130, sentence-transformers 6.3, transformers 5.22.2): fp16 was kept for both backends, as in N1.1.
 
@@ -189,4 +191,6 @@ D-24 (2026-12-10, about 09:35Z, the owner's answers in the question widget): "Ke
 - 2026-12-10: the owner's answers to OD-1 and OD-2 recorded as D-24, with the pre-run reviewer's disclosure (65f5ad9). Tests first (137760b). The suspect-row list frozen (52 of 4,158; the rule and the reviewer's token-weighted 48 stated, L-12), with tools/heysquad_suspect_rows.py, prereg amendment 2 and two readings (46a318e). Then the review fixes: WER after the loop, soft, checkpointed every 200 rows, the verdict gated only on the judged record, the speech smoke with embed and rerank and GPU 0's peak, the landing reading the pins at the commit (D-23 addendum).
 - 2026-12-10: run n21-20261210T160806Z (tag n21-measured-v1) on Kaggle: eval-v0 out of memory on GPU 0. Both WER sets complete; landed partial (1c8ea90); compute log. Cause found from the run's own records (L-20). Tests first (81389df; every new test failed, and the notebook tests failed on the tag until the notebook moved to v2). One existing assertion corrected, not weakened: test_n21_backends asserted the smoke loads the backends first, which was the bug. It now asserts the run's order. The fix (fc12e35), the tool (bb7a789), records (D-25, L-20).
 - 2026-12-10: the re-run n21-20261210T190959Z (tag n21-measured-v2, D-26) ran clean on Kaggle (1.089 h, $0) and is landed complete (b477094). Prereg FAIL on latency (p50 4,878 ms), WER PASS (5.54%), rerun PASS. Speech smoke peak 12,172.7 MiB: D-25's fix held, and its reopen condition is not met. Tests first for the stage breakdown (6c47781; the two breakdown tests failed, the two verdict tests passed against the committed records), then tools/n21_stage_breakdown.py (6bea350). No new lesson: nothing went wrong in this run or its landing.
+- 2026-12-11: the verifier's check returned FAIL with one blocker and four minors; it recomputed every published number and all of them hold, so no result changed. Blocker: tools/n21_stage_breakdown.py used vrag.voice_eval's own percentile and repeats to check what that code had computed. It now has its own nearest-rank and imports nothing from vrag. Tests first (f75d632), then the tool (e812e87); a break, round for ceil, fails the tests. Minors: N1.1's citation-check pass and retrieval hit at k in the quality table (from its r0 summary), the smoke's free memory against the 1,024 MiB bar, the changelog's fallback count, and the VR-02 catalog note rewritten for the measured runs, with the status left `building` for the verifier.
+  - While break-checking, `git checkout` on the tool also discarded the uncommitted fix. It was reapplied and committed at once. No committed file was affected.
 
