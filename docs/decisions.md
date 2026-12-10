@@ -499,3 +499,11 @@ The owner writes these entries in the owner's own words, once the evidence exist
 **Why it loses:** if they do not free the copy, the speech smoke now loads in the run's order and hits the same out-of-memory, or the headroom bar, before the engine starts. That costs about 10 min of a free session, not the run. The smoke records the real peak, and the plan predicts about 12.1 GiB (11.85 GiB plus the probes).
 **Reopen if:** the v2 smoke's peak is far from the plan (over 13 GiB), the meta move fails on a real model, or the owner wants a different placement or check.
 
+
+## D-26: N2.1 re-run: re-measure both WER sets and judge the re-run's own HeySQuAD record (owner, 2026-12-10)
+
+**Date:** 2026-12-10, about 18:05Z, before the re-run was launched · **Decided by:** owner, in the orchestrator's question widget.
+**Context:** run n21-20261210T160806Z failed at eval-v0, after its two WER steps had run (HeySQuAD 5.54%, LibriSpeech 2.12%, measured and not judged; D-25, RUN-STATE). Pre-run review 4 of `n21-measured-v2` (READY) asked for this to be settled before launch, so that it was not chosen after seeing a result.
+**Owner's answer, word for word:** "Re-measure, judge the re-run (Recommended)".
+**Decision:** the re-run at `n21-measured-v2` runs as built. It measures both WER sets again, and its verdict judges its own HeySQuAD record. Run 1's WER records stay published as measured on run 1, and they are not judged.
+**Reopen if:** the owner changes the answer before the re-run is launched.
