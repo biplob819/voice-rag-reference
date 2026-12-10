@@ -13,7 +13,7 @@ from n21_fakes import READINGS_OK, make_fake_hub, make_remote, run_notebook
 
 from vrag import land_voice
 
-TAG = "n21-measured-v1"
+TAG = "n21-measured-v2"  # the notebook's REPO_TAG; v1 ran as n21-20261210T160806Z (L-20)
 
 
 @pytest.fixture(scope="module")
