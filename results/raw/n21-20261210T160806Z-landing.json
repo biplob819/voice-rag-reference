@@ -1,0 +1,19 @@
+{
+ "files": [
+  "n21-20261210T160806Z-audio-manifest.json",
+  "n21-20261210T160806Z-backend-smoke.json",
+  "n21-20261210T160806Z-llm-smoke.json",
+  "n21-20261210T160806Z-pip-freeze.txt",
+  "n21-20261210T160806Z-session.json",
+  "n21-20261210T160806Z-speech-smoke.json",
+  "n21-20261210T160806Z-vllm.log",
+  "n21-20261210T160806Z-wer-heysquad.json",
+  "n21-20261210T160806Z-wer-librispeech.json"
+ ],
+ "incomplete": [],
+ "landed_utc": "2026-12-10T16:45:48+00:00",
+ "notes": [],
+ "run": "n21-20261210T160806Z",
+ "status": "partial",
+ "zip_sha256": "07616b6c8d88682bfd35e444a953d6ccc73fe61b207a085ebcef5489a0aab9f3"
+}
