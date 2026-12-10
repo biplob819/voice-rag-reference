@@ -286,3 +286,47 @@ def test_the_cli_checks_and_refuses(good, tmp_path, capsys, monkeypatch):
     bad = _rewrite(good, tmp_path, add=[(_raw(good, "x.wav"), b"a")])
     assert land_opt.main([str(bad), "--check", "--repo", str(good[1]), "--expect-commit", good[2]]) == 1
     assert FALLBACK_TEXT  # the fixed line the turn checks compare with (D-20)
+
+
+# ---------- one case per key of the remaining refusal sets (L-11) ----------
+
+
+@pytest.mark.parametrize("fname", land_opt.COMPLETE_NEEDS)
+def test_each_file_a_complete_run_needs_is_required(good, tmp_path, fname):
+    _refused(_rewrite(good, tmp_path, drop=[_raw(good, fname)]), good, fname)
+
+
+def test_a_duplicate_member_is_refused(good, tmp_path):
+    _refused(_rewrite(good, tmp_path, add=[(_raw(good, "pip-freeze.txt"), b"again")]), good, "duplicate")
+
+
+def test_an_encrypted_member_is_refused(good, tmp_path):
+    """zipfile clears the encryption bit on write, so it is set by hand in the last member's two headers (as N1.1)."""
+    path = _rewrite(good, tmp_path, add=[(_raw(good, "pip-freeze2.txt"), b"x")])
+    data = bytearray(path.read_bytes())
+    data[data.rindex(b"PK\x03\x04") + 6] |= 1
+    data[data.rindex(b"PK\x01\x02") + 8] |= 1
+    path.write_bytes(bytes(data))
+    assert zipfile.ZipFile(path).infolist()[-1].flag_bits & 1
+    _refused(path, good, "encrypted")
+
+
+def test_a_special_file_member_is_refused(good, tmp_path):
+    info = zipfile.ZipInfo(_raw(good, "fifo.json"))
+    info.external_attr = (stat.S_IFIFO | 0o644) << 16
+    _refused(_rewrite(good, tmp_path, add=[(info, b"")]), good, "special file")
+
+
+@pytest.mark.parametrize("group", list(optim.ENGINE_GROUPS))
+def test_a_failed_llm_smoke_needs_its_step_named(good, tmp_path, group):
+    rel = _raw(good, f"llm-smoke-{group}.json")
+    _refused(_rewrite(good, tmp_path, edit={rel: _json_edit(lambda r: r.update(ok=False))}), good, f"llm-smoke-{group}")
+
+
+def test_a_failed_repeat_needs_its_step_named(good, tmp_path):
+    def edit(rows):
+        rows[0]["error"] = "HTTP 500"
+    rel = _raw(good, "o3-rerank-v1/turns.jsonl")
+    summary = _raw(good, "o3-rerank-v1/summary.json")
+    path = _rewrite(good, tmp_path, edit={rel: _lines_edit(edit), summary: _json_edit(lambda s: s.update(n_llm_errors=1))})
+    _refused(path, good, "names no failed eval-o3-rerank-v1")

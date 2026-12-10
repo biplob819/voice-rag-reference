@@ -46,6 +46,21 @@ def test_the_open_readings_are_owner_to_set_and_the_builder_set_none():
         assert v in optim_prereg.CHOICES[k], k
 
 
+def test_a_reading_outside_its_choices_is_refused():
+    bad = dict(RECOMMENDED, guard_metrics="correct")
+    assert optim_prereg.readings_problems(bad) == ["guard_metrics: 'correct' is not one of " +
+                                                    repr(optim_prereg.CHOICES["guard_metrics"])]
+    with pytest.raises(optim.VerdictError, match="guard_metrics"):
+        optim.opt_verdict(_all(), "n31-x", bad)
+
+
+def test_repeats_of_different_sizes_are_not_judged():
+    data = _all()
+    data["o1-short"]["v2"]["n_questions"] = 99
+    v = optim.opt_verdict(data, "n31-x", RECOMMENDED)
+    assert v["configs"]["o1-short"]["judged"] is False and "differs" in v["configs"]["o1-short"]["why"]
+
+
 def test_the_owner_set_values_are_d27s_and_the_prereg():
     assert optim_prereg.GUARD_MAX_DROP == 2 and optim_prereg.V2V_P50_MAX_MS == voice_prereg.V2V_P50_MAX_MS == 2500
     assert optim_prereg.SPEAK_MODE == "per-sentence-pass" and optim_prereg.LATENCY_POOLING == "pooled"
@@ -146,7 +161,9 @@ def test_the_rerun_line_is_od5s(scope, change_ok, overall_ok):
     assert v["changes"]["short-answer"]["pass"] is change_ok and v["overall"]["pass"] is overall_ok
 
 
-@pytest.mark.parametrize("bad", [{"n_llm_errors": 1}, {"n_speak_errors": 1}, {"simulated": True}])
+@pytest.mark.parametrize("bad", [*({k: 1} for k in optim.OPT_FAILURE_COUNTS), {"simulated": True},
+                                 {"rubric_version": "vrag-evalkit-2"}, {"opt_config": "baseline"},
+                                 {"voice_to_voice_values_ms": []}, {"n_questions": 0}])
 def test_a_configuration_with_a_failed_or_simulated_repeat_is_not_judged(bad):
     data = _all()
     data["combined"]["v1"] = _summary("combined", data["combined"]["v1"]["voice_to_voice_values_ms"], **bad)
