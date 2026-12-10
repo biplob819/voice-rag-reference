@@ -9,6 +9,13 @@
 - The landing check of the Kaggle zip (`vrag.land_voice`), the local push-to-talk demo (`python -m vrag.demo --fake`), the notebook `notebooks/kaggle/n21_voice_loop.ipynb` (drafted, not run) and its lock `notebooks/kaggle/venv-n21-cuda13.txt` (the N1.1 lock plus 54 packages, all 204 N1.1 pins unchanged; 258 pins since piper-tts and pyarrow were added, D-23).
 - Piper for the loop's question audio (`vrag.tts_questions`, D-22): piper-tts 1.9.0, `en_US-ljspeech-high` at rhasspy/piper-voices `3aa81dc90fa03bbac332095ba85e1f705d495d13`, every voice file checked against its sha256 before it loads, CPU only.
 
+## Gates after D-24 and pre-run review 3 (2026-12-10, judged by exit status)
+- `HF_HUB_OFFLINE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest -q -c pyproject.toml -o addopts=` at 851941f: exit 0, 1209 passed. The full suite passed again inside converge's tests gate at bf3b62c, after one new test was added.
+- `uv run ruff check .`: exit 1 at 851941f (two RUF100 unused `noqa` in tools/heysquad_suspect_rows.py, committed in 46a318e, where ruff had been run on src only); after the fix, exit 0 (bf3b62c).
+- Break pass on the new guards (each break applied, its tests run, the code restored), 19 breaks: the suspect-list sha256 check, the rule's `<` and its distinct-word share (against the token share), the checkpoint every 200 rows and on a failure, the atomic write, soft WER steps, WER after a loop failure, LibriSpeech never vetoing, not-judged never reading as a fail, land's `wer_failed` acceptance, refusal, partial status and shape check, the pins read at the commit, file_pins unlike the commit's, a WER set unlike the commit's, and the speech smoke loading the backends and recording the GPU peak. 17 failed their tests at once. Two still passed: the atomic write, and dropping `needs=WER_NEEDS`. Both now have a test (bf3b62c) and fail under their break.
+- `python3 harness/node_converge.py N2.1`: exit 0, RESULT PASS at bf3b62c (claims-work, eligibility, secrets, conftest, lint, tests, changed-tests, records pass; proofs and proofs-run skip: no green row yet).
+- VR-02 stays `building`; its three proofs are unchanged. No tag, no push, no Kaggle session.
+
 ## Gates after D-22 (2026-12-10, judged by exit status)
 - `HF_HUB_OFFLINE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest -q -c pyproject.toml -o addopts=`: exit 1 first (1171 passed, 1 failed: test_w01_scaffold's DATA_CARD check refused the new rows' licence cells, which were prose, not the exact `A + B` form). After the cells were fixed: exit 0 (the affected files 89 passed; the full suite passed inside converge's tests gate).
 - `uv run ruff check .`: exit 0.
