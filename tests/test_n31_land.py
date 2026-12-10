@@ -192,7 +192,7 @@ def test_every_checked_config_key_has_a_case():
 def test_each_config_key_is_checked(good, tmp_path, key):
     rel = _raw(good, "o1-short-v0/config.json")
     _refused(_rewrite(good, tmp_path, edit={rel: _json_edit(lambda c: c.update({key: WRONG[key]}))}), good,
-             f"{key}")
+             f"config.json: {key} is")
 
 
 # ---------- turns, summaries, engine counters, the verdict ----------
