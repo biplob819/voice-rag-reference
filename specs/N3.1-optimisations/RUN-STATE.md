@@ -1,6 +1,30 @@
 # N3.1 run state
 
-**Now:** CPU build started 2026-12-11. No measured run; no tag, push or Kaggle session.
+**Now:** the CPU part is built and converged (gates below). The measured run waits for three things, in order: the owner's answers to OD-1 to OD-5 (spec.md; `vrag.optim_prereg.READINGS` is all OWNER TO SET, so the notebook stops at `owner-set` and the verdict refuses), a fresh pre-run review of the notebook on the real stack (L-9; tasks.md item 9), and the tag `n31-measured-v1` on the reviewed commit. No measured run, no tag, no push and no Kaggle session by the builder. VR-03 is `building`; only the verifier flips it green.
+
+## What is built (CPU part)
+- **The five changes as flags** (`vrag.optim`, D-28): `short-answer` (prompt `short-v1`, `max_tokens` 128), `spec-decode` (vLLM `--speculative-config '{"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_max": 4, "prompt_lookup_min": 2}'`), `rerank-fewer` (the top 10 of the 20 candidates, one batch of 10), `ttft` (3 passages, `--enable-prefix-caching` with `VLLM_SERVER_DEV_MODE=1` and the cache emptied after each repeat's warm-up), `per-sentence` (speak mode `per-sentence-pass`, D-27). Seven configurations: `baseline`, `o1-short`, `o2-specdec`, `o3-rerank`, `o4-ttft`, `o5-sentence`, `combined`.
+- **The baseline is N2.1.** `serve_args(baseline)` equals run n21-20261210T190959Z's `llm_serve_args` word for word; its `max_tokens`, `k_search`, `k_final`, sampling and speak mode equal the run's three config.json files; the prompt block equals the one at the run's commit (c4c1a2a); and on stand-ins `--opt-config baseline` sends byte-identical request bodies and gives the same turns as the N2.1 path (tests/test_n31_configs.py).
+- **Per-sentence speaking** (`vrag.speak.SentenceGate`, `vrag.voice`): each claim is checked with `vrag.cite.check_claim`, the function `check_citations` now applies to every claim (a pure refactor: the N1.1 truth table and adversarial tests pass unchanged). A property test streams 400 seeded answers in random piece sizes: the gate passes exactly when `check_citations` passes, and what it spoke is always a prefix of the answer's claims (all of them on a pass). On stand-ins the first sentence is spoken before the LLM finishes, and voice-to-voice equals `speak_at_ms` + `ttfa_ms`.
+- **Records**: every N3.1 turn adds `search_ids`, `rerank_scores`, `n_spoken`, `partial_spoken`, `speak_error`; each repeat adds `engine.json` (the engine's prefix-cache and speculative-decoding counters over the recorded turns, from `/metrics`); config.json adds `opt_config`, `opt_flags`, `system_prompt_sha256`, `serve_args`, `n31_readings` and the changed fields.
+- **Verdict** (`python -m vrag.optim verdict`): per configuration the pooled and per-repeat p50, the counts, the answers identical to the baseline's; per change before → after (in-session baseline, N2.1's 4,878.058 ms next to it) with its guard; overall the combined p50 strictly under 2,500 ms, with the guard and rerun as OD-4 and OD-5 say. It refuses while any reading is unset.
+- **Landing** (`python -m vrag.land_opt`): the zip as untrusted input (layout, sizes, links, encryption, special files, weights, audio, secrets, hosted output), the session (commit, both readings, engine flags per group, pins, failed and group-failed steps), every repeat's config field for field against its configuration, every turn's WER, fallback (D-20, D-27) and search and rerank records, the spans, `engine.json`, every summary recomputed, the verdict recomputed.
+- **Notebook** `notebooks/kaggle/n31_optimisations.ipynb` (drafted, not run): N2.1's pattern (tag-pinned clone into `/tmp`, the venv lock, the speech smoke with all four GPU 0 models held in the run's order and 1 GiB of headroom (D-25), step budgets, the session record and zip always written, no raising cell, only the zip and four small files left in `/kaggle/working`, L-18). End-to-end tests on CPU: a clean run lands complete; a failed engine group, an LLM error in a repeat, a failed setup step and unset readings all land as partial with the right steps named; the devices and memory plan fit a T4 next to vLLM (`vrag.gpu_plan`).
+- **Tools**: `tools/n31_compare.py` (independent: its own nearest rank, no vrag import, no dynamic import; reproduces the verdict's p50s, counts, identical answers and deltas on the notebook's stand-in output); `tools/n31_evidence.py` (reproduces every number in spec.md's "Evidence for the values").
+
+## The OD list (OWNER TO SET; recommendations first, as in spec.md)
+- OD-1, `guard_metrics`: which counts the 2-point guard reads ("answer correctness and the citation pass rate"): `correct+grounded`, `correct+citation-check`, `correct+grounded+citation-check`. Recommended: `correct+grounded+citation-check`.
+- OD-2, `guard_reference`: `n21-published` (73, 66, 85), `in-session-baseline`, `both`. Recommended: `n21-published`.
+- OD-3, `guard_repeats`: `v0`, `every-repeat`. Recommended: `v0`.
+- OD-4, `overall_guard`: does the combined pass need its own guard: `required`, `reported`. Recommended: `required`.
+- OD-5, `rerun_scope`: the seeded-rerun line: `combined`, `every-config`, `report`. Recommended: `combined`.
+
+## Run plan
+One Kaggle session, 2 x T4, free tier, $0. Worst case 8.4 session hours (505 min of step budgets, under the 9 h deadline; about 16.8 T4 GPU-hours). Expected about 3.7 to 4.7 session hours (7.4 to 9.4 T4 GPU-hours). Details in spec.md, "Run plan".
 
 ## History
-- 2026-12-11: spec, criteria and tasks written; node started with `node_start.py N3.1 --mark-building`.
+- 2026-12-11: spec, criteria and tasks written; node started with `node_start.py N3.1 --mark-building` (1b98217); D-27 (the owner's answers, word for word) and D-28.
+- 2026-12-11: tests first (df3abb1): 8 new files, 7 failing at collection (no vrag.optim, optim_prereg, speak, land_opt) and test_n31_evidence failing on the missing tool. The fake engine gained `/metrics`, `POST /reset_prefix_cache` (dev mode only) and a failing-flag start.
+- 2026-12-11: the code (206013f), the landing check and the notebook (a46533a), the tools (c8665b8); one refusal test per remaining key (L-11).
+- 2026-12-11: two N2.1 assertions changed on purpose, not weakened (D-27): tests/test_n21_fallback.py pinned `SPEAK_MODES == ("after-check-pass",)`; it now pins both modes exactly and that N2.1's verdict still accepts only `after-check-pass`.
+- 2026-12-11: the verifier's N2.1 nit fixed: the n21 tool's nearest-rank test has [1,2,3,4,5] at p=50 (3).
