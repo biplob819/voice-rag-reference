@@ -271,6 +271,21 @@ def test_the_cli_writes_each_checkpoint_whole(served, tmp_path, monkeypatch):
     assert sorted(p.name for p in out.parent.iterdir()) == ["wer.json"], "no temporary file left behind"
 
 
+def test_a_write_that_dies_before_its_rename_leaves_the_last_checkpoint_whole(tmp_path, monkeypatch):
+    """A kill between the write and the rename leaves the previous record as it was, never a half-written one."""
+    out = tmp_path / "wer.json"
+    voice_eval._write_json(out, {"rows": [1, 2]})
+    before = out.read_bytes()
+
+    def killed(src, dst):
+        raise OSError("killed mid-checkpoint")
+
+    monkeypatch.setattr(voice_eval.os, "replace", killed)
+    with pytest.raises(OSError, match="killed"):
+        voice_eval._write_json(out, {"rows": [1, 2, 3]})
+    assert out.read_bytes() == before
+
+
 def test_a_download_failure_writes_nothing_and_exits_1(served, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("FAKE_HF_FAIL", HS.repo_id)
     code, out = _cli(tmp_path)

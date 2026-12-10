@@ -34,8 +34,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from vrag import wer_sets  # noqa: E402 - after the path insert
-from vrag.asr import normalise  # noqa: E402
+from vrag import wer_sets
+from vrag.asr import normalise
 
 TOOL = "tools/heysquad_suspect_rows.py"
 SOURCE = ("Hugging Face datasets-server rows API (https://datasets-server.huggingface.co/rows), config default, with "

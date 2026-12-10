@@ -249,6 +249,8 @@ def test_a_failed_setup_step_still_writes_the_session_and_a_zip_that_checks_part
     run = run_notebook(tmp_path, monkeypatch, remote, hub[0], fail=fail, **env)
     assert run.session["failed_step"] == step, run.session["error"]
     assert f"!! FAILED step {step}" in run.out and not list(run.raw.glob("*-v0"))
+    if step in ("install", "speech-smoke"):  # a setup step through the prereg skips the WER sets too
+        assert not list(run.raw.glob("*-wer-*.json")) and run.session["wer_failed"] == {}
     res = _check(run, remote)
     assert res.problems == [] and res.status == "partial", res.problems
 
@@ -322,6 +324,9 @@ def test_asr_failing_on_every_turn_stops_the_first_repeat_early(tmp_path, monkey
     assert run.session["failed_step"] == "eval-v0" and "consecutive" in run.session["error"]
     v0 = run.raw / f"{run.ns['RUN']}-v0"
     assert not (v0 / "summary.json").exists() and len((v0 / "turns.jsonl").read_text().splitlines()) == 3
+    assert run.session["wer_failed"] == {} and all(
+        (run.raw / f"{run.ns['RUN']}-wer-{short}.json").exists() for short in ("heysquad", "librispeech")), \
+        "a failure in the loop does not skip the WER sets (major 1)"
     res = _check(run, remote)
     assert res.problems == [] and res.status == "partial" and res.incomplete == ["v0"]
 
