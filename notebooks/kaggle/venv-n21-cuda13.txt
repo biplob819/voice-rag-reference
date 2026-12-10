@@ -1,6 +1,6 @@
 # The N2.1 Kaggle venv on a CUDA 13 driver: every package pinned (D-17). The N1.1 lock (venv-cuda13.txt) plus
-# kokoro 0.9.4, misaki[en] 0.9.4, librosa, soundfile and the spaCy English model, resolved with the N1.1 lock as
-# constraints. Made by tools/lock_kaggle_venv_n21.sh (uv pip compile, Python 3.11, x86_64-manylinux_2_28).
+# kokoro 0.9.4, misaki[en] 0.9.4, librosa, soundfile, the spaCy English model, piper-tts 1.9.0 and pyarrow (D-22),
+# resolved with the N1.1 lock and the previous N2.1 lock as constraints. Made by tools/lock_kaggle_venv_n21.sh (uv pip compile, Python 3.11, x86_64-manylinux_2_28).
 # The notebook installs with -c this file; the run's pip freeze is in its zip.
 addict==2.4.0
 agent-detector==2.0.0
@@ -59,6 +59,7 @@ fastar==0.12.0
 fastsafetensors==0.5.0
 filelock==4.4.1
 flashinfer-python==0.7.3
+flatbuffers==25.12.19
 frozenlist==1.8.0
 fsspec==2026.9.0
 googleapis-common-protos==1.76.0
@@ -141,6 +142,7 @@ nvidia-nvshmem-cu13==3.4.5
 nvidia-nvtx==13.0.85
 nvidia-nvvm==13.5.79
 nvtx==0.2.15
+onnxruntime==1.32.0
 openai==3.66.0
 opencv-python-headless==5.1.0.95
 opentelemetry-api==1.46.1
@@ -159,8 +161,10 @@ oss-harmony==0.0.12
 outlines-core==0.2.14
 packaging==26.4
 partial-json-parser==0.2.1.1.post7
+pathvalidate==3.3.1
 phonemizer-fork==3.3.2
 pillow==13.0.0
+piper-tts==1.9.0
 platformdirs==4.14.10
 pooch==1.9.0
 preshed==3.0.16
@@ -170,6 +174,7 @@ propcache==0.5.4
 protobuf==7.36.2
 psutil==7.2.2
 py-cpuinfo==9.0.0
+pyarrow==26.0.1
 pybase64==1.5.2
 pycountry==26.2.16
 pycparser==3.12
