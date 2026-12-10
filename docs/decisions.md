@@ -508,3 +508,32 @@ The owner writes these entries in the owner's own words, once the evidence exist
 **Owner's answer, word for word:** "Re-measure, judge the re-run (Recommended)".
 **Decision:** the re-run at `n21-measured-v2` runs as built. It measures both WER sets again, and its verdict judges its own HeySQuAD record. Run 1's WER records stay published as measured on run 1, and they are not judged.
 **Reopen if:** the owner changes the answer before the re-run is launched.
+
+## D-27: N3.1: speak each sentence once its citation passes; no quality drop beyond 2 points (owner, 2026-12-11)
+
+**Date:** 2026-12-11, about 21:00Z, before node N3.1 started · **Decided by:** owner, in the orchestrator's question widget (relayed by the orchestrating session; recorded by the builder).
+**Context:** N2.1 failed the latency line (voice-to-voice p50 4,878.058 ms against under 2,500, run n21-20261210T190959Z). Its answer is spoken only after the whole answer passes the citation check (D-20), so the whole LLM generation is on the path. N3.1 measures changes against it.
+**Owner's answers, word for word:**
+- Speak mode: "Allow per-sentence (Recommended)".
+- Quality guard: "No drop beyond 2 points (Recommended)".
+**Decision (as relayed with the answers):**
+- For N3.1 the loop may speak each sentence once its own citation passes the check, while generation continues. A fail partway stops and falls back. Latency is measured to first audio.
+- For every latency change, answer correctness and the citation pass rate may each fall at most 2 of 100 against N2.1's 73 correct / 66 grounded.
+**Left open (spec.md OD-1 to OD-5, OWNER TO SET):** which counts "the citation pass rate" means, the guard's reference and repeat, whether the combined config's pass needs its guard, and how the seeded-rerun line applies. D-20's fallback line and scoring stand.
+**Reopen if:** the owner changes an answer, before the measured N3.1 run.
+
+## D-28: N3.1 design: five changes behind flags, values from the N1.1 and N2.1 records, one session in four engine groups (builder, 2026-12-11)
+
+**Date:** 2026-12-11 · **Decided by:** builder (engineering), inside D-27 and the prereg. Nothing here sets a threshold or an owner reading; those are D-27, the prereg and OD-1 to OD-5.
+**Decision:** the table and the evidence in specs/N3.1-optimisations/spec.md ("The five changes", "Evidence for the values"), reproduced by `tools/n31_evidence.py` and pinned by tests/test_n31_evidence.py:
+- shorter answers: prompt `short-v1` (only the length rule changes, to "one or two sentences") and `max_tokens` 128, the longest first two sentences of any N2.1 answer being 120 tokens on the pinned tokenizer;
+- vLLM ngram speculative decoding, `{"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_max": 4, "prompt_lookup_min": 2}`, flags read in the v0.34.0 source; one setting, no sweep;
+- rerank the top 10 of the 20 search candidates in one batch of 10 (the records bound the effect on hit at k to at most 5 questions);
+- 3 passages in the prompt (85 of 89 evidence-bearing questions have the evidence in the top 3) and prefix caching on, with `VLLM_SERVER_DEV_MODE=1` and the cache emptied after each repeat's warm-up so repeats and warm-ups never reuse each other's whole prompts (L-9);
+- per-sentence speaking (D-27) with vrag.cite's rules applied claim by claim (`vrag.cite.check_claim`, a pure refactor of `check_citations`), so the turn passes exactly when the whole-answer check passes; a mismatch is a step failure (`speak_error`);
+- the `baseline` config equals N2.1's request bodies, engine flags and speak mode; with no `--opt-config` the N2.1 code path is unchanged;
+- one Kaggle session: four vLLM processes in turn on GPU 1 (`base`, `spec`, `prefix`, `both`), the in-session baseline and each change three repeats with two warm-ups, then combined; a failed engine group skips only its own configurations (`group_failed`);
+- step budgets lowered from N2.1's measured step times (worst case 505 min, 8.4 h; expected 3.7 to 4.7 h).
+**Strongest argument against:** the rerank depth and the passage count are chosen on records that cannot show ranks 6 to 20 or how a shorter prompt changes the answers, so either change can cost more than the 2-point guard.
+**Why it loses:** the guard is measured per change and published either way; every N3.1 turn records the 20 search ids and their rerank scores, so the run shows exactly what moved; picking the values after a GPU run would choose them on the results.
+**Reopen if:** the pre-run review finds a flag unsupported on the T4 stack, or the owner's OD answers change what is measured.
