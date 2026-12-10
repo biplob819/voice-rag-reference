@@ -272,6 +272,8 @@ def _python(args: list[str]) -> int:
             return exc.code if isinstance(exc.code, int) else (0 if exc.code is None else 1)
         return 0
     mod, rest = args[1], args[2:]
+    # N2.1 (L-20): every module command and the GPUs it saw, so a test can check the notebook's memory plan.
+    _log({"kind": "python", "args": list(args), "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")})
     if mod == "vrag.corpus":
         if _fail("snapshot"):
             return 1
@@ -300,7 +302,7 @@ def _python(args: list[str]) -> int:
 
 def _vllm(args: list[str]) -> int:
     sys.path[:0] = [os.environ["FAKE_REPO_SRC"]]
-    _log({"kind": "vllm", "args": args})
+    _log({"kind": "vllm", "args": args, "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")})
     mode = os.environ.get("FAKE_LLM", "ok")
     if mode == "exit":
         print("RuntimeError: engine core failed to start", flush=True)

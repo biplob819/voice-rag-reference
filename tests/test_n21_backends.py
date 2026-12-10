@@ -84,8 +84,9 @@ def test_the_speech_smoke_runs_tts_into_asr(tmp_path):
 
 
 def test_the_speech_smoke_can_load_embed_and_rerank_too_and_records_gpu_0s_peak(tmp_path, monkeypatch):
-    """Pre-run review 3, minor 5: with --with-backends the smoke holds all four GPU 0 models at once (embed, rerank,
-    ASR, TTS, as the voice run does), so an out-of-memory shows in the first hour, and it records the peak."""
+    """Pre-run review 3, minor 5: with --with-backends the smoke holds all four GPU 0 models at once (ASR, TTS, then
+    embed and rerank, in the voice run's order, L-20), so an out-of-memory shows in the first hour, and it records the
+    peak and the headroom it needs."""
     import json
 
     from vrag import backends, voice_eval
@@ -105,9 +106,12 @@ def test_the_speech_smoke_can_load_embed_and_rerank_too_and_records_gpu_0s_peak(
     assert b["rerank_model"] == backends.RERANK_MODEL
     assert b["rerank_revision"] == backends.MODEL_REVISIONS[backends.RERANK_MODEL]
     assert b["embed_precision"] and b["rerank_precision"] and b["embed_dim"] > 0 and len(b["rerank_scores"]) == 4
-    assert rec["gpu_memory"] == {"device": 0, "name": "Tesla T4", "max_allocated_mib": 11264.0, "total_mib": 15360.0}
+    assert rec["gpu_memory"] == {"device": 0, "name": "Tesla T4", "max_allocated_mib": 11264.0, "total_mib": 15360.0,
+                                 "headroom_mib": 1024.0}
     kinds = [c["kind"] for c in loads]
-    assert kinds.index("SentenceTransformer") < kinds.index("AutoModelForTDT"), "the backends load first and stay"
+    # L-20: the speech models first, then embed and rerank, as the voice run loads them (the smoke of run
+    # n21-20261210T160806Z loaded the backends first, so its peak was not the run's).
+    assert kinds.index("AutoModelForTDT") < kinds.index("SentenceTransformer"), "the voice run's load order"
     assert {c["revision"] for c in loads if c["kind"] != "AutoModelForTDT"} == {
         backends.MODEL_REVISIONS[backends.EMBED_MODEL], backends.MODEL_REVISIONS[backends.RERANK_MODEL]}
 

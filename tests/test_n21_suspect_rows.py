@@ -142,3 +142,92 @@ def test_the_tool_check_mode_compares_with_the_committed_list(tmp_path, capsys):
     assert tool.compare(committed, committed) == []
     other = dict(committed, ids=committed["ids"][:-1], n=committed["n"] - 1)
     assert tool.compare(other, committed)
+
+
+# ---------- after run n21-20261210T160806Z: the review's two minors on the tool ----------
+
+
+def _flags(path: Path) -> set[str]:
+    return set(re.findall(r'add_argument\("(--[a-z-]+)"', path.read_text(encoding="utf-8")))
+
+
+def test_the_docs_name_only_flags_the_tool_has():
+    """Pre-run review 3 minor: decisions.md named a `--check` flag the tool does not have (it checks by default and
+    writes with --write). Every flag a doc gives the tool must be one of its own."""
+    have = _flags(ROOT / "tools" / "heysquad_suspect_rows.py")
+    assert {"--write", "--cache", "--source"} <= have
+    docs = [ROOT / "docs" / "decisions.md", ROOT / "specs" / "N2.1-voice-loop" / "spec.md",
+            ROOT / "specs" / "N2.1-voice-loop" / "RUN-STATE.md", ROOT / "DATA_CARD.md"]
+    for doc in docs:
+        for n, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), start=1):
+            if "heysquad_suspect_rows" in line or ("suspect" in line and "tool" in line):
+                named = set(re.findall(r"`(--[a-z-]+)`", line))
+                assert named <= have, f"{doc.name}:{n} names {sorted(named - have)}, which the tool lacks"
+
+
+def _fake_parquet(folder: Path, rows: list[dict], split_at: int) -> list[Path]:
+    """The pyarrow stand-in reads JSON lines; two shards, as the pinned split has."""
+    paths = []
+    for k, part in enumerate((rows[:split_at], rows[split_at:])):
+        p = folder / f"validation-0000{k}-of-00002.parquet"
+        p.write_text("".join(json.dumps({"id": r["id"], "question": r["question"], "transcription": r["transcription"],
+                                         "audio": {"bytes_b64": "", "path": None}}) + "\n" for r in part))
+        paths.append(p)
+    return paths
+
+
+def test_the_tool_reads_the_pinned_parquet_when_the_head_has_moved(tmp_path, monkeypatch):
+    """Pre-run review 3 minor: the datasets-server serves only the dataset's head, so once the head moves past the pin
+    the list could no longer be checked. The tool then reads the text columns of the pinned files themselves
+    (vrag.wer_sets.fetch: the pinned revision, each file's sha256), and builds the same list from the same text."""
+    from n11_fakes import fake_gpu_stack
+
+    tool = _tool()
+    ws = dataclasses.replace(HS, n_rows=20)
+    rows = _rows(20)
+    shards = _fake_parquet(tmp_path, rows, 12)
+    urls = []
+
+    def get(url, tries=8):
+        urls.append(url)
+        if "datasets-server" in url:
+            raise AssertionError("the datasets-server serves the head, not the pin")
+        return json.dumps({"sha": "f" * 40}).encode()
+
+    monkeypatch.setattr(tool, "_get", get)
+    monkeypatch.setattr(wer_sets, "fetch", lambda w: list(shards) if w == ws else pytest.fail("not the pinned set"))
+    cache = tmp_path / "cache"
+    with fake_gpu_stack():
+        tool.fetch(cache, ws)
+    meta = json.loads((cache / "meta.json").read_text())
+    assert meta["revision"] == HS.revision and meta["source"] == "parquet" and meta["head"] == "f" * 40
+    built = tool.build(tool.load_cache(cache, ws), ws)
+    assert built == tool.build(rows, ws) | {"source": built["source"]}
+    assert built["input_sha256"] == tool.build(rows, ws)["input_sha256"], "the same text, in the same order"
+    assert "parquet" in built["source"] and not [u for u in urls if "datasets-server" in u]
+    assert tool.compare(built, tool.build(rows, ws)) == [], "where the text came from is not part of the list"
+
+
+def test_the_tool_can_be_told_to_read_the_pinned_parquet(tmp_path, monkeypatch):
+    from n11_fakes import fake_gpu_stack
+
+    tool = _tool()
+    ws = dataclasses.replace(HS, n_rows=20)
+    shards = _fake_parquet(tmp_path, _rows(20), 7)
+    monkeypatch.setattr(tool, "_get", lambda url, tries=8: pytest.fail(f"no network call needed: {url}"))
+    monkeypatch.setattr(wer_sets, "fetch", lambda w: list(shards))
+    with fake_gpu_stack():
+        tool.fetch(tmp_path / "c", ws, source="parquet")
+    assert len(tool.load_cache(tmp_path / "c", ws)) == 20
+    assert "--source" in _flags(ROOT / "tools" / "heysquad_suspect_rows.py")
+
+
+def test_a_parquet_cache_with_the_wrong_row_count_is_refused(tmp_path, monkeypatch):
+    from n11_fakes import fake_gpu_stack
+
+    tool = _tool()
+    ws = dataclasses.replace(HS, n_rows=20)
+    shards = _fake_parquet(tmp_path, _rows(19), 7)
+    monkeypatch.setattr(wer_sets, "fetch", lambda w: list(shards))
+    with fake_gpu_stack(), pytest.raises(SystemExit, match="19 rows"):
+        tool.fetch(tmp_path / "c", ws, source="parquet")

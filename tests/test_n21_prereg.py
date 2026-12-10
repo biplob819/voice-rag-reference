@@ -292,3 +292,18 @@ def test_the_verdict_refuses_runs_it_cannot_judge(breakage, why):
 def test_the_verdict_refuses_a_speak_mode_that_is_not_built():
     with pytest.raises(VerdictError, match="not built"):
         voice_verdict(_runs(), "n21-x", dict(READ, speak_mode="sentence-stream"), _wer())
+
+
+def test_an_unjudged_wer_line_never_hides_a_failed_judged_line():
+    """Pre-run review 3 minor (after D-24): with the WER line not judged, the prereg as a whole is still a FAIL when a
+    line that was judged failed; it is null only when every judged line passed."""
+    wer = copy.deepcopy(_wer())
+    wer.pop("heysquad-human-validation")
+    slow = voice_verdict(_runs(v2v=(3000, 3000, 3000)), "n21-x", READ, wer)
+    assert slow["wer"]["pass"] is None and slow["latency"]["pass"] is False and slow["prereg_pass"] is False
+    apart = {"v0": _summary(), "v1": _summary(correct=80), "v2": _summary()}
+    v = voice_verdict(apart, "n21-x", READ, wer)
+    assert v["rerun_pass"] is False and v["prereg_pass"] is False
+    v = voice_verdict(_runs(), "n21-x", dict(READ, voice_quality="judge"), wer)
+    assert v["quality"]["pass"] is False and v["prereg_pass"] is False, "grounded-correct 68 is under the 90% bar"
+    assert voice_verdict(_runs(), "n21-x", READ, wer)["prereg_pass"] is None

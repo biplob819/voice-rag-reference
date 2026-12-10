@@ -1,7 +1,7 @@
 """Stand-in for torch in tests: only what vrag.backends touches, on CPU, with no model. Never a real result.
 
 FAKE_NO_CUDA=1 makes cuda.is_available() False; FAKE_GPUS sets the device count (default 2); FAKE_GPU_PEAK_MIB the
-peak memory cuda.max_memory_allocated() reports.
+peak memory cuda.max_memory_allocated() reports; FAKE_GPU_TOTAL_MIB the GPU's size (default 15360).
 """
 import contextlib
 import os
@@ -43,7 +43,8 @@ class cuda:
     def get_device_properties(device=0):
         import types
 
-        return types.SimpleNamespace(name="Tesla T4", total_memory=15 * 2**30)
+        return types.SimpleNamespace(name="Tesla T4",
+                                     total_memory=int(float(os.environ.get("FAKE_GPU_TOTAL_MIB", "15360")) * 2**20))
 
 
 def inference_mode():

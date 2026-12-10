@@ -31,7 +31,7 @@ from n21_fakes import (
 
 from vrag import asr, backends, land_voice, tts, tts_questions, wer_sets
 
-TAG = "n21-measured-v1"
+TAG = "n21-measured-v2"  # v1 ran as n21-20261210T160806Z and failed at eval-v0 (L-20)
 LOCK = ROOT / "notebooks" / "kaggle" / "venv-n21-cuda13.txt"
 N11_LOCK = ROOT / "notebooks" / "kaggle" / "venv-cuda13.txt"
 LOCK_TOOL = ROOT / "tools" / "lock_kaggle_venv_n21.sh"
@@ -57,6 +57,12 @@ def test_the_notebook_is_drafted_never_run_and_uses_open_weights_only():
     for banned in ("integrate.api.nvidia.com", "NVIDIA_API_KEY", "--backend hosted", "nvcr.io", "git checkout", '"main"',
                    "--tts fake", "--asr fake", "/kaggle/input", "Add Input", "private dataset"):
         assert banned not in src, banned
+
+
+def test_the_notebook_clones_the_tag_after_the_memory_fix():
+    """L-20: v1 (4671c4b) ran out of memory at eval-v0; the re-run clones a new tag, cut by the owner's process on the
+    reviewed fix, never the old one."""
+    assert helpers()["REPO_TAG"] == TAG == land_voice.notebook_tag(ROOT) == "n21-measured-v2"
 
 
 def test_every_code_cell_is_plain_python():
@@ -224,6 +230,36 @@ def test_a_good_run_writes_a_zip_that_checks_complete(tmp_path, monkeypatch, rem
                for i in installs), installs
     with zipfile.ZipFile(run.zip) as zf:
         assert not [n for n in zf.namelist() if n.lower().endswith((".wav", ".flac", ".parquet", ".onnx"))]
+
+
+def test_the_notebooks_devices_and_memory_plan_fit_a_t4_next_to_vllm(tmp_path, monkeypatch, remote, hub):
+    """L-20: every command the notebook runs, with the GPUs it was given, through vrag.gpu_plan: what each loads and
+    where, the precision check's fp32 copies, and vLLM's share of its own GPU from the moment it starts. Each GPU's peak
+    plus the headroom must fit a 15 GiB T4 (14.56 GiB as torch sees it). With the copies kept, as before L-20, the
+    same commands do not fit."""
+    from vrag import gpu_plan
+
+    run = run_notebook(tmp_path, monkeypatch, remote, hub[0])
+    assert run.session["failed_step"] is None, run.session["error"]
+    rows = [json.loads(x) for x in (run.tmp / "calls.jsonl").read_text().splitlines()]
+    vllm = [r for r in rows if r.get("kind") == "vllm"]
+    assert len(vllm) == 1 and vllm[0]["cuda_visible_devices"] == "1"
+    args = vllm[0]["args"]
+    utilisation = float(args[args.index("--gpu-memory-utilization") + 1])
+    steps, up = [], False
+    for r in rows:
+        if r.get("kind") == "vllm":
+            up = True
+        elif r.get("kind") == "python" and r["args"][0] == "-m":
+            steps.append(gpu_plan.Step(" ".join(r["args"][1:3]), r["args"], r["cuda_visible_devices"], vllm_up=up))
+    gpu_steps = [s for s in steps if gpu_plan.loads_for(s.args)]
+    names = [s.name for s in gpu_steps]
+    assert names.count("vrag.voice_eval run") == 3 and names.count("vrag.voice_eval wer-set") == 2
+    assert "vrag.voice_eval speech-smoke" in names and "vrag.evaluate backend-smoke" in names
+    assert all(s.vllm_up for s in gpu_steps if s.name in ("vrag.voice_eval run", "vrag.voice_eval wer-set"))
+    assert gpu_plan.notebook_problems(steps, vllm_visible="1", utilisation=utilisation) == []
+    assert gpu_plan.notebook_problems(steps, vllm_visible="1", utilisation=utilisation, free_refs=False)
+    assert {gpu_plan.physical(x.device, s.visible) for s in gpu_steps for x in gpu_plan.loads_for(s.args)} == {0}
 
 
 def test_the_run_stops_at_owner_set_while_the_readings_are_unset(tmp_path, monkeypatch, tmp_path_factory, hub):
