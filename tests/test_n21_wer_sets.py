@@ -188,6 +188,7 @@ def _good():
     (lambda r: r.update(simulated=True), "simulated"),
     (lambda r: r.update(asr_model="openai/whisper-large-v3"), "asr_model"),
     (lambda r: r.update(judged=False), "judged"),
+    (lambda r: r.update(reference_field="transcription"), "reference_field"),
     (lambda r: r.update(transcripts=["x"]), "unexpected"),
 ])
 def test_a_record_that_cannot_be_judged_says_why(edit, why):
