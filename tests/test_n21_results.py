@@ -108,6 +108,7 @@ def test_the_breakdown_tool_imports_nothing_from_vrag():
     ([5.0], 50, 5.0), ([5.0], 95, 5.0),
     ([3.0, 1.0, 2.0], 50, 2.0),            # ceil(1.5) = 2nd of 1, 2, 3
     ([4.0, 1.0, 3.0, 2.0], 50, 2.0),       # ceil(2.0) = 2nd: nearest rank never interpolates
+    ([1.0, 2.0, 3.0, 4.0, 5.0], 50, 3.0),  # ceil(2.5) = 3rd; round() would give the 2nd (the verifier's N2.1 nit)
     ([float(i) for i in range(1, 101)], 95, 95.0),
     ([float(i) for i in range(1, 101)], 50, 50.0),
     ([float(i) for i in range(1, 301)], 50, 150.0),

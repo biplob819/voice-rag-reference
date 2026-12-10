@@ -84,12 +84,40 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path.rstrip("/").endswith("/v1/models"):
             self._send(200, {"data": [{"id": self.server.model}]})
+        elif self.path.rstrip("/") == "/metrics":  # N3.1: the engine counters, in Prometheus text, growing per request
+            n = self.server.n
+            text = "".join(f'{name}{{engine="0",model_name="{self.server.model}"}} {float(per * n)}\n'
+                           for name, per in (("vllm:prefix_cache_queries_total", 400), ("vllm:prefix_cache_hits_total", 150),
+                                             ("vllm:spec_decode_num_drafts_total", 10),
+                                             ("vllm:spec_decode_num_draft_tokens_total", 40),
+                                             ("vllm:spec_decode_num_accepted_tokens_total", 25)))
+            data = ("# HELP vllm:prefix_cache_queries prefix cache queries\n" + text).encode()
+            try:
+                self.send_response(200)
+                self.send_header("Content-Type", "text/plain")
+                self.send_header("Content-Length", str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+            except OSError:
+                pass
         else:
             self._send(404, {"error": "not found"})
 
     def do_POST(self):
-        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         srv = self.server
+        if self.path.split("?")[0].rstrip("/") == "/reset_prefix_cache":  # N3.1: only with VLLM_SERVER_DEV_MODE=1
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            if not srv.dev_mode:
+                self._send(404, {"detail": "Not Found"})
+                return
+            with srv.lock:
+                srv.resets += 1
+            if srv.calls_file:
+                with open(srv.calls_file, "a", encoding="utf-8") as f:
+                    f.write(json.dumps({"kind": "reset", "n": srv.resets}) + "\n")
+            self._send(200, {"success": srv.mode != "reset-fail"})
+            return
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         with srv.lock:
             srv.n += 1
             n = srv.n
@@ -166,6 +194,7 @@ class LLMServer:
         self.httpd.mode, self.httpd.model, self.httpd.calls_file = mode, model, calls_file
         self.httpd.n, self.httpd.lock, self.httpd.bodies = 0, threading.Lock(), []
         self.httpd.exit_on_die = False
+        self.httpd.resets, self.httpd.dev_mode = 0, True  # N3.1: POST /reset_prefix_cache (vLLM's dev mode)
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}/v1"
 
     @property
@@ -302,9 +331,11 @@ def _python(args: list[str]) -> int:
 
 def _vllm(args: list[str]) -> int:
     sys.path[:0] = [os.environ["FAKE_REPO_SRC"]]
-    _log({"kind": "vllm", "args": args, "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES")})
+    _log({"kind": "vllm", "args": args, "cuda_visible_devices": os.environ.get("CUDA_VISIBLE_DEVICES"),
+          "dev_mode": os.environ.get("VLLM_SERVER_DEV_MODE")})
     mode = os.environ.get("FAKE_LLM", "ok")
-    if mode == "exit":
+    fail_arg = os.environ.get("FAKE_VLLM_FAIL_ARG")  # N3.1: an engine with this flag fails to start
+    if mode == "exit" or (fail_arg and fail_arg in args):
         print("RuntimeError: engine core failed to start", flush=True)
         return 1
     if mode == "never-up":
@@ -313,6 +344,7 @@ def _vllm(args: list[str]) -> int:
     port = int(args[args.index("--port") + 1])
     srv = LLMServer(mode=mode, model=args[1], calls_file=os.environ.get("FAKE_CALLS"), port=port)
     srv.httpd.exit_on_die = True
+    srv.httpd.dev_mode = os.environ.get("VLLM_SERVER_DEV_MODE") == "1"
     print(f"INFO fake vLLM on {srv.url}", flush=True)
     srv.httpd.serve_forever()
     return 0
