@@ -10,7 +10,11 @@
 - Piper for the loop's question audio (`vrag.tts_questions`, D-22): piper-tts 1.9.0, `en_US-ljspeech-high` at rhasspy/piper-voices `3aa81dc90fa03bbac332095ba85e1f705d495d13`, every voice file checked against its sha256 before it loads, CPU only.
 
 ## Gates after D-22 (2026-12-10, judged by exit status)
-GATES_D22
+- `HF_HUB_OFFLINE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest -q -c pyproject.toml -o addopts=`: exit 1 first (1171 passed, 1 failed: test_w01_scaffold's DATA_CARD check refused the new rows' licence cells, which were prose, not the exact `A + B` form). After the cells were fixed: exit 0 (the affected files 89 passed; the full suite passed inside converge's tests gate).
+- `uv run ruff check .`: exit 0.
+- `python3 harness/node_converge.py N2.1`: exit 0, RESULT PASS at b16c530 (claims-work, eligibility, secrets, conftest, lint, tests, changed-tests, records pass; proofs and proofs-run skip: no green row yet).
+- `python3 tools/check_n21_pins.py`: exit 0 (every D-22 pin re-read from the Hub API and PyPI matches).
+- VR-02 stays `building`; its three proofs are unchanged.
 
 ## Gates after D-19 (2026-12-09, judged by exit status)
 - `HF_HUB_OFFLINE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest -q -c pyproject.toml -o addopts=`: exit 0, 1107 passed.
