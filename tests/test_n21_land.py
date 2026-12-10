@@ -7,7 +7,7 @@ import zipfile
 from pathlib import Path
 
 import pytest
-from n21_fakes import READINGS_OK, make_recorded_audio, make_remote, run_notebook
+from n21_fakes import READINGS_OK, make_fake_hub, make_remote, run_notebook
 
 from vrag import land_voice
 
@@ -16,17 +16,17 @@ TAG = "n21-measured-v1"
 
 @pytest.fixture(scope="module")
 def good(tmp_path_factory):
-    """(zip, remote repo, commit, run id) of one clean run."""
-    audio = make_recorded_audio(tmp_path_factory.mktemp("input") / "voice-questions")
-    remote = make_remote(tmp_path_factory.mktemp("remote"), TAG, READINGS_OK, audio / "manifest.json")
+    """(zip, remote repo, commit, run id, the stand-in dataset file pins) of one clean run."""
+    hub, pins = make_fake_hub(tmp_path_factory.mktemp("hub"))
+    remote = make_remote(tmp_path_factory.mktemp("remote"), TAG, READINGS_OK, pins)
     with pytest.MonkeyPatch.context() as mp:
-        run = run_notebook(tmp_path_factory.mktemp("run"), mp, remote, audio)
+        run = run_notebook(tmp_path_factory.mktemp("run"), mp, remote, hub)
     assert run.session["failed_step"] is None, run.session["error"]
-    return run.zip, remote[0], remote[1], run.ns["RUN"]
+    return run.zip, remote[0], remote[1], run.ns["RUN"], pins["FILE_SHA256"]
 
 
 def _check(path, good, readings=READINGS_OK, **kw):
-    return land_voice.check(path, good[1], readings=readings, expect_commit=good[2], **kw)
+    return land_voice.check(path, good[1], readings=readings, expect_commit=good[2], file_pins=good[4], **kw)
 
 
 def _rewrite(good, tmp_path, edit=None, add=(), drop=()) -> Path:
@@ -132,7 +132,20 @@ def test_hosted_output_and_secrets_are_refused(good, tmp_path, rel, edit, why):
     ("session.json", _json_edit(lambda s: s.update(commit="0" * 40)), "commit"),
     ("session.json", _json_edit(lambda s: s.update(failed_step="eval-v9")), "failed_step"),
     ("audio-manifest.json", _json_edit(lambda m: m["rows"][0].update(source="spoken")), "manifest"),
+    ("audio-manifest.json", _json_edit(lambda m: m["rows"][3]["synthesiser"].update(model="fake-tts")), "synthesiser"),
+    ("audio-manifest.json", _json_edit(lambda m: m["rows"][3]["synthesiser"].update(revision="0" * 40)), "synthesiser"),
+    ("audio-manifest.json", _json_edit(lambda m: m.update(simulated=True)), "simulated"),
+    ("v0/config.json", _json_edit(lambda c: c.update(audio_synthesiser="fake-tts")), "audio_synthesiser"),
     ("speech-smoke.json", _json_edit(lambda m: m.update(ok=False)), "speech-smoke"),
+    ("wer-heysquad.json", _json_edit(lambda r: r["rows"].pop()), "rows"),
+    ("wer-heysquad.json", _json_edit(lambda r: r.update(wer=0.5)), "recomputed"),
+    ("wer-heysquad.json", _json_edit(lambda r: r.update(revision="0" * 40)), "revision"),
+    ("wer-heysquad.json", _json_edit(lambda r: r.update(transcripts=["what did"])), "unexpected"),
+    ("wer-librispeech.json", _json_edit(lambda r: r.update(n_asr_errors=1)), "no failed wer-librispeech"),
+    ("wer-librispeech.json", _json_edit(lambda r: r.update(set="heysquad-human-validation")), "set"),
+    ("session.json", _json_edit(lambda s: s["question_tts"].update(voice="en_US-lessac-high")), "question_tts"),
+    ("session.json", _json_edit(lambda s: s["wer_sets"]["librispeech-test-clean"].update(revision="0" * 40)),
+     "wer_sets"),
 ])
 def test_the_contract(good, tmp_path, rel, edit, why):
     res = _check(_rewrite(good, tmp_path, edit={_raw(good, rel): edit}), good)
@@ -140,7 +153,8 @@ def test_the_contract(good, tmp_path, rel, edit, why):
 
 
 def test_a_complete_run_needs_every_file(good, tmp_path):
-    for rel in ("v2/summary.json", "prereg.json", "speech-smoke.json", "audio-manifest.json", "session.json"):
+    for rel in ("v2/summary.json", "prereg.json", "speech-smoke.json", "audio-manifest.json", "session.json",
+                "wer-heysquad.json", "wer-librispeech.json"):
         res = _check(_rewrite(good, tmp_path, drop={_raw(good, rel)}), good)
         assert res.problems, rel
 
@@ -148,29 +162,37 @@ def test_a_complete_run_needs_every_file(good, tmp_path):
 def test_landing_copies_the_files_writes_a_record_and_never_overwrites(good, tmp_path):
     repo = tmp_path / "repo"
     (repo / "data" / "questions").mkdir(parents=True)
-    for rel in ("data/questions/k8s_text_v1.jsonl", "data/questions/k8s_voice_v1.jsonl", land_voice.AUDIO_MANIFEST_REL):
+    for rel in ("data/questions/k8s_text_v1.jsonl", "data/questions/k8s_voice_v1.jsonl"):
         (repo / rel).write_bytes((good[1] / rel).read_bytes())
-    res = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2])
+    res = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2], file_pins=good[4])
     assert res.problems == [] and res.status == "complete"
     raw = repo / "results" / "raw"
     assert (raw / f"{good[3]}-v0" / "turns.jsonl").is_file() and (raw / f"{good[3]}-session.json").is_file()
     record = json.loads((raw / f"{good[3]}-landing.json").read_text())
     assert record["status"] == "complete" and len(record["zip_sha256"]) == 64
-    again = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2])
+    again = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2], file_pins=good[4])
     assert again.problems and any("already" in p for p in again.problems)
 
 
-def test_a_run_on_recordings_other_than_the_committed_ones_is_refused(good, tmp_path):
-    other = json.loads((good[1] / land_voice.AUDIO_MANIFEST_REL).read_text())
-    other["rows"][0]["sha256"] = "0" * 64
-    res = _check(_rewrite(good, tmp_path, edit={_raw(good, "audio-manifest.json"): lambda b: json.dumps(other).encode()}),
-                 good)
-    assert any("not the committed" in p and "D-19" in p for p in res.problems), res.problems
+def test_the_real_pins_refuse_the_stand_in_records(good):
+    """Without the test's stand-in pins, the dataset records do not match the pinned files, so the zip is refused."""
+    res = land_voice.check(good[0], good[1], readings=READINGS_OK, expect_commit=good[2])
+    assert any("wer-heysquad.json" in p and "files" in p for p in res.problems), res.problems
+
+
+def test_the_landed_files_hold_no_audio_and_no_dataset_text(good, tmp_path):
+    res = _check(good[0], good)
+    assert res.problems == []
+    names = sorted(res.files)
+    assert not [n for n in names if n.lower().endswith((".wav", ".flac", ".parquet", ".onnx"))]
+    blob = b"".join(res.files[n] for n in names if "wer-" in n)
+    assert b"What did fact number" not in blob and b"CONCORD RETURNED" not in blob and b"NOT THE REFERENCE" not in blob
 
 
 def test_check_only_writes_nothing(good, tmp_path):
     repo = tmp_path / "repo"
     (repo / "data").mkdir(parents=True)
     (repo / "data" / "questions").symlink_to(good[1] / "data" / "questions")
-    res = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2], check_only=True)
+    res = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2], check_only=True,
+                          file_pins=good[4])
     assert res.status == "complete" and not (repo / "results").exists()

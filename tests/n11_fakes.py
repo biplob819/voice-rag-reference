@@ -35,7 +35,7 @@ ROOT = TESTS.parent
 MODS = TESTS / "fakes" / "mods"
 FIXTURE_DOCS = TESTS / "fixtures" / "k8s_docs"
 _HEAVY = ("torch", "sentence_transformers", "transformers", "vllm", "fakecalls", "kokoro", "misaki", "spacy",
-          "en_core_web_sm", "huggingface_hub", "librosa")
+          "en_core_web_sm", "huggingface_hub", "librosa", "pyarrow", "soundfile", "piper_tts", "onnxruntime")
 
 
 @contextlib.contextmanager
