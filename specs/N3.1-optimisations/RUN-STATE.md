@@ -12,6 +12,18 @@
 - **Notebook** `notebooks/kaggle/n31_optimisations.ipynb` (drafted, not run): N2.1's pattern (tag-pinned clone into `/tmp`, the venv lock, the speech smoke with all four GPU 0 models held in the run's order and 1 GiB of headroom (D-25), step budgets, the session record and zip always written, no raising cell, only the zip and four small files left in `/kaggle/working`, L-18). End-to-end tests on CPU: a clean run lands complete; a failed engine group, an LLM error in a repeat, a failed setup step and unset readings all land as partial with the right steps named; the devices and memory plan fit a T4 next to vLLM (`vrag.gpu_plan`).
 - **Tools**: `tools/n31_compare.py` (independent: its own nearest rank, no vrag import, no dynamic import; reproduces the verdict's p50s, counts, identical answers and deltas on the notebook's stand-in output); `tools/n31_evidence.py` (reproduces every number in spec.md's "Evidence for the values").
 
+## Gates (2026-12-11, judged by exit status)
+- `python3 harness/node_converge.py N3.1`: exit 0, RESULT PASS at 2335708 plus the records (claims-work, eligibility, secrets, conftest, lint, tests (the full suite), changed-tests (34 files since 5a92717), records PASS; proofs and proofs-run SKIP, VR-03 not green).
+- `uv run ruff check .`: exit 0.
+- Dry run with VR-03 treated as green in memory only (the catalog not edited): proofs PASS ("1 green rows, every dimension proven"); proofs-run PASS ("3 proof tests ran and passed, each checked by name").
+- `uv run --with tokenizers==0.23.3 python -m pytest tests/test_n31_evidence.py`, with the pinned snapshot and tokenizer present: exit 0, 3 passed (without them two of the three skip, shown as skipped).
+
+## Mutation pass (L-11; one key per mutation, on copies of the repo, never the working tree)
+- 128 single-key mutations of the new refusals and flags: 91 in `vrag.land_opt` (every audio suffix, weight list, member rule, session key, the 26 config keys, every file a complete run needs, the fallback, search, engine and summary rules), 37 in `vrag.optim`, `optim_prereg`, `speak`, `voice`, `voice_eval`, `cite`, `retrieve` (verdict refusals, guard and bar, reset, gate rules, the speak error, the flags reaching the engine).
+- Pass 1 (one background command each): core 35 of 37 caught; landing 50 of 70 run caught before the pass was stopped to save time (the other 21 not yet run). The 22 survivors were tests whose needle matched a neighbouring refusal's message (the summary's, the hosted scan's, the read-size check's) or rules with no case of their own (per-sentence fallback rules, engine counters with every key present, duplicate search ids, too many passages, the unset-reading wording). Each got its own message or case (468a12c, 2335708).
+- Pass 2 (fresh copies, the final tests): landing 40 of 41 (the 20 survivors and the 21 not run) caught; core 1 of 2 caught.
+- **Result: 126 of 128 caught; 2 equivalent mutants survive**: the sentence gate's early return after a failure (without it the failed claim is checked again and fails again, so nothing changes), and `session.json` in the complete-run list (a missing session record is refused earlier, so that entry is never reached).
+
 ## The OD list (OWNER TO SET; recommendations first, as in spec.md)
 - OD-1, `guard_metrics`: which counts the 2-point guard reads ("answer correctness and the citation pass rate"): `correct+grounded`, `correct+citation-check`, `correct+grounded+citation-check`. Recommended: `correct+grounded+citation-check`.
 - OD-2, `guard_reference`: `n21-published` (73, 66, 85), `in-session-baseline`, `both`. Recommended: `n21-published`.
@@ -27,4 +39,5 @@ One Kaggle session, 2 x T4, free tier, $0. Worst case 8.4 session hours (505 min
 - 2026-12-11: tests first (df3abb1): 8 new files, 7 failing at collection (no vrag.optim, optim_prereg, speak, land_opt) and test_n31_evidence failing on the missing tool. The fake engine gained `/metrics`, `POST /reset_prefix_cache` (dev mode only) and a failing-flag start.
 - 2026-12-11: the code (206013f), the landing check and the notebook (a46533a), the tools (c8665b8); one refusal test per remaining key (L-11).
 - 2026-12-11: two N2.1 assertions changed on purpose, not weakened (D-27): tests/test_n21_fallback.py pinned `SPEAK_MODES == ("after-check-pass",)`; it now pins both modes exactly and that N2.1's verdict still accepts only `after-check-pass`.
-- 2026-12-11: the verifier's N2.1 nit fixed: the n21 tool's nearest-rank test has [1,2,3,4,5] at p=50 (3).
+- 2026-12-11: the verifier's N2.1 nits fixed: the n21 tool's nearest-rank test has [1,2,3,4,5] at p=50 (3), and its import test also refuses imports by name (`__import__`, `importlib`, `runpy`); a break adding `__import__("vrag.voice_eval")` fails it.
+- 2026-12-11: mutation passes 1 and 2 (above); converge PASS; records.
