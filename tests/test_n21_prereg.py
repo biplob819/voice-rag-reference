@@ -8,9 +8,9 @@ import copy
 from pathlib import Path
 
 import pytest
-from vrag.tts_questions import PIPER_NAME
 
 from vrag import voice_eval, voice_prereg, wer_sets
+from vrag.tts_questions import PIPER_NAME
 from vrag.voice_eval import VerdictError, main, voice_verdict
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,7 +49,7 @@ def test_the_prereg_amendment_records_d22_slot_by_slot():
 
     for needle in ("D-22", hs.repo_id, hs.revision, "validation split", f"all {hs.n_rows:,} rows", "corpus WER",
                    "original `question` text", "`transcription`", "normaliser", "not judged", ls.repo_id, ls.revision,
-                   f"all {ls.n_rows:,} utterances", "1.93%", tq.PIPER_PACKAGE, tq.PIPER_VOICE, tq.PIPER_VOICES_REPO,
+                   f"all {ls.n_rows:,} utterances", "1.93%", tq.PIPER_PACKAGE.replace("==", " "), tq.PIPER_VOICE, tq.PIPER_VOICES_REPO,
                    tq.PIPER_VOICES_REVISION, "No threshold above is changed", "ids, counts, aggregates and attribution"):
         assert needle in amendment, needle
     for line in ("End-to-end voice-to-voice latency p50 under 2.5 seconds.",
@@ -206,7 +206,7 @@ def test_prereg_pass_needs_every_judged_line():
     (lambda w: w["heysquad-human-validation"].update(simulated=True), "simulated"),
     (lambda w: w["heysquad-human-validation"].update(revision="0" * 40), "revision"),
     (lambda w: w["heysquad-human-validation"]["rows"].pop(), "rows"),
-    (lambda w: w["heysquad-human-validation"].update(wer=0.0), "recomputed"),
+    (lambda w: w["heysquad-human-validation"].update(wer=0.5), "recomputed"),
     (lambda w: w["librispeech-test-clean"].update(stopped="3 consecutive ASR errors"), "stopped"),
     (lambda w: w["heysquad-human-validation"].update(asr_revision="0" * 40), "asr_revision"),
 ])

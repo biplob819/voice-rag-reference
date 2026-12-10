@@ -1,17 +1,19 @@
-"""N2.1 voice evaluation: the spoken question set, the question audio, the voice run, its summary and the verdict.
+"""N2.1 voice evaluation: the spoken question set, the question audio, the WER sets, the voice run, its summary and
+the verdict.
 
     python -m vrag.voice_eval spoken [--write]              the spoken form of the 100 questions (D-18)
-    python -m vrag.voice_eval make-audio --tts fake ...     a synthesised question set, labelled, with its manifest
-    python -m vrag.voice_eval check-audio --audio-dir ...   a recorded (or synthesised) set against its manifest
-    python -m vrag.voice_eval record-manifest --audio-dir ...   check the owner's recordings, write their checksums
-    python -m vrag.voice_eval reading-list [--write]        the recording kit's list of questions to read
+    python -m vrag.voice_eval make-audio --tts piper|fake ...   the loop's question audio (Piper, D-22), with its manifest
+    python -m vrag.voice_eval check-audio --audio-dir ...   a question audio folder against its manifest
+    python -m vrag.voice_eval wer-set --set <name> --asr parakeet ...   WER on a public set (vrag.wer_sets, D-22)
     python -m vrag.voice_eval readings [--json out]         exit 1 while any owner reading is OWNER TO SET
     python -m vrag.voice_eval speech-smoke --asr parakeet --tts kokoro ...   TTS into ASR on one sentence
     python -m vrag.voice_eval run --backend fake|local ...  one repeat of the voice loop over the question audio
-    python -m vrag.voice_eval verdict --raw ... --run ...   <RUN>-prereg.json from the three repeats
+    python -m vrag.voice_eval verdict --raw ... --run ...   <RUN>-prereg.json from the WER sets and the three repeats
 
 The voice loop is self-run on open weights only (D-2, D-3): a hosted LLM URL is refused. A measured run (`--backend
 local`) and the verdict refuse while any owner reading in vrag.voice_prereg is unset. Fake runs are labelled simulated.
+D-22: the 8% WER line is judged on HeySQuAD_human (a wer-set record); LibriSpeech and the loop's own Piper audio are
+reported. No audio, transcript or dataset text goes into a record.
 """
 from __future__ import annotations
 
@@ -29,10 +31,11 @@ from dataclasses import dataclass
 from fractions import Fraction
 from pathlib import Path
 
-from vrag import evaluate
+from vrag import evaluate, wer_sets
 from vrag.asr import ASR_MODEL, ASR_REVISION, word_errors
 from vrag.audio import Audio, AudioError, audio_problem, concat, read_wav, write_wav
 from vrag.tts import TTS_MODEL, TTS_REVISION, TTS_VOICE
+from vrag.tts_questions import PIPER_NAME, PIPER_VOICES_REVISION
 from vrag.voice import STAGES
 from vrag.voice_prereg import (
     BUILT_SPEAK_MODES,
@@ -48,10 +51,7 @@ REPO_ROOT = evaluate.REPO_ROOT
 TEXT_REL = "data/questions/k8s_text_v1.jsonl"
 SPOKEN_REL = "data/questions/k8s_voice_v1.jsonl"
 MANIFEST = "manifest.json"
-AUDIO_MANIFEST_REL = "data/questions/k8s_voice_v1_audio_manifest.json"  # the recorded set's checksums (D-19); no audio
-READING_LIST_REL = "docs/recording/questions-to-read.txt"
 AUDIO_SUFFIXES = (".wav", ".flac", ".mp3", ".m4a", ".aac", ".ogg", ".opus", ".webm", ".aiff", ".aif", ".caf")
-MIN_S_PER_WORD, MAX_S_PER_WORD, MAX_PAD_S = 0.12, 1.2, 4.0  # duration sanity for a recording of a spoken question
 SAMPLE_RATE = 16000  # question audio: 16 kHz mono 16-bit PCM WAV, what Parakeet takes
 SOURCES = ("recorded", "synthesised")
 REPEATS = ("v0", "v1", "v2")
@@ -63,13 +63,17 @@ VOICE_TURN_FIELDS = (*evaluate.TURN_FIELDS, "spoken", "wer_counts", "audio_sourc
 # A fallback turn (D-20) is scored as failed on these; the text answer's own values are kept in `text_scores`.
 FALLBACK_FAILS = ("correct", "evidence_match")
 MAX_CONSECUTIVE_ERRORS = 3
+# The loop's question audio for each `loop_audio` reading (D-22): the synthesiser every manifest row must name.
+LOOP_AUDIO = {"piper-ljspeech-high": PIPER_NAME}
+LOOP_WER_NAME = "k8s-loop-piper"
 EXIT_ERRORS = 3
 EXIT_DOWN = 4
 SMOKE_TEXT = "Which port does the API server listen on? It serves on port 6443 by default."
 SMOKE_MAX_WER = 0.5  # an engineering sanity bound (the models load and roughly work), not a prereg threshold
-VERDICT_READING = ("Owner readings in vrag.voice_prereg.READINGS (recorded in this file). Builder reading (D-18): the "
-                   "bars are strict ('under'); WER and latency are computed from integer counts and measured values "
-                   "(nearest-rank p50); the seeded rerun is v1 against v0 on integer counts, within 2 points (D-12).")
+VERDICT_READING = ("Owner readings in vrag.voice_prereg.READINGS (recorded in this file; D-19, D-20, D-22). Builder "
+                   "reading (D-18, D-23): the bars are strict ('under'); WER is judged on the wer_set record only, "
+                   "from integer counts (corpus) or exact fractions (mean); latency from measured values (nearest-rank "
+                   "p50); the seeded rerun is v1 against v0 on integer counts, within 2 points (D-12).")
 
 
 class VoiceSetError(ValueError):
@@ -143,12 +147,15 @@ def load_spoken(path: Path, questions: Sequence[dict]) -> list[dict]:
 
 
 def _synth(tts) -> dict:
-    return {"model": tts.name, "revision": getattr(tts, "revision", None), "voice": getattr(tts, "voice", None)}
+    return {"model": tts.name, "revision": getattr(tts, "revision", None), "voice": getattr(tts, "voice", None),
+            "package": getattr(tts, "package", None)}
 
 
 def make_audio(rows: Sequence[dict], tts, out_dir: Path, answer_tts: str = TTS_MODEL) -> dict:
     """Synthesise every spoken question into <id>.wav and write the manifest, each row labelled synthesised with its
-    synthesiser. The answer TTS may not make the questions: ASR would then hear its own pipeline's voice."""
+    synthesiser. The answer TTS may not make the questions: ASR would then hear its own pipeline's voice. The first
+    question is said twice, and `repeat_identical` records whether the two takes are the same bytes (Piper's noise
+    may make them differ; the manifest's hashes are this run's either way)."""
     if tts.name == answer_tts:
         raise VoiceSetError(f"{tts.name} is the answer TTS; the question audio needs another synthesiser or a recording")
     if tts.sample_rate != SAMPLE_RATE:
@@ -165,7 +172,10 @@ def make_audio(rows: Sequence[dict], tts, out_dir: Path, answer_tts: str = TTS_M
         man_rows.append({"id": r["id"], "file": f"{r['id']}.wav", "sha256": hashlib.sha256(data).hexdigest(),
                          "sample_rate": audio.sample_rate, "duration_s": round(audio.duration_s, 6),
                          "source": "synthesised", "synthesiser": _synth(tts)})
-    manifest = {"rows": man_rows, "simulated": tts.name.startswith("fake"), "rule": SPOKEN_RULE}
+    again = write_wav(concat(list(tts.stream(rows[0]["spoken"])))) if rows else b""
+    manifest = {"rows": man_rows, "simulated": tts.name.startswith("fake"), "rule": SPOKEN_RULE,
+                "repeat_identical": bool(rows) and hashlib.sha256(again).hexdigest() == man_rows[0]["sha256"],
+                "attribution": getattr(tts, "attribution", None)}
     (out_dir / MANIFEST).write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return manifest
 
@@ -257,84 +267,6 @@ def load_audio_set(audio_dir: Path, rows: Sequence[dict]) -> dict[str, dict]:
     by_id = {r["id"]: r for r in man["rows"]}
     return {r["id"]: {"audio": read_wav((Path(audio_dir) / f"{r['id']}.wav").read_bytes()),
                       "source": by_id[r["id"]]["source"], "sha256": by_id[r["id"]]["sha256"]} for r in rows}
-
-
-def reading_list(rows: Sequence[dict]) -> str:
-    """The recording kit's list: one line per question, the id, a tab, the spoken form to read."""
-    return "".join(f"{r['id']}\t{r['spoken']}\n" for r in rows)
-
-
-def _duration_bounds(spoken: str) -> tuple[float, float]:
-    n = len(spoken.split())
-    return round(MIN_S_PER_WORD * n, 3), round(MAX_S_PER_WORD * n + MAX_PAD_S, 3)
-
-
-def recording_problems(audio_dir: Path, rows: Sequence[dict]) -> tuple[list[str], list[dict]]:
-    """Check a folder of the owner's recordings before its manifest is written: one <id>.wav per question, 16 kHz mono
-    16-bit PCM, a duration that fits the question, not silent, and nothing else that looks like audio.
-    Returns (problems, manifest rows)."""
-    audio_dir = Path(audio_dir)
-    problems, man_rows = [], []
-    wanted = {r["id"] for r in rows}
-    for p in sorted(audio_dir.iterdir()) if audio_dir.is_dir() else []:
-        if p.suffix.lower() in AUDIO_SUFFIXES and (p.suffix.lower() != ".wav" or p.stem not in wanted):
-            problems.append(f"{p.name}: not a question id's .wav (expected k8s-001.wav ... k8s-100.wav only)")
-    for r in rows:
-        path = audio_dir / f"{r['id']}.wav"
-        if not path.is_file() or path.is_symlink():
-            problems.append(f"{r['id']}: {path.name} is missing")
-            continue
-        data = path.read_bytes()
-        try:
-            audio = read_wav(data)
-        except AudioError as exc:
-            problems.append(f"{r['id']}: not a mono 16-bit PCM WAV ({exc}); convert it, for example "
-                            f"afconvert -f WAVE -d LEI16@16000 -c 1 in.m4a {path.name}")
-            continue
-        if audio.sample_rate != SAMPLE_RATE:
-            problems.append(f"{r['id']}: {audio.sample_rate} Hz, expected 16 kHz; convert it, for example "
-                            f"afconvert -f WAVE -d LEI16@16000 -c 1 {path.name} fixed.wav")
-            continue
-        lo, hi = _duration_bounds(r["spoken"])
-        if not lo <= audio.duration_s <= hi:
-            problems.append(f"{r['id']}: {audio.duration_s:.2f} s is outside {lo}-{hi} s for "
-                            f"{len(r['spoken'].split())} words; wrong file, cut short, or a long silence?")
-        why = audio_problem(audio)
-        peak = max((abs(x) for x in audio.samples()), default=0)
-        if why:
-            problems.append(f"{r['id']}: the recording is {why}")
-        elif peak < 0.02 * 32767:
-            problems.append(f"{r['id']}: very quiet (peak {peak / 32767:.3f} of full scale); re-record closer to the mic")
-        man_rows.append({"id": r["id"], "file": path.name, "sha256": hashlib.sha256(data).hexdigest(),
-                         "sample_rate": SAMPLE_RATE, "duration_s": round(audio.duration_s, 6), "source": "recorded",
-                         "synthesiser": None})
-    return problems, man_rows
-
-
-def write_recorded_manifest(audio_dir: Path, rows: Sequence[dict], spoken_path: Path) -> dict:
-    """The manifest of a checked recording folder, written into the folder (it travels with the private dataset).
-    Raises VoiceSetError with every problem; writes nothing then."""
-    problems, man_rows = recording_problems(audio_dir, rows)
-    if problems:
-        raise VoiceSetError("; ".join(problems))
-    manifest = {"rows": man_rows, "simulated": False, "rule": SPOKEN_RULE,
-                "spoken_sha256": hashlib.sha256(Path(spoken_path).read_bytes()).hexdigest()}
-    text = json.dumps(manifest, indent=1, sort_keys=True) + "\n"
-    (Path(audio_dir) / MANIFEST).write_text(text, encoding="utf-8")
-    return manifest
-
-
-def manifest_matches(audio_dir: Path, expected: Path) -> list[str]:
-    """The folder's manifest is the committed one, byte for byte (so the run hears exactly the checked recordings)."""
-    try:
-        want = Path(expected).read_bytes()
-    except OSError:
-        why = f"no committed audio manifest at {expected}: the recordings are not checked in yet"
-        return [f"{why} (python -m vrag.voice_eval record-manifest)"]
-    got = (Path(audio_dir) / MANIFEST).read_bytes() if (Path(audio_dir) / MANIFEST).is_file() else b""
-    if got != want:
-        return [f"the folder's {MANIFEST} is not the committed {Path(expected).name}: different recordings"]
-    return []
 
 
 def manifest_sha256(audio_dir: Path) -> str:
@@ -489,6 +421,7 @@ def summarize_voice(turns: Sequence[dict], spans: Sequence[dict], config: dict) 
         "voice_to_voice_values_ms": v2v,
         "latency_ms": latency,
         "audio_sources": dict(Counter(t["audio_source"] for t in turns)),
+        "audio_synthesiser": config.get("audio_synthesiser"),
     })
     return s
 
@@ -561,14 +494,33 @@ def _unusable(rep: str, s) -> str | None:
     return None
 
 
-def voice_verdict(summaries: Mapping[str, dict], run: str, readings: Mapping[str, str]) -> dict:
-    """The voice lines of the prereg, read the owner's way (`readings`), over the three repeats.
+def _wer_record(wer_records: Mapping[str, dict], name: str, run: str, file_pins) -> dict:
+    ws = wer_sets.WER_SETS[name]
+    rec = wer_records.get(name)
+    if rec is None:
+        raise VerdictError(f"{run}: {name}: no record (python -m vrag.voice_eval wer-set --set {name})")
+    problems = wer_sets.record_problems(rec, ws, complete=True, file_pins=file_pins)
+    if problems:
+        raise VerdictError(f"{run}: {name}: {'; '.join(problems)}")
+    return rec
 
-    WER: under WER_MAX_PCT, strictly, as corpus WER (total errors over total reference words, all repeats) or the mean
-    of per-question WERs (exact fractions). Latency: voice-to-voice p50 under V2V_P50_MAX_MS, strictly, nearest rank,
-    pooled over the repeats or each repeat. Rerun: v1 against v0 within 2 questions per 100 on answer correctness and
-    grounded-correct. Quality: judged against N1.1's bars only if the owner reads it so. Refuses (VerdictError) runs
-    it cannot judge, and WER on audio the owner's reading does not accept."""
+
+def _pct(x: Fraction) -> float:
+    return float(x * 100)
+
+
+def voice_verdict(summaries: Mapping[str, dict], run: str, readings: Mapping[str, str],
+                  wer_records: Mapping[str, dict], file_pins: Mapping[str, str] | None = None) -> dict:
+    """The voice lines of the prereg, read the owner's way (`readings`; D-19, D-20, D-22).
+
+    WER: judged on the `wer_set` record only (HeySQuAD_human validation, every row), strictly under WER_MAX_PCT, as
+    corpus WER (integer counts) or the mean of per-row WERs (exact fractions). The `wer_check` record (LibriSpeech) and
+    the loop's own WER over the three repeats (Piper audio) are reported, never judged. Latency: voice-to-voice p50
+    under V2V_P50_MAX_MS, strictly, nearest rank, pooled over the repeats or each repeat. Rerun: v1 against v0 within
+    2 questions per 100 on answer correctness and grounded-correct. Quality: judged against N1.1's bars only if the
+    owner reads it so. Refuses (VerdictError) what it cannot judge: unset readings, a missing, failed or simulated
+    repeat or WER record, loop audio that is not the reading's synthesiser. `file_pins` replaces the dataset files'
+    pinned sha256 values (tests only)."""
     problems = readings_problems(readings)
     if problems:
         raise VerdictError(f"{run}: owner readings unset or invalid: {'; '.join(problems)}")
@@ -582,24 +534,38 @@ def voice_verdict(summaries: Mapping[str, dict], run: str, readings: Mapping[str
     n = s["v0"]["n_questions"]
     if any(x["n_questions"] != n for x in s.values()):
         raise VerdictError(f"{run}: n_questions differs between the repeats")
+    synth = LOOP_AUDIO[readings["loop_audio"]]
     for rep, x in s.items():
         if x.get("speak_mode") != readings["speak_mode"]:
             raise VerdictError(f"{run}-{rep}: speak_mode {x.get('speak_mode')!r}, the reading is {readings['speak_mode']!r}")
-    sources = set().union(*(x.get("audio_sources", {}) for x in s.values()))
-    qa = readings["question_audio"]
-    if qa in ("recorded", "synthesised") and sources != {qa}:
-        raise VerdictError(f"{run}: the WER bar is read on {qa} questions (owner reading), but the audio is {sorted(sources)}")
-    wer_judged = sources == {"recorded"} if qa == "synthesised-then-recorded" else True
+        if x.get("audio_sources") != {"synthesised": n} or x.get("audio_synthesiser") != synth:
+            raise VerdictError(f"{run}-{rep}: the loop audio is {x.get('audio_sources')!r} from "
+                               f"{x.get('audio_synthesiser')!r}; the reading {readings['loop_audio']!r} is every "
+                               f"question synthesised by {synth} (D-22)")
+    judged = _wer_record(wer_records, readings["wer_set"], run, file_pins)
+    check = _wer_record(wer_records, readings["wer_check"], run, file_pins)
 
-    errors = sum(x["wer_counts"]["errors"] for x in s.values())
-    ref = sum(x["wer_counts"]["ref_words"] for x in s.values())
-    per_q = [Fraction(e, r) for x in s.values() for e, r in x["wer_per_question"]]
-    mean = sum(per_q, Fraction(0)) / len(per_q)
-    corpus = Fraction(errors, ref)
+    corpus, mean = wer_sets.aggregate(judged, "corpus"), wer_sets.aggregate(judged, "mean")
     value = corpus if readings["wer_aggregate"] == "corpus" else mean
-    wer = {"judged": wer_judged, "aggregate": readings["wer_aggregate"], "source": sorted(sources),
-           "corpus_pct": float(corpus * 100), "mean_pct": float(mean * 100), "errors": errors, "ref_words": ref,
-           "max_pct": WER_MAX_PCT, "pass": (value * 100 < WER_MAX_PCT) if wer_judged else None}
+    wer = {"judged": True, "set": judged["set"], "repo_id": judged["repo_id"], "revision": judged["revision"],
+           "n_rows": judged["n_rows"], "reference_field": judged["reference_field"],
+           "aggregate": readings["wer_aggregate"], "corpus_pct": _pct(corpus), "mean_pct": _pct(mean),
+           "errors": judged["wer_counts"]["errors"], "ref_words": judged["wer_counts"]["ref_words"],
+           "max_pct": WER_MAX_PCT, "pass": value * 100 < WER_MAX_PCT, "attribution": judged["attribution"]}
+    loop_errors = sum(x["wer_counts"]["errors"] for x in s.values())
+    loop_ref = sum(x["wer_counts"]["ref_words"] for x in s.values())
+    loop_per_q = [Fraction(e, r) for x in s.values() for e, r in x["wer_per_question"]]
+    wer_reported = {
+        check["set"]: {"judged": False, "repo_id": check["repo_id"], "revision": check["revision"],
+                       "n_rows": check["n_rows"], "corpus_pct": _pct(wer_sets.aggregate(check, "corpus")),
+                       "mean_pct": _pct(wer_sets.aggregate(check, "mean")),
+                       "errors": check["wer_counts"]["errors"], "ref_words": check["wer_counts"]["ref_words"],
+                       "published_pct": check["published_wer_pct"], "attribution": check["attribution"]},
+        LOOP_WER_NAME: {"judged": False, "synthesiser": synth, "repeats": list(REPEATS),
+                        "corpus_pct": _pct(Fraction(loop_errors, loop_ref)),
+                        "mean_pct": _pct(sum(loop_per_q, Fraction(0)) / len(loop_per_q)),
+                        "errors": loop_errors, "ref_words": loop_ref},
+    }
 
     per_rep = {rep: percentile(x["voice_to_voice_values_ms"], 50) for rep, x in s.items()}
     pooled = percentile([v for x in s.values() for v in x["voice_to_voice_values_ms"]], 50)
@@ -625,16 +591,16 @@ def voice_verdict(summaries: Mapping[str, dict], run: str, readings: Mapping[str
             quality[f"{k}_pass"] = evaluate._passes(c0[evaluate.RATES[k]], n, evaluate.PREREG_PCT[k])
         quality["pass"] = all(quality[f"{k}_pass"] for k in evaluate.PREREG)
 
-    lines = [latency["pass"], rerun_pass] + ([quality["pass"]] if quality["judged"] else [])
-    prereg_pass = None if not wer_judged else bool(wer["pass"] and all(lines))
+    lines = [wer["pass"], latency["pass"], rerun_pass] + ([quality["pass"]] if quality["judged"] else [])
+    prereg_pass = bool(all(lines))
     return {"run": run, "readings": dict(readings), "reading": VERDICT_READING, "n_questions": n,
             "rubric_version": evaluate.RUBRIC_VERSION,
             "thresholds": {"v2v_p50_max_ms": V2V_P50_MAX_MS, "wer_max_pct": WER_MAX_PCT,
                            "rerun_max_diff_count": evaluate.RERUN_MAX_PP * n // 100},
             "runs": {rep: {"counts": {k: x["counts"][k] for k in ("correct", "grounded_correct")},
                            "wer_counts": x["wer_counts"], "voice_to_voice_p50_ms": per_rep[rep]} for rep, x in s.items()},
-            "wer": wer, "latency": latency, "rerun": rerun, "rerun_pass": rerun_pass, "quality": quality,
-            "prereg_pass": prereg_pass}
+            "wer": wer, "wer_reported": wer_reported, "latency": latency, "rerun": rerun, "rerun_pass": rerun_pass,
+            "quality": quality, "prereg_pass": prereg_pass}
 
 
 # ---------- CLI ----------
@@ -655,6 +621,10 @@ def _tts(kind: str, revision: str, device: str, voice: str):
 
     if kind == "fake":
         return FakeTTS()
+    if kind == "piper":  # the question synthesiser (D-22), never the answer TTS
+        from vrag.tts_questions import PiperQuestionTTS
+
+        return PiperQuestionTTS(revision=revision or PIPER_VOICES_REVISION)
     return KokoroTTS(revision=revision, device=device, voice=voice)
 
 
@@ -682,12 +652,18 @@ def _spoken_set(args) -> list[dict]:
 
 
 def _cmd_make_audio(args) -> int:
+    revision = args.piper_revision if args.tts == "piper" else None
     try:
-        man = make_audio(_spoken_set(args), _tts(args.tts, None, "cpu", TTS_VOICE), args.out)
+        man = make_audio(_spoken_set(args), _tts(args.tts, revision, "cpu", TTS_VOICE), args.out)
     except VoiceSetError as exc:
         print(f"make-audio: refused: {exc}")
         return 1
-    print(f"make-audio: {len(man['rows'])} files in {args.out} (synthesised, simulated={man['simulated']})")
+    if args.copy_manifest:  # the run's record of the audio: hashes and the synthesiser, never the audio itself
+        args.copy_manifest.parent.mkdir(parents=True, exist_ok=True)
+        args.copy_manifest.write_bytes((Path(args.out) / MANIFEST).read_bytes())
+    total = sum(r["duration_s"] for r in man["rows"])
+    print(f"make-audio: {len(man['rows'])} files in {args.out} (synthesised by {man['rows'][0]['synthesiser']['model']}, "
+          f"{total / 60:.1f} min, repeat_identical={man['repeat_identical']}, simulated={man['simulated']})")
     return 0
 
 
@@ -696,8 +672,6 @@ def _cmd_check_audio(args) -> int:
         print(f"check-audio: no question audio folder at {args.audio_dir!r}")
         return 1
     problems = check_audio(args.audio_dir, _spoken_set(args))
-    if args.expect_manifest:
-        problems += manifest_matches(args.audio_dir, args.expect_manifest)
     for p in problems[:50]:
         print(f"  - {p}")
     if problems:
@@ -711,40 +685,6 @@ def _cmd_check_audio(args) -> int:
     return 0
 
 
-def _cmd_record_manifest(args) -> int:
-    rows = _spoken_set(args)
-    try:
-        man = write_recorded_manifest(args.audio_dir, rows, args.spoken)
-    except VoiceSetError as exc:
-        for p in str(exc).split("; ")[:120]:
-            print(f"  - {p}")
-        print("record-manifest: FAIL; nothing written. Fix or re-record the files above and run it again.")
-        return 1
-    problems = check_audio(args.audio_dir, rows)
-    if problems:  # cannot happen after the checks above; kept as the last line of defence
-        print("record-manifest: the written manifest does not check:", problems[:5])
-        return 1
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_bytes((Path(args.audio_dir) / MANIFEST).read_bytes())
-    total = sum(r["duration_s"] for r in man["rows"])
-    print(f"record-manifest: OK, {len(man['rows'])} recordings, {total / 60:.1f} min of audio. Wrote "
-          f"{Path(args.audio_dir) / MANIFEST} (goes into the private dataset) and {args.out} (commit this one; "
-          "it holds checksums only, never audio)")
-    return 0
-
-
-def _cmd_reading_list(args) -> int:
-    text = reading_list(_spoken_set(args))
-    if args.write:
-        args.out.parent.mkdir(parents=True, exist_ok=True)
-        args.out.write_text(text, encoding="utf-8")
-        print(f"reading-list: wrote {args.out}")
-        return 0
-    same = args.out.is_file() and args.out.read_text(encoding="utf-8") == text
-    print(f"reading-list: {args.out} {'matches' if same else 'does NOT match'} the spoken set")
-    return 0 if same else 1
-
-
 def _cmd_readings(args) -> int:
     problems = readings_problems(READINGS)
     for k, v in READINGS.items():
@@ -756,6 +696,33 @@ def _cmd_readings(args) -> int:
               "every one is set in src/vrag/voice_prereg.py")
         return 1
     print("readings: all set")
+    return 0
+
+
+def _cmd_wer_set(args) -> int:
+    """One WER set, every row (D-22): exit 0 clean, 1 if its files or rows are not the pinned ones (nothing written),
+    3 if any row had an ASR error (record written, never judged), 4 if 3 in a row stopped it (record written)."""
+    ws = wer_sets.WER_SETS[args.set]
+    try:
+        asr = _asr(args.asr, args.asr_revision, args.asr_device)
+        paths = wer_sets.fetch(ws)
+        rec = wer_sets.evaluate_set(ws, wer_sets.iter_rows(ws, paths), asr)
+        if not rec["rows"]:
+            raise wer_sets.WerSetError(f"{ws.name}: the pinned files hold no rows")
+    except (wer_sets.WerSetError, OSError, ValueError) as exc:
+        print(f"wer-set {ws.name}: FAIL, nothing written: {type(exc).__name__}: {exc}", flush=True)
+        return 1
+    _write_json(args.out, rec)
+    print(f"wer-set {ws.name} ({'judged' if ws.judged else 'reported, not judged'}): {rec['n_rows']} of {ws.n_rows} "
+          f"rows, corpus WER {rec['wer']:.4f}, mean {rec['wer_mean']:.4f}, {rec['n_asr_errors']} ASR errors, "
+          f"{rec['audio_s_total'] / 3600:.2f} h of audio in {rec['asr_s_total'] / 60:.1f} min of ASR; wrote {args.out}",
+          flush=True)
+    if rec["stopped"]:
+        print(f"wer-set {ws.name}: stopped: {rec['stopped']} (exit {EXIT_DOWN})", flush=True)
+        return EXIT_DOWN
+    if rec["n_asr_errors"]:
+        print(f"FAILED: {rec['n_asr_errors']} ASR errors, so the set is never judged (exit {EXIT_ERRORS})", flush=True)
+        return EXIT_ERRORS
     return 0
 
 
@@ -807,6 +774,7 @@ def _cmd_run(args) -> int:
     rag, config = evaluate._build(args)
     vr.rag = rag
     man, _ = _manifest(args.audio_dir)
+    synths = {(r.get("synthesiser") or {}).get("model") for r in man["rows"]}
     fake_speech = args.asr == "fake" or isinstance(tts, FakeTTS)
     config.update({
         "mode": "voice",
@@ -819,6 +787,7 @@ def _cmd_run(args) -> int:
         "readings": dict(READINGS), "spoken_sha256": evaluate._sha256(args.spoken),
         "audio_manifest_sha256": manifest_sha256(args.audio_dir), "audio_simulated": man["simulated"],
         "audio_sources": dict(Counter(a["source"] for a in audio.values())),
+        "audio_synthesiser": synths.pop() if len(synths) == 1 else None,  # one synthesiser for every question, or none
         "created_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
     })
     writer = evaluate.RunWriter(args.out, config, root=args.root)
@@ -845,28 +814,39 @@ def _cmd_run(args) -> int:
     return 0
 
 
+def wer_record_path(raw: Path, run: str, name: str) -> Path:
+    return Path(raw) / f"{run}-wer-{wer_sets.WER_SETS[name].short}.json"
+
+
 def _cmd_verdict(args) -> int:
-    summaries = {}
+    summaries, records = {}, {}
     for rep in REPEATS:
         path = args.raw / f"{args.run}-{rep}" / "summary.json"
         if path.is_file():
             summaries[rep] = json.loads(path.read_text(encoding="utf-8"))
+    for name in wer_sets.WER_SETS:
+        path = wer_record_path(args.raw, args.run, name)
+        if path.is_file():
+            records[name] = json.loads(path.read_text(encoding="utf-8"))
     try:
-        v = voice_verdict(summaries, args.run, READINGS)
+        v = voice_verdict(summaries, args.run, READINGS, records)
     except VerdictError as exc:
         print(f"verdict: not computed: {exc}")
         return 1
     out = args.raw / f"{args.run}-prereg.json"
     _write_json(out, v)
     w, lat = v["wer"], v["latency"]
-    print(f"WER ({w['aggregate']}, {', '.join(w['source'])}): corpus {w['corpus_pct']:.2f}%, mean {w['mean_pct']:.2f}% "
-          f"(bar: under {WER_MAX_PCT}%: {'not judged' if not w['judged'] else 'pass' if w['pass'] else 'FAIL'})")
+    print(f"WER judged on {w['set']} ({w['aggregate']}, {w['n_rows']} rows): corpus {w['corpus_pct']:.2f}%, mean "
+          f"{w['mean_pct']:.2f}% (bar: under {WER_MAX_PCT}%: {'pass' if w['pass'] else 'FAIL'})")
+    for name, r in v["wer_reported"].items():
+        print(f"WER reported, not judged, on {name}: corpus {r['corpus_pct']:.2f}%"
+              + (f" (the model card states {r['published_pct']}%)" if r.get("published_pct") is not None else ""))
     print(f"voice-to-voice p50 ({lat['pooling']}): {lat['p50_ms']} ms, per repeat {lat['p50_ms_per_repeat']} "
           f"(bar: under {V2V_P50_MAX_MS} ms: {'pass' if lat['pass'] else 'FAIL'})")
     for k, d in v["rerun"].items():
         print(f"seeded rerun v1 vs v0 {k}: {d['diff']} apart ({'ok' if d['pass'] else 'FAIL'})")
     pp = v["prereg_pass"]
-    print(f"prereg (voice lines): {'not judged' if pp is None else 'PASS' if pp else 'FAIL'} (published either way); "
+    print(f"prereg (voice lines): {'PASS' if pp else 'FAIL'} (published either way); "
           f"wrote {out}")
     return 0
 
@@ -885,25 +865,20 @@ def main(argv: list[str] | None = None) -> int:
         p = sub.add_parser(name, help=helptext)
         p.add_argument("--questions", type=Path, default=REPO_ROOT / TEXT_REL)
         p.add_argument("--spoken", type=Path, default=REPO_ROOT / SPOKEN_REL)
+        p.add_argument("--copy-manifest", type=Path, help="copy the manifest here (the run's record; no audio)")
         if name == "make-audio":
-            p.add_argument("--tts", choices=("fake",), required=True,
-                           help="the question synthesiser; it may not be the answer TTS (only the fake is built)")
-            p.add_argument("--out", type=Path, required=True)
+            p.add_argument("--tts", choices=("fake", "piper"), required=True,
+                           help="the question synthesiser (D-22: piper); it may not be the answer TTS")
+            p.add_argument("--piper-revision", type=_revision, default=PIPER_VOICES_REVISION)
+            p.add_argument("--out", type=Path, required=True, help="the audio folder: outside the repo")
         else:
             p.add_argument("--audio-dir", type=Path)
-            p.add_argument("--copy-manifest", type=Path, help="copy the checked manifest here (the run's record)")
-            p.add_argument("--expect-manifest", type=Path,
-                           help="the folder's manifest must be this committed one, byte for byte")
-    rm = sub.add_parser("record-manifest", help="check the owner's recordings and write their checksum manifest")
-    rm.add_argument("--audio-dir", type=Path, required=True, help="the folder of k8s-001.wav ... (outside the repo)")
-    rm.add_argument("--questions", type=Path, default=REPO_ROOT / TEXT_REL)
-    rm.add_argument("--spoken", type=Path, default=REPO_ROOT / SPOKEN_REL)
-    rm.add_argument("--out", type=Path, default=REPO_ROOT / AUDIO_MANIFEST_REL, help="the committed copy")
-    rl = sub.add_parser("reading-list", help="the recording kit's list of questions to read")
-    rl.add_argument("--questions", type=Path, default=REPO_ROOT / TEXT_REL)
-    rl.add_argument("--spoken", type=Path, default=REPO_ROOT / SPOKEN_REL)
-    rl.add_argument("--out", type=Path, default=REPO_ROOT / READING_LIST_REL)
-    rl.add_argument("--write", action="store_true")
+    ws = sub.add_parser("wer-set", help="WER on a pinned public speech set, every row (D-22)")
+    ws.add_argument("--set", choices=tuple(wer_sets.WER_SETS), required=True)
+    ws.add_argument("--asr", choices=("fake", "parakeet"), required=True)
+    ws.add_argument("--asr-revision", type=_revision, default=ASR_REVISION)
+    ws.add_argument("--asr-device", default="cuda:0")
+    ws.add_argument("--out", type=Path, required=True, help="<RUN>-wer-<short>.json")
     rd = sub.add_parser("readings", help="the owner's readings; exit 1 while any is OWNER TO SET")
     rd.add_argument("--json", type=Path, help="also write the readings here")
 
@@ -928,13 +903,12 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--warmup", type=int, default=0, help="unrecorded turns before the run (the notebook uses 2)")
     r.add_argument("--speak-mode", default="after-check-pass", choices=("after-check-pass",))
     r.add_argument("--max-consecutive-errors", type=int, default=MAX_CONSECUTIVE_ERRORS)
-    vd = sub.add_parser("verdict", help="write <RUN>-prereg.json from the three repeats")
+    vd = sub.add_parser("verdict", help="write <RUN>-prereg.json from the WER sets and the three repeats")
     vd.add_argument("--raw", type=Path, required=True)
     vd.add_argument("--run", required=True)
     args = ap.parse_args(argv)
     return {"spoken": _cmd_spoken, "make-audio": _cmd_make_audio, "check-audio": _cmd_check_audio,
-            "record-manifest": _cmd_record_manifest, "reading-list": _cmd_reading_list,
-            "readings": _cmd_readings, "speech-smoke": _cmd_speech_smoke, "run": _cmd_run,
+            "wer-set": _cmd_wer_set, "readings": _cmd_readings, "speech-smoke": _cmd_speech_smoke, "run": _cmd_run,
             "verdict": _cmd_verdict}[args.cmd](args)
 
 

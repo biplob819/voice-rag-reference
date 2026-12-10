@@ -14,9 +14,11 @@ The contract (notebooks/kaggle/n21_voice_loop.ipynb writes it; vrag.voice_eval d
     results/raw/<RUN>-backend-smoke.json    embed and rerank on the GPU (as N1.1)
     results/raw/<RUN>-speech-smoke.json     TTS into ASR on one sentence, at the pinned commits
     results/raw/<RUN>-llm-smoke.json        three questions through the engine (as N1.1)
-    results/raw/<RUN>-audio-manifest.json   the question audio's manifest (sha256 per file; no audio in the zip), which
-                                            must be data/questions/k8s_voice_v1_audio_manifest.json at the commit
-    results/raw/<RUN>-prereg.json           the voice verdict, recomputed here from the summaries and the readings
+    results/raw/<RUN>-audio-manifest.json   the loop's question audio, made by Piper in the session (D-22): ids, sha256
+                                            and durations, every row synthesised by the pinned Piper voice; no audio
+    results/raw/<RUN>-wer-heysquad.json     WER on HeySQuAD_human validation (judged) and LibriSpeech test-clean
+    results/raw/<RUN>-wer-librispeech.json  (reported): ids and counts per row, aggregates, pins (vrag.wer_sets)
+    results/raw/<RUN>-prereg.json           the voice verdict, recomputed here from the records, summaries and readings
     results/raw/<RUN>-vllm.log              the engine's log
     results/raw/<RUN>-v0|v1|v2/             config.json, turns.jsonl, spans.jsonl, summary.json (summary last: a
                                             stopped repeat has none and lands as incomplete)
@@ -39,7 +41,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from vrag import backends, voice_eval
+from vrag import backends, voice_eval, wer_sets
 from vrag.asr import ASR_LICENCE, ASR_MODEL, ASR_REVISION, word_errors
 from vrag.evaluate import REPO_ROOT
 from vrag.hosted import HOSTED_LABEL, hosted_requests
@@ -55,24 +57,42 @@ from vrag.land import (
 )
 from vrag.llm import OPEN_WEIGHTS_LABEL, is_hosted_url
 from vrag.tts import TTS_LICENCE, TTS_MODEL, TTS_REVISION
+from vrag.tts_questions import (
+    PIPER_LICENCE,
+    PIPER_NAME,
+    PIPER_PACKAGE,
+    PIPER_VOICE,
+    PIPER_VOICE_FILES,
+    PIPER_VOICES_REPO,
+    PIPER_VOICES_REVISION,
+)
 from vrag.voice import FALLBACK_TEXT, SPEAK_MODES, STAGES
 
 NOTEBOOK = Path("notebooks/kaggle/n21_voice_loop.ipynb")
 QUESTIONS_REL = voice_eval.TEXT_REL
 SPOKEN_REL = voice_eval.SPOKEN_REL
-AUDIO_MANIFEST_REL = voice_eval.AUDIO_MANIFEST_REL
 PREREG_REL = "docs/prereg.md"
 N_QUESTIONS = 100
-STEPS = ("gpu-check", "clone", "owner-set", "question-audio", "install", "venv-check", "backend-smoke", "speech-smoke",
-         "prereg", "snapshot", "verify-questions", "vllm-start", "llm-smoke", "eval-v0", "eval-v1", "eval-v2", "verdict")
+STEPS = ("gpu-check", "clone", "owner-set", "install", "venv-check", "backend-smoke", "speech-smoke", "prereg",
+         "question-audio", "wer-heysquad", "wer-librispeech", "snapshot", "verify-questions", "vllm-start", "llm-smoke",
+         "eval-v0", "eval-v1", "eval-v2", "verdict")
 REPEATS = voice_eval.REPEATS
 MODEL_REVISIONS = {**backends.MODEL_REVISIONS, ASR_MODEL: ASR_REVISION, TTS_MODEL: TTS_REVISION}
 MODEL_LICENCES = {**backends.MODEL_LICENCES, ASR_MODEL: ASR_LICENCE, TTS_MODEL: TTS_LICENCE}
+# What the session records of the question synthesiser and the WER sets (D-22): the notebook's cell 1 holds the same.
+QUESTION_TTS_PINS = {"package": PIPER_PACKAGE, "licence": PIPER_LICENCE, "voices_repo": PIPER_VOICES_REPO,
+                     "revision": PIPER_VOICES_REVISION, "voice": PIPER_VOICE, "files": dict(PIPER_VOICE_FILES)}
+WER_SET_PINS = {name: {"repo_id": ws.repo_id, "revision": ws.revision, "split": ws.split, "n_rows": ws.n_rows,
+                       "files": wer_sets.pins_for(ws), "licence": ws.licence, "judged": ws.judged}
+                for name, ws in wer_sets.WER_SETS.items()}
+LOOP_SYNTHESISER = {"model": PIPER_NAME, "revision": PIPER_VOICES_REVISION, "voice": PIPER_VOICE,
+                    "package": PIPER_PACKAGE}
+WER_FILES = {f"wer-{ws.short}.json": name for name, ws in wer_sets.WER_SETS.items()}
 TOP_FILES = ("session.json", "pip-freeze.txt", "backend-smoke.json", "speech-smoke.json", "llm-smoke.json",
-             "audio-manifest.json", "prereg.json", "vllm.log")
+             "audio-manifest.json", *WER_FILES, "prereg.json", "vllm.log")
 RUN_FILES = ("config.json", "summary.json", "turns.jsonl", "spans.jsonl")
 COMPLETE_NEEDS = ("session.json", "backend-smoke.json", "speech-smoke.json", "llm-smoke.json", "audio-manifest.json",
-                  "prereg.json")
+                  *WER_FILES, "prereg.json")
 AUDIO_SUFFIXES = (".wav", ".flac", ".mp3", ".ogg", ".opus", ".m4a", ".webm", ".aac")
 MAX_MEMBER_BYTES = 32 * 1024 * 1024
 MAX_TOTAL_BYTES = 64 * 1024 * 1024
@@ -220,6 +240,10 @@ def check_session(s, run: str, readings: Mapping, expect_commit: str, prereg: by
         rep.bad(f"{w}: model_revisions differ from the pinned commits ({MODEL_REVISIONS})")
     if s.get("model_licences") != MODEL_LICENCES:
         rep.bad(f"{w}: model_licences differ from the DATA_CARD licences")
+    if s.get("question_tts") != QUESTION_TTS_PINS:
+        rep.bad(f"{w}: question_tts {s.get('question_tts')!r} is not the pinned Piper voice ({QUESTION_TTS_PINS})")
+    if s.get("wer_sets") != WER_SET_PINS:
+        rep.bad(f"{w}: wer_sets differ from the pinned datasets ({WER_SET_PINS})")
     sha = s.get("prereg_sha256")
     if sha is not None and prereg is not None and sha != hashlib.sha256(prereg).hexdigest():
         rep.bad(f"{w}: prereg_sha256 is not the sha256 of {PREREG_REL} at the commit")
@@ -242,6 +266,7 @@ def check_speech_smoke(rec, run: str, failed: str | None, rep: Report) -> None:
 
 
 def check_manifest(man, run: str, spoken: list[dict], rep: Report) -> None:
+    """The loop's question audio (D-22): one row per question, in order, each synthesised by the pinned Piper voice."""
     w = f"{run}-audio-manifest.json"
     if not isinstance(man, dict) or not isinstance(man.get("rows"), list) or not isinstance(man.get("simulated"), bool):
         rep.bad(f"{w}: the manifest needs rows and simulated")
@@ -249,6 +274,9 @@ def check_manifest(man, run: str, spoken: list[dict], rep: Report) -> None:
     for row in man["rows"]:
         for p in voice_eval.manifest_row_problems(row):
             rep.bad(f"{w}: manifest {p}")
+        if isinstance(row, dict) and row.get("synthesiser") != LOOP_SYNTHESISER:
+            rep.bad(f"{w}: manifest {row.get('id')}: synthesiser {row.get('synthesiser')!r} is not the pinned Piper "
+                    f"voice {LOOP_SYNTHESISER} (D-22)")
     ids = [r.get("id") if isinstance(r, dict) else None for r in man["rows"]]
     if ids != [r["id"] for r in spoken]:
         rep.bad(f"{w}: the manifest's question ids are not the {len(spoken)} questions in order")
@@ -273,7 +301,7 @@ def check_repeat(rep_name: str, run: str, files: dict[str, Path], session: dict,
     c = f"{w}/config.json"
     for key, want in (("repeat", rep_name), ("simulated", False), ("backend", "local"), ("label", OPEN_WEIGHTS_LABEL),
                       ("asr_model", ASR_MODEL), ("asr_revision", ASR_REVISION), ("tts_model", TTS_MODEL),
-                      ("tts_revision", TTS_REVISION), ("speak_mode", SPEAK_MODES[0]),
+                      ("tts_revision", TTS_REVISION), ("speak_mode", SPEAK_MODES[0]), ("audio_synthesiser", PIPER_NAME),
                       ("llm_revision", MODEL_REVISIONS[backends.LLM_MODEL]),
                       ("embed_revision", MODEL_REVISIONS[backends.EMBED_MODEL]),
                       ("rerank_revision", MODEL_REVISIONS[backends.RERANK_MODEL])):
@@ -351,10 +379,28 @@ def fallback_problems(turn: Mapping) -> list[str]:
     return out
 
 
+def check_wer_record(rec, rel: str, name: str, failed: str | None, file_pins, rep: Report) -> dict | None:
+    """A WER-set record: its shape, pins and arithmetic always; a record with ASR errors or stopped early only with the
+    session naming its step as failed. Returns the record when it is well formed."""
+    ws = wer_sets.WER_SETS[name]
+    problems = wer_sets.record_problems(rec, ws, complete=False, file_pins=file_pins)
+    for p in problems:
+        rep.bad(f"{rel}: {p}")
+    if problems:
+        return None
+    step = f"wer-{ws.short}"
+    bad = rec.get("n_asr_errors") or rec.get("stopped") or len(rec["rows"]) != ws.n_rows
+    if bad and failed != step:
+        rep.bad(f"{rel}: {rec.get('n_asr_errors')} ASR errors, stopped {rec.get('stopped')!r}, {len(rec['rows'])} of "
+                f"{ws.n_rows} rows, but the session names no failed {step}")
+    return rec
+
+
 def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = None,
-          expect_commit: str | None = None) -> Landing:
+          expect_commit: str | None = None, file_pins: Mapping[str, str] | None = None) -> Landing:
     """Check the zip against the contract. `readings`: the owner's readings the run must carry (default: the module's);
-    `expect_commit`: the commit the run must have cloned (the notebook's tag in `repo` when not given)."""
+    `expect_commit`: the commit the run must have cloned (the notebook's tag in `repo` when not given); `file_pins`:
+    the dataset files' sha256 values (default: vrag.wer_sets.FILE_SHA256; tests pass their stand-ins')."""
     from vrag.voice_prereg import READINGS
 
     readings = dict(READINGS if readings is None else readings)
@@ -371,8 +417,7 @@ def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = Non
     except (OSError, zipfile.BadZipFile) as exc:
         res.problems = [f"zip: cannot be opened: {exc}"]
         return res
-    expected = {rel: _git_show(repo, expect_commit, rel)
-                for rel in (QUESTIONS_REL, SPOKEN_REL, PREREG_REL, AUDIO_MANIFEST_REL)}
+    expected = {rel: _git_show(repo, expect_commit, rel) for rel in (QUESTIONS_REL, SPOKEN_REL, PREREG_REL)}
     try:
         from vrag.evaluate import load_questions
 
@@ -415,10 +460,14 @@ def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = Non
         failed = session.get("failed_step")
         if f"{run}-audio-manifest.json" in files:
             expected["audio-manifest.json"] = files[f"{run}-audio-manifest.json"].read_bytes()
-            if expected["audio-manifest.json"] != expected[AUDIO_MANIFEST_REL]:
-                rep.bad(f"{run}-audio-manifest.json: the run's audio manifest is not the committed "
-                        f"{AUDIO_MANIFEST_REL} at the commit (D-19): other recordings, or none committed")
             check_manifest(_json(files[f"{run}-audio-manifest.json"], rep, "audio-manifest.json"), run, spoken, rep)
+        records = {}
+        for fname, name in WER_FILES.items():
+            rel = f"{run}-{fname}"
+            if rel in files:
+                got = check_wer_record(_json(files[rel], rep, fname), rel, name, failed, file_pins, rep)
+                if got is not None:
+                    records[name] = got
         if f"{run}-speech-smoke.json" in files:
             check_speech_smoke(_json(files[f"{run}-speech-smoke.json"], rep, "speech-smoke.json"), run, failed, rep)
         summaries = {}
@@ -433,7 +482,8 @@ def check(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = Non
         if f"{run}-prereg.json" in files:
             got = _json(files[f"{run}-prereg.json"], rep, "prereg.json")
             try:
-                again = voice_eval.voice_verdict(summaries, run, session.get("readings") or {})
+                again = voice_eval.voice_verdict(summaries, run, session.get("readings") or {}, records,
+                                                 file_pins=file_pins)
             except voice_eval.VerdictError as exc:
                 rep.bad(f"{run}-prereg.json: present, but no verdict can be computed from the summaries: {exc}")
             else:
@@ -477,9 +527,9 @@ def tag_commit(repo: Path, tag: str | None) -> str | None:
 
 
 def land(zip_path: Path, repo: Path = REPO_ROOT, readings: Mapping | None = None, expect_commit: str | None = None,
-         check_only: bool = False) -> Landing:
+         check_only: bool = False, file_pins: Mapping[str, str] | None = None) -> Landing:
     """Check, then copy the run into <repo>/results/raw/ with a <RUN>-landing.json record. Never overwrites."""
-    res = check(zip_path, repo, readings=readings, expect_commit=expect_commit)
+    res = check(zip_path, repo, readings=readings, expect_commit=expect_commit, file_pins=file_pins)
     files = res.files
     if res.problems or check_only:
         return res
