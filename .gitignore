@@ -12,6 +12,10 @@ results/cache/
 *.safetensors
 *.bin
 *.gguf
+*.onnx
+# Dataset shards (the WER sets carry audio; D-22)
+*.parquet
+*.arrow
 checkpoints/
 wandb/
 .DS_Store
@@ -19,8 +23,8 @@ wandb/
 **/cache/hosted/
 # Docs snapshot (pinned commit in src/vrag/corpus.py and DATA_CARD.md; D-6)
 data/corpus/
-# Question recordings never enter the repo (D-19): they live in the owner's private Kaggle dataset; only the
-# checksum manifest data/questions/k8s_voice_v1_audio_manifest.json is committed
+# No audio ever enters the repo (D-22): the WER sets are fetched from the Hub in the session, and the loop's
+# Piper question audio is made there; results hold ids, counts, aggregates and attribution only
 *.wav
 *.flac
 *.mp3
