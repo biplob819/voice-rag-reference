@@ -423,3 +423,13 @@ The owner writes these entries in the owner's own words, once the evidence exist
 - [ ] why citations are checked against retrieved passages
 - [ ] hosted NIM vs self-hosting: when each makes sense
 - [ ] how this would scale to 1,000 concurrent callers.
+
+## D-21: N2.1: the owner will not record the questions; a public dataset replaces the recordings (owner, 2026-12-10; design open)
+
+**Date:** 2026-12-10 · **Decided by:** owner (answer in the question widget, 2026-12-10 at about 08:10Z; recorded by the orchestrating session).
+**Context:** D-19 question 1 set `question_audio: recorded`: the owner was to read the 100 questions in docs/recording/ into a private Kaggle dataset. N2.1 was blocked on those recordings.
+**Decision:**
+- Asked "voice-rag N2.1 is blocked until you record the 100 questions in docs/recording/questions-to-read.txt. You chose earlier to record them yourself and keep them private. How do you want to go ahead?", the owner chose "Switch to a public dataset". The option read: "Use a public licensed speech set instead. This reopens D-17 and D-19, needs a prereg change and a new review, and drops your own voice."
+- This replaces D-19's answer to question 1. D-19's other answers (Parakeet v3 and Kokoro, corpus WER, pooled p50, after-check, quality reported) and D-20 stand until the owner says otherwise.
+- Open, for the owner: which public dataset, and how the voice loop gets audio of the 100 Kubernetes questions (no public dataset is expected to hold them). Options are researched from primary sources and put to the owner; nothing is chosen for the owner. The prereg's "on the recorded questions" wording needs an amendment before any measured N2.1 run, and a fresh pre-run review.
+
