@@ -81,3 +81,48 @@ def test_the_speech_smoke_runs_tts_into_asr(tmp_path):
     assert rec["ok"] is True and rec["problems"] == [] and rec["wer"] == 0.0
     assert rec["asr_revision"] == asr.ASR_REVISION and rec["tts_revision"] == tts.TTS_REVISION
     assert rec["audio_s"] > 0 and rec["ttfa_ms"] >= 0 and rec["asr_ms"] >= 0
+
+
+def test_the_speech_smoke_can_load_embed_and_rerank_too_and_records_gpu_0s_peak(tmp_path, monkeypatch):
+    """Pre-run review 3, minor 5: with --with-backends the smoke holds all four GPU 0 models at once (embed, rerank,
+    ASR, TTS, as the voice run does), so an out-of-memory shows in the first hour, and it records the peak."""
+    import json
+
+    from vrag import backends, voice_eval
+
+    monkeypatch.setenv("FAKE_GPU_PEAK_MIB", "11264")
+    out = tmp_path / "smoke.json"
+    with fake_gpu_stack() as calls:
+        code = voice_eval.main(["speech-smoke", "--asr", "parakeet", "--tts", "kokoro", "--asr-device", "cpu",
+                                "--tts-device", "cpu", "--with-backends", "--embed-device", "cpu", "--rerank-device",
+                                "cpu", "--dtype", "float16", "--out", str(out)])
+        loads = [c for c in calls if c["kind"] in ("SentenceTransformer", "AutoModelForSequenceClassification",
+                                                   "AutoModelForTDT")]
+    rec = json.loads(out.read_text())
+    assert code == 0 and rec["ok"] is True, rec["problems"]
+    b = rec["backends"]
+    assert b["embed_model"] == backends.EMBED_MODEL and b["embed_revision"] == backends.MODEL_REVISIONS[backends.EMBED_MODEL]
+    assert b["rerank_model"] == backends.RERANK_MODEL
+    assert b["rerank_revision"] == backends.MODEL_REVISIONS[backends.RERANK_MODEL]
+    assert b["embed_precision"] and b["rerank_precision"] and b["embed_dim"] > 0 and len(b["rerank_scores"]) == 4
+    assert rec["gpu_memory"] == {"device": 0, "name": "Tesla T4", "max_allocated_mib": 11264.0, "total_mib": 15360.0}
+    kinds = [c["kind"] for c in loads]
+    assert kinds.index("SentenceTransformer") < kinds.index("AutoModelForTDT"), "the backends load first and stay"
+    assert {c["revision"] for c in loads if c["kind"] != "AutoModelForTDT"} == {
+        backends.MODEL_REVISIONS[backends.EMBED_MODEL], backends.MODEL_REVISIONS[backends.RERANK_MODEL]}
+
+
+def test_the_speech_smoke_fails_when_a_backend_does_not_load(tmp_path, monkeypatch):
+    import json
+
+    from vrag import voice_eval
+
+    out = tmp_path / "smoke.json"
+    with fake_gpu_stack():
+        monkeypatch.setattr("vrag.backends.NemotronReranker.__init__",
+                            lambda self, *a, **k: (_ for _ in ()).throw(RuntimeError("CUDA out of memory")))
+        code = voice_eval.main(["speech-smoke", "--asr", "parakeet", "--tts", "kokoro", "--asr-device", "cpu",
+                                "--tts-device", "cpu", "--with-backends", "--embed-device", "cpu", "--rerank-device",
+                                "cpu", "--out", str(out)])
+    rec = json.loads(out.read_text())
+    assert code == 1 and rec["ok"] is False and any("out of memory" in p for p in rec["problems"])

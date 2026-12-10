@@ -3,6 +3,7 @@ and lands it into results/raw/ without overwriting. The zips come from the noteb
 (L-14: fixtures from the real writer). Nothing here is a result."""
 import json
 import stat
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -26,7 +27,8 @@ def good(tmp_path_factory):
 
 
 def _check(path, good, readings=READINGS_OK, **kw):
-    return land_voice.check(path, good[1], readings=readings, expect_commit=good[2], file_pins=good[4], **kw)
+    """The landing check as it runs on the laptop: the dataset pins are read from the tagged commit (minor 6)."""
+    return land_voice.check(path, good[1], readings=readings, expect_commit=good[2], **kw)
 
 
 def _rewrite(good, tmp_path, edit=None, add=(), drop=()) -> Path:
@@ -142,6 +144,11 @@ def test_hosted_output_and_secrets_are_refused(good, tmp_path, rel, edit, why):
     ("wer-heysquad.json", _json_edit(lambda r: r.update(revision="0" * 40)), "revision"),
     ("wer-heysquad.json", _json_edit(lambda r: r.update(transcripts=["what did"])), "unexpected"),
     ("wer-librispeech.json", _json_edit(lambda r: r.update(n_asr_errors=1)), "no failed wer-librispeech"),
+    ("wer-heysquad.json", _json_edit(lambda r: r.update(stopped="incomplete: 200 of 4158 rows")),
+     "no failed wer-heysquad"),
+    ("session.json", _json_edit(lambda s: s.update(wer_failed={"wer-nope": "x"})), "wer_failed"),
+    ("session.json", _json_edit(lambda s: s.update(wer_failed={"wer-heysquad": ""})), "wer_failed"),
+    ("session.json", _json_edit(lambda s: s.update(wer_failed=["wer-heysquad"])), "wer_failed"),
     ("wer-librispeech.json", _json_edit(lambda r: r.update(set="heysquad-human-validation")), "set"),
     ("session.json", _json_edit(lambda s: s["question_tts"].update(voice="en_US-lessac-high")), "question_tts"),
     ("session.json", _json_edit(lambda s: s["wer_sets"]["librispeech-test-clean"].update(revision="0" * 40)),
@@ -159,25 +166,79 @@ def test_a_complete_run_needs_every_file(good, tmp_path):
         assert res.problems, rel
 
 
+def _clone(good, dest):
+    """The laptop's checkout the run lands into: a clone that has the tagged commit."""
+    subprocess.run(["git", "clone", "-q", str(good[1]), str(dest)], check=True, capture_output=True)
+    return dest
+
+
 def test_landing_copies_the_files_writes_a_record_and_never_overwrites(good, tmp_path):
-    repo = tmp_path / "repo"
-    (repo / "data" / "questions").mkdir(parents=True)
-    for rel in ("data/questions/k8s_text_v1.jsonl", "data/questions/k8s_voice_v1.jsonl"):
-        (repo / rel).write_bytes((good[1] / rel).read_bytes())
-    res = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2], file_pins=good[4])
+    repo = _clone(good, tmp_path / "repo")
+    res = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2])
     assert res.problems == [] and res.status == "complete"
     raw = repo / "results" / "raw"
     assert (raw / f"{good[3]}-v0" / "turns.jsonl").is_file() and (raw / f"{good[3]}-session.json").is_file()
     record = json.loads((raw / f"{good[3]}-landing.json").read_text())
     assert record["status"] == "complete" and len(record["zip_sha256"]) == 64
-    again = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2], file_pins=good[4])
+    again = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2])
     assert again.problems and any("already" in p for p in again.problems)
 
 
-def test_the_real_pins_refuse_the_stand_in_records(good):
-    """Without the test's stand-in pins, the dataset records do not match the pinned files, so the zip is refused."""
-    res = land_voice.check(good[0], good[1], readings=READINGS_OK, expect_commit=good[2])
-    assert any("wer-heysquad.json" in p and "files" in p for p in res.problems), res.problems
+def test_the_dataset_pins_are_read_at_the_expected_commit_not_the_working_tree(good):
+    """Pre-run review 3, minor 6: the landing check reads vrag/wer_sets.py and the suspect list at the commit the run
+    cloned (git show), so an edited working tree cannot change what a record is checked against."""
+    got = land_voice.wer_pins_at(good[1], good[2])
+    assert got["FILE_SHA256"] == good[4] and got["SUSPECT_SHA256"] == land_voice.hashlib.sha256(
+        got["suspect_bytes"]).hexdigest()
+    path = good[1] / "src" / "vrag" / "wer_sets.py"
+    before = path.read_text()
+    try:
+        path.write_text(before.replace(next(iter(good[4].values())), "f" * 64))  # uncommitted edit
+        assert land_voice.wer_pins_at(good[1], good[2])["FILE_SHA256"] == good[4]
+        res = _check(good[0], good)
+        assert res.problems == [] and res.status == "complete", res.problems
+    finally:
+        path.write_text(before)
+
+
+def test_pins_that_are_not_the_commits_are_refused(good, monkeypatch):
+    real = land_voice.check(good[0], good[1], readings=READINGS_OK, expect_commit=good[2],
+                            file_pins=land_voice.wer_sets.FILE_SHA256)
+    assert any("file_pins" in p and "commit" in p for p in real.problems), real.problems
+    hs = land_voice.wer_sets.HEYSQUAD
+    monkeypatch.setitem(land_voice.wer_sets.WER_SETS, hs.name,
+                        land_voice.wer_sets.dataclasses.replace(hs, revision="1" * 40))
+    res = _check(good[0], good)
+    assert any("differ" in p and "commit" in p for p in res.problems), res.problems
+
+
+def test_a_commit_whose_pins_cannot_be_read_is_refused(good):
+    res = land_voice.check(good[0], good[1], readings=READINGS_OK, expect_commit="1" * 40)
+    assert res.problems and any("wer_sets.py" in p for p in res.problems), res.problems
+
+
+def test_a_failed_wer_set_named_in_the_session_lands_partial(good, tmp_path):
+    """A record stopped part way (a checkpoint, then a kill) lands when the session names its step in `wer_failed`;
+    a missing record does too. Either way the zip is partial, never complete."""
+    def session(s):
+        s["wer_failed"] = {"wer-heysquad": "step wer-heysquad was killed at its time budget after 60.0 min"}
+
+    def stopped(r):
+        r["rows"] = r["rows"][:400]
+        r["n_rows"] = 400
+        r["stopped"] = "incomplete: 400 of 4158 rows scored when this checkpoint was written"
+        r.update(land_voice.wer_sets.summarize_rows(r["rows"]))
+
+    edited = _rewrite(good, tmp_path, edit={_raw(good, "session.json"): _json_edit(session),
+                                            _raw(good, "wer-heysquad.json"): _json_edit(stopped)},
+                      drop={_raw(good, "prereg.json")})
+    res = _check(edited, good)
+    assert res.problems == [] and res.status == "partial", res.problems
+    (tmp_path / "x").mkdir()
+    missing = _rewrite(good, tmp_path / "x", edit={_raw(good, "session.json"): _json_edit(session)},
+                       drop={_raw(good, "wer-heysquad.json"), _raw(good, "prereg.json")})
+    res = _check(missing, good)
+    assert res.problems == [] and res.status == "partial", res.problems
 
 
 def test_the_landed_files_hold_no_audio_and_no_dataset_text(good, tmp_path):
@@ -190,9 +251,6 @@ def test_the_landed_files_hold_no_audio_and_no_dataset_text(good, tmp_path):
 
 
 def test_check_only_writes_nothing(good, tmp_path):
-    repo = tmp_path / "repo"
-    (repo / "data").mkdir(parents=True)
-    (repo / "data" / "questions").symlink_to(good[1] / "data" / "questions")
-    res = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2], check_only=True,
-                          file_pins=good[4])
+    repo = _clone(good, tmp_path / "repo")
+    res = land_voice.land(good[0], repo, readings=READINGS_OK, expect_commit=good[2], check_only=True)
     assert res.status == "complete" and not (repo / "results").exists()

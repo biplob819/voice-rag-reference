@@ -18,6 +18,7 @@ import pytest
 from n21_fakes import (
     READINGS_OK,
     ROOT,
+    SUSPECT_IDS,
     UNSET,
     code_cells,
     helpers,
@@ -35,7 +36,6 @@ LOCK = ROOT / "notebooks" / "kaggle" / "venv-n21-cuda13.txt"
 N11_LOCK = ROOT / "notebooks" / "kaggle" / "venv-cuda13.txt"
 LOCK_TOOL = ROOT / "tools" / "lock_kaggle_venv_n21.sh"
 SAVED_OK = {"n21_results.zip", "vllm.log", "venv-versions.json", "venv_check.py", "readings.json"}
-PINS: dict = {}  # the stand-in dataset files' sha256 (the fake Hub's), for the landing check of these runs
 
 
 # ---------- the notebook as written ----------
@@ -47,7 +47,7 @@ def test_the_notebook_is_drafted_never_run_and_uses_open_weights_only():
     code = [c for c in nb["cells"] if c["cell_type"] == "code"]
     assert code and all(not c.get("outputs") and c.get("execution_count") is None for c in code), "never run"
     src = text()
-    for needed in ("--asr parakeet", "--tts kokoro", "-m vrag.voice_eval speech-smoke", "-m vrag.voice_eval readings",
+    for needed in ("--asr parakeet", "--tts kokoro", "-m vrag.voice_eval speech-smoke", "--with-backends", "-m vrag.voice_eval readings",
                    "-m vrag.voice_eval verdict", "-m vrag.voice_eval run", "-m vrag.evaluate llm-smoke",
                    "-m vrag.evaluate backend-smoke", "--no-enable-prefix-caching", "--branch {REPO_TAG}",
                    "--generation-config vllm", "--attention-backend TRITON_ATTN", "OWNER TO SET", "L-18",
@@ -100,8 +100,13 @@ def test_the_steps_and_budgets_fit_inside_kaggles_12_hours():
     assert ns["REPEATS"] == land_voice.REPEATS and ns["WARMUP"] == 2
     steps = list(land_voice.STEPS)
     assert steps.index("install") < steps.index("question-audio"), "Piper runs in the locked venv"
-    assert steps.index("prereg") < steps.index("question-audio") < steps.index("wer-heysquad"), "prereg before any measure"
-    assert steps.index("wer-librispeech") < steps.index("vllm-start"), "the WER sets need GPU 0 only, before the engine"
+    assert steps.index("prereg") < steps.index("question-audio") < steps.index("eval-v0"), "prereg before any measure"
+    # Pre-run review 3, major 1: the WER sets run after the voice loop, so a slow or failed set never costs the loop
+    # and its latency; the verdict comes last.
+    assert steps.index("eval-v2") < steps.index("wer-heysquad") < steps.index("wer-librispeech") < steps.index("verdict")
+    assert steps[-1] == "verdict"
+    assert ns["WER_STEPS"] == {"wer-heysquad": "heysquad-human-validation", "wer-librispeech": "librispeech-test-clean"}
+    assert ns["BUDGET_MIN"]["question-audio"] == 15, "Piper and librosa's first import fit 15 min (spec.md)"
     spec = (ROOT / "specs" / "N2.1-voice-loop" / "spec.md").read_text(encoding="utf-8")
     hours = sum(ns["BUDGET_MIN"].values()) / 60
     assert f"{hours:.1f} session hours" in spec, "spec.md states the worst case from these budgets"
@@ -161,12 +166,12 @@ def hub(tmp_path_factory):
 @pytest.fixture(scope="module")
 def remote(tmp_path_factory, hub):
     """The tag with the owner's readings (D-19, D-20, D-22); the pins point at the stand-ins."""
-    PINS.update(hub[1]["FILE_SHA256"])
     return make_remote(tmp_path_factory.mktemp("remote"), TAG, READINGS_OK, hub[1])
 
 
-def _check(run, remote, readings=READINGS_OK, pins=None):
-    return land_voice.check(run.zip, remote[0], readings=readings, expect_commit=remote[1], file_pins=pins or PINS)
+def _check(run, remote, readings=READINGS_OK):
+    """The landing check with the pins read from the tagged commit itself (pre-run review 3, minor 6)."""
+    return land_voice.check(run.zip, remote[0], readings=readings, expect_commit=remote[1])
 
 
 def test_a_good_run_writes_a_zip_that_checks_complete(tmp_path, monkeypatch, remote, hub):
@@ -184,7 +189,13 @@ def test_a_good_run_writes_a_zip_that_checks_complete(tmp_path, monkeypatch, rem
     verdict = json.loads((run.raw / f"{run_id}-prereg.json").read_text())
     assert verdict["readings"] == READINGS_OK and verdict["wer"]["pass"] is True
     assert verdict["wer"]["set"] == "heysquad-human-validation" and verdict["wer"]["n_rows"] == 4158
-    assert set(verdict["wer_reported"]) == {"librispeech-test-clean", "k8s-loop-piper"}
+    assert set(verdict["wer_reported"]) == {"librispeech-test-clean", "k8s-loop-piper", "heysquad-suspect-rows"}
+    sus = verdict["wer_reported"]["heysquad-suspect-rows"]
+    assert sus["computed"] is True and sus["n_rows"] == len(SUSPECT_IDS) and sus["errors"] > 0, "the mismatched row"
+    assert verdict["wer_reported"]["librispeech-test-clean"]["complete"] is True
+    assert s["wer_failed"] == {} and verdict["prereg_pass"] is True
+    smoke = json.loads((run.raw / f"{run_id}-speech-smoke.json").read_text())
+    assert smoke["backends"]["embed_model"] and smoke["gpu_memory"]["max_allocated_mib"] > 0, "all four models held"
     for short, n in (("heysquad", 4158), ("librispeech", 2620)):
         rec = json.loads((run.raw / f"{run_id}-wer-{short}.json").read_text())
         assert rec["n_rows"] == n and rec["n_asr_errors"] == 0 and rec["simulated"] is False
@@ -231,9 +242,6 @@ def test_the_run_stops_at_owner_set_while_the_readings_are_unset(tmp_path, monke
     ("", {"FAKE_TTS_NAN": "1"}, "speech-smoke"),
     ("", {"FAKE_PIPER_FAIL": "load"}, "question-audio"),
     ("", {"FAKE_PIPER_SILENT": "1"}, "question-audio"),
-    ("", {"FAKE_HF_FAIL": "yijingwu/HeySQuAD_human"}, "wer-heysquad"),
-    ("", {"FAKE_HF_FAIL": "openslr/librispeech_asr"}, "wer-librispeech"),
-    ("", {"FAKE_ASR_FAIL": "wer"}, "wer-heysquad"),
     ("snapshot", {}, "snapshot"),
 ])
 def test_a_failed_setup_step_still_writes_the_session_and_a_zip_that_checks_partial(tmp_path, monkeypatch, remote, hub,
@@ -245,13 +253,59 @@ def test_a_failed_setup_step_still_writes_the_session_and_a_zip_that_checks_part
     assert res.problems == [] and res.status == "partial", res.problems
 
 
+@pytest.mark.parametrize("env, failed", [
+    ({"FAKE_HF_FAIL": "yijingwu/HeySQuAD_human"}, {"wer-heysquad"}),
+    ({"FAKE_HF_FAIL": "openslr/librispeech_asr"}, {"wer-librispeech"}),
+    ({"FAKE_ASR_FAIL": "wer"}, {"wer-heysquad", "wer-librispeech"}),
+])
+def test_a_failed_wer_set_is_recorded_and_skips_nothing(tmp_path, monkeypatch, remote, hub, env, failed):
+    """Pre-run review 3, major 1: a WER step's failure is recorded in the session (`wer_failed`) and never becomes the
+    run's failed step: the other set and the verdict still run, and the zip lands as partial."""
+    run = run_notebook(tmp_path, monkeypatch, remote, hub[0], **env)
+    s = run.session
+    assert s["failed_step"] is None and set(s["wer_failed"]) == failed, s["wer_failed"]
+    assert all(f"!! {step} FAILED" in run.out for step in failed)
+    run_id = run.ns["RUN"]
+    assert all((run.raw / f"{run_id}-{rep}" / "summary.json").exists() for rep in ("v0", "v1", "v2"))
+    verdict = json.loads((run.raw / f"{run_id}-prereg.json").read_text())
+    assert verdict["latency"]["pass"] is True, "the loop and its latency are judged whatever the WER sets did"
+    assert verdict["wer"]["judged"] is ("wer-heysquad" not in failed)
+    assert verdict["prereg_pass"] is (None if "wer-heysquad" in failed else True)
+    assert verdict["wer_reported"]["librispeech-test-clean"]["complete"] is ("wer-librispeech" not in failed)
+    res = _check(run, remote)
+    assert res.problems == [] and res.status == "partial", res.problems
+
+
+def test_a_wer_set_killed_at_its_budget_lands_its_checkpointed_rows_as_partial(tmp_path, monkeypatch, remote, hub):
+    """Pre-run review 3, major 1: the step budget kills wer-heysquad part way; the rows scored by the last checkpoint
+    stay on disk and land, marked incomplete; LibriSpeech, the loop and the verdict are not touched."""
+    run = run_notebook(tmp_path, monkeypatch, remote, hub[0], budgets={"wer-heysquad": 0.1}, FAKE_ASR_SLOW="0.005")
+    s = run.session
+    assert s["failed_step"] is None and "killed at its time budget" in s["wer_failed"]["wer-heysquad"]
+    assert "wer-librispeech" not in s["wer_failed"]
+    run_id = run.ns["RUN"]
+    rec = json.loads((run.raw / f"{run_id}-wer-heysquad.json").read_text())
+    assert rec["stopped"].startswith(wer_sets.INCOMPLETE)
+    assert 200 <= len(rec["rows"]) < wer_sets.HEYSQUAD.n_rows and len(rec["rows"]) % 200 == 0
+    ls = json.loads((run.raw / f"{run_id}-wer-librispeech.json").read_text())
+    assert ls["stopped"] is None and len(ls["rows"]) == wer_sets.LIBRISPEECH.n_rows
+    verdict = json.loads((run.raw / f"{run_id}-prereg.json").read_text())
+    assert verdict["wer"]["judged"] is False and "stopped" in verdict["wer"]["why"] and verdict["prereg_pass"] is None
+    assert verdict["latency"]["pass"] is True and verdict["rerun_pass"] is True
+    res = _check(run, remote)
+    assert res.problems == [] and res.status == "partial", res.problems
+
+
 def test_a_dataset_file_unlike_its_pin_fails_its_wer_step(tmp_path, monkeypatch, tmp_path_factory, hub):
-    """The clone keeps the real dataset pins, which the stand-in files do not match: the step refuses to read them."""
+    """The clone keeps the real dataset pins, which the stand-in files do not match: both sets refuse to read them,
+    nothing is written for them, and the loop still runs."""
     remote = make_remote(tmp_path_factory.mktemp("remote-realpins"), TAG, READINGS_OK,
-                         {"PIPER_VOICE_FILES": hub[1]["PIPER_VOICE_FILES"]})
+                         {"PIPER_VOICE_FILES": hub[1]["PIPER_VOICE_FILES"], "SUSPECT": hub[1]["SUSPECT"]})
     run = run_notebook(tmp_path, monkeypatch, remote, hub[0])
-    assert run.session["failed_step"] == "wer-heysquad" and "sha256" in run.out
-    assert not list(run.raw.glob("*-wer-heysquad.json")) and _check(run, remote).status == "partial"
+    assert run.session["failed_step"] is None and set(run.session["wer_failed"]) == {"wer-heysquad", "wer-librispeech"}
+    assert "sha256" in run.out and not list(run.raw.glob("*-wer-*.json"))
+    res = _check(run, remote)
+    assert res.problems == [] and res.status == "partial", res.problems
     assert run.calls("PiperVoice.load"), "the voice pins were the stand-ins', so Piper ran first"
 
 

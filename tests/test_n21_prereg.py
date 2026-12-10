@@ -1,7 +1,7 @@
 """N2.1: the owner's readings of the prereg for the voice verdict, and the verdict itself.
 
-The readings in vrag.voice_prereg are the owner's answers of 2026-12-09 (D-19), 2026-12-10 (D-20) and the owner's design
-A of 2026-12-10 (D-22); the builder set none of them on its own. The verdict tests below pass readings in explicitly;
+The readings in vrag.voice_prereg are the owner's answers of 2026-12-09 (D-19), 2026-12-10 (D-20), the owner's design
+A of 2026-12-10 (D-22) and the answers to OD-1 and OD-2 (D-24); the builder set none of them on its own. The verdict tests below pass readings in explicitly;
 they never change the module's values.
 """
 import copy
@@ -24,6 +24,8 @@ OWNER_ANSWERS = {  # D-19 (2026-12-09), D-20 (2026-12-10: speak only a passing a
     "speak_mode": "after-check-pass",
     "voice_quality": "report",
     "speech_models": "confirmed",
+    "wer_suspect_rows": "report",  # D-24: "Keep all, report the 52 (Recommended)"
+    "wer_check_bound": "none",  # D-24: "Report only, no bound (Recommended)"
 }
 
 
@@ -37,6 +39,8 @@ def test_the_readings_are_the_owners_answers():
     assert "## D-19" in decisions and "Parakeet v3 + Kokoro (Recommended)" in decisions
     assert "## D-20" in decisions and "Speak a fixed fallback (Recommended)" in decisions
     assert "## D-22" in decisions and "A, go with the recommended design" in decisions
+    assert "## D-24" in decisions and "Keep all, report the 52 (Recommended)" in decisions
+    assert "Report only, no bound (Recommended)" in decisions
 
 
 def test_the_prereg_amendment_records_d22_slot_by_slot():
@@ -123,6 +127,10 @@ def _wer(heysquad_errors=0, librispeech_errors=0, **kw):
             wer_sets.LIBRISPEECH.name: _record(wer_sets.LIBRISPEECH, librispeech_errors)}
 
 
+def _suspect(ids):
+    return dict(wer_sets.load_suspect(), ids=sorted(ids), n=len(ids))
+
+
 READ = dict(OWNER_ANSWERS)
 N_REF = wer_sets.HEYSQUAD.n_rows * 10  # 41,580 reference words in the hand-made judged set
 
@@ -153,6 +161,26 @@ def test_the_loop_and_librispeech_wer_are_reported_never_judged():
     loop = v["wer_reported"]["k8s-loop-piper"]
     assert loop["judged"] is False and loop["corpus_pct"] == 60.0 and loop["synthesiser"] == PIPER_NAME
     assert v["prereg_pass"] is True
+
+
+def test_the_suspect_rows_wer_is_reported_on_the_frozen_ids_never_judged():
+    """D-24: every row stays judged; the WER on the frozen suspect ids is a separate, reported number."""
+    ids = [f"r{i}" for i in range(0, 40, 4)]                     # 10 rows, 3 of them with a substitution
+    v = voice_verdict(_runs(), "n21-x", READ, _wer(heysquad_errors=9), suspect=_suspect(ids))
+    sus = v["wer_reported"]["heysquad-suspect-rows"]
+    assert sus["judged"] is False and sus["computed"] is True and sus["n_rows"] == 10
+    assert sus["errors"] == 3 and sus["ref_words"] == 100 and sus["corpus_pct"] == 3.0
+    assert sus["list"] == wer_sets.SUSPECT_REL and sus["list_sha256"] == wer_sets.SUSPECT_SHA256
+    assert v["wer"]["n_rows"] == wer_sets.HEYSQUAD.n_rows and v["wer"]["errors"] == 9, "nothing is excluded"
+    bad = voice_verdict(_runs(), "n21-x", READ, _wer(heysquad_errors=9), suspect=_suspect(["r1", "not-a-row"]))
+    miss = bad["wer_reported"]["heysquad-suspect-rows"]
+    assert miss["computed"] is False and "not-a-row" in miss["why"] and bad["prereg_pass"] is True
+
+
+def test_the_committed_suspect_list_is_the_default():
+    v = voice_verdict(_runs(), "n21-x", READ, _wer())
+    sus = v["wer_reported"]["heysquad-suspect-rows"]
+    assert sus["n_rows"] == wer_sets.load_suspect()["n"] and sus["list_sha256"] == wer_sets.SUSPECT_SHA256
 
 
 def test_mean_wer_reading():
@@ -201,20 +229,48 @@ def test_prereg_pass_needs_every_judged_line():
 
 @pytest.mark.parametrize("breakage, why", [
     (lambda w: w.pop("heysquad-human-validation"), "heysquad-human-validation: no record"),
-    (lambda w: w.pop("librispeech-test-clean"), "librispeech-test-clean: no record"),
     (lambda w: w["heysquad-human-validation"].update(n_asr_errors=1), "n_asr_errors"),
     (lambda w: w["heysquad-human-validation"].update(simulated=True), "simulated"),
     (lambda w: w["heysquad-human-validation"].update(revision="0" * 40), "revision"),
     (lambda w: w["heysquad-human-validation"]["rows"].pop(), "rows"),
     (lambda w: w["heysquad-human-validation"].update(wer=0.5), "recomputed"),
-    (lambda w: w["librispeech-test-clean"].update(stopped="3 consecutive ASR errors"), "stopped"),
+    (lambda w: w["heysquad-human-validation"].update(stopped="incomplete: 1200 of 4158 rows"), "stopped"),
     (lambda w: w["heysquad-human-validation"].update(asr_revision="0" * 40), "asr_revision"),
 ])
-def test_the_verdict_refuses_wer_records_it_cannot_judge(breakage, why):
+def test_a_judged_record_that_cannot_be_judged_leaves_wer_not_judged_and_the_other_lines_stand(breakage, why):
+    """Pre-run review 3, major 1: a failed or killed WER step never takes the latency and rerun lines with it. The
+    WER line is not judged (D-13), so the prereg as a whole is not judged; the other lines are computed."""
     wer = copy.deepcopy(_wer())
     breakage(wer)
-    with pytest.raises(VerdictError, match=why):
-        voice_verdict(_runs(), "n21-x", READ, wer)
+    v = voice_verdict(_runs(), "n21-x", READ, wer)
+    assert v["wer"]["judged"] is False and v["wer"]["pass"] is None and why in v["wer"]["why"]
+    assert v["latency"]["pass"] is True and v["rerun_pass"] is True
+    assert v["prereg_pass"] is None
+    assert v["wer_reported"]["heysquad-suspect-rows"]["computed"] is False
+
+
+@pytest.mark.parametrize("breakage, why", [
+    (lambda w: w.pop("librispeech-test-clean"), "no record"),
+    (lambda w: w["librispeech-test-clean"].update(stopped="3 consecutive ASR errors"), "stopped"),
+    (lambda w: w["librispeech-test-clean"].update(n_asr_errors=2), "n_asr_errors"),
+    (lambda w: w["librispeech-test-clean"]["rows"].pop(), "rows"),
+    (lambda w: w["librispeech-test-clean"].update(revision="0" * 40), "revision"),
+])
+def test_the_reported_librispeech_set_never_vetoes_the_judged_line(breakage, why):
+    """D-24 ("Report only, no bound") and pre-run review 3, minor 4: only the judged set's completeness gates the WER
+    line. A missing, partial or failed LibriSpeech record is reported as such."""
+    wer = copy.deepcopy(_wer())
+    breakage(wer)
+    v = voice_verdict(_runs(), "n21-x", READ, wer)
+    assert v["wer"]["judged"] is True and v["wer"]["pass"] is True and v["prereg_pass"] is True
+    ls = v["wer_reported"]["librispeech-test-clean"]
+    assert ls["judged"] is False and ls["complete"] is False and why in ls["why"]
+
+
+def test_a_complete_librispeech_record_is_reported_complete_whatever_its_wer():
+    v = voice_verdict(_runs(), "n21-x", READ, _wer(librispeech_errors=wer_sets.LIBRISPEECH.n_rows))
+    ls = v["wer_reported"]["librispeech-test-clean"]
+    assert ls["complete"] is True and ls["why"] is None and ls["corpus_pct"] == 10.0 and v["prereg_pass"] is True
 
 
 @pytest.mark.parametrize("breakage, why", [

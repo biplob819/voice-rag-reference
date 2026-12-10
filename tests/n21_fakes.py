@@ -29,13 +29,17 @@ ROOT = Path(__file__).resolve().parents[1]
 NB = ROOT / "notebooks" / "kaggle" / "n21_voice_loop.ipynb"
 READINGS_OK = {"wer_set": "heysquad-human-validation", "wer_check": "librispeech-test-clean",
                "loop_audio": "piper-ljspeech-high", "wer_aggregate": "corpus", "latency_pooling": "pooled",
-               "speak_mode": "after-check-pass", "voice_quality": "report", "speech_models": "confirmed"}
+               "speak_mode": "after-check-pass", "voice_quality": "report", "speech_models": "confirmed",
+               "wer_suspect_rows": "report", "wer_check_bound": "none"}
 REMOTE_FILES = ("data/questions/k8s_text_v1.jsonl", "data/questions/k8s_voice_v1.jsonl", "docs/prereg.md",
                 "notebooks/kaggle/n21_voice_loop.ipynb", "notebooks/kaggle/venv-n21-cuda13.txt", "pyproject.toml")
+SUSPECT_REL = "data/wer/heysquad_suspect_rows_v1.json"
 # The one HeySQuAD stand-in row whose audio says another question (as row 0 of the real validation split does).
 MISMATCH_ID = "hsq00000"
 MISMATCH_SAID = "an eighteen thirty sonnet was written about chopin by what men"
 FAKE_RATE = 1000  # the stand-in rows' sample rate: small, so 6,778 rows are quick; the ASR resamples (a fake no-op)
+# The stand-in suspect-row list (D-24): the mismatched row and two clean ones, in the committed list's shape.
+SUSPECT_IDS = [MISMATCH_ID, "hsq00007", "hsq04157"]
 
 
 def notebook() -> dict:
@@ -66,7 +70,12 @@ UNSET = dict.fromkeys(READINGS_OK, "OWNER TO SET")
 
 
 def _replace_literal(src: str, name: str, value) -> str:
-    """`NAME = {...}` (a dict literal closed by a line that is just "}") replaced by `NAME = <value!r>`."""
+    """`NAME = {...}` (a dict literal closed by a line that is just "}") or `NAME = "..."` (one line) replaced by
+    `NAME = <value!r>`."""
+    if isinstance(value, str):
+        lines = [ln for ln in src.splitlines() if ln.startswith(f"{name} = ")]
+        assert len(lines) == 1, f"{name} must be set on exactly one line"
+        return src.replace(lines[0], f"{name} = {value!r}")
     start = src.index(f"\n{name} = {{") + 1
     end = src.index("\n}\n", start) + 2
     return src[:start] + f"{name} = {value!r}" + src[end:]
@@ -74,8 +83,9 @@ def _replace_literal(src: str, name: str, value) -> str:
 
 def make_remote(base: Path, tag: str, readings: dict | None, pins: dict | None = None) -> tuple[Path, str]:
     """What `git clone --branch <tag>` gets. `readings` replaces the readings in the clone's voice_prereg (None keeps
-    the repo's). `pins` ({"FILE_SHA256": ..., "PIPER_VOICE_FILES": ...}, from make_fake_hub) replaces the clone's
-    dataset and voice file pins with the stand-ins' (None keeps the real ones, which the stand-ins do not match)."""
+    the repo's). `pins` ({"FILE_SHA256": ..., "PIPER_VOICE_FILES": ..., "SUSPECT": ...}, from make_fake_hub)
+    replaces the clone's dataset and voice file pins, and its suspect-row list (D-24) with that list's pinned sha256,
+    with the stand-ins' (None keeps the real ones, which the stand-ins do not match)."""
     repo = base / "voice-rag-reference"
     shutil.copytree(ROOT / "src" / "vrag", repo / "src" / "vrag", ignore=shutil.ignore_patterns("__pycache__"))
     for rel in REMOTE_FILES:
@@ -91,6 +101,14 @@ def make_remote(base: Path, tag: str, readings: dict | None, pins: dict | None =
         if pins and name in pins:
             p = repo / "src" / "vrag" / module
             p.write_text(_replace_literal(p.read_text(), name, pins[name]))
+    if pins and "SUSPECT" in pins:
+        (repo / SUSPECT_REL).parent.mkdir(parents=True, exist_ok=True)
+        (repo / SUSPECT_REL).write_bytes(pins["SUSPECT"])
+        p = repo / "src" / "vrag" / "wer_sets.py"
+        p.write_text(_replace_literal(p.read_text(), "SUSPECT_SHA256", hashlib.sha256(pins["SUSPECT"]).hexdigest()))
+    elif (ROOT / SUSPECT_REL).is_file():
+        (repo / SUSPECT_REL).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(ROOT / SUSPECT_REL, repo / SUSPECT_REL)
     env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.invalid", "GIT_COMMITTER_NAME": "t",
            "GIT_COMMITTER_EMAIL": "t@example.invalid", "HOME": str(base), "PATH": os.environ["PATH"]}
     for cmd in (["init", "-q"], ["add", "."], ["commit", "-q", "-m", "tagged"], ["tag", tag]):
@@ -107,9 +125,8 @@ def fake_set_rows(name: str) -> list[dict]:
     """The stand-in rows of one WER set: id, reference field, a distractor `transcription`, and audio bytes."""
     if str(ROOT / "src") not in sys.path:
         sys.path.insert(0, str(ROOT / "src"))
-    from vrag.wer_sets import WER_SETS
-
     from vrag.audio import encode_text_audio, write_wav
+    from vrag.wer_sets import WER_SETS
 
     ws = WER_SETS[name]
     rows = []
@@ -126,9 +143,22 @@ def fake_set_rows(name: str) -> list[dict]:
     return rows
 
 
+def fake_suspect_list() -> bytes:
+    """The stand-in suspect-row list, in the committed list's shape (vrag.wer_sets.load_suspect), over the stand-in ids."""
+    if str(ROOT / "src") not in sys.path:
+        sys.path.insert(0, str(ROOT / "src"))
+    from vrag import wer_sets
+
+    real = json.loads((ROOT / SUSPECT_REL).read_text(encoding="utf-8"))
+    fake = dict(real, ids=sorted(SUSPECT_IDS), n=len(SUSPECT_IDS), input_sha256="0" * 64,
+                source="stand-in rows (tests/n21_fakes.py)")
+    assert set(fake) == set(wer_sets.SUSPECT_FIELDS)
+    return (json.dumps(fake, indent=1, sort_keys=True) + "\n").encode()
+
+
 def make_fake_hub(dest: Path) -> tuple[Path, dict]:
     """The fake Hub's files (FAKE_HF_FILES) and the pins that match them: the WER sets split across their files, as
-    the real ones are, and the three Piper voice files."""
+    the real ones are, and the three Piper voice files; also the stand-in suspect-row list (D-24)."""
     from vrag.tts_questions import PIPER_VOICE_FILES, PIPER_VOICES_REPO
     from vrag.wer_sets import WER_SETS
 
@@ -146,7 +176,7 @@ def make_fake_hub(dest: Path) -> tuple[Path, dict]:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('{"audio": {"sample_rate": 22050}}' if fn.endswith(".json") else f"stand-in for {fn}\n")
         voice_sha[fn] = _sha(path)
-    return dest, {"FILE_SHA256": file_sha, "PIPER_VOICE_FILES": voice_sha}
+    return dest, {"FILE_SHA256": file_sha, "PIPER_VOICE_FILES": voice_sha, "SUSPECT": fake_suspect_list()}
 
 
 class Run:

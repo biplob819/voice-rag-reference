@@ -65,6 +65,7 @@ class AutoModelForSequenceClassification:
 # vrag.asr.ParakeetASR class runs end to end on CPU. FAKE_ASR_FAIL=load fails the load; FAKE_ASR_FAIL=run fails every
 # transcription, as a CUDA error would; FAKE_ASR_FAIL=eval fails every transcription of a voice run only (not the smoke),
 # and FAKE_ASR_FAIL=wer every transcription of a WER set (`voice_eval wer-set`, D-22).
+# FAKE_ASR_SLOW=<seconds> makes every transcription of a WER set take that long, so a step budget can kill it mid-set.
 
 
 class _Features(dict):
@@ -111,6 +112,10 @@ class _TDT:
         mode = os.environ.get("FAKE_ASR_FAIL")
         if mode == "run" or (mode == "eval" and sys.argv[1:2] == ["run"]) or (mode == "wer" and sys.argv[1:2] == ["wer-set"]):
             raise RuntimeError("CUDA error: an illegal memory access was encountered")
+        if os.environ.get("FAKE_ASR_SLOW") and sys.argv[1:2] == ["wer-set"]:
+            import time
+
+            time.sleep(float(os.environ["FAKE_ASR_SLOW"]))
         from vrag.audio import Audio, decode_text_audio
 
         text = decode_text_audio(Audio.from_floats(input_features, 16000)) or ""

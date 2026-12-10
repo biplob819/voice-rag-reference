@@ -1,6 +1,7 @@
 """Stand-in for torch in tests: only what vrag.backends touches, on CPU, with no model. Never a real result.
 
-FAKE_NO_CUDA=1 makes cuda.is_available() False; FAKE_GPUS sets the device count (default 2).
+FAKE_NO_CUDA=1 makes cuda.is_available() False; FAKE_GPUS sets the device count (default 2); FAKE_GPU_PEAK_MIB the
+peak memory cuda.max_memory_allocated() reports.
 """
 import contextlib
 import os
@@ -27,6 +28,22 @@ class cuda:
     @staticmethod
     def empty_cache() -> None:
         pass
+
+    # N2.1 (pre-run review 3, minor 5): the speech smoke records GPU 0's peak memory with all four models loaded.
+    # FAKE_GPU_PEAK_MIB sets the stand-in peak (default 9000 MiB of a 15 GiB T4).
+    @staticmethod
+    def max_memory_allocated(device=None) -> int:
+        return int(float(os.environ.get("FAKE_GPU_PEAK_MIB", "9000")) * 2**20)
+
+    @staticmethod
+    def reset_peak_memory_stats(device=None) -> None:
+        pass
+
+    @staticmethod
+    def get_device_properties(device=0):
+        import types
+
+        return types.SimpleNamespace(name="Tesla T4", total_memory=15 * 2**30)
 
 
 def inference_mode():

@@ -167,6 +167,30 @@ def test_a_row_without_reference_words_is_refused():
         wer_sets.evaluate_set(ws, [("q0", " ?! ", write_wav(encode_text_audio("x", 16000)))], FakeASR())
 
 
+def test_the_rows_are_checkpointed_every_200_so_a_killed_set_leaves_a_partial_record():
+    """Pre-run review 3, major 1: a set killed at its budget or by the session must leave its rows so far on disk."""
+    assert wer_sets.CHECKPOINT_EVERY == 200
+    ws = dataclasses.replace(HS, n_rows=450)
+    saved = []
+    rec = wer_sets.evaluate_set(ws, _rows(450), FakeASR(), checkpoint=lambda r: saved.append(json.loads(json.dumps(r))))
+    assert [len(r["rows"]) for r in saved] == [200, 400]
+    for r in saved:
+        assert r["stopped"].startswith(wer_sets.INCOMPLETE) and f"{len(r['rows'])} of 450" in r["stopped"]
+        assert wer_sets.record_problems(r, ws, complete=False) == [], "a checkpoint lands as a well-formed record"
+        assert any("stopped" in p for p in wer_sets.record_problems(r, ws)), "and is never judged"
+    assert rec["stopped"] is None and len(rec["rows"]) == 450
+
+
+def test_a_row_that_fails_the_set_checkpoints_what_was_scored_before_it_raises():
+    ws = dataclasses.replace(HS, n_rows=5)
+    rows = _rows(5)
+    rows[3] = ("q3", " ?! ", rows[3][2])
+    saved = []
+    with pytest.raises(wer_sets.WerSetError, match="no reference words"):
+        wer_sets.evaluate_set(ws, rows, FakeASR(), checkpoint=saved.append)
+    assert len(saved) == 1 and len(saved[0]["rows"]) == 3 and "failed after 3 rows" in saved[0]["stopped"]
+
+
 def _good():
     rows = [[f"r{i}", i % 2, 0, 0, 10] for i in range(HS.n_rows)]
     return wer_sets.make_record(HS, rows, asr_model=asr.ASR_MODEL, asr_revision=asr.ASR_REVISION,
@@ -229,6 +253,22 @@ def test_the_cli_writes_the_record_of_every_row(served, tmp_path, capsys):
     rec = json.loads(out.read_text())
     assert code == 0 and rec["n_rows"] == LS.n_rows and rec["wer"] == 0.0 and rec["simulated"] is False
     assert rec["asr_model"] == asr.ASR_MODEL and rec["asr_revision"] == asr.ASR_REVISION
+
+
+def test_the_cli_writes_each_checkpoint_whole(served, tmp_path, monkeypatch):
+    """Every checkpoint replaces the file in one rename, so a kill mid-write never leaves half a record."""
+    writes = []
+    real = voice_eval._write_json
+
+    def spy(path, obj):
+        real(path, obj)
+        writes.append(json.loads(Path(path).read_text()))
+
+    monkeypatch.setattr(voice_eval, "_write_json", spy)
+    code, out = _cli(tmp_path)
+    assert code == 0 and [len(w["rows"]) for w in writes] == [*range(200, HS.n_rows, 200), HS.n_rows]
+    assert writes[-1]["stopped"] is None and all(w["stopped"].startswith(wer_sets.INCOMPLETE) for w in writes[:-1])
+    assert sorted(p.name for p in out.parent.iterdir()) == ["wer.json"], "no temporary file left behind"
 
 
 def test_a_download_failure_writes_nothing_and_exits_1(served, tmp_path, monkeypatch, capsys):
