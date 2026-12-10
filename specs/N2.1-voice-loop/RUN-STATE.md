@@ -67,6 +67,11 @@ These are inside the 1.1 to 1.5 h estimate.
 - D-25's reopen condition, a smoke peak over 13 GiB, is **not met**. eval-v0 to eval-v2 all ran.
 - The fix worked on the real stack (torch 2.14.0+cu130, sentence-transformers 6.3, transformers 5.22.2): fp16 was kept for both backends, as in N1.1.
 
+**Gates after the re-run's records (2026-12-11, judged by exit status):**
+- `uv run ruff check .`: exit 0.
+- `python3 harness/node_converge.py N2.1`: exit 0, RESULT PASS at d62744d. claims-work, eligibility, secrets, conftest, lint, tests (the full suite), changed-tests and records pass. proofs and proofs-run skip, because VR-02 is not green.
+- Dry run with VR-02 treated as green in memory only (scratch script, catalog not edited): proofs PASS ("1 green rows, every dimension proven"); proofs-run PASS ("3 proof tests ran and passed, each checked by name"); exit 0.
+
 **What comes next:** the verifier's check of the results and the records (task 15). Only the verifier flips VR-02 green. The owner-written decisions in docs/decisions.md are the owner's.
 
 ## Run 1: n21-20261210T160806Z (landed partial, 2026-12-10)
