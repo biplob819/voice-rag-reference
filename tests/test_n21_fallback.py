@@ -51,7 +51,11 @@ class RecordingTTS(FakeTTS):
 def test_the_fallback_is_one_fixed_line():
     assert isinstance(FALLBACK_TEXT, str) and FALLBACK_TEXT.strip() == FALLBACK_TEXT
     assert "[P" not in FALLBACK_TEXT and speakable(FALLBACK_TEXT) == FALLBACK_TEXT
-    assert voice.SPEAK_MODES == ("after-check-pass",)
+    # N3.1 added per-sentence speaking (the owner's D-27); N2.1's verdict still accepts only after-check-pass.
+    from vrag import voice_prereg
+
+    assert voice.SPEAK_MODES == ("after-check-pass", "per-sentence-pass")
+    assert voice_prereg.BUILT_SPEAK_MODES == ("after-check-pass",)
 
 
 def test_an_answer_that_fails_the_check_is_never_sent_to_tts():
@@ -128,7 +132,7 @@ def test_the_summary_counts_fallbacks_and_keeps_them_in_voice_to_voice():
 def test_the_speak_mode_reading_is_after_check_pass():
     assert voice_prereg.CHOICES["speak_mode"][0] == "after-check-pass"
     assert voice_prereg.READINGS["speak_mode"] == "after-check-pass"
-    assert voice_prereg.BUILT_SPEAK_MODES == voice.SPEAK_MODES
+    assert voice_prereg.BUILT_SPEAK_MODES == voice.SPEAK_MODES[:1] == ("after-check-pass",)  # N3.1 adds the 2nd (D-27)
     prereg = (Path(__file__).resolve().parents[1] / "docs" / "prereg.md").read_text()
     assert "spoken only after it passes the citation check" in prereg
 

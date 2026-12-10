@@ -311,6 +311,8 @@ def turn_error(va) -> str | None:
         return f"TTS: {va.tts_error}"
     if va.bad_audio:
         return f"bad answer audio: {va.bad_audio}"
+    if getattr(va, "speak_error", None):  # N3.1: the per-sentence gate disagreed with the whole-answer check
+        return f"speak gate: {va.speak_error}"
     return None
 
 
@@ -352,16 +354,23 @@ def score_voice_turn(item: VoiceItem, va, config: dict) -> dict:
 
 
 def run_voice(items: Sequence[VoiceItem], voice_rag, config: dict, max_consecutive_errors: int | None = MAX_CONSECUTIVE_ERRORS,
-              warmup: int = 0, on_turn=None) -> tuple[list[dict], list[dict]]:
+              warmup: int = 0, on_turn=None, after_warmup=None, extra=None) -> tuple[list[dict], list[dict]]:
     """Every item through the voice loop, scored. `warmup` turns (the first items again) run first and are not
     recorded; a warm-up turn with an error stops the run (VoiceUnavailable). `max_consecutive_errors` turns in a row
-    with any error stop it too (0 or None: never)."""
+    with any error stop it too (0 or None: never). N3.1: `after_warmup` runs once, after the warm-ups and before the
+    first recorded turn (the prefix-cache reset, the engine counters); an exception from it stops the run
+    (VoiceUnavailable). `extra(va)` adds fields to each turn (vrag.optim.opt_turn_fields). Without them, as N2.1."""
     for n in range(warmup):
         item = items[n % len(items)]
         va = voice_rag.turn(item.audio, trace_id=f"{config['config_id']}-warmup-{n}")
         why = turn_error(va)
         if why:
             raise VoiceUnavailable(f"warm-up turn {n + 1} of {warmup} failed ({why}), so the run did not start")
+    if after_warmup is not None:
+        try:
+            after_warmup()
+        except Exception as exc:
+            raise VoiceUnavailable(f"before the first recorded turn: {type(exc).__name__}: {exc}") from exc
     turns, spans = [], []
     streak = 0
     for item in items:
@@ -369,6 +378,8 @@ def run_voice(items: Sequence[VoiceItem], voice_rag, config: dict, max_consecuti
         for s in va.spans:
             s["config_id"] = config["config_id"]
         turn = score_voice_turn(item, va, config)
+        if extra is not None:
+            turn.update(extra(va))
         turns.append(turn)
         spans.extend(va.spans)
         if on_turn is not None:
@@ -871,6 +882,15 @@ def _cmd_run(args) -> int:
         if problems:
             print(f"run: refused, the owner's readings are unset: {'; '.join(problems)} (src/vrag/voice_prereg.py)")
             return 2
+    opt = None
+    if args.opt_config:  # N3.1: a configuration of vrag.optim; without it this is the N2.1 path, unchanged
+        from vrag import optim, optim_prereg
+
+        opt = optim.CONFIGS[args.opt_config]
+        problems = optim_prereg.readings_problems()
+        if args.backend != "fake" and problems:
+            print(f"run: refused, the N3.1 readings are unset: {'; '.join(problems)} (src/vrag/optim_prereg.py)")
+            return 2
     questions = evaluate.load_questions(args.questions)
     try:
         spoken = load_spoken(args.spoken, questions)
@@ -880,9 +900,11 @@ def _cmd_run(args) -> int:
         return 2
     asr = _asr(args.asr, args.asr_revision, args.asr_device)
     tts = _tts(args.tts, args.tts_revision, args.tts_device, args.tts_voice)
-    vr = VoiceRAG(asr, None, tts, speak_mode=args.speak_mode)
+    vr = VoiceRAG(asr, None, tts, speak_mode=opt.speak_mode if opt else args.speak_mode)
     rag, config = evaluate._build(args)
     vr.rag = rag
+    if opt:
+        optim.apply(opt, rag, config)
     man, _ = _manifest(args.audio_dir)
     synths = {(r.get("synthesiser") or {}).get("model") for r in man["rows"]}
     fake_speech = args.asr == "fake" or isinstance(tts, FakeTTS)
@@ -893,7 +915,7 @@ def _cmd_run(args) -> int:
         "asr_precision": getattr(asr, "precision", None),
         "tts_model": getattr(tts, "name", None), "tts_revision": getattr(tts, "revision", None),
         "tts_voice": getattr(tts, "voice", None), "tts_precision": getattr(tts, "precision", None),
-        "speak_mode": args.speak_mode, "repeat": args.repeat, "warmup": args.warmup, "stages": list(STAGES),
+        "speak_mode": vr.speak_mode, "repeat": args.repeat, "warmup": args.warmup, "stages": list(STAGES),
         "readings": dict(READINGS), "spoken_sha256": evaluate._sha256(args.spoken),
         "audio_manifest_sha256": manifest_sha256(args.audio_dir), "audio_simulated": man["simulated"],
         "audio_sources": dict(Counter(a["source"] for a in audio.values())),
@@ -901,14 +923,33 @@ def _cmd_run(args) -> int:
         "created_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
     })
     writer = evaluate.RunWriter(args.out, config, root=args.root)
+    counters: dict = {}
+    after_warmup = extra = None
+    if opt:
+        local = args.backend != "fake"
+
+        def _after_warmup():
+            if opt.prefix_caching and local:  # no recorded turn may reuse a warm-up's or an earlier repeat's prompt
+                optim.reset_prefix_cache(args.llm_base_url)
+            counters["before"] = optim.engine_counters(args.llm_base_url) if local else None
+
+        after_warmup, extra = _after_warmup, optim.opt_turn_fields
     try:
         turns, spans = run_voice(items_for(questions, spoken, audio), vr, config, args.max_consecutive_errors,
-                                 warmup=args.warmup, on_turn=writer.add)
+                                 warmup=args.warmup, on_turn=writer.add, after_warmup=after_warmup, extra=extra)
     except VoiceUnavailable as exc:
         writer.close()
         print(f"run stopped: {exc}. The turns so far are in {args.out}; no summary, so no verdict.", flush=True)
         return EXIT_DOWN
-    summary = summarize_voice(turns, spans, config)
+    if opt:
+        after = optim.engine_counters(args.llm_base_url) if args.backend != "fake" else None
+        engine = optim.engine_delta(counters.get("before"), after)
+        if args.backend == "fake":
+            engine["why"] = "no engine (fake backend)"
+        _write_json(Path(args.out) / "engine.json", engine)  # before the summary, which is written last
+        summary = optim.summarize_opt(turns, spans, config)
+    else:
+        summary = summarize_voice(turns, spans, config)
     paths = writer.finish(summary)
     lat = summary["latency_ms"]
     print(json.dumps({"n": summary["n_questions"], "wer": round(summary["wer"], 4), "label": summary["label"],
@@ -917,7 +958,7 @@ def _cmd_run(args) -> int:
                       "p50_ms": {k: lat[k]["p50"] for k in ("asr", "llm", "ttft", "ttfa", "voice_to_voice")},
                       **{k: summary[k] for k in FAILURE_COUNTS}}))
     print(f"wrote {', '.join(str(p) for p in paths.values())}")
-    bad = failures(summary)
+    bad = optim.opt_failures(summary) if opt else failures(summary)
     if bad:
         print(f"FAILED: {bad}: an infrastructure or numerics failure, so no verdict (exit {EXIT_ERRORS})", flush=True)
         return EXIT_ERRORS
@@ -1024,6 +1065,11 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--repeat", choices=REPEATS, default="v0")
     r.add_argument("--warmup", type=int, default=0, help="unrecorded turns before the run (the notebook uses 2)")
     r.add_argument("--speak-mode", default="after-check-pass", choices=("after-check-pass",))
+    from vrag.optim import CONFIGS as OPT_CONFIGS
+
+    r.add_argument("--opt-config", choices=tuple(OPT_CONFIGS),
+                   help="N3.1: apply this vrag.optim configuration (its speak mode, prompt, token cap, depths); "
+                        "without it the N2.1 run, unchanged")
     r.add_argument("--max-consecutive-errors", type=int, default=MAX_CONSECUTIVE_ERRORS)
     vd = sub.add_parser("verdict", help="write <RUN>-prereg.json from the WER sets and the three repeats")
     vd.add_argument("--raw", type=Path, required=True)

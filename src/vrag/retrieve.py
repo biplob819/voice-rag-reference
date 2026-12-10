@@ -93,11 +93,16 @@ class OverlapReranker:
 
 class Retriever:
     def __init__(self, chunks: Sequence[Chunk], embedder: Embedder, store: VectorStore,
-                 reranker: Reranker | None = None, k_search: int = 20, k_final: int = 5):
+                 reranker: Reranker | None = None, k_search: int = 20, k_final: int = 5,
+                 rerank_candidates: int | None = None):
         self.chunks = list(chunks)
         self.by_id = {c.id: c for c in self.chunks}
         self.embedder, self.store, self.reranker = embedder, store, reranker
         self.k_search, self.k_final = k_search, k_final
+        # N3.1 (D-28): rerank only the first `rerank_candidates` search hits (None: all of them, as N1.1 and N2.1); the
+        # rest are dropped. `last_rerank_scores` is aligned to the last search's candidates, None where not scored.
+        self.rerank_candidates = rerank_candidates
+        self.last_rerank_scores: list[float | None] | None = None
 
     def index(self, batch_size: int = 64) -> None:
         for i in range(0, len(self.chunks), batch_size):
@@ -111,11 +116,14 @@ class Retriever:
         with span(spans, "search"):
             hits = self.store.search(qv, self.k_search)
         candidates = [(self.by_id[i], s) for i, s in hits]
+        self.last_rerank_scores = None
         if self.reranker is not None:
+            pool = candidates if self.rerank_candidates is None else candidates[:self.rerank_candidates]
             with span(spans, "rerank"):
-                scores = self.reranker.rerank(query, [c.display_text for c, _ in candidates])
-            order = sorted(range(len(candidates)), key=lambda n: (-scores[n], n))
-            ranked = [(candidates[n][0], float(scores[n])) for n in order]
+                scores = self.reranker.rerank(query, [c.display_text for c, _ in pool])
+            order = sorted(range(len(pool)), key=lambda n: (-scores[n], n))
+            ranked = [(pool[n][0], float(scores[n])) for n in order]
+            self.last_rerank_scores = [float(x) for x in scores] + [None] * (len(candidates) - len(pool))
         else:
             ranked = candidates
         passages = [Passage(f"P{n}", c, s) for n, (c, s) in enumerate(ranked[:self.k_final], start=1)]

@@ -99,6 +99,42 @@ def _found(word: str, passage_words: set[str]) -> bool:
     return word in passage_words or (len(word) >= 5 and any(word in w for w in passage_words))
 
 
+def check_claim(c: Claim, retrieved: Mapping[str, tuple[str, str]], known_ids: set[str],
+                question_words: set[str]) -> tuple[CheckedClaim, list[Problem]]:
+    """Rules 1 to 6 for one claim, each cited passage judged on its own. check_citations applies this to every claim,
+    and vrag.speak applies it to each claim as it completes (N3.1), so the two can never disagree on a claim."""
+    cc = CheckedClaim(c.text)
+    if not c.labels:
+        return cc, [Problem("UNCITED_CLAIM", c.text)]
+    problems: list[Problem] = []
+    labels = list(dict.fromkeys(c.labels))
+    for lab in labels:
+        if lab not in retrieved:
+            problems.append(Problem("UNKNOWN_ID", f"{lab} was not among the retrieved passages"))
+            continue
+        cid, passage = retrieved[lab]
+        if cid not in known_ids:
+            problems.append(Problem("UNKNOWN_ID", f"{lab} -> {cid} is not in the index"))
+            continue
+        cc.cited.append((cid, passage))
+    if len(labels) > MAX_CITATIONS:
+        problems.append(Problem("TOO_MANY_CITATIONS", f"{len(labels)} > {MAX_CITATIONS}: {c.text}"))
+        return cc, problems
+    new_words = content_tokens(c.text) - question_words
+    if not new_words:
+        problems.append(Problem("ECHO", f"says nothing beyond the question: {c.text}"))
+        return cc, problems
+    numbers = number_tokens(c.text)
+    for cid, passage in cc.cited:
+        missing = sorted(numbers - number_tokens(passage))
+        if missing:
+            problems.append(Problem("NUMBER_MISSING", f"{', '.join(missing)} not in {cid}: {c.text}"))
+        passage_words = content_tokens(passage)
+        if not any(_found(w, passage_words) for w in new_words):
+            problems.append(Problem("IRRELEVANT_CITATION", f"{cid} shares nothing with: {c.text}"))
+    return cc, problems
+
+
 def check_citations(answer: str, retrieved: Mapping[str, tuple[str, str]], known_ids: set[str],
                     question: str = "") -> CitationReport:
     """`retrieved` maps each label shown to the LLM to (chunk id, the passage text it saw)."""
@@ -115,36 +151,10 @@ def check_citations(answer: str, retrieved: Mapping[str, tuple[str, str]], known
     cited_ids: list[str] = []
     checked: list[CheckedClaim] = []
     for c in claims:
-        cc = CheckedClaim(c.text)
+        cc, found = check_claim(c, retrieved, known_ids, question_words)
         checked.append(cc)
-        if not c.labels:
-            problems.append(Problem("UNCITED_CLAIM", c.text))
-            continue
-        labels = list(dict.fromkeys(c.labels))
-        for lab in labels:
-            if lab not in retrieved:
-                problems.append(Problem("UNKNOWN_ID", f"{lab} was not among the retrieved passages"))
-                continue
-            cid, passage = retrieved[lab]
-            if cid not in known_ids:
-                problems.append(Problem("UNKNOWN_ID", f"{lab} -> {cid} is not in the index"))
-                continue
-            cc.cited.append((cid, passage))
+        problems += found
+        for cid, _ in cc.cited:
             if cid not in cited_ids:
                 cited_ids.append(cid)
-        if len(labels) > MAX_CITATIONS:
-            problems.append(Problem("TOO_MANY_CITATIONS", f"{len(labels)} > {MAX_CITATIONS}: {c.text}"))
-            continue
-        new_words = content_tokens(c.text) - question_words
-        if not new_words:
-            problems.append(Problem("ECHO", f"says nothing beyond the question: {c.text}"))
-            continue
-        numbers = number_tokens(c.text)
-        for cid, passage in cc.cited:
-            missing = sorted(numbers - number_tokens(passage))
-            if missing:
-                problems.append(Problem("NUMBER_MISSING", f"{', '.join(missing)} not in {cid}: {c.text}"))
-            passage_words = content_tokens(passage)
-            if not any(_found(w, passage_words) for w in new_words):
-                problems.append(Problem("IRRELEVANT_CITATION", f"{cid} shares nothing with: {c.text}"))
     return CitationReport(ok=not problems, cited_ids=cited_ids, problems=problems, claims=checked)

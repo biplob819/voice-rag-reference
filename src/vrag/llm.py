@@ -49,10 +49,11 @@ class LLMError(RuntimeError):
     pass
 
 
-def build_messages(question: str, passages: Sequence[Passage]) -> list[dict]:
+def build_messages(question: str, passages: Sequence[Passage], system: str = SYSTEM_PROMPT) -> list[dict]:
+    """`system`: N3.1's shorter-answer prompt (vrag.optim.PROMPTS) replaces the default; N1.1 and N2.1 never pass it."""
     blocks = [f"[{p.label}] (source: {p.chunk.id})\n{p.chunk.display_text}" for p in passages]
     user = "Passages:\n\n" + "\n\n".join(blocks) + f"\n\nQuestion: {question}\nAnswer:"
-    return [{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": user}]
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def _redact(text: str, secret: str | None) -> str:
@@ -159,9 +160,11 @@ class OpenAICompatClient:
         return content
 
 
-    def complete_stream(self, messages: list[dict], logprobs: bool | None = None) -> str:
+    def complete_stream(self, messages: list[dict], logprobs: bool | None = None, on_piece=None) -> str:
         """The same request with "stream": true (server-sent events), for the voice loop's time to first token (N2.1).
 
+        `on_piece` (N3.1, per-sentence speaking) is called with each piece of answer text as it arrives, in order; the
+        stream is read on after it returns, so the time it takes is not the engine's (the engine keeps generating).
         After the call `last_ttft_ms` holds the milliseconds from sending the request to the first piece of answer
         text, and `last_finish_reason` and `last_logprobs` are set as by `complete`. A stream that ends before its
         finish reason is an LLMError. Hosted clients are not streamed: the voice loop is self-run only (D-2, D-3)."""
@@ -201,6 +204,8 @@ class OpenAICompatClient:
                     if piece and self.last_ttft_ms is None:
                         self.last_ttft_ms = round((time.perf_counter() - start) * 1000, 3)
                     parts.append(piece)
+                    if piece and on_piece is not None:
+                        on_piece(piece)
                     if logprobs:
                         try:
                             lps.extend(float(t["logprob"]) for t in (choice.get("logprobs") or {}).get("content") or [])
@@ -251,11 +256,13 @@ class ExtractiveFakeLLM:
             return ABSTAIN
         return f"{best[2].rstrip('.')} [{best[1]}]."
 
-    def complete_stream(self, messages: list[dict]) -> str:
-        """The whole answer at once; the time to first token is the time to make it (N2.1)."""
+    def complete_stream(self, messages: list[dict], on_piece=None) -> str:
+        """The whole answer at once; the time to first token is the time to make it (N2.1). `on_piece` (N3.1) gets it
+        word by word."""
         start = time.perf_counter()
         text = self.complete(messages)
         self.last_ttft_ms = round((time.perf_counter() - start) * 1000, 3)
+        _pieces(text, on_piece)
         return text
 
 
@@ -271,6 +278,15 @@ class ScriptedFakeLLM:
     def complete(self, messages: list[dict]) -> str:
         return self.answer
 
-    def complete_stream(self, messages: list[dict]) -> str:
+    def complete_stream(self, messages: list[dict], on_piece=None) -> str:
         self.last_ttft_ms = 0.0
-        return self.complete(messages)
+        text = self.complete(messages)
+        _pieces(text, on_piece)
+        return text
+
+
+def _pieces(text: str, on_piece) -> None:
+    """A fake's answer to `on_piece` word by word, with the spaces kept, as a stream would give it."""
+    if on_piece is not None:
+        for piece in re.findall(r"\S+\s*|\s+", text):
+            on_piece(piece)
