@@ -433,3 +433,15 @@ The owner writes these entries in the owner's own words, once the evidence exist
 - This replaces D-19's answer to question 1. D-19's other answers (Parakeet v3 and Kokoro, corpus WER, pooled p50, after-check, quality reported) and D-20 stand until the owner says otherwise.
 - Open, for the owner: which public dataset, and how the voice loop gets audio of the 100 Kubernetes questions (no public dataset is expected to hold them). Options are researched from primary sources and put to the owner; nothing is chosen for the owner. The prereg's "on the recorded questions" wording needs an amendment before any measured N2.1 run, and a fresh pre-run review.
 
+## D-22: N2.1 design A: judged WER on HeySQuAD_human, LibriSpeech reported, the k8s loop on Piper audio (owner, 2026-12-10)
+
+**Date:** 2026-12-10 · **Decided by:** owner (a message to the orchestrating session at about 08:40Z, quoted as given: "A, go with the recommended design"). The options were put in plain text, from a read-only research pass of primary sources on 2026-12-10.
+**The option the owner chose, as it was put:** "A (recommended): WER judged on HeySQuAD (CC BY 4.0), 4,158 general-knowledge questions spoken by 12 native English speakers. Our 100 k8s questions read by Piper, the error rate on that audio reported, not judged. LibriSpeech test-clean also run as a reported check that the setup reproduces Parakeet's published 1.93%."
+**Decision:**
+- The owner's 8% WER threshold in docs/prereg.md is unchanged; it is judged on the HeySQuAD_human validation split (all rows, pinned to a commit), with the original `question` text as the reference and corpus WER (D-19).
+- LibriSpeech test-clean (CC BY 4.0) is reported, not judged.
+- The voice loop's latency (2.5 s p50, pooled) and answer quality use the 100 k8s questions synthesised by Piper (voice `en_US-ljspeech-high`, LJ Speech public domain; voices repo MIT; the `piper-tts` engine GPL-3.0, installed, never vendored). Their WER is reported, not judged.
+- No audio is published or redistributed: the repo holds ids, aggregate counts and attribution only. D-2 and D-3 stand.
+- D-19's other readings, D-17's models and D-20 stand. The recording kit (docs/recording/) is retired.
+- Before any measured run: a dated prereg amendment, the readings and code changed tests first, the venv lock updated, and a fresh pre-run review (L-9).
+
