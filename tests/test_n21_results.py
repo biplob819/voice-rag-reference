@@ -99,7 +99,10 @@ def test_the_breakdown_tool_imports_nothing_from_vrag():
             names |= {a.name for a in node.names}
         elif isinstance(node, ast.ImportFrom):
             names.add(node.module or "")
-    assert not [n for n in names if n == "vrag" or n.startswith("vrag.")], names
+        elif isinstance(node, ast.Call):  # the verifier's second nit: an import by name is not an import statement
+            called = getattr(node.func, "id", getattr(node.func, "attr", ""))
+            assert called not in ("__import__", "import_module", "run_path", "run_module"), f"line {node.lineno}"
+    assert not [n for n in names if n == "vrag" or n.startswith("vrag.") or n in ("importlib", "runpy")], names
     assert "sys.path.insert" not in src, "nothing put on the path to reach src/"
     assert _tool().REPEATS == ("v0", "v1", "v2")
 

@@ -106,7 +106,7 @@ def _symlink(name):
     ("/etc/passwd", "absolute"), ("results/raw/../../x.json", ".."), ("results\\raw\\x.json", "backslash"),
     ("results/raw/n31-20991231T000000Z-session.json", "more than one run"),
     ("results/raw/{run}-extra.json", "unexpected layout"), ("results/raw/{run}-o9-bogus-v0/config.json", "unexpected"),
-    ("cache/hosted/x.json", "hosted"),
+    ("cache/hosted/x.json", "hosted cache content"),
 ])
 def test_bad_member_names_are_refused(good, tmp_path, name, needle):
     _refused(_rewrite(good, tmp_path, add=[(name.format(run=good[3]), b"{}")]), good, needle)
@@ -118,7 +118,7 @@ def test_a_symlink_member_is_refused(good, tmp_path):
 
 def test_an_oversized_member_is_refused(good, tmp_path):
     big = b"0" * (land_opt.MAX_MEMBER_BYTES + 1)
-    _refused(_rewrite(good, tmp_path, edit={_raw(good, "pip-freeze.txt"): lambda d: big}), good, "bytes")
+    _refused(_rewrite(good, tmp_path, edit={_raw(good, "pip-freeze.txt"): lambda d: big}), good, "per file")
 
 
 def test_too_many_members_are_refused(good, tmp_path):
@@ -134,7 +134,7 @@ def test_too_many_members_are_refused(good, tmp_path):
 def test_a_hosted_llm_url_in_a_config_is_refused(good, tmp_path):
     rel = _raw(good, "o1-short-v0/config.json")
     path = _rewrite(good, tmp_path, edit={rel: _json_edit(lambda c: c.update(llm_base_url="https://integrate.api.nvidia.com/v1"))})
-    _refused(path, good, "hosted")
+    _refused(path, good, "the voice loop is self-run")
 
 
 def test_a_hosted_request_in_the_session_record_is_refused(good, tmp_path):
@@ -157,7 +157,7 @@ def test_a_secret_is_refused(good, tmp_path):
     ("commit", "0" * 40, "commit"), ("readings", {"n31": {}, "voice": {}}, "readings"),
     ("model_revisions", {}, "model_revisions"), ("model_licences", {}, "model_licences"),
     ("question_tts", {}, "question_tts"), ("serve_env", {}, "serve_env"), ("engine_groups", {}, "engine_groups"),
-    ("prereg_sha256", "0" * 64, "prereg_sha256"), ("failed_step", "eval-nope", "failed_step"),
+    ("prereg_sha256", "0" * 64, "prereg_sha256"), ("failed_step", "eval-nope", "is not a setup step"),
     ("group_failed", {"verdict": "x"}, "group_failed"), ("repeats", ["v0"], "repeats"), ("warmup", 0, "warmup"),
     ("provider", "colab", "provider"),
 ])
@@ -200,7 +200,8 @@ def test_each_config_key_is_checked(good, tmp_path, key):
 
 def test_an_edited_wer_is_refused(good, tmp_path):
     rel = _raw(good, "baseline-v0/turns.jsonl")
-    _refused(_rewrite(good, tmp_path, edit={rel: _lines_edit(lambda r: r[0].update(wer=0.5))}), good, "wer")
+    _refused(_rewrite(good, tmp_path, edit={rel: _lines_edit(lambda r: r[0].update(wer=0.5))}), good,
+             "is not the WER of its transcript")
 
 
 FAILED = {"citation_check_ok": False, "fallback": True, "correct": False, "grounded_correct": False,
@@ -209,11 +210,16 @@ FAILED = {"citation_check_ok": False, "fallback": True, "correct": False, "groun
 
 @pytest.mark.parametrize("config, change, needle", [
     ("baseline", {"citation_check_ok": False, "fallback": False}, "failed the citation check but was spoken"),
+    ("o5-sentence", {"citation_check_ok": False, "fallback": False}, "failed the citation check but was spoken"),
+    ("o5-sentence", dict(FAILED, citation_check_ok=True, spoken_text=FALLBACK_TEXT), "a fallback on an answer that passed"),
     ("baseline", dict(FAILED, spoken_text="Something else."), "not the fixed fallback line"),
     ("o5-sentence", dict(FAILED, spoken_text="Something else."), "does not end with the fixed fallback line"),
     ("baseline", dict(FAILED, spoken_text=FALLBACK_TEXT, correct=True), "scored as correct"),
-    ("baseline", {"partial_spoken": True}, "partial"),
-    ("o5-sentence", dict(FAILED, spoken_text=FALLBACK_TEXT, partial_spoken=True), "partial"),
+    ("o5-sentence", dict(FAILED, spoken_text=FALLBACK_TEXT, correct=True), "scored as correct"),
+    ("baseline", {"partial_spoken": True}, "speaks only after the check"),
+    ("o5-sentence", dict(FAILED, spoken_text=FALLBACK_TEXT, partial_spoken=True), "does not match what was said"),
+    ("o5-sentence", dict(FAILED, spoken_text=f"A claim. {FALLBACK_TEXT}", partial_spoken=False),
+     "does not match what was said"),
 ])
 def test_fallback_turns_follow_d20_and_d27(good, tmp_path, config, change, needle):
     rel = _raw(good, f"{config}-v0/turns.jsonl")
@@ -222,10 +228,15 @@ def test_fallback_turns_follow_d20_and_d27(good, tmp_path, config, change, needl
 
 @pytest.mark.parametrize("config, change, needle", [
     ("baseline", lambda r: r.update(search_ids=r["search_ids"][:-1]), "search_ids"),
+    ("baseline", lambda r: r.update(search_ids=r["search_ids"] + r["search_ids"][:1],
+                                    rerank_scores=r["rerank_scores"] + [0.0]), "distinct ids"),
     ("baseline", lambda r: r.update(rerank_scores=r["rerank_scores"][:-1]), "rerank_scores"),
     ("o3-rerank", lambda r: r.update(rerank_scores=[0.5] * len(r["search_ids"])), "rerank_scores"),
     ("o3-rerank", lambda r: r.update(retrieved_ids=[r["search_ids"][-1], *r["retrieved_ids"][1:]]), "retrieved"),
     ("o4-ttft", lambda r: r.update(retrieved_ids=r["retrieved_ids"] + ["x"]), "retrieved"),
+    ("o4-ttft", lambda r: r.update(retrieved_ids=r["retrieved_ids"] + [next(x for x in r["search_ids"]
+                                                                            if x not in r["retrieved_ids"])]),
+     "at most 3 of the first"),
 ])
 def test_the_search_and_rerank_records_fit_the_config(good, tmp_path, config, change, needle):
     rel = _raw(good, f"{config}-v0/turns.jsonl")
@@ -234,11 +245,17 @@ def test_the_search_and_rerank_records_fit_the_config(good, tmp_path, config, ch
 
 def test_an_edited_summary_is_refused(good, tmp_path):
     rel = _raw(good, "o2-specdec-v1/summary.json")
-    _refused(_rewrite(good, tmp_path, edit={rel: _json_edit(lambda s: s.update(n_partial_spoken=7))}), good, "differs")
+    _refused(_rewrite(good, tmp_path, edit={rel: _json_edit(lambda s: s.update(n_partial_spoken=7))}), good,
+             "summary field 'n_partial_spoken' differs")
 
 
 @pytest.mark.parametrize("bad", [{"counters": "x", "why": None}, {"counters": None, "why": None},
-                                 {"counters": {"vllm:prefix_cache_hits": -1.0}, "why": None}, []])
+                                 {"counters": {"vllm:prefix_cache_hits": -1.0}, "why": None}, [],
+                                 {"counters": None, "why": "x", "extra": 1},
+                                 {"counters": dict.fromkeys(optim.ENGINE_COUNTERS, 0.0) | {"vllm:prefix_cache_hits": -1.0},
+                                  "why": None},
+                                 {"counters": dict.fromkeys(optim.ENGINE_COUNTERS, 0.0) | {"vllm:prefix_cache_hits": True},
+                                  "why": None}])
 def test_a_malformed_engine_record_is_refused(good, tmp_path, bad):
     rel = _raw(good, "o4-ttft-v0/engine.json")
     _refused(_rewrite(good, tmp_path, edit={rel: lambda d: json.dumps(bad).encode()}), good, "engine.json")

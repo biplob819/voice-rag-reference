@@ -41,7 +41,7 @@ def _all(p50s=None, **per):
 def test_the_open_readings_are_owner_to_set_and_the_builder_set_none():
     assert set(optim_prereg.CHOICES) == set(RECOMMENDED)
     assert optim_prereg.READINGS == dict.fromkeys(optim_prereg.CHOICES, optim_prereg.OWNER_TO_SET)
-    assert len(optim_prereg.readings_problems()) == 5
+    assert optim_prereg.readings_problems() == [f"{k}: OWNER TO SET" for k in RECOMMENDED]
     for k, v in RECOMMENDED.items():
         assert v in optim_prereg.CHOICES[k], k
 
