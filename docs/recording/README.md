@@ -85,8 +85,7 @@ kaggle datasets status biplob819/vrag-voice-questions
 ```
 
 - `dataset-metadata.json` sets the title (6 to 50 characters), the id `biplob819/vrag-voice-questions` and one licence.
-  The template's licence `copyright-authors` grants no reuse. The licence is the owner's choice: change it before the
-  upload if you prefer another from the page above.
+  The licence is `copyright-authors` (all rights reserved, no reuse granted), the owner's choice of 2026-12-10 (D-20).
 - `status` should print `ready` once Kaggle has processed the upload.
 - On https://www.kaggle.com/datasets/biplob819/vrag-voice-questions, check that the page shows the dataset as
   **Private** and lists 100 WAV files plus `manifest.json`.

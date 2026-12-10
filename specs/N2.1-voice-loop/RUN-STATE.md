@@ -22,14 +22,14 @@
 ## Owner decisions (answered 2026-12-09, D-19)
 The owner's answers in the question widget, 2026-12-09 at about 17:20Z, word for word in D-19: "I record, private (Recommended)"; "Parakeet v3 + Kokoro (Recommended)"; "Accept all (Recommended)". `READINGS` = `question_audio: recorded`, `wer_aggregate: corpus`, `latency_pooling: pooled`, `speak_mode: after-check`, `voice_quality: report`, `speech_models: confirmed`. The audio lives in a private Kaggle dataset; only its checksum manifest is committed.
 
-Noted for the pre-run review (facts, nothing decided):
-- The question set has 100 questions, not the 102 the question said. The warm-ups reuse recorded questions.
-- The built `after-check` mode speaks the answer after the check has run, whether it passed or not. The question said "only after the citation check passes". This is not changed without the owner.
+The owner's answers of 2026-12-10 at about 03:20Z, word for word in D-20: "Speak a fixed fallback (Recommended)"; "No reuse granted (Recommended)". `speak_mode` is now `after-check-pass`: a failed answer is never spoken, `vrag.voice.FALLBACK_TEXT` is, and the turn scores as failed (spec, "Fallback turns"). The dataset licence is `copyright-authors`.
+
+Settled by D-20: the question set has 100 questions, not 102 (the warm-ups reuse recorded questions); the gap between "only after the citation check passes" and the built mode is closed by the fallback.
 
 ## What the owner does next, in order
 1. Record the 100 questions in `docs/recording/questions-to-read.txt`, one `k8s-NNN.wav` per id (16 kHz mono 16-bit), outside the repo (`docs/recording/README.md`, sections 1 and 2).
 2. Run `uv run python -m vrag.voice_eval record-manifest --audio-dir <folder>` until it prints OK, then commit `data/questions/k8s_voice_v1_audio_manifest.json` (section 3).
-3. Create the private dataset: copy `docs/recording/dataset-metadata.json` into the folder (choose its licence), `kaggle datasets create -p <folder>` without `-u`, `kaggle datasets status biplob819/vrag-voice-questions`, and check that the page says Private (section 4).
+3. Create the private dataset: copy `docs/recording/dataset-metadata.json` into the folder (licence `copyright-authors`, the owner's choice, D-20), `kaggle datasets create -p <folder>` without `-u`, `kaggle datasets status biplob819/vrag-voice-questions`, and check that the page says Private (section 4).
 4. Attach `vrag-voice-questions` to the N2.1 notebook (Add Input → Your Datasets) when the run is set up (section 6).
 5. Then the pre-run review (task 12), the tag `n21-measured-v1`, and the run.
 
@@ -49,3 +49,4 @@ Noted for the pre-run review (facts, nothing decided):
 - 2026-12-09: voice loop (1ceeaf7), demo (85a335b), notebook, lock and landing check (4fe2d1e) built; records (a66a131); D-17 and D-18 recorded; DATA_CARD updated. Task 6 (a CPU check of the real speech classes on random weights) was not done: the laptop environment has no torch, kokoro or misaki; it moves to the pre-run review.
 - 2026-12-09: two proofs tightened after the break checks: the hosted-LLM run test now sets the readings, so only the hosted check can refuse; the landing WER case now matches the WER check's own message. Converge PASS.
 - 2026-12-09: the owner answered the readings (D-19). READINGS set from the answers; docs/prereg.md gained a dated readings line (thresholds unchanged); recording kit (`docs/recording/`: reading list, guide, dataset metadata), `voice_eval record-manifest` and `reading-list`, audio gitignored, the notebook's `question-audio` step moved before the install and checks the dataset against the committed manifest; `land_voice` compares the zip's audio manifest with the committed one.
+- 2026-12-10: the owner's answers of 2026-12-10 recorded (D-20). Tests first (2cc3f59), then the fallback: a failed-check answer is never sent to TTS, `FALLBACK_TEXT` is, the tts span and the turn record `fallback`, the turn scores as failed (`text_scores` keeps the text answer's), `n_fallback` and `voice_to_voice_answered` in the summary, the landing check refuses a spoken failed answer. `speak_mode` is `after-check-pass`; the prereg readings line says so. Fallback latency is a builder call, in D-18. Dataset licence `copyright-authors` confirmed.

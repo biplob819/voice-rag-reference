@@ -29,7 +29,7 @@ Does not deliver: streaming ASR (N3.1 lists it as an optimisation), speaking bef
 - **One venv.** transformers 5.22.2, already in the N1.1 lock, ships `ParakeetForTDT`, so ASR runs without NeMo. Kokoro 0.9.4, misaki[en] 0.9.4, librosa and the spaCy English model resolve on top of the N1.1 lock with all 204 of its pins unchanged (`venv-n21-cuda13.txt`, D-17). Rejected: a second venv with NeMo for parakeet-tdt-0.6b-v2 (the v2 repo holds only a `.nemo` file). NeMo pulls its own torch, lightning and hydra pins, which is the kind of clash L-17 warns about, and it would need a separate service process.
 - **In-process stages.** ASR and TTS run in the eval process on GPU 0, next to embed and rerank; vLLM keeps GPU 1. Rejected for the measured path: HTTP services per stage. They are the N5.1 packaging, and on one machine they add only loopback time.
 - **Batch ASR.** The whole question audio is handed to ASR when the speaker stops, so the `asr` span starts at the end of the question (Tech Spec risk: "batch mode, stated"). Streaming ASR is an N3.1 optimisation.
-- **Speak after the check** (`speak_mode` `after-check`, the only mode built). The full answer streams in (for the time to first token), the citation check runs, and then TTS speaks the checked answer without its labels. This is the PRD's order (answer, check, speak). Speaking the first sentence before the check is faster but can speak an answer that later fails it; whether to build it is the owner's call.
+- **Speak only a passing answer** (`speak_mode` `after-check-pass`, the only mode built; D-20). The full answer streams in (for the time to first token), the citation check runs, and then TTS speaks the answer without its labels if it passed. An answer that fails the check is never sent to TTS: the voice says the one fixed line `vrag.voice.FALLBACK_TEXT`. This is the PRD's order (answer, check, speak). Speaking the first sentence before the check is faster but can speak an answer that later fails it; it is not built.
 - **Voice-to-voice time** = the time from the start of ASR (the end of the question) to the first audio chunk out of TTS, on one `perf_counter` clock. Per turn it is at least the sum of the stage spans before TTS, plus TTS's time to first audio.
 - **Spans.** N1.1's format (`trace_id`, `stage`, `start_ms`, `dur_ms`, `ok`, `config_id`), with the stages `asr`, `embed`, `search`, `rerank`, `llm`, `cite`, `tts`. The `llm` span adds `ttft_ms` and the `tts` span adds `ttfa_ms` (time to first audio). Retrieval is `embed` plus `search`.
 - **Percentiles** are nearest-rank (sorted values, index ceil(p/100 x n) - 1), so every reported p50 and p95 is a measured value and is reproducible from the spans.
@@ -44,7 +44,7 @@ The builder never sets these. They were asked as questions with options and a re
 - `question_audio`: `recorded`. The owner reads the questions; the audio sits in a private Kaggle dataset and the repo holds only its checksum manifest (`docs/recording/`).
 - `wer_aggregate`: `corpus` (total errors over total reference words).
 - `latency_pooling`: `pooled` (one p50 over all three repeats' turns).
-- `speak_mode`: `after-check` (built).
+- `speak_mode`: `after-check-pass` (built): a failed answer is never spoken; one fixed fallback line is (D-20, 2026-12-10; it was `after-check` in D-19).
 - `voice_quality`: `report` (next to N1.1's text results, not judged again).
 - `speech_models`: `confirmed` (Parakeet TDT 0.6B v3 and Kokoro-82M, D-17).
 The prereg thresholds themselves are not changed: "End-to-end voice-to-voice latency p50 under 2.5 seconds" and "ASR word error rate under 8% on the recorded questions" stay as written; docs/prereg.md has a dated line with the readings.
@@ -55,6 +55,13 @@ The prereg thresholds themselves are not changed: "End-to-end voice-to-voice lat
 - The folder goes to the private Kaggle dataset `biplob819/vrag-voice-questions` (`kaggle datasets create` without `-u`; private is the CLI's default).
 - The notebook's `question-audio` step runs right after `owner-set`, before the install. It finds the dataset under `/kaggle/input` and runs `check-audio --expect-manifest`: every file against the dataset's manifest, and that manifest byte for byte against the committed one. `vrag.land_voice` checks the zip's audio manifest against the committed one at the run's commit.
 - Audio files are gitignored, and a test fails if any is tracked.
+
+## Fallback turns (D-20; latency is a builder call, in D-18)
+- A turn whose answer fails the citation check says `FALLBACK_TEXT`. Its `tts` span has `fallback: true`; every other turn that reaches TTS has `fallback: false`. The turn records `fallback` and `spoken_text`.
+- It is scored as failed: `correct`, `evidence_match`, `citation_ok` and `grounded_correct` are false. The text answer's own `correct` and `evidence_match` are kept in `text_scores`, which is null on other turns. The text answer stays in `answer`, for the record.
+- `n_fallback` in the summary counts them. A fallback is a result, not an error, and never fails the step.
+- Voice-to-voice runs to the first fallback audio, and fallback turns stay in the pooled p50 the bar is read on. `latency_ms.voice_to_voice_answered` is the same distribution without fallback turns, reported next to it.
+- `vrag.land_voice` refuses a turn that failed the check and was spoken, a fallback on a passing answer, a fallback whose spoken text is not `FALLBACK_TEXT`, and a fallback scored as correct.
 
 ## Metrics on errors, timeouts and retries
 No stage is retried. A failure of the infrastructure is never scored as a result (as D-13 did for the LLM).

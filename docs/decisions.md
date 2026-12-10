@@ -371,6 +371,7 @@
 - **Voice-to-voice** is measured on one `perf_counter` clock from the start of the `asr` span (the end of the question; batch ASR) to the first audio chunk out of TTS. It covers every stage and the gaps between them. It is null on a turn with any error.
 - **Spans.** N1.1's format with the stages `asr`, `embed`, `search`, `rerank`, `llm` (with `ttft_ms`, from the streamed answer), `cite` and `tts` (with `ttfa_ms`). Percentiles are nearest-rank, so every p50 and p95 is a measured value.
 - **Speak mode.** Only `after-check` is built: the answer streams in, the citation check runs, then TTS says the checked answer without its [P1] labels.
+- **Fallback turns** (added 2026-12-10, builder, after the owner's D-20; the mode is now `after-check-pass`). A turn whose answer fails the citation check says `vrag.voice.FALLBACK_TEXT` instead. Its voice-to-voice runs from the start of ASR to the first fallback audio, which is what the caller waits for before hearing anything. Fallback turns stay in the pooled p50 that the 2.5 s bar is read on. The summary also reports `voice_to_voice_answered`, the same distribution without fallback turns, and `n_fallback`, the fail count. A fallback is a result, not an error: it does not fail the step. The thresholds are unchanged.
 - **Repeats.** Three repeats (`v0`, `v1`, `v2`) of the 100 questions with the same seed, each after 2 warm-up turns that are not recorded. A failed warm-up stops the repeat. `v1` against `v0` is the seeded rerun (as D-14, within 2 questions on answer correctness and grounded-correct).
 - **Failures.** Any ASR, LLM or TTS error, bad answer audio or numerics failure in a repeat fails its step (exit 3) and is never judged; 3 errored turns in a row stop it (exit 4). As D-13.
 - **Verdict.** The bars are strict ("under"): 8.00% WER and 2500 ms fail. WER is compared on integer counts, or on exact fractions for the mean.
@@ -394,6 +395,23 @@
 **Noted for the pre-run review** (builder; facts, nothing decided):
 - The question set has 100 questions, not 102. The warm-up turns reuse recorded questions.
 - The built `after-check` mode speaks the answer after the citation check has run, whether the check passed or not. Question 3 says "only after the citation check passes". What is spoken when the check fails is not changed without the owner.
+**Reopen if:** The owner changes an answer, or the prereg (a new dated line in docs/prereg.md, before any measured voice run).
+
+## D-20: N2.1: a failed answer is never spoken, one fixed fallback line is; the recordings' dataset grants no reuse (owner, 2026-12-10)
+
+**Date:** 2026-12-10 · **Decided by:** owner (answers in the question widget, 2026-12-10 at about 03:20Z; recorded by the builder). This settles the gap noted under D-19, and changes the reading `speak_mode`. The thresholds in docs/prereg.md are unchanged.
+
+**Context:** D-19 noted that the built mode spoke the answer after the citation check whether it passed or not, while the owner had accepted "the answer is spoken only after the citation check passes". It also left the dataset licence to the owner. Two questions were put to the owner.
+**Decision:**
+- Question 1: "voice-rag-reference N2.1: you accepted "the answer is spoken only after the citation check passes". But the code as built speaks the answer after the check runs, whether it passed or not. What should the voice say when an answer fails the citation check? (Correction: the question set has 100 questions, not 102, so there are 100 files to record.)"
+  - The owner's answer: "Speak a fixed fallback (Recommended)". The option read: "Matches what you accepted. A failed answer is never spoken; the voice says one fixed line, such as "I couldn't find a supported answer in the docs", and the turn is scored as failed. Small code change, tests first."
+- Question 2: "voice-rag-reference N2.1: your recordings will go into a private Kaggle dataset (biplob819/vrag-voice-questions). Which licence should its metadata carry? It stays private either way, so this only matters if you ever share it."
+  - The owner's answer: "No reuse granted (Recommended)". The option read: "copyright-authors: all rights reserved. Your voice can't be reused even if the dataset is ever shared."
+**Recorded as** (builder, the mapping only):
+- `vrag.voice_prereg.READINGS["speak_mode"]` = `after-check-pass` (was `after-check`; the only mode built).
+- The fixed line is `vrag.voice.FALLBACK_TEXT` = "I couldn't find a supported answer in the docs."
+- A fallback turn is scored as failed, and its `tts` span carries `fallback: true`. How latency counts it is a builder call, in D-18.
+- `docs/recording/dataset-metadata.json` carries the licence `copyright-authors`, which the template already held.
 **Reopen if:** The owner changes an answer, or the prereg (a new dated line in docs/prereg.md, before any measured voice run).
 
 ## Owner-written decisions

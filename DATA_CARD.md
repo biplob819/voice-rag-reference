@@ -48,7 +48,7 @@ The GPL and LGPL packages are used at run time only. Packaging them into an imag
 ## Private data (not redistributed)
 | Name | Where | Licence | Date | What the repo holds |
 | --- | --- | --- | --- | --- |
-| Spoken question recordings (the owner reading the 100 spoken forms of `data/questions/k8s_voice_v1.jsonl`; D-19) | the owner's private Kaggle dataset `biplob819/vrag-voice-questions` (not uploaded yet) | the owner's own recordings; the dataset's licence field is the owner's choice (template: `copyright-authors`, `docs/recording/dataset-metadata.json`) | to be recorded | only the checksum manifest `data/questions/k8s_voice_v1_audio_manifest.json` (sha256, duration and sample rate per file). The audio is never committed (`.gitignore`; tests/test_n21_recording.py) and never in a run's zip. The ASR transcripts of the recordings are text and are published with the per-turn results. |
+| Spoken question recordings (the owner reading the 100 spoken forms of `data/questions/k8s_voice_v1.jsonl`; D-19) | the owner's private Kaggle dataset `biplob819/vrag-voice-questions` (not uploaded yet) | the owner's own recordings; `copyright-authors`, all rights reserved, no reuse granted (the owner's choice, D-20; `docs/recording/dataset-metadata.json`) | to be recorded | only the checksum manifest `data/questions/k8s_voice_v1_audio_manifest.json` (sha256, duration and sample rate per file). The audio is never committed (`.gitignore`; tests/test_n21_recording.py) and never in a run's zip. The ASR transcripts of the recordings are text and are published with the per-turn results. |
 
 ## Excluded
 | Model | Source | Licence | Why excluded |
