@@ -637,7 +637,9 @@ def voice_verdict(summaries: Mapping[str, dict], run: str, readings: Mapping[str
         quality["pass"] = all(quality[f"{k}_pass"] for k in evaluate.PREREG)
 
     lines = [wer["pass"], latency["pass"], rerun_pass] + ([quality["pass"]] if quality["judged"] else [])
-    prereg_pass = None if wer["pass"] is None else bool(all(lines))
+    # A judged line that failed fails the prereg even when the WER line is not judged; null only if every judged line
+    # passed and the WER line could not be judged (pre-run review 3 minor).
+    prereg_pass = False if any(x is False for x in lines) else (None if wer["pass"] is None else True)
     return {"run": run, "readings": dict(readings), "reading": VERDICT_READING, "n_questions": n,
             "rubric_version": evaluate.RUBRIC_VERSION,
             "thresholds": {"v2v_p50_max_ms": V2V_P50_MAX_MS, "wer_max_pct": WER_MAX_PCT,
@@ -807,8 +809,10 @@ def _gpu_memory() -> dict | None:
         if not torch.cuda.is_available():
             return None
         props = torch.cuda.get_device_properties(0)
+        from vrag.gpu_plan import HEADROOM_BYTES
+
         return {"device": 0, "name": props.name, "max_allocated_mib": round(torch.cuda.max_memory_allocated(0) / 2**20, 1),
-                "total_mib": round(props.total_memory / 2**20, 1)}
+                "total_mib": round(props.total_memory / 2**20, 1), "headroom_mib": round(HEADROOM_BYTES / 2**20, 1)}
     except Exception:  # noqa: BLE001 - a number for the record, never a failure of its own
         return None
 
@@ -822,10 +826,11 @@ def backends_pins() -> tuple[str, str]:
 def _cmd_speech_smoke(args) -> int:
     rec, held, backends_rec = None, None, ({} if args.with_backends else None)
     try:
-        if args.with_backends:
-            held = _load_backends(args, backends_rec)
+        # The voice run's order (`_cmd_run`: ASR, TTS, then embed and rerank), so the smoke's peak is the run's (L-20).
         asr = _asr(args.asr, args.asr_revision, args.asr_device)
         tts = _tts(args.tts, args.tts_revision, args.tts_device, args.tts_voice)
+        if args.with_backends:
+            held = _load_backends(args, backends_rec)
     except Exception as exc:  # noqa: BLE001 - a load failure is this step's failure, recorded
         import traceback
 
@@ -837,6 +842,11 @@ def _cmd_speech_smoke(args) -> int:
         rec = speech_smoke(asr, tts)
     rec["backends"] = backends_rec
     rec["gpu_memory"] = _gpu_memory()
+    mem = rec["gpu_memory"]
+    if mem and mem["max_allocated_mib"] > mem["total_mib"] - mem["headroom_mib"]:
+        rec["problems"].append(f"GPU 0 peak {mem['max_allocated_mib']:.0f} MiB of {mem['total_mib']:.0f} MiB leaves "
+                               f"under {mem['headroom_mib']:.0f} MiB headroom for the voice run (L-20)")
+        rec["ok"] = False
     del held  # the backends stayed loaded through the smoke
     _write_json(args.out, rec)
     for p in rec["problems"]:
@@ -999,7 +1009,7 @@ def main(argv: list[str] | None = None) -> int:
     ss = sub.add_parser("speech-smoke", help="TTS into ASR on one sentence, before the engine")
     speech_args(ss)
     ss.add_argument("--with-backends", action="store_true",
-                    help="load embed and rerank first and keep them, as the voice run does (GPU 0 holds all four)")
+                    help="also load embed and rerank after the speech models and keep them, as the voice run does (GPU 0 holds all four)")
     ss.add_argument("--embed-revision", type=_revision, default=backends_pins()[0])
     ss.add_argument("--rerank-revision", type=_revision, default=backends_pins()[1])
     ss.add_argument("--embed-device", default="cuda:0")

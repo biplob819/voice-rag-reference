@@ -88,9 +88,14 @@ def rerank_agreement(low, ref) -> float:
 
 def pick_precision(load: Callable[[str], object], run: Callable[[object], list], requested: str,
                    agreement: Callable[[list, list], float], minimum: float,
-                   release: Callable[[object], None] = lambda m: None) -> tuple[object, dict]:
+                   release: Callable[[object], None] = lambda m: None,
+                   collect: Callable[[], None] = lambda: None) -> tuple[object, dict]:
     """Load in `requested`; for a half-precision request also load float32 and compare on the probes.
-    Returns (model, report); the model is the float32 one if half precision gave NaN/Inf or disagreed."""
+    Returns (model, report); the model is the float32 one if half precision gave NaN/Inf or disagreed.
+
+    The copy not kept is passed to `release`, then every reference this function holds to it is dropped, and then
+    `collect` runs, all before it returns, so the next model loads into the memory the copy held (L-20: in run
+    n21-20261210T160806Z the embedder's float32 copy was still allocated when the reranker's loaded)."""
     model = load(requested)
     out = run(model)
     report = {"requested": requested, "used": requested, "finite": finite(out), "agreement": None,
@@ -100,18 +105,35 @@ def pick_precision(load: Callable[[str], object], run: Callable[[object], list],
     ref_model = load("float32")
     ref = run(ref_model)
     report["agreement"] = round(agreement(out, ref), 6) if report["finite"] else None
+    del out, ref
     if report["finite"] and report["agreement"] >= minimum:
-        release(ref_model)
-        return model, report
-    release(model)
-    report.update(used="float32", fallback=True)
-    return ref_model, report
+        kept, dropped = model, ref_model
+    else:
+        kept, dropped = ref_model, model
+        report.update(used="float32", fallback=True)
+    del model, ref_model
+    release(dropped)
+    del dropped
+    collect()
+    return kept, report
 
 
 def _release(model) -> None:
+    """The discarded copy's tensors go to the meta device: their GPU storage is freed whatever still holds the Python
+    object (a reference cycle in the loaded model, a hook), with no copy to the host."""
+    to_empty = getattr(model, "to_empty", None)
+    if callable(to_empty):
+        to_empty(device="meta")
+
+
+def _collect() -> None:
+    """After the last reference is gone: the cyclic gc frees the model object, then the freed blocks go back to the
+    driver."""
+    import gc
+
     import torch
 
-    del model
+    gc.collect()
     if torch.cuda.is_available():
         torch.cuda.empty_cache()
 
@@ -145,7 +167,7 @@ class NemotronEmbedder:
                                      show_progress_bar=False).astype("float64").tolist()
 
         self._model, self.precision_check = pick_precision(load, run, dtype, embed_agreement, EMBED_MIN_COSINE,
-                                                           _release)
+                                                           _release, _collect)
         self.precision = self.precision_check["used"]
 
     def embed_documents(self, texts: Sequence[str]) -> list[list[float]]:
@@ -187,7 +209,7 @@ class NemotronReranker:
             return self._scores(m, PROBE_QUERY, PROBE_TEXTS)
 
         self._model, self.precision_check = pick_precision(load, run, dtype, rerank_agreement, RERANK_MIN_PEARSON,
-                                                           _release)
+                                                           _release, _collect)
         self.precision = self.precision_check["used"]
 
     @staticmethod
