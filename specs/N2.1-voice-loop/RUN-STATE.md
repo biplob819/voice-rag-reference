@@ -193,4 +193,13 @@ D-24 (2026-12-10, about 09:35Z, the owner's answers in the question widget): "Ke
 - 2026-12-10: the re-run n21-20261210T190959Z (tag n21-measured-v2, D-26) ran clean on Kaggle (1.089 h, $0) and is landed complete (b477094). Prereg FAIL on latency (p50 4,878 ms), WER PASS (5.54%), rerun PASS. Speech smoke peak 12,172.7 MiB: D-25's fix held, and its reopen condition is not met. Tests first for the stage breakdown (6c47781; the two breakdown tests failed, the two verdict tests passed against the committed records), then tools/n21_stage_breakdown.py (6bea350). No new lesson: nothing went wrong in this run or its landing.
 - 2026-12-11: the verifier's check returned FAIL with one blocker and four minors; it recomputed every published number and all of them hold, so no result changed. Blocker: tools/n21_stage_breakdown.py used vrag.voice_eval's own percentile and repeats to check what that code had computed. It now has its own nearest-rank and imports nothing from vrag. Tests first (f75d632), then the tool (e812e87); a break, round for ceil, fails the tests. Minors: N1.1's citation-check pass and retrieval hit at k in the quality table (from its r0 summary), the smoke's free memory against the 1,024 MiB bar, the changelog's fallback count, and the VR-02 catalog note rewritten for the measured runs, with the status left `building` for the verifier.
   - While break-checking, `git checkout` on the tool also discarded the uncommitted fix. It was reapplied and committed at once. No committed file was affected.
+- 2026-12-11: fresh verifier: PASS on re-check at 4b6c14d.
+  - The first pass found one blocker: the breakdown tool imported vrag's percentile. It was fixed in e812e87, plus four minors in 4b6c14d.
+  - The verifier recomputed independently:
+    - the landing is byte-identical to the run's zip, and the prereg sha256 is pinned;
+    - the verdict: p50 4878.058 ms FAIL, WER 2378/42916 = 5.54% PASS, re-run diff 0 PASS, quality not judged, prereg_pass false;
+    - the stage breakdown.
+  - Proofs and proofs-run with VR-02 green in memory: PASS, 3 proof tests by name.
+  - VR-02 is flipped to green: the node is complete, and its prereg verdict is published as FAIL on latency.
+  - Nits for later: an edge case like [1,2,3,4,5] at p=50 in the tool's nearest-rank test, so a round-for-ceil break is caught without the run data; and string imports (importlib) are not seen by the AST import test.
 
