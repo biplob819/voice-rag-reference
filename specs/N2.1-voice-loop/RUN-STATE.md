@@ -29,7 +29,7 @@
 ## Gates after the fix (2026-12-10, judged by exit status)
 - Full suite (`HF_HUB_OFFLINE=1 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest -q -c pyproject.toml -o addopts=`) at bb7a789 plus the records: exit 1, 1188 passed and 55 errors, all in tests/test_n21_land.py. Its fixture still cut the fake remote at `n21-measured-v1` while the notebook now clones v2, so the fake clone failed (exit 128). The fixture's tag was moved to v2 (125088b); test_n21_land.py then gave exit 0, 55 passed. A first full run was cut off by a pause with no summary.
 - `uv run ruff check .`: exit 0.
-- `python3 harness/node_converge.py N2.1`: see the line below, written after it ran.
+- `python3 harness/node_converge.py N2.1`: exit 0, RESULT PASS at 2d75ce5. Gates claims-work, eligibility, secrets, conftest, lint, tests (the full suite), changed-tests and records pass; proofs and proofs-run skip, with no green row yet. VR-02 stays `building`. No tag, no push, no Kaggle.
 
 ## The fix (D-25, L-20; no owner question: no prereg reading, device, precision or check changes)
 - `backends.pick_precision` drops every reference to the copy it discards, `_release` moves its tensors to the meta device, and `_collect` runs gc and `empty_cache`, before it returns. Planned peak on GPU 0: 11.85 GiB, with 7.25 GiB resident, of 14.56 GiB.
