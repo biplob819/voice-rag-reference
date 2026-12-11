@@ -34,6 +34,18 @@
 
 - After D-34, at 664a4bd (judged by exit status): `uv run ruff check .` exit 0; `python3 harness/node_converge.py N4.2` exit 0, RESULT PASS (the full suite; proofs and proofs-run SKIP, VR-07 not green); `python3 harness/node_converge.py N4.1` exit 0, RESULT PASS (proofs and proofs-run PASS). docs/prereg.md sha256 at 664a4bd: f940936a9ff7520ce6f00c790fb3797443663be596096cec6e8d8fc329647147.
 
+## The pre-run review of a3b4efa (READY, no blockers; its five minors fixed)
+- **Router records:** the router call's usage (prompt and completion tokens), finish reason and time are recorded on every step turn. The summary's `router` block and `tools/n42_compare.py` report its p50 and p95 time, token totals and finish reasons. All of it is reported, never judged.
+- **Smoke tests:** the action smoke never counts a reply that does not act: not JSON, an unknown page, or a clarifying question that is not a question. The router body's sampling and seed are pinned in a test.
+- **Router-failed turns:** `vrag.land_agent2` refuses a step turn whose router call errored and that claims an action (`t-clarify-q`, above).
+- **Compare tool name:** the compare tool's errors name `n42_compare`.
+- **N1.1's published r0** (88, 68, 81, run n11-20261209T131404Z) is reported next to the in-session reference in the verdict (`n11_published`, `judged: false`) and by the compare tool, as the amendment says. It is never judged.
+- docs/prereg.md is unchanged: sha256 f940936a9ff7520ce6f00c790fb3797443663be596096cec6e8d8fc329647147.
+
+## L-21's control for N4.2 (the orchestrator's reading, not the owner's)
+- **How the control is met:** the in-notebook action smoke. It runs the router on the real engine before any measured run and stops the run, recorded, if fewer than `smoke_min_actions` (1) of its 8 rows act. The pre-run review could not run a GPU, so the smoke is the first time the router meets Qwen3-4B on vLLM 0.34.0.
+- **Known limit:** the smoke uses clarify rows only, so the lookup path is not smoke-tested. On N4.1's run all 8 page-naming rows already had their page among the passages, so no lookup was due there either.
+
 ## The recommendation and its evidence (D-33)
 Recommended: **(a) a router call**. Read on 2026-12-11:
 - **(a) works on the installed engine without changing it.** vLLM v0.34.0 (commit 62d4bc3c) takes `structured_outputs` (json, regex or choice) and `response_format` `json_schema` on chat completions (`vllm/entrypoints/openai/chat_completion/protocol.py`) with no serve flag, so N1.1's engine is unchanged.
@@ -65,9 +77,9 @@ docs/prereg.md ends with the dated N4.2 amendment, every reading filled with the
   - One survivor, the router's empty-question branch, was redundant: N4.1's rule already returns `EMPTY_CLARIFY`, so the branch was removed.
   - One was an equivalent mutation as written. It was rewritten and caught in pass 2.
   - The others got their own test cases (7259b17).
-- **Pass 2** (one background command, the 11 survivors on fresh copies): 10 of 11 caught.
-  - The survivor, `t-clarify-q`, is equivalent: it disables N4.1's check that the clarifying question parses. On a step turn, `router_problems` requires the clarifying question to equal the router's, which `parse_router` has already held to N4.1's rules.
-- **Result: 125 of 126 caught; 1 equivalent mutant** (the removed branch is not counted).
+- **Pass 2** (one background command, the 11 survivors on fresh copies): 10 of 11 caught. The survivor, `t-clarify-q` (it disables the check that a clarify turn's question parses), was recorded here as equivalent. **That was wrong** (pre-run review of a3b4efa): a step turn whose router call errored skipped `router_problems`, so a crafted turn with no router reply could claim `clarify` or `lookup` and was accepted.
+- **Pass 3** (one background command, after the review's fixes at 5bb1601): 9 mutations. The new rule, a turn whose router call errored takes no action, is caught, and so are each of the new router records (usage, finish reason, time, the summary's router block) and the unjudged N1.1 report. `t-clarify-q` still survives, and is now equivalent: a clarify turn is accepted only when its router reply parsed to `clarify`, and its question must equal the router's, which `parse_router` already held to N4.1's rules. The crafted turn above is refused by the new rule (tests/test_n42_land.py, `test_a_turn_whose_router_call_errored_takes_no_action`).
+- **Result:** 127 mutations in passes 1 and 2 plus 9 in pass 3. The router's removed empty-question branch is not counted. One equivalent mutant remains, `t-clarify-q`, equivalent since 5bb1601. Every other mutation is caught.
 
 ## Run plan
 - **The session:** one Kaggle session, 2 x T4, free tier, $0. Text mode: the action smoke, then nostep-r0, step-r0 and step-r1 over 124 questions.
@@ -79,3 +91,4 @@ docs/prereg.md ends with the dated N4.2 amendment, every reading filled with the
 - 2026-12-11: planned (4b99a15): graph row, VR-07, spec, criteria and tasks; D-32 (the owner's words) and D-33. `node_start.py N4.2` said DO NOT START while N4.1 was building; GO after the verifier turned VR-04 green (5a55327).
 - 2026-12-11: tests first (b50efc1); the router step, readings, run, smoke and verdict, and the prereg amendment (6a0b90c); the landing check, the notebook and the compare tool (2cc843c); mutation pass 1 fixes (7259b17).
 - 2026-12-11: the owner's "Accept all (Recommended)" recorded as D-34 (the expansion marked as the orchestrator's reading); tests first (b5c39cc); READINGS set, the amendment filled, the notebook intro names D-34.
+- 2026-12-11: the pre-run review of a3b4efa (READY): tests first (7c65205), the five minors (5bb1601), mutation pass 3; RUN-STATE's "1 equivalent" corrected.
