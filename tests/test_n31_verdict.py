@@ -241,7 +241,9 @@ def test_the_verdict_cli_writes_the_file_and_refuses_while_unset(tmp_path, monke
 def test_the_prereg_has_the_dated_n31_amendment():
     text = (ROOT / "docs" / "prereg.md").read_text(encoding="utf-8")
     start = text.index("N3.1 amendment, 2026-12-11")
-    amend = text[start:]
+    # Its own section: from its heading to the next amendment heading (N4.1's follows it; D-31), or the end.
+    nxt = re.search(r"^N\d\.\d amendment", text[start + 1:], re.MULTILINE)
+    amend = text[start:start + 1 + nxt.start()] if nxt else text[start:]
     for needle in ("D-27", "D-28", "voice-to-voice p50", "under 2.5 seconds", "at most 2 of 100",
                    "OD-1", "OD-5", "before any measured N3.1 run"):
         assert needle in amend, needle

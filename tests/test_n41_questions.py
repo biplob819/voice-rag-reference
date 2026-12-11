@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from vrag import agent_eval
-from vrag.evaluate import load_questions
+from vrag.evaluate import answer_correct, load_questions
 
 ROOT = Path(__file__).resolve().parents[1]
 FX = Path(__file__).parent / "fixtures"
@@ -86,3 +86,39 @@ def test_a_trigger_row_whose_text_answers_an_original_question_is_a_leak():
                                           "timeout of 2 seconds ever too short?")
     problems = agent_eval.trigger_problems([FIXTURE_ROWS[0], leak], FIXTURE_BASE)
     assert any("leaks the answer to fx-04" in p for p in problems), problems
+
+
+# ---------- D-31: the owner's "Fix both (Recommended)" for a09 and a15 ----------
+
+
+def _row(qid):
+    return next(r for r in REAL if r["id"] == qid)
+
+
+def test_no_two_trigger_rows_share_a_key_fact():
+    seen = {}
+    for r in REAL:
+        for f in r["key_facts"]:
+            assert f not in seen, f"{r['id']} and {seen[f]} share the key fact {f!r}"
+            seen[f] = r["id"]
+    assert _row("k8s-a09")["key_facts"] != _row("k8s-a04")["key_facts"]
+
+
+def test_a09_asks_about_a_jobs_retries_and_its_other_reading_is_the_probe():
+    a09 = _row("k8s-a09")
+    assert a09["gold_path"] == "concepts/workloads/controllers/job.md"
+    assert a09["alt_path"] == "concepts/workloads/pods/probes.md"
+    assert answer_correct("A Job retries until 6 Pods have failed (backoffLimit).", a09["key_facts"], a09["distractors"])
+    assert not answer_correct("It gives up after 3 failures.", a09["key_facts"], a09["distractors"])
+
+
+@pytest.mark.parametrize("answer, ok", [
+    ("The pods are not allowed egress traffic [P1].", True),
+    ("It does not allow any egress traffic from the selected pods [P1].", True),
+    ("It blocks all egress traffic from those pods [P1].", True),
+    ("It does not block egress traffic [P1].", False),
+    ("It blocks all ingress traffic to those pods [P1].", False),
+])
+def test_a15_credits_a_correct_negated_answer_under_d10(answer, ok):
+    a15 = _row("k8s-a15")
+    assert answer_correct(answer, a15["key_facts"], a15["distractors"]) is ok

@@ -2,6 +2,7 @@
 (OWNER TO SET), the verdict, the prereg amendment, the backend smoke's memory guard (D-25) and the memory plan.
 Offline, with fakes and the fixture docs. Nothing here is a result."""
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -114,8 +115,27 @@ def test_an_llm_error_fails_the_step_and_three_in_a_row_stop_it(tmp_path):
 # ---------- the readings ----------
 
 
-def test_every_reading_is_owner_to_set_in_the_tree():
-    assert agent_prereg.READINGS == dict.fromkeys(agent_prereg.CHOICES, OWNER_TO_SET)
+OWNER_ANSWER = "Accept all (Recommended)"  # D-31: the owner's answer to OD-1 to OD-8, 2026-12-11
+TRIGGER_ANSWER = "Fix both (Recommended)"  # D-31: the owner's answer on the trigger set's a09 and a15
+
+
+def test_the_readings_are_the_owners_answer_d31():
+    """D-31: "Accept all (Recommended)": every reading is the recommendation spec.md put first."""
+    assert agent_prereg.READINGS == agent_prereg.RECOMMENDED == READINGS_SET
+    assert agent_prereg.readings_problems() == [] and agent_eval.main(["readings"]) == 0
+
+
+def test_d31_holds_the_owners_words_and_marks_the_expansion_as_the_orchestrators_reading():
+    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
+    d31 = text[text.index("## D-31:"):]
+    assert "Decided by:** owner" in d31 and f'"{OWNER_ANSWER}"' in d31 and f'"{TRIGGER_ANSWER}"' in d31
+    assert "the expansion is the orchestrator's" in d31
+    for k, v in READINGS_SET.items():
+        assert f"`{k}` = `{v}`" in d31, k
+
+
+def test_while_any_reading_is_unset_the_readings_command_refuses(monkeypatch):
+    monkeypatch.setattr(agent_prereg, "READINGS", dict.fromkeys(agent_prereg.CHOICES, OWNER_TO_SET))
     assert agent_prereg.readings_problems() == [f"{k}: {OWNER_TO_SET}" for k in agent_prereg.CHOICES]
     assert agent_eval.main(["readings"]) == 1
 
@@ -284,17 +304,20 @@ def test_the_verdict_command_writes_the_file_only_with_the_readings_set(tmp_path
 # ---------- the prereg ----------
 
 
-def test_the_prereg_has_the_dated_n41_amendment_with_every_slot_owner_to_set():
+def test_the_prereg_ends_with_the_dated_n41_amendment_and_every_slot_is_filled():
     text = (ROOT / "docs" / "prereg.md").read_text(encoding="utf-8")
     start = text.index("N4.1 amendment, 2026-12-11")
-    end = text.find("\n\nN3.1 amendment", start)
-    amend = text[start:end if end > 0 else None]
-    for needle in ("D-30", "before any measured N4.1 run", "no quality regression", "nostep-r0", "step-r0", "step-r1",
-                   "specs/N4.1-agent-step/spec.md", "src/vrag/agent_prereg.py", "No threshold above is changed"):
+    amend = text[start:]
+    heads = re.findall(r"^(N\d\.\d amendment(?: \d)?), (\d{4}-\d{2}-\d{2})", text, re.MULTILINE)
+    assert heads[-1][0] == "N4.1 amendment", "the last amendment, so the file stays in date order"
+    assert [d for _, d in heads] == sorted(d for _, d in heads)
+    for needle in ("D-30", "D-31", "before any measured N4.1 run", "no quality regression", "nostep-r0", "step-r0",
+                   "step-r1", "specs/N4.1-agent-step/spec.md", "src/vrag/agent_prereg.py", "No threshold above is changed"):
         assert needle in amend, needle
-    for n, k in enumerate(agent_prereg.CHOICES, start=1):
-        assert f"OD-{n}" in amend and f"`{k}` {OWNER_TO_SET}" in amend, k
-    assert "No measured N4.1 run starts while any is unset" in amend
+    assert OWNER_TO_SET not in amend and f'"{OWNER_ANSWER}"' in amend
+    for n, (k, v) in enumerate(READINGS_SET.items(), start=1):
+        assert f"OD-{n}, `{k}` `{v}`" in amend, k
+    assert "under 2.5 seconds" in text[:start] and "at least 90%" in text[:start], "the thresholds above are unchanged"
 
 
 # ---------- the backend smoke and the memory plan (D-25) ----------
