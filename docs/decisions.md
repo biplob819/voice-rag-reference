@@ -569,6 +569,7 @@ The owner writes these entries in the owner's own words, once the evidence exist
 **Strongest argument against:** putting the actions in the one prompt changes every answer's prompt, so the step can lower quality on questions that never needed it, where a separate router call would leave the answer prompt as N1.1's.
 **Why it loses:** a router call adds a second LLM call to every turn, about 1 to 2 s on a voice loop already at 4.9 s p50 (N2.1); the regression the one-call design risks is exactly what the run measures, against a bar the owner sets before it, and published either way.
 **Reopen if:** the pre-run review finds that Qwen3-4B does not emit the action lines through vLLM 0.34.0, or the owner's OD answers change what is measured.
+**Note, 2026-12-11 (builder, after run n41-20261211T090649Z):** this reopen condition was never exercised before the run: the pre-run review (READY) did not run the step on the real engine, so nothing could find that Qwen3-4B writes no action line. The measured run found it (no action on any of the 124 questions; N4.1 published as FAIL). L-21 records the lesson and its control; the owner's "Redesign and re-run" is D-32.
 
 ## D-31: N4.1 readings: the owner accepts every recommendation for OD-1 to OD-8, and fixes both trigger-set issues (owner, 2026-12-11)
 
