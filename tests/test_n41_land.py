@@ -5,7 +5,6 @@ stand-ins (tests/n41_fakes.py) and are then broken one rule at a time (L-11). No
 import json
 import stat
 import zipfile
-from pathlib import Path
 
 import pytest
 from n41_fakes import READINGS, make_remote, run_notebook

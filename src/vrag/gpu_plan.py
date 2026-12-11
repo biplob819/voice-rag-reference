@@ -103,9 +103,9 @@ def loads_for(args: Sequence[str]) -> list[Load]:
             out.append(Load(TTS_MODEL, "float32", v.get("--tts-device", "cuda:0")))
         return out
 
-    if mod == "vrag.evaluate" and cmd == "backend-smoke":
+    if mod in ("vrag.evaluate", "vrag.agent_eval") and cmd == "backend-smoke":  # N4.1: agent_eval's has the headroom bar
         return backends_loads()
-    if mod == "vrag.evaluate" and cmd == "run":
+    if mod in ("vrag.evaluate", "vrag.agent_eval") and cmd == "run":  # N4.1: the step's run loads what N1.1's does
         fake = v.get("--backend") == "fake" or v.get("--retrieval") == "fake"
         return [] if fake else backends_loads()
     if mod == "vrag.voice_eval" and cmd == "run":

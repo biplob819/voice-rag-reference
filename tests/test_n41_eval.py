@@ -139,8 +139,8 @@ def test_one_unset_or_unknown_reading_is_named(key):
 
 def test_n11_published_needs_the_original_100():
     r = dict(READINGS_SET, guard_reference="n11-published", guard_set="all")
-    assert agent_prereg.readings_problems(r) == ["guard_reference n11-published counts only N1.1's 100: guard_set must "
-                                                 "be original-100"]
+    want = "guard_reference n11-published counts only N1.1's 100: guard_set must be original-100"
+    assert agent_prereg.readings_problems(r) == [want]
 
 
 def test_the_readings_command_writes_what_it_read(tmp_path, monkeypatch):

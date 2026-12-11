@@ -70,7 +70,7 @@ def test_a_reply_is_an_action_only_when_it_is_one_action_line(text, kind, arg):
 
 @pytest.mark.parametrize("text, reason", [
     ("CLARIFY:", "EMPTY_CLARIFY"),
-    ("CLARIFY: " + " ".join(["word"] * MAX_CLARIFY_WORDS) + "?", "LONG_CLARIFY"),
+    ("CLARIFY: " + " ".join(["word"] * (MAX_CLARIFY_WORDS + 1)) + "?", "LONG_CLARIFY"),
     ("CLARIFY: Tell me which probe you mean.", "NOT_A_QUESTION"),
     ("CLARIFY: Do you mean ClusterIP [P1]?", "CITES_IN_ACTION"),
     ("CLARIFY: Which probe do you mean?\nThe default is 1 second [P1].", "MULTI_LINE"),
