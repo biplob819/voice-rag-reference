@@ -38,12 +38,39 @@ def _all(p50s=None, **per):
     return out
 
 
-def test_the_open_readings_are_owner_to_set_and_the_builder_set_none():
+OWNER_ANSWER = "Accept all (Recommended)"  # D-29: the owner's answer to OD-1 to OD-5, 2026-12-11
+TIMING_ANSWER = "Whenever it fits (Recommended)"  # D-29: the run timing
+
+
+def test_the_readings_are_the_owners_answers_and_nothing_else():
+    """D-29: the owner accepted every recommendation; READINGS holds exactly them. Before D-29 every reading was OWNER
+    TO SET (the builder set none); an unset reading is still refused with its own message."""
     assert set(optim_prereg.CHOICES) == set(RECOMMENDED)
-    assert optim_prereg.READINGS == dict.fromkeys(optim_prereg.CHOICES, optim_prereg.OWNER_TO_SET)
-    assert optim_prereg.readings_problems() == [f"{k}: OWNER TO SET" for k in RECOMMENDED]
+    assert optim_prereg.READINGS == RECOMMENDED and optim_prereg.readings_problems() == []
+    unset = dict.fromkeys(optim_prereg.CHOICES, optim_prereg.OWNER_TO_SET)
+    assert optim_prereg.readings_problems(unset) == [f"{k}: OWNER TO SET" for k in RECOMMENDED]
     for k, v in RECOMMENDED.items():
         assert v in optim_prereg.CHOICES[k], k
+
+
+def test_d29_records_the_owners_words_and_the_mapping_as_the_orchestrators_reading():
+    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
+    d29 = text[text.index("## D-29:"):]
+    assert f'"{OWNER_ANSWER}"' in d29 and f'"{TIMING_ANSWER}"' in d29
+    assert "orchestrator's reading" in d29
+    for n, (k, v) in enumerate(RECOMMENDED.items(), start=1):
+        assert f"OD-{n} `{k}` = `{v}`" in d29, k
+
+
+def test_the_verdict_cli_computes_with_the_owners_readings(tmp_path):
+    run = "n31-20261212T000000Z"
+    for name, reps in _all().items():
+        for rep, s in reps.items():
+            (tmp_path / f"{run}-{name}-{rep}").mkdir()
+            (tmp_path / f"{run}-{name}-{rep}" / "summary.json").write_text(json.dumps(s))
+    assert optim.main(["verdict", "--raw", str(tmp_path), "--run", run]) == 0, "the readings are set (D-29)"
+    v = json.loads((tmp_path / f"{run}-verdict.json").read_text())
+    assert v["readings"] == RECOMMENDED and v["overall"]["pass"] is True
 
 
 def test_a_reading_outside_its_choices_is_refused():
@@ -202,6 +229,7 @@ def test_the_verdict_cli_writes_the_file_and_refuses_while_unset(tmp_path, monke
         for rep, s in reps.items():
             (tmp_path / f"{run}-{name}-{rep}").mkdir()
             (tmp_path / f"{run}-{name}-{rep}" / "summary.json").write_text(json.dumps(s))
+    monkeypatch.setattr(optim_prereg, "READINGS", dict.fromkeys(RECOMMENDED, optim_prereg.OWNER_TO_SET))
     assert optim.main(["verdict", "--raw", str(tmp_path), "--run", run]) == 1
     assert not (tmp_path / f"{run}-verdict.json").exists()
     monkeypatch.setattr(optim_prereg, "READINGS", dict(RECOMMENDED))
@@ -214,9 +242,14 @@ def test_the_prereg_has_the_dated_n31_amendment():
     text = (ROOT / "docs" / "prereg.md").read_text(encoding="utf-8")
     start = text.index("N3.1 amendment, 2026-12-11")
     amend = text[start:]
-    for needle in ("D-27", "D-28", "voice-to-voice p50", "under 2.5 seconds", "at most 2 of 100", "OWNER TO SET",
+    for needle in ("D-27", "D-28", "voice-to-voice p50", "under 2.5 seconds", "at most 2 of 100",
                    "OD-1", "OD-5", "before any measured N3.1 run"):
         assert needle in amend, needle
+    assert "OWNER TO SET" not in amend, "every slot is filled (D-29)"
+    assert "D-29" in amend and f'"{OWNER_ANSWER}"' in amend, "the amendment holds the owner's words"
+    for k, v in RECOMMENDED.items():
+        assert f"{k} `{v}`" in amend, k
+    assert "73 correct, 66 grounded-correct and 85 citation-check passes" in amend
     for n, change in enumerate(("Shorter answers", "Speculative decoding", "Fewer rerank candidates",
                                 "Faster time to first token", "Per-sentence speaking"), start=1):
         assert re.search(rf"^- Change {n}, {change}", amend, re.MULTILINE), change

@@ -157,6 +157,17 @@ def test_the_run_stops_at_owner_set_while_the_n31_readings_are_unset(tmp_path, m
     assert res.problems == [] and res.status == "partial", res.problems
 
 
+def test_the_owners_readings_in_the_tree_pass_owner_set(tmp_path, monkeypatch, tmp_path_factory, hub):
+    """D-29: with vrag.optim_prereg as committed (the clone keeps the tree's readings), owner-set passes and the run
+    goes on to the engines; the verdict is computed with the owner's readings."""
+    remote = make_remote(tmp_path_factory.mktemp("tree"), None, hub[1])
+    run = run_notebook(tmp_path, monkeypatch, remote, hub[0])
+    assert "owner-set" not in (run.session["failed_step"] or "") and run.calls("vllm"), run.session["error"]
+    assert run.session["readings"]["n31"] == N31_READINGS
+    v = json.loads((run.raw / f"{run.ns['RUN']}-verdict.json").read_text())
+    assert v["readings"] == N31_READINGS
+
+
 def test_a_failed_engine_group_skips_only_its_own_configurations(tmp_path, monkeypatch, remote, hub):
     run = run_notebook(tmp_path, monkeypatch, remote, hub[0], FAKE_VLLM_FAIL_ARG="--speculative-config")
     assert run.session["failed_step"] is None
