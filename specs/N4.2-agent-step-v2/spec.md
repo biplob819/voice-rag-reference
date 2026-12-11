@@ -66,8 +66,8 @@ Set already:
 - open weights only (D-2, D-3);
 - "Redesign and re-run" (D-32).
 
-### Open decisions (OD): OWNER TO SET in `vrag.agent2_prereg.READINGS`
-The builder sets none of them. Where a reading carries over from N4.1, the recommendation is the owner's answer there (D-31). While any is unset, `agent2_eval readings` exits 1, and so do the notebook's `owner-set` step (before anything is installed), the action smoke and the verdict.
+### Open decisions (OD): answered 2026-12-11, "Accept all (Recommended)" (D-34); `vrag.agent2_prereg.READINGS` holds each recommendation
+They were OWNER TO SET until the owner's answer; the questions as put are kept below. The builder sets none of them. Where a reading carries over from N4.1, the recommendation is the owner's answer there (D-31). While any is unset, `agent2_eval readings` exits 1, and so do the notebook's `owner-set` step (before anything is installed), the action smoke and the verdict.
 - **OD-1, `design`: which redesign is measured.** Choices: `router-call` (built), `tool-calling` (not built), `other-model` (not built). Recommended: `router-call` (D-33: it keeps N1.1's answer request byte for byte on turns without an action, needs no engine flag, and forces a decision each turn; tool calling puts the tools into every prompt through the chat template; another model changes the answers too).
 - **OD-2, `max_drop`: the "no quality regression" bar.** How many of the 100 each guarded count may fall with the step against without it. Choices: `0`, `1`, `2`, `3`, `5`. Recommended: `2` (N4.1's reading, D-31).
 - **OD-3, `guard_metrics`: which counts.** Choices: `correct+grounded`, `correct+grounded+citation-check`. Recommended: `correct+grounded+citation-check` (D-31).

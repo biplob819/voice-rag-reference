@@ -1,6 +1,6 @@
 # N4.2 run state
 
-**Now:** started (node_start GO at 73670f8, VR-07 building) after N4.1's published FAIL and the owner's "Redesign and re-run" (D-32). The CPU part is built and converged (gates below). The measured run waits for the owner's answers to OD-1 to OD-10 (every reading OWNER TO SET in `vrag.agent2_prereg`; the notebook stops at `owner-set` while any is unset), then a fresh pre-run review on the real stack (L-9), which must run the router on the engine (L-21), and the tag `n42-measured-v1` on the reviewed commit. No measured run, no tag, no push and no Kaggle session by the builder. VR-07 is `building`; only the verifier flips it green.
+**Now:** started (node_start GO at 73670f8, VR-07 building) after N4.1's published FAIL and the owner's "Redesign and re-run" (D-32). The CPU part is built and converged (gates below), and the owner answered OD-1 to OD-10 on 2026-12-11, "Accept all (Recommended)" (D-34): `vrag.agent2_prereg.READINGS` holds every recommendation, the prereg's N4.2 amendment is filled, the notebook passes `owner-set` and the verdict computes. The measured run waits for a fresh pre-run review on the real stack (L-9), which must run the router on the engine (L-21), and the tag `n42-measured-v1` on the reviewed commit. No measured run, no tag, no push and no Kaggle session by the builder. VR-07 is `building`; only the verifier flips it green.
 
 ## What is built (CPU part)
 - **The router step** (`vrag.agent2`, D-33):
@@ -38,7 +38,7 @@ Recommended: **(a) a router call**. Read on 2026-12-11:
 - **(b) brings N4.1's failure back.** Native tool calling for Qwen3 goes through the `hermes` parser (`qwen3_json` is an alias with a TODO, `vllm/tool_parsers/__init__.py`) and needs `--enable-auto-tool-choice --tool-call-parser hermes`. The model's chat template at cdbee75f writes a `# Tools` block with every signature into the system prompt whenever `tools` is sent, so it changes every answer's prompt, which is N4.1's failure.
 - **(c) is untested and would move the baselines.** A different model would change every answer and every baseline (D-8). N4.1 showed only that Qwen3-4B writes no optional action line, not that it cannot choose when forced to. (c) stays the fallback if the action smoke fails.
 
-## The OD list (OWNER TO SET; the builder sets none of them)
+## The OD list (answered 2026-12-11, "Accept all (Recommended)", D-34; each reading is the recommendation)
 - **OD-1, `design`: which redesign is measured.** Choices: `router-call` (built), `tool-calling` (not built), `other-model` (not built). Recommended: `router-call` (D-33: it keeps N1.1's answer request byte for byte on turns without an action, needs no engine flag, and forces a decision each turn; tool calling puts the tools into every prompt through the chat template; another model changes the answers too).
 - **OD-2, `max_drop`: the "no quality regression" bar.** How many of the 100 each guarded count may fall with the step against without it. Choices: `0`, `1`, `2`, `3`, `5`. Recommended: `2` (N4.1's reading, D-31).
 - **OD-3, `guard_metrics`: which counts.** Choices: `correct+grounded`, `correct+grounded+citation-check`. Recommended: `correct+grounded+citation-check` (D-31).
@@ -51,7 +51,7 @@ Recommended: **(a) a router call**. Read on 2026-12-11:
 - **OD-10, `smoke_min_actions`: the action smoke's bar (L-21).** How many of the 8 smoke rows (ambiguous trigger questions) must produce an executable action before the measured runs start. Choices: `1`, `2`, `4`, `8`. Recommended: `1` (the control's purpose is to show that the action path fires on the real engine at all; a higher bar would judge the step's quality on the measured questions before the measured run, which the prereg's readings do).
 
 ## Prereg
-docs/prereg.md ends with the dated N4.2 amendment, every reading OWNER TO SET. N4.1's amendment and its published result are unchanged. tests/test_n41_eval.py now reads N4.1's amendment as its own section, from its heading to the next amendment heading, and checks that it follows N3.1's in date order; its assertions on N4.1's slots are unchanged.
+docs/prereg.md ends with the dated N4.2 amendment, every reading filled with the owner's answer (D-34). N4.1's amendment and its published result are unchanged. tests/test_n41_eval.py now reads N4.1's amendment as its own section, from its heading to the next amendment heading, and checks that it follows N3.1's in date order; its assertions on N4.1's slots are unchanged.
 
 ## Mutation pass (L-11; one key per mutation, on copies of HEAD, never the working tree)
 - **The 127 single-key mutations:**
@@ -76,3 +76,4 @@ docs/prereg.md ends with the dated N4.2 amendment, every reading OWNER TO SET. N
 ## History
 - 2026-12-11: planned (4b99a15): graph row, VR-07, spec, criteria and tasks; D-32 (the owner's words) and D-33. `node_start.py N4.2` said DO NOT START while N4.1 was building; GO after the verifier turned VR-04 green (5a55327).
 - 2026-12-11: tests first (b50efc1); the router step, readings, run, smoke and verdict, and the prereg amendment (6a0b90c); the landing check, the notebook and the compare tool (2cc843c); mutation pass 1 fixes (7259b17).
+- 2026-12-11: the owner's "Accept all (Recommended)" recorded as D-34 (the expansion marked as the orchestrator's reading); tests first (b5c39cc); READINGS set, the amendment filled, the notebook intro names D-34.

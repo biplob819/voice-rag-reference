@@ -43,15 +43,15 @@ N4.1 amendment, 2026-12-11, before any measured N4.1 run (D-30, the builder's de
 - OD-8, `voice_measure` `text-only`: the run is text mode only; the step's added time is reported from its spans.
 - The N4.1 pass: every guarded count holds and the seeded rerun is within 2. The result is published pass or fail.
 
-N4.2 amendment, 2026-12-11, before any measured N4.2 run (D-32, the owner's "Redesign and re-run" after N4.1 was published as FAIL; D-33, the builder's design; every reading below is the owner's and OWNER TO SET until the owner answers). No threshold above is changed, and the N4.1 amendment and its published result stand as they are. One Kaggle session, text mode as N1.1 (N1.1's engine flags and request format), answers the same 124 questions as N4.1 (N1.1's 100 and the 24-question trigger set) three times: nostep-r0 without the agent step, step-r0 with the redesigned step, and step-r1 with it again as the seeded rerun. The redesigned step makes a separate router call whose JSON output decides answer, clarify or lookup; the answer call keeps N1.1's request byte for byte on every turn without an action; at most one action and two LLM calls per turn; the user who answers a clarifying question is scripted and labelled simulated. Before the measured runs, an action smoke runs the router alone on the real engine on the first 8 ambiguous trigger questions, and the run stops there, recorded, if too few act (L-21). The bar "no quality regression" (Tech Spec M4), the smoke's bar and how the run is read are set by the owner (specs/N4.2-agent-step-v2/spec.md, OD-1 to OD-10; src/vrag/agent2_prereg.py); the recommendations carry N4.1's readings over (D-31):
-- OD-1, `design` OWNER TO SET: the redesign measured (the router call, tool calling or another model).
-- OD-2, `max_drop` OWNER TO SET: how many of 100 each guarded count may fall with the step against without it.
-- OD-3, `guard_metrics` OWNER TO SET: which counts are guarded.
-- OD-4, `guard_reference` OWNER TO SET: against this session's nostep-r0, N1.1's published r0, or both.
-- OD-5, `guard_set` OWNER TO SET: N1.1's 100 only, or the 100 and the trigger set.
-- OD-6, `trigger_reading` OWNER TO SET: the trigger set reported, or required to be no worse with the step.
-- OD-7, `rerun_scope` OWNER TO SET: the seeded-rerun line above judged as part of the N4.2 pass, or reported.
-- OD-8, `unneeded_actions` OWNER TO SET: actions taken on N1.1's 100 reported, or at most 5.
-- OD-9, `voice_measure` OWNER TO SET: text mode only, or text and voice.
-- OD-10, `smoke_min_actions` OWNER TO SET: how many of the action smoke's 8 rows must give an executable action before the measured runs start.
-- No measured N4.2 run starts while any is unset. The result is published pass or fail.
+N4.2 amendment, 2026-12-11, before any measured N4.2 run (D-32, the owner's "Redesign and re-run" after N4.1 was published as FAIL; D-33, the builder's design; D-34, the owner's answer "Accept all (Recommended)" for OD-1 to OD-10). No threshold above is changed, and the N4.1 amendment and its published result stand as they are. One Kaggle session, text mode as N1.1 (N1.1's engine flags and request format), answers the same 124 questions as N4.1 (N1.1's 100 and the 24-question trigger set) three times: nostep-r0 without the agent step, step-r0 with the redesigned step, and step-r1 with it again as the seeded rerun. The redesigned step makes a separate router call whose JSON output decides answer, clarify or lookup; the answer call keeps N1.1's request byte for byte on every turn without an action; at most one action and two LLM calls per turn; the user who answers a clarifying question is scripted and labelled simulated. Before the measured runs, an action smoke runs the router alone on the real engine on the first 8 ambiguous trigger questions, and the run stops there, recorded, if too few act (L-21). The bar "no quality regression" (Tech Spec M4), the smoke's bar and how the run is read were set by the owner on 2026-12-11 before any measured N4.2 run (D-34; specs/N4.2-agent-step-v2/spec.md, OD-1 to OD-10; src/vrag/agent2_prereg.py); each is the recommendation, which carries N4.1's readings over (D-31):
+- OD-1, `design` `router-call`: the router call (D-33) is measured.
+- OD-2, `max_drop` `2`: each guarded count may fall at most 2 of 100 with the step against without it.
+- OD-3, `guard_metrics` `correct+grounded+citation-check`: answer correctness, grounded-correct and the citation-check pass count are each guarded.
+- OD-4, `guard_reference` `in-session`: against this session's nostep-r0; N1.1's published r0 (88, 68, 81) is reported next to it.
+- OD-5, `guard_set` `original-100`: read on N1.1's 100; the trigger set is reported.
+- OD-6, `trigger_reading` `report`: the trigger set's counts with and without the step are reported, not judged.
+- OD-7, `rerun_scope` `step`: the seeded-rerun line above (step-r1 within 2 of step-r0 on answer correctness and grounded-correct, over N1.1's 100) is judged as part of the N4.2 pass.
+- OD-8, `unneeded_actions` `report`: actions taken on N1.1's 100 are reported, not judged.
+- OD-9, `voice_measure` `text-only`: the run is text mode only.
+- OD-10, `smoke_min_actions` `1`: at least 1 of the action smoke's 8 rows must give an executable action, or the run stops before the measured runs.
+- The N4.2 pass: every guarded count holds and the seeded rerun is within 2. The result is published pass or fail.

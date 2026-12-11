@@ -1,7 +1,8 @@
 """The readings of docs/prereg.md the N4.2 verdict and its action smoke need (specs/N4.2-agent-step-v2/spec.md, OD-1 to
 OD-10).
 
-Every one is the owner's and OWNER TO SET until the owner answers; the builder never sets them. Where a reading carries
+Every one is the owner's: OWNER TO SET until the owner answered "Accept all (Recommended)" (D-34, 2026-12-11);
+the builder never sets them. Where a reading carries
 over from N4.1, the recommendation is the owner's answer there (D-31). While any is unset, `agent2_eval readings`, the
 action smoke, the N4.2 verdict and the notebook's `owner-set` step refuse. A change is the owner's, recorded in
 docs/decisions.md word for word, with tests/test_n42_eval.py changed in the same commit.
@@ -26,7 +27,18 @@ CHOICES: dict[str, tuple[str, ...]] = {
 # The builder's recommendation for each, put first in spec.md's OD list: N4.1's readings as the owner set them (D-31).
 RECOMMENDED = {"design": "router-call", **agent_prereg.READINGS, "smoke_min_actions": "1"}
 
-READINGS = dict.fromkeys(CHOICES, OWNER_TO_SET)  # OD-1 to OD-10: the owner's, unset until answered
+READINGS = {  # the owner's answer to OD-1 to OD-10, "Accept all (Recommended)" (D-34, 2026-12-11)
+    "design": "router-call",
+    "max_drop": "2",
+    "guard_metrics": "correct+grounded+citation-check",
+    "guard_reference": "in-session",
+    "guard_set": "original-100",
+    "trigger_reading": "report",
+    "rerun_scope": "step",
+    "unneeded_actions": "report",
+    "voice_measure": "text-only",
+    "smoke_min_actions": "1",
+}
 
 BUILT_DESIGNS = ("router-call",)
 

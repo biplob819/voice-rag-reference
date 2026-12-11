@@ -618,3 +618,21 @@ The owner writes these entries in the owner's own words, once the evidence exist
 **Strongest argument against:** the router adds a call, and so latency, to every turn, where N4.1's design added none.
 **Why it loses:** N4.1 measured that the one-call design changed answers without ever acting; the router's cost is time, which is reported, while the answer on a turn without an action cannot change.
 **Reopen if:** the pre-run review finds structured outputs unsupported or wrong on the T4 stack, the action smoke fails, or the owner's OD-1 names another design.
+
+## D-34: N4.2 readings: the owner accepts every recommendation for OD-1 to OD-10 (owner, 2026-12-11)
+
+**Date:** 2026-12-11, after the N4.2 CPU build and before any measured N4.2 run · **Decided by:** owner, in the orchestrator's question widget (relayed by the orchestrating session; recorded by the builder). This sets the readings D-33 and specs/N4.2-agent-step-v2/spec.md left OWNER TO SET. The thresholds in docs/prereg.md are unchanged.
+**Owner's answer, word for word:** "Accept all (Recommended)".
+**The orchestrator's reading of this answer (the expansion is the orchestrator's, not the owner's words):**
+- OD-1 `design` = `router-call`;
+- OD-2 `max_drop` = `2`;
+- OD-3 `guard_metrics` = `correct+grounded+citation-check`;
+- OD-4 `guard_reference` = `in-session`;
+- OD-5 `guard_set` = `original-100`;
+- OD-6 `trigger_reading` = `report`;
+- OD-7 `rerun_scope` = `step`;
+- OD-8 `unneeded_actions` = `report`;
+- OD-9 `voice_measure` = `text-only`;
+- OD-10 `smoke_min_actions` = `1`.
+**Recorded as** (builder, the mapping only): `vrag.agent2_prereg.READINGS` holds the ten values; the prereg's N4.2 amendment names them in place of OWNER TO SET. Each is the recommendation spec.md put first.
+**Reopen if:** the owner changes the answer, before the measured N4.2 run.
