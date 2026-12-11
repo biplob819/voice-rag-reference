@@ -32,6 +32,8 @@
 - Dry run with VR-07 treated as green in memory only: proofs PASS ("1 green rows, every dimension proven"); proofs-run PASS ("3 proof tests ran and passed, each checked by name").
 - docs/prereg.md sha256 at dcc95df: 51de33163206b7c6c76177d8453b60d74d5a4cd2cce312cbca8b0c067807be0c; the notebook records the cloned file's sha256 and vrag.land_agent2 compares it with the file at the tag's commit.
 
+- After D-34, at 664a4bd (judged by exit status): `uv run ruff check .` exit 0; `python3 harness/node_converge.py N4.2` exit 0, RESULT PASS (the full suite; proofs and proofs-run SKIP, VR-07 not green); `python3 harness/node_converge.py N4.1` exit 0, RESULT PASS (proofs and proofs-run PASS). docs/prereg.md sha256 at 664a4bd: f940936a9ff7520ce6f00c790fb3797443663be596096cec6e8d8fc329647147.
+
 ## The recommendation and its evidence (D-33)
 Recommended: **(a) a router call**. Read on 2026-12-11:
 - **(a) works on the installed engine without changing it.** vLLM v0.34.0 (commit 62d4bc3c) takes `structured_outputs` (json, regex or choice) and `response_format` `json_schema` on chat completions (`vllm/entrypoints/openai/chat_completion/protocol.py`) with no serve flag, so N1.1's engine is unchanged.
