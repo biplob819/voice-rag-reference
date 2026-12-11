@@ -309,3 +309,25 @@ def test_a_fallback_takes_no_action(first):
     rag, _ = _agent([first, GOOD])
     res = rag.answer("Which Service type does the fixture cluster use by default?")
     assert res.action == "fallback" and res.n_actions == 0
+
+
+# ---------- the pre-run review of d7b68d4 ----------
+
+
+@pytest.mark.parametrize("text, kind", [("clarify: Which one do you mean?", "clarify"), ("Lookup: tasks/a/b", "lookup")])
+def test_the_action_words_are_read_in_any_case(text, kind):
+    assert parse_action(text).kind == kind
+
+
+def test_the_caps_drive_the_step(monkeypatch):
+    """With no action allowed, an action line goes to N1.1's call (reason CAP); with one call allowed, nothing follows
+    the first and the action line is scored as written."""
+    monkeypatch.setattr(agent, "MAX_ACTIONS", 0)
+    rag, llm = _agent(["CLARIFY: Which one?", GOOD])
+    res = rag.answer("Which type is the default?")
+    assert res.action == "fallback" and res.fallback_reason == "CAP" and res.n_actions == 0 and res.n_llm_calls == 2
+    monkeypatch.setattr(agent, "MAX_ACTIONS", 1)
+    monkeypatch.setattr(agent, "MAX_LLM_CALLS", 1)
+    rag, llm = _agent(["CLARIFY: Which one?", GOOD])
+    res = rag.answer("Which type is the default?")
+    assert res.n_llm_calls == 1 == len(llm.messages) and res.answer == "CLARIFY: Which one?" and not res.report.ok

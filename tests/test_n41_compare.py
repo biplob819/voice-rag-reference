@@ -73,3 +73,28 @@ def test_the_cli_prints_the_table(run):
                           check=False)
     assert done.returncode == 0, done.stderr
     assert "nostep-r0" in done.stdout and "step-r0" in done.stdout and "delta" in done.stdout
+
+
+def _write_run(raw, rid, name, correct):
+    d = raw / f"{rid}-{name}"
+    d.mkdir(parents=True)
+    rows = []
+    for n in range(4):
+        rows.append({"question_id": f"q{n}", "set": "original", "expected_action": "answer", "action": "answer",
+                     "n_llm_calls": 1, "n_actions": 0, "turn_ms": 1.0 + n, "user_reply": None, "user_simulated": None,
+                     **{f: n < correct for f in _load().FIELDS}})
+    (d / "turns.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+
+
+@pytest.mark.parametrize("r0, r1", [(4, 1), (1, 4), (3, 1), (2, 2)])
+def test_the_rerun_difference_is_absolute_and_judged_against_2(tmp_path, r0, r1):
+    trig = tmp_path / "t.jsonl"
+    trig.write_text("")
+    for name, c in (("nostep-r0", 2), ("step-r0", r0), ("step-r1", r1)):
+        _write_run(tmp_path, "n41-x", name, c)
+    out = _load().compare(tmp_path, "n41-x", trig)
+    assert out["rerun_diff"]["correct"] == abs(r1 - r0)
+    assert out["rerun_pass"] is (abs(r1 - r0) <= 2)
+    done = subprocess.run([sys.executable, str(TOOL), "--raw", str(tmp_path), "--run", "n41-x", "--trigger", str(trig)],
+                          capture_output=True, text=True, check=False)
+    assert ("within 2: PASS" if abs(r1 - r0) <= 2 else "within 2: FAIL") in done.stdout, done.stdout

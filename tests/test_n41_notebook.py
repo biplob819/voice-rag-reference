@@ -168,3 +168,8 @@ def test_a_stale_working_dir_is_refused(tmp_path, monkeypatch, remote):
     (tmp_path / "work" / "n41_results.zip").write_bytes(b"old")
     run = run_notebook(tmp_path, monkeypatch, remote, keep_work=True)
     assert run.session["failed_step"] == "gpu-check" and "not empty" in run.session["error"]
+
+
+def test_the_intro_names_the_owners_readings_not_owner_to_set():
+    intro = "".join(json.loads((ROOT / "notebooks/kaggle/n41_agent_step.ipynb").read_text())["cells"][0]["source"])
+    assert "OWNER TO SET" not in intro and "D-31" in intro

@@ -312,3 +312,37 @@ def test_a_complete_run_needs_every_runs_summary(good, remote, tmp_path):
 def test_a_backend_smoke_without_headroom_is_refused(good, remote, tmp_path):
     z = _edit(good, tmp_path, "backend-smoke.json", _json_edit(lambda r: r | {"ok": False}))
     _refused(_check(z, remote), "backend-smoke")
+
+
+# ---------- the pre-run review of d7b68d4 ----------
+
+Q = {"set": "trigger", "expected_action": "lookup", "key_facts": ["7 seconds"], "distractors": [], "clarify_reply": None}
+LOOKUP_TURN = {"label": "open weights, self-run", "set": "trigger", "expected_action": "lookup", "step": True,
+               "action": "lookup", "action_arg": "tasks/x/probes", "lookup_page": "tasks/x/probes",
+               "lookup_ids": ["tasks/x/probes.md#timing"], "retrieved_ids": ["a.md#b", "tasks/x/probes.md#timing"],
+               "n_llm_calls": 2, "n_actions": 1, "fallback_reason": None, "user_reply": None, "clarify_question": None,
+               "turn_ms": 5.0, "answer": "Every 7 seconds [P2].", "correct": True, "abstained": False,
+               "grounded_correct": False, "error": None}
+
+
+def test_a_lookup_turn_that_holds_passes_the_turn_rules():
+    assert land_agent.turn_problems(LOOKUP_TURN, Q, True) == []
+
+
+def test_lookup_ids_must_be_among_the_passages_the_answer_was_given():
+    t = LOOKUP_TURN | {"retrieved_ids": ["a.md#b"]}
+    assert land_agent.turn_problems(t, Q, True) == ["lookup_ids are not among the passages the answer was given"]
+
+
+def test_an_answer_turn_with_two_calls_is_refused():
+    t = LOOKUP_TURN | {"action": "answer", "n_actions": 0, "lookup_ids": [], "lookup_page": None}
+    assert land_agent.turn_problems(t, Q | {"expected_action": "lookup"}, True) == ["n_llm_calls 2: an answer turn makes exactly 1 call"]
+
+
+def test_a_prereg_unreadable_at_the_commit_is_refused(good, remote, monkeypatch):
+    real = land_agent._git_show
+    monkeypatch.setattr(land_agent, "_git_show",
+                        lambda repo, commit, rel: None if rel == land_agent.PREREG_REL else real(repo, commit, rel))
+    res = _check(good[0], remote)
+    want = f"expected: {land_agent.PREREG_REL} is not readable at {remote[1][:12]}; the run's prereg_sha256 cannot be checked"
+    assert res.status is None and res.problems == [want]

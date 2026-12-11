@@ -113,11 +113,32 @@ def test_a09_asks_about_a_jobs_retries_and_its_other_reading_is_the_probe():
 
 
 @pytest.mark.parametrize("answer, ok", [
+    # a correct answer may quote the gold chunk's back-off cap (pre-run review of d7b68d4)
+    ("The backoffLimit defaults to 6; failed Pods are recreated with a back-off delay capped at ten minutes [P1].", True),
+    ("6 retries, with an exponential back-off delay (10s, 20s, 40s ...) capped at ten minutes [P1].", True),
+    ("It gives up after 10 retries [P1].", False),
+    ("A Job stops after five failures [P1].", False),
+    ("The backoffLimit is 1 [P1].", False),
+    ("It gives up after three failures [P1].", False),
+])
+def test_a09s_distractors_are_numbers_of_retries_not_any_number(answer, ok):
+    a09 = _row("k8s-a09")
+    assert answer_correct(answer, a09["key_facts"], a09["distractors"]) is ok
+
+
+@pytest.mark.parametrize("answer, ok", [
     ("The pods are not allowed egress traffic [P1].", True),
     ("It does not allow any egress traffic from the selected pods [P1].", True),
     ("It blocks all egress traffic from those pods [P1].", True),
     ("It does not block egress traffic [P1].", False),
     ("It blocks all ingress traffic to those pods [P1].", False),
+    # the pre-run review of d7b68d4: three wrong answers the bare `egress` key credited, one right answer it failed
+    ("Egress traffic is allowed; only incoming connections are blocked.", False),
+    ("The default deny egress policy blocks incoming connections to the pods.", False),
+    ("It does not allow ingress traffic; egress is allowed.", False),
+    ("It doesn't allow egress traffic [P1].", True),
+    ("Egress traffic from the pods is not allowed [P1].", True),
+    ("Egress is permitted [P1].", False),
 ])
 def test_a15_credits_a_correct_negated_answer_under_d10(answer, ok):
     a15 = _row("k8s-a15")
