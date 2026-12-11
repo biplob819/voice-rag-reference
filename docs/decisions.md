@@ -597,3 +597,23 @@ The owner writes these entries in the owner's own words, once the evidence exist
 - a09: the distractor `re:\b(1|5|10|one|five|ten)\b` would fail a correct answer that also quotes the gold chunk's "capped at ten minutes". It now counts only numbers next to a retry or failure word: `re:\b(?:1|5|10|one|five|ten) (?:retr(?:y|ies)|failures?|failed pods?|attempts?|times)\b|\b(?:retr(?:y|ies)|failures?|attempts?|backofflimit|backoff limit)(?: is| of| to| at| defaults to| is set to)? (?:1|5|10|one|five|ten)\b` (with `re:\b(3|three)\b` kept for the other reading).
 - tests/test_n41_questions.py holds every case named above; `verify-trigger` passes on all 24 rows.
 
+
+## D-32: N4.1 published as FAIL; the agent step is redesigned and re-run as N4.2 (owner, 2026-12-11)
+
+**Date:** 2026-12-11, after run n41-20261211T090649Z was landed and published as FAIL · **Decided by:** owner, in the orchestrator's question widget (relayed by the orchestrating session; recorded by the builder).
+**Context:** N4.1's step took no action on any of the 124 questions on Qwen3-4B-Instruct-2507, and its prompt change failed the guard (grounded-correct 68 to 63, citation-check passes 81 to 77, against at most 2; specs/N4.1-agent-step/RUN-STATE.md, L-21).
+**Owner's answer, word for word:** "Redesign and re-run". The other option put was "Accept FAIL, move on".
+**As relayed with the answer (the orchestrator's instructions, not the owner's words):** N4.1's run stays published as FAIL, exactly as landed; the redesign is a new node, N4.2 ("agent step v2"), depending on N4.1, with its own prereg amendment (every slot OWNER TO SET, defaulting to D-31's readings where they carry over), L-21's control built into its notebook (a real-engine action smoke whose bar is in the OD list), and the N1.1 answer prompt byte-identical on turns without an action.
+**Reopen if:** the owner changes the answer.
+
+## D-33: N4.2 design: a router call with a constrained output; N1.1's answer request unchanged without an action; an action smoke on the real engine first (builder, 2026-12-11)
+
+**Date:** 2026-12-11 · **Decided by:** builder (engineering), inside D-32. The design actually measured is the owner's reading OD-1 (`design`, OWNER TO SET, recommended `router-call`); nothing here sets a threshold.
+**Options and evidence (read 2026-12-11; specs/N4.2-agent-step-v2/spec.md, "The options"):**
+- (a) A router call, recommended and built. vLLM v0.34.0 (commit 62d4bc3c) accepts `structured_outputs: {"json": ...}` and `response_format` `json_schema` on chat completions (`vllm/entrypoints/openai/chat_completion/protocol.py`), with no serve flag, so N1.1's engine flags stay word for word. The decision is forced every turn; a turn with no action sends N1.1's answer request byte for byte.
+- (b) Native tool calling, not built. At v0.34.0 Qwen3's JSON tool calls go through the `hermes` parser (`qwen3_json` is an alias with a TODO, `vllm/tool_parsers/__init__.py`), which needs `--enable-auto-tool-choice --tool-call-parser hermes`. The model's chat template at cdbee75f writes a `# Tools` block with every function signature into the system prompt whenever `tools` is sent, so tools on the answer call change every answer's prompt (N4.1's failure); tools only on a separate forced call is (a) with engine flags added.
+- (c) Another model, not built. N4.1 shows only that Qwen3-4B did not write an optional action line; a model change would change the answers and every baseline (D-8). It stays the fallback if the action smoke shows the router cannot act.
+**Decision:** the design in spec.md: the router prompt `router-v1` and schema (`action`, `question`, `page`), at most 96 tokens out; N4.1's rules for clarifying questions and pages; fallback reasons N4.1's plus `ROUTER_JSON` and `CAP`; the caps drive the logic (one action, two calls: the router and the answer); the action smoke on the first 8 clarify trigger rows before the measured runs, its bar the owner's (OD-10); the same 124 questions and three runs as N4.1.
+**Strongest argument against:** the router adds a call, and so latency, to every turn, where N4.1's design added none.
+**Why it loses:** N4.1 measured that the one-call design changed answers without ever acting; the router's cost is time, which is reported, while the answer on a turn without an action cannot change.
+**Reopen if:** the pre-run review finds structured outputs unsupported or wrong on the T4 stack, the action smoke fails, or the owner's OD-1 names another design.
