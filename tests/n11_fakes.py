@@ -11,6 +11,8 @@ the engine is gone: the vllm stand-in exits, the in-process server drops the con
 degenerate-after:N (from request N+1) | slow:S (each answer takes S seconds) | never-up (never listens) | exit.
 A request with "stream": true (N2.1) is answered as server-sent events; slow-first:S delays the first piece by S
 seconds and stream-cut drops the connection after it.
+A request with `structured_outputs` (N4.2's router call) is answered as vrag.agent2.RouterFakeLLM routes it, or always
+`answer` with FAKE_ROUTER=never (a router that never acts, for the action smoke's failure path).
 
 GPU names (FAKE_GPU_NAMES, comma-separated; default two Tesla T4s) and the driver's CUDA version (FAKE_CUDA; default
 13.0, Kaggle's driver 580.178.04 in inference-bench's sessions) set what the nvidia-smi stand-in reports. The uv
@@ -147,6 +149,11 @@ class _Handler(BaseHTTPRequestHandler):
 
         degenerate = mode == "degenerate" or (mode == "degenerate-after" and n > after)
         content = "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" if degenerate else ExtractiveFakeLLM().complete(body["messages"])
+        if body.get("structured_outputs") is not None and not degenerate:  # N4.2: the router call, held to its schema
+            from vrag.agent2 import RouterFakeLLM
+
+            content = (json.dumps({"action": "answer", "question": "", "page": ""})
+                       if os.environ.get("FAKE_ROUTER") == "never" else RouterFakeLLM().complete(body["messages"]))
         if body.get("stream"):  # N2.1: server-sent events, as vLLM streams them
             self._stream(content, body, mode, after, n)
             return
