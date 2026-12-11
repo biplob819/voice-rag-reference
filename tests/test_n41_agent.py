@@ -269,3 +269,43 @@ def test_the_agent_fake_clarifies_a_vague_question_and_looks_up_a_named_page():
     named = f"On the page {PROBES}, how long is the timeout?"
     passages = [p for p in r.retrieve(named) if not p.chunk.id.startswith(PROBES)]
     assert AgentFakeLLM().complete(build_messages(named, passages, AGENT_PROMPT)) == f"LOOKUP: {PROBES}"
+
+
+# ---------- mutation pass 1 findings: the caps' values, the page rule, the exclusion, the retrieval on the reply ----------
+
+
+def test_the_caps_are_the_specs_numbers():
+    assert agent.CAPS == {"max_actions": 1, "max_llm_calls": 2, "max_clarify_words": 30, "max_lookup_passages": 3}
+    assert (agent.MAX_ACTIONS, MAX_LLM_CALLS, MAX_CLARIFY_WORDS, MAX_LOOKUP_PASSAGES) == (1, 2, 30, 3)
+
+
+@pytest.mark.parametrize("given", ["reference/glossary/pod", "concepts/../tasks/x", "../concepts/x", "concepts/./x",
+                                   "api/concepts/x", "concepts//x"])
+def test_page_key_refuses_a_path_outside_the_sections_or_with_dots(given):
+    assert page_key(given) is None
+
+
+def test_the_lookup_tool_skips_what_was_already_given_and_returns_at_most_three():
+    idx, pods = PageIndex(chunk_corpus(FIXTURE)), "concepts/workloads/pods/pod-basics"
+    assert len(idx.resolve(pods)) > MAX_LOOKUP_PASSAGES, "the fixture page has more chunks than the cap"
+    every = agent.lookup(idx, pods, "fixture Pod restart and termination", OverlapReranker(), set())
+    assert len(every) == MAX_LOOKUP_PASSAGES
+    skip = agent.lookup(idx, pods, "fixture Pod restart and termination", OverlapReranker(), {every[0].id})
+    assert every[0].id not in {c.id for c in skip} and len(skip) == MAX_LOOKUP_PASSAGES
+
+
+def test_a_clarification_retrieves_again_on_the_question_and_the_reply():
+    user = ScriptedUser({"Which type is the default?": "I mean the type of a Service."})
+    rag, _ = _agent(["CLARIFY: Which one?", GOOD], user)
+    queries = []
+    search = rag.rag.retriever.search
+    rag.rag.retriever.search = lambda q, spans=None: (queries.append(q), search(q, spans))[1]
+    rag.answer("Which type is the default?")
+    assert queries == ["Which type is the default?", "Which type is the default? I mean the type of a Service."]
+
+
+@pytest.mark.parametrize("first", ["CLARIFY: Tell me more.", "LOOKUP: tasks/no-such-page"])
+def test_a_fallback_takes_no_action(first):
+    rag, _ = _agent([first, GOOD])
+    res = rag.answer("Which Service type does the fixture cluster use by default?")
+    assert res.action == "fallback" and res.n_actions == 0

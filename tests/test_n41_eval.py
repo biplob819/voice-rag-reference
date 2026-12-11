@@ -318,3 +318,28 @@ def test_the_memory_plan_reads_the_agent_commands():
     assert [x.model for x in gpu_plan.loads_for(["-m", "vrag.agent_eval", "backend-smoke"])] == \
         [gpu_plan.EMBED_MODEL, gpu_plan.RERANK_MODEL]
     assert gpu_plan.loads_for(run[:4] + ["fake"]) == []
+
+
+# ---------- mutation pass 1 findings ----------
+
+
+def test_the_summary_counts_any_action_on_the_100_as_unneeded_and_has_no_n11_bars(tmp_path):
+    with LLMServer() as srv:
+        _, out = _run(tmp_path, srv.url, "on")
+    turns = _turns(out)
+    config = json.loads((out / "config.json").read_text()) | {"simulated": False}
+    for n, action in enumerate(("lookup", "fallback", "clarify")):
+        turns[n] = turns[n] | {"action": action}
+    s = agent_eval.summarize(turns, config)
+    assert s["n_unneeded_actions"] == 3 and "prereg" not in s
+
+
+def test_both_references_are_checked_with_both():
+    v = agent_eval.verdict(_sums(), "n41-x", dict(READINGS_SET, guard_reference="both"))
+    assert set(v["guard"]["references"]) == {"in-session", "n11-published"}
+    assert {c["reference"] for c in v["guard"]["checks"]} == {"in-session", "n11-published"}
+
+
+def test_a_voice_measurement_is_refused_until_it_is_built():
+    problems = agent_prereg.readings_problems(dict(READINGS_SET, voice_measure="text-and-voice"))
+    assert problems and "not built" in problems[0]

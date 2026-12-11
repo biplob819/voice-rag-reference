@@ -90,6 +90,17 @@ def test_a_hosted_llm_url_in_a_config_is_refused(good, remote, tmp_path):
     _refused(_check(z, remote), "hosted")
 
 
+def test_a_non_local_llm_url_in_a_config_is_refused_by_the_config_rule(good, remote, tmp_path):
+    z = _edit(good, tmp_path, "step-r0/config.json", _json_edit(lambda c: c | {"llm_base_url": "https://example.com/v1"}))
+    _refused(_check(z, remote), "is not a local engine")
+
+
+def test_a_binary_member_is_refused(good, remote, tmp_path):
+    m = _members(good[0])
+    m[f"results/raw/{good[1]}-vllm.log"] = b"\xff\xfe weights?"
+    _refused(_check(_write(tmp_path / "b.zip", m), remote), "not UTF-8 text")
+
+
 @pytest.mark.parametrize("suffix", [".safetensors", ".bin", ".pt", ".gguf", ".pth", ".ckpt", ".onnx", ".h5", ".npz"])
 def test_model_weights_are_refused(good, remote, tmp_path, suffix):
     m = _members(good[0])
@@ -97,7 +108,7 @@ def test_model_weights_are_refused(good, remote, tmp_path, suffix):
     _refused(_check(_write(tmp_path / "w.zip", m), remote), "weights")
 
 
-@pytest.mark.parametrize("suffix", land_agent.AUDIO_SUFFIXES)
+@pytest.mark.parametrize("suffix", [".wav", ".flac", ".mp3", ".ogg", ".opus", ".m4a", ".webm", ".aac"])
 def test_audio_is_refused(good, remote, tmp_path, suffix):
     m = _members(good[0])
     m[f"results/raw/{good[1]}-reply{suffix}"] = b"RIFF"
@@ -116,6 +127,16 @@ def test_bad_member_names_are_refused(good, remote, tmp_path, name, needle):
     m = _members(good[0])
     m[name.format(run=good[1])] = b"{}"
     _refused(_check(_write(tmp_path / "n.zip", m), remote), needle)
+
+
+def test_a_hosted_request_in_any_file_is_refused(good, remote, tmp_path):
+    z = _edit(good, tmp_path, "vllm.log", lambda t: t + "POST https://integrate.api.nvidia.com/v1/chat/completions\n")
+    _refused(_check(z, remote), "names a hosted endpoint")
+
+
+def test_the_hosted_label_in_any_file_is_refused(good, remote, tmp_path):
+    z = _edit(good, tmp_path, "vllm.log", lambda t: t + "label: hosted, network included\n")
+    _refused(_check(z, remote), "carries the hosted label")
 
 
 def test_a_symlink_is_refused(good, remote, tmp_path):
@@ -162,14 +183,14 @@ def test_a_secret_is_refused(good, remote, tmp_path):
 
 @pytest.mark.parametrize("key, value, needle", [
     ("commit", "0" * 40, "commit"),
-    ("readings", {"max_drop": "5"}, "readings"),
+    ("readings", {"max_drop": "5"}, "are not the owner's readings"),
     ("llm_serve_args", "--dtype half", "llm_serve_args"),
     ("model_revisions", {}, "model_revisions"),
     ("model_licences", {}, "model_licences"),
     ("runs", {"step-r0": "on"}, "runs"),
     ("prereg_sha256", "f" * 64, "prereg_sha256"),
     ("provider", "colab", "provider"),
-    ("failed_step", "eval-nope", "failed_step"),
+    ("failed_step", "eval-nope", "is not a notebook step"),
     ("install_branch", "cu129-untried", "install_branch"),
     ("cuda_device_order", None, "cuda_device_order"),
     ("llm_model", "Qwen/Qwen3-8B", "llm_model"),
@@ -207,16 +228,17 @@ def _first(action):
 
 
 @pytest.mark.parametrize("edit, needle", [
-    (lambda t: t | {"n_llm_calls": 3}, "n_llm_calls"),
-    (lambda t: t | {"n_actions": 2}, "n_actions"),
-    (lambda t: t | {"action": "search"}, "action"),
-    (lambda t: t | {"expected_action": "clarify"}, "expected_action"),
-    (lambda t: t | {"set": "trigger"}, "set"),
-    (lambda t: t | {"step": False}, "step"),
+    (lambda t: t | {"n_llm_calls": 3}, "n_llm_calls 3: at least 1, at most 2"),
+    (lambda t: t | {"n_actions": 2}, "n_actions 2: at most 1"),
+    (lambda t: t | {"action": "search"}, "action 'search' is not one of"),
+    (lambda t: t | {"expected_action": "clarify"}, "expected_action 'clarify', the question's is"),
+    (lambda t: t | {"set": "trigger"}, "set 'trigger', the question's is"),
+    (lambda t: t | {"step": False}, "step False in a run whose step is True"),
     (lambda t: t | {"correct": not t["correct"]}, "rescored"),
     (lambda t: t | {"grounded_correct": not t["grounded_correct"]}, "rescored"),
-    (lambda t: t | {"turn_ms": -1.0}, "turn_ms"),
-    (lambda t: t | {"label": "hosted, network included"}, "hosted"),
+    (lambda t: t | {"turn_ms": -1.0}, "turn_ms -1.0 is not a positive time"),
+    (lambda t: t | {"n_actions": 1}, "an answer turn takes no action"),
+    (lambda t: t | {"label": "fake (simulated)"}, "label 'fake (simulated)' is not"),
     (lambda t: t | {"question_id": "k8s-999"}, "question ids"),
 ])
 def test_each_turn_rule_refuses_its_own_case(good, remote, tmp_path, edit, needle):
@@ -228,7 +250,8 @@ def test_each_turn_rule_refuses_its_own_case(good, remote, tmp_path, edit, needl
     (lambda t: t | {"user_simulated": False}, "user_simulated"),
     (lambda t: t | {"user_reply": "something the script never said"}, "user_reply"),
     (lambda t: t | {"clarify_question": ""}, "clarify_question"),
-    (lambda t: t | {"n_llm_calls": 1}, "n_llm_calls"),
+    (lambda t: t | {"n_llm_calls": 1}, "a clarify turn makes exactly 2 calls"),
+    (lambda t: t | {"n_actions": 0}, "a clarify turn takes one action"),
     (lambda t: t | {"clarify_question": "Which one" + "?" * 0}, "clarify_question"),
 ])
 def test_each_clarify_turn_rule_refuses_its_own_case(good, remote, tmp_path, edit, needle):
@@ -251,7 +274,7 @@ def test_a_fallback_without_a_known_reason_is_refused(good, remote, tmp_path):
     if n is None:
         pytest.skip("the stand-in run has no fallback turn")
     z = _edit(good, tmp_path, "step-r0/turns.jsonl", _jsonl_edit(lambda t: t | {"fallback_reason": "BECAUSE"}, n))
-    _refused(_check(z, remote), "fallback_reason")
+    _refused(_check(z, remote), "fallback_reason 'BECAUSE' is not one of")
 
 
 @pytest.mark.parametrize("key, value, needle", [
@@ -277,6 +300,13 @@ def test_a_complete_run_needs_every_file(good, remote, tmp_path, missing):
     del m[f"results/raw/{good[1]}-{missing}"]
     res = _check(_write(tmp_path / "m.zip", m), remote)
     assert res.status is None and any(missing.split("/")[0] in p for p in res.problems), res.problems
+
+
+def test_a_complete_run_needs_every_runs_summary(good, remote, tmp_path):
+    m = _members(good[0])
+    del m[f"results/raw/{good[1]}-step-r1/summary.json"]
+    del m[f"results/raw/{good[1]}-verdict.json"]
+    _refused(_check(_write(tmp_path / "s.zip", m), remote), "step-r1: no summary, and the session names no failed step")
 
 
 def test_a_backend_smoke_without_headroom_is_refused(good, remote, tmp_path):
