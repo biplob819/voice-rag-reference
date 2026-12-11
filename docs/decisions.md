@@ -553,3 +553,19 @@ The owner writes these entries in the owner's own words, once the evidence exist
 - run timing: after the pre-run review, as soon as a Kaggle slot is free and the quota covers the 8.4 h worst case.
 **Recorded as** (builder, the mapping only): `vrag.optim_prereg.READINGS` holds those five values; the prereg's N3.1 amendment has a dated line naming them. Each is the recommendation spec.md put first.
 **Reopen if:** the owner changes an answer, before the measured N3.1 run.
+
+## D-30: N4.1 design: one call with the actions in the prompt, one action and two calls per turn, N1.1's call as the fallback, a scripted user, text-mode measurement (builder, 2026-12-11)
+
+**Date:** 2026-12-11 · **Decided by:** builder (engineering), inside the PRD's agent step and the Tech Spec's M4. Nothing here sets a threshold or an owner reading; those are OD-1 to OD-8 in specs/N4.1-agent-step/spec.md, OWNER TO SET in `vrag.agent_prereg`.
+**Context:** the PRD asks for "a simple agent step: the assistant can ask a clarifying question or call one tool (for example a document lookup by ID)", bounded, and M4 accepts it when "eval shows no quality regression". No decision covered how the step decides, what bounds it, which tool it has, who answers a clarifying question in a measured run, or how the regression is measured.
+**Decision:** the design in specs/N4.1-agent-step/spec.md ("Design", "The trigger set", "Run plan"):
+- one LLM call with the actions in the prompt (N1.1's prompt plus three rules); a reply that is exactly one `CLARIFY:` or `LOOKUP:` line is an action, anything else is an answer;
+- at most one action and two LLM calls per turn; the second call uses N1.1's plain prompt, which offers no action; a clarifying question has at most 30 words and ends with "?"; a lookup adds at most 3 passages;
+- a malformed action or an unknown page falls back to N1.1's call on the same passages, with the reason recorded;
+- the tool is the PRD's document lookup by id, where the id is a page path;
+- in the measured run the user is scripted and labelled simulated: a trigger-set question has its own reply, any other question gets one fixed reply;
+- the trigger set is authored for this repo in N1.1's format, with the ambiguity of each clarify row shown by a second verbatim span;
+- the measured run is text mode on N1.1's venv and engine flags: the 124 questions without the step, with it, and with it again as the seeded rerun.
+**Strongest argument against:** putting the actions in the one prompt changes every answer's prompt, so the step can lower quality on questions that never needed it, where a separate router call would leave the answer prompt as N1.1's.
+**Why it loses:** a router call adds a second LLM call to every turn, about 1 to 2 s on a voice loop already at 4.9 s p50 (N2.1); the regression the one-call design risks is exactly what the run measures, against a bar the owner sets before it, and published either way.
+**Reopen if:** the pre-run review finds that Qwen3-4B does not emit the action lines through vLLM 0.34.0, or the owner's OD answers change what is measured.
