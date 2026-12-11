@@ -268,6 +268,8 @@ def turn_problems(t: dict, q: dict, step: bool) -> list[str]:
         out.append(f"n_llm_calls {calls!r}: at least 1, at most {agent.MAX_LLM_CALLS} (the cap)")
     if not isinstance(acts, int) or isinstance(acts, bool) or not 0 <= acts <= agent.MAX_ACTIONS:
         out.append(f"n_actions {acts!r}: at most {agent.MAX_ACTIONS} (the cap)")
+    if action == "answer" and calls != 1:
+        out.append(f"n_llm_calls {calls!r}: an answer turn makes exactly 1 call")
     if action in ("clarify", "lookup", "fallback") and calls != 2:
         out.append(f"n_llm_calls {calls!r}: a {action} turn makes exactly 2 calls")
     if action in ("clarify", "lookup") and acts != 1:
@@ -390,8 +392,10 @@ def check(zip_path: Path, repo: Path = agent_eval.ev.REPO_ROOT, readings: Mappin
         res.problems = [f"expected: the question sets at {expect_commit[:12]} cannot be read: {exc}"]
         return res
     shas = {rel: hashlib.sha256(at[rel]).hexdigest() for rel in (TEXT_REL, TRIGGER_REL)}
-    if at[PREREG_REL] is None:
-        rep.notes.append(f"{PREREG_REL} is not readable at the commit; prereg_sha256 not compared")
+    if at[PREREG_REL] is None:  # the run's prereg_sha256 is what ties it to the owner's thresholds: refuse, never skip
+        why = f"expected: {PREREG_REL} is not readable at {expect_commit[:12]}; the run's prereg_sha256 cannot be checked"
+        res.problems = [why]
+        return res
     with zf, tempfile.TemporaryDirectory(prefix="vrag-land-agent-") as tmp:
         infos, runs = inspect_members(zf, rep)
         if rep.problems or not runs:

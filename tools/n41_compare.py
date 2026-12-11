@@ -24,6 +24,7 @@ ACTIONS = ("answer", "clarify", "lookup", "fallback")
 EXPECTED = ("answer", "clarify", "lookup")
 SETS = ("original", "trigger")
 MAX_LLM_CALLS, MAX_ACTIONS = 2, 1  # the step's caps (D-30), copied here on purpose
+RERUN_MAX = 2  # the prereg's seeded-rerun line: within 2 of 100, on counts
 NO_CLARIFY_REPLY = "Please answer the question as I asked it."
 
 
@@ -74,6 +75,7 @@ def compare(raw: Path, run: str, trigger: Path) -> dict:
             out[f"delta_{s}"] = {f: b[s][f] - a[s][f] for f in ("correct", "grounded_correct", "citation_check_ok")}
     r0, r1 = out["runs"]["step-r0"]["by_set"]["original"], out["runs"]["step-r1"]["by_set"]["original"]
     out["rerun_diff"] = {f: abs(r1[f] - r0[f]) for f in ("correct", "grounded_correct")}
+    out["rerun_pass"] = all(d <= RERUN_MAX for d in out["rerun_diff"].values())
     clar = [t for name in ("step-r0", "step-r1") for t in turns[name] if t["action"] == "clarify"]
     out["user_replies_scripted"] = all(t["user_reply"] == replies.get(t["question_id"], NO_CLARIFY_REPLY)
                                        and t["user_simulated"] is True for t in clar)
@@ -106,7 +108,8 @@ def main(argv=None) -> int:
         for s in SETS:
             if f"delta_{s}" in out:
                 print(f"delta with the step ({s}): {out[f'delta_{s}']}")
-        print(f"seeded rerun difference (original): {out['rerun_diff']}; replies scripted: {out['user_replies_scripted']}; "
+        print(f"seeded rerun difference (original): {out['rerun_diff']}, within {RERUN_MAX}: "
+              f"{'PASS' if out['rerun_pass'] else 'FAIL'}; replies scripted: {out['user_replies_scripted']}; "
               f"caps hold: {out['caps_hold']}")
     return 0 if out["caps_hold"] else 1
 

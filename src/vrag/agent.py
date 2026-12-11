@@ -53,7 +53,7 @@ CAPS = {"max_actions": MAX_ACTIONS, "max_llm_calls": MAX_LLM_CALLS, "max_clarify
 NO_CLARIFY_REPLY = "Please answer the question as I asked it."  # the scripted user's reply to an unexpected question
 ACTIONS = ("answer", "clarify", "lookup", "fallback")
 FALLBACK_REASONS = ("EMPTY_CLARIFY", "LONG_CLARIFY", "NOT_A_QUESTION", "CITES_IN_ACTION", "MULTI_LINE", "EMPTY_PAGE",
-                    "UNKNOWN_PAGE")
+                    "UNKNOWN_PAGE", "CAP")
 _ACTION = re.compile(r"^(CLARIFY|LOOKUP):", re.IGNORECASE)
 _LABEL = re.compile(r"\[P\d+\]")
 
@@ -215,8 +215,10 @@ class AgentRAG:
                 first = self._call(build_messages(question, passages, AGENT_PROMPT), stream, logs, rec)
                 ttft = rec.get("ttft_ms") if stream else None
             action = parse_action(first)
-            if action.kind == "answer":
-                text = first
+            if action.kind in ("clarify", "lookup") and (out.n_actions >= MAX_ACTIONS or out.n_llm_calls >= MAX_LLM_CALLS):
+                action = Action("malformed", action.arg, "CAP")  # the caps decide: no action beyond them
+            if action.kind == "answer" or out.n_llm_calls >= MAX_LLM_CALLS:
+                text = first  # nothing may follow the last allowed call: the reply is scored as written
             else:
                 out.first_reply = first.strip()
                 out.n_actions = 1 if action.kind in ("clarify", "lookup") else 0
