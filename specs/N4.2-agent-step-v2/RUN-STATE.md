@@ -26,11 +26,11 @@ Kaggle, 2 x Tesla T4, vllm 0.34.0, tag n42-measured-v1 (0e5ddaf), kernel biplob8
   - **The limits of that gain:**
     - The user is scripted, and on a trigger row the reply always picks the reading the gold answer is for, so these numbers show what a cooperative user's clarification buys, not what a real caller would give.
     - The 24 questions were authored for this repo.
-- **Lookup is unproven.** The router chose lookup on 0 of 8 page-naming rows (clarify on 11 of 16 ambiguous trigger rows; lookup on 0 of 8 page-naming rows). On all 8, the named page was already among the passages, so by its own rule no lookup was due, and the answers were correct as in nostep-r0 (7 of 8 grounded-correct). There was 1 lookup in the whole run, on an original question (k8s-080), and it changed no count. The lookup tool has run once on the real engine; whether it helps when a named page is missing from the passages is not measured.
+- **Lookup is unproven.** The router chose lookup on 0 of 8 page-naming rows (clarify on 11 of 16 ambiguous trigger rows; lookup on 0 of 8 page-naming rows). On all 8, the named page was already among the passages, so by its own rule no lookup was due, and the answers were correct as in nostep-r0 (7 of 8 grounded-correct). There was 1 lookup in the whole run, on an original question (k8s-080), and it changed no count. That one lookup broke the router's own rule (added 2026-12-11 after the fresh verifier's PASS): all 5 of k8s-080's first passages already came from tasks/extend-kubectl/kubectl-plugins.md, so no lookup was due, yet the router asked for `tasks/extend-kubectl/kubectl-plugins.md#discovering-plugins`; the tool added 3 more chunks of the same page. The only lookup that fired was itself unneeded, which strengthens the limit. The lookup tool has run once on the real engine; whether it helps when a named page is missing from the passages is not measured.
 - **The cost is latency.** The router call adds a second LLM call to every step turn.
-  - Router call: router call p50 2,295 ms, p95 3,492 ms (step-r0).
-  - Tokens: prompt tokens p50 1,335 (167,163 over the run), completion tokens p50 20, max 62 (under the 96-token cap). Every router call finished with `stop`.
-  - Whole text turn: turn p50 4,377 ms without the step and 6,659 ms with it.
+  - Router call: router call p50 2,295 ms, p95 3,492 ms (step-r0). Every percentile in this file is nearest-rank (a measured value; D-18), not interpolated.
+  - Tokens: prompt tokens p50 1,335 (nearest rank; 167,163 over the run), completion tokens p50 20, max 62 (under the 96-token cap). Every router call finished with `stop`.
+  - Whole text turn: turn p50 4,377 ms without the step and 6,659 ms with it (nearest rank over 124 turns; the midpoint medians are 4,416 ms and 6,663 ms).
   - In the voice loop, a step on every turn would add about that much to a voice-to-voice p50 already at 4.9 s (N2.1). That was not measured (OD-9, text mode only).
 
 ## What is built (CPU part)
@@ -128,3 +128,4 @@ docs/prereg.md ends with the dated N4.2 amendment, every reading filled with the
 - 2026-12-11: the owner's "Accept all (Recommended)" recorded as D-34 (the expansion marked as the orchestrator's reading); tests first (b5c39cc); READINGS set, the amendment filled, the notebook intro names D-34.
 - 2026-12-11: the pre-run review of a3b4efa (READY): tests first (7c65205), the five minors (5bb1601), mutation pass 3; RUN-STATE's "1 equivalent" corrected.
 - 2026-12-11: run n42-20261211T154853Z (tag n42-measured-v1, 0e5ddaf) landed complete and published as PASS on the preregistered guard (drop 0 on all three counts; rerun 0 apart); compute log; tests/test_n42_results.py pins the published numbers.
+- 2026-12-11: VR-07 green after the fresh verifier's PASS (e976088, not by the builder). Record-only notes: the one lookup (k8s-080) was not due by the router's own rule; every quoted percentile is nearest-rank (the turn's midpoint medians 4,416 and 6,663 ms).

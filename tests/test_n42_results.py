@@ -89,6 +89,15 @@ def test_the_numbers_run_state_quotes_are_the_committed_files():
     assert f"prompt tokens p50 {r['prompt_tokens']['p50']:,}" in text and f"max {r['completion_tokens']['max']}" in text
     t0 = json.loads((RAW / f"{RUN}-nostep-r0" / "summary.json").read_text())["turn_ms"]["all"]["p50"]
     assert f"turn p50 {t0:,.0f} ms without the step and {s['turn_ms']['all']['p50']:,.0f} ms with it" in text
+    import statistics
+
+    mids = [statistics.median(t["turn_ms"] for t in _turns(RUN, n)) for n in ("nostep-r0", "step-r0")]
+    assert f"the midpoint medians are {mids[0]:,.0f} ms and {mids[1]:,.0f} ms" in text
+    assert "Every percentile in this file is nearest-rank" in text
+    k080 = next(y for y in b if y["question_id"] == "k8s-080")
+    first5 = k080["retrieved_ids"][:5]  # the first pass's passages; the lookup's chunks follow them
+    assert k080["action"] == "lookup" and all(i.startswith(k080["lookup_page"] + ".md#") for i in first5)
+    assert "all 5 of k8s-080's first passages already came from tasks/extend-kubectl/kubectl-plugins.md" in text
     out = _tool().compare(RAW, RUN, ROOT / "data" / "questions" / "k8s_agent_v1.jsonl")
     na = out["no_action"]
     assert f"{na['identical']} of {na['n']} turns without an action" in text
