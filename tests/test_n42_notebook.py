@@ -149,11 +149,15 @@ def test_the_run_stops_at_owner_set_while_the_readings_are_unset(tmp_path, monke
     assert res.problems == [] and res.status == "partial", res.problems
 
 
-def test_the_tree_as_committed_stops_at_owner_set(tmp_path, monkeypatch, tmp_path_factory):
-    """The real src/vrag/agent2_prereg.py holds OWNER TO SET: cloned as it is, the run installs nothing."""
+def test_the_owners_readings_in_the_tree_pass_owner_set(tmp_path, monkeypatch, tmp_path_factory):
+    """D-34: with vrag.agent2_prereg as committed (the clone keeps the tree's readings), owner-set passes, the action
+    smoke and the runs follow, and the verdict is computed with the owner's readings."""
     remote = make_remote(tmp_path_factory.mktemp("tree"), None)
     run = run_notebook(tmp_path, monkeypatch, remote)
-    assert run.session["failed_step"] == "owner-set" and not run.calls("uv")
+    assert run.session["failed_step"] is None and run.calls("vllm"), run.session["error"]
+    assert run.session["readings"] == READINGS
+    v = json.loads((run.raw / f"{run.ns['RUN']}-verdict.json").read_text())
+    assert v["readings"] == READINGS and isinstance(v["pass"], bool)
 
 
 def test_an_llm_error_in_a_run_fails_its_step_and_lands_partial(tmp_path, monkeypatch, remote):
