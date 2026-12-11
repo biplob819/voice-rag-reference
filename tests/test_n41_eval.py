@@ -198,7 +198,7 @@ def _sums(without=(88, 68, 81), with_=(88, 68, 81), r1=None, trig_without=(5, 3,
 
 def test_the_verdict_refuses_while_any_reading_is_unset():
     with pytest.raises(agent_eval.VerdictError, match=OWNER_TO_SET):
-        agent_eval.verdict(_sums(), "n41-x", agent_prereg.READINGS)
+        agent_eval.verdict(_sums(), "n41-x", dict.fromkeys(agent_prereg.CHOICES, OWNER_TO_SET))
 
 
 @pytest.mark.parametrize("drop, ok", [(0, True), (2, True), (3, False)])
@@ -293,6 +293,7 @@ def test_the_verdict_command_writes_the_file_only_with_the_readings_set(tmp_path
     for name, s in _sums().items():
         (tmp_path / f"{run}-{name}").mkdir()
         (tmp_path / f"{run}-{name}" / "summary.json").write_text(json.dumps(s))
+    monkeypatch.setattr(agent_prereg, "READINGS", dict.fromkeys(agent_prereg.CHOICES, OWNER_TO_SET))
     assert agent_eval.main(["verdict", "--raw", str(tmp_path), "--run", run]) == 1
     assert not (tmp_path / f"{run}-verdict.json").exists()
     monkeypatch.setattr(agent_prereg, "READINGS", dict(READINGS_SET))

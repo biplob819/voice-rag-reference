@@ -2,7 +2,7 @@
 
 The prereg's thresholds are unchanged (correctness at least 80%, grounded-correct at least 90%, the seeded rerun within 2
 points). What "no quality regression" means for the agent step, and how the run is read, is the owner's: OD-1 to OD-8,
-every one OWNER TO SET until the owner answers. The builder never sets them. While any is unset, `agent_eval readings`,
+OWNER TO SET until the owner answered "Accept all (Recommended)" (D-31, 2026-12-11). The builder never sets them. While any is unset, `agent_eval readings`,
 the N4.1 verdict and the notebook's `owner-set` step refuse. A change is the owner's, recorded in docs/decisions.md word
 for word, with tests/test_n41_eval.py changed in the same commit.
 """
@@ -36,7 +36,16 @@ RECOMMENDED = {"max_drop": "2", "guard_metrics": "correct+grounded+citation-chec
                "guard_set": "original-100", "trigger_reading": "report", "rerun_scope": "step",
                "unneeded_actions": "report", "voice_measure": "text-only"}
 
-READINGS = dict.fromkeys(CHOICES, OWNER_TO_SET)  # OD-1 to OD-8: the owner's, unset until answered
+READINGS = {  # the owner's answer to OD-1 to OD-8, "Accept all (Recommended)" (D-31, 2026-12-11)
+    "max_drop": "2",
+    "guard_metrics": "correct+grounded+citation-check",
+    "guard_reference": "in-session",
+    "guard_set": "original-100",
+    "trigger_reading": "report",
+    "rerun_scope": "step",
+    "unneeded_actions": "report",
+    "voice_measure": "text-only",
+}
 
 # N1.1's published baseline (run n11-20261209T131404Z, r0; results/raw), the `n11-published` reference.
 N11_RUN = "n11-20261209T131404Z"

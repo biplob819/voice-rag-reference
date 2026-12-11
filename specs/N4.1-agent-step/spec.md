@@ -6,13 +6,13 @@ The PRD's last pipeline goal is "a simple agent step: the assistant can ask a cl
 ## Scope
 CPU part (this build), up to a reviewed plan for one free Kaggle run:
 - `vrag.agent`: the bounded step. One extra prompt rule set (`agent-v1`), the action grammar, the hard caps, the fallback, the document lookup tool, the scripted (simulated) user, and the step inside the text pipeline (`AgentRAG`) and inside the voice loop (`AgentVoice`, after-check-pass speaking, D-20).
-- `vrag.agent_prereg`: the readings the N4.1 verdict needs, every one OWNER TO SET (OD-1 to OD-8 below). The verdict and the notebook refuse while any is unset.
+- `vrag.agent_prereg`: the readings the N4.1 verdict needs (OD-1 to OD-8 below; the owner's answers, D-31). The verdict and the notebook refuse while any is unset.
 - `vrag.agent_eval`: the question sets (N1.1's 100 and the trigger set), `run --step on|off` (text mode, N1.1's engine and request format), the per-turn record, the summary, the verdict, the backend smoke with the D-25 memory guard.
 - `data/questions/k8s_agent_v1.jsonl`: the trigger set, questions authored for this repo in N1.1's format (D-9) with what should trigger the step.
 - `vrag.land_agent`: the check (and landing) of the N4.1 Kaggle zip as untrusted input.
 - `notebooks/kaggle/n41_agent_step.ipynb`: the measured run's notebook. Drafted, not run.
 - `tools/n41_compare.py`: an independent recomputation of the with and without counts, the action table and the caps from the committed turns, with no import from vrag.
-- A dated prereg amendment for N4.1 with every threshold slot OWNER TO SET.
+- A dated prereg amendment for N4.1 (every threshold slot OWNER TO SET until D-31 filled them).
 
 Measured part (later, after OD-1 to OD-8 and a pre-run review): the notebook on Kaggle T4 x2, published pass or fail.
 
@@ -40,8 +40,8 @@ Without the step, an ambiguous question is answered as asked; with it, the model
 ## Owner decisions
 Set already: the prereg's thresholds (correctness at least 80%, grounded-correct at least 90%, the seeded rerun within 2 points), which this node does not change; the LLM (D-8); open weights only (D-2, D-3).
 
-### Open decisions (OD): OWNER TO SET in `vrag.agent_prereg.READINGS`
-The builder sets none of them. While any is unset, `agent_eval readings` exits 1, and so do the notebook's `owner-set` step (before anything is installed) and the verdict.
+### Open decisions (OD): answered 2026-12-11, "Accept all (Recommended)" (D-31); `vrag.agent_prereg.READINGS` holds each recommendation
+They were OWNER TO SET until the owner's answer; the questions as put are kept below. The builder sets none of them. While any is unset, `agent_eval readings` exits 1, and so do the notebook's `owner-set` step (before anything is installed) and the verdict.
 - **OD-1, `max_drop`: the "no quality regression" bar.** How many of the 100 each guarded count may fall with the step against without it. Choices: `0`, `1`, `2`, `3`, `5`. Recommended: `2` (the same 2 points as D-27's guard and the prereg's seeded-rerun bound, which is the run-to-run noise the prereg already accepts).
 - **OD-2, `guard_metrics`: which counts.** Choices: `correct+grounded`, `correct+grounded+citation-check`. Recommended: `correct+grounded+citation-check` (each of the three may fall at most OD-1; as D-29 read the N3.1 guard).
 - **OD-3, `guard_reference`: against what.** Choices: `in-session` (this session's `nostep-r0`, the same questions, engine and passages), `n11-published` (N1.1 r0: 88 correct, 68 grounded-correct, 81 citation-check passes), `both`. Recommended: `in-session` (the task's "with and without on the same questions"); N1.1's counts are reported next to it.

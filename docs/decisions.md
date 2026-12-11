@@ -569,3 +569,26 @@ The owner writes these entries in the owner's own words, once the evidence exist
 **Strongest argument against:** putting the actions in the one prompt changes every answer's prompt, so the step can lower quality on questions that never needed it, where a separate router call would leave the answer prompt as N1.1's.
 **Why it loses:** a router call adds a second LLM call to every turn, about 1 to 2 s on a voice loop already at 4.9 s p50 (N2.1); the regression the one-call design risks is exactly what the run measures, against a bar the owner sets before it, and published either way.
 **Reopen if:** the pre-run review finds that Qwen3-4B does not emit the action lines through vLLM 0.34.0, or the owner's OD answers change what is measured.
+
+## D-31: N4.1 readings: the owner accepts every recommendation for OD-1 to OD-8, and fixes both trigger-set issues (owner, 2026-12-11)
+
+**Date:** 2026-12-11, after the N4.1 CPU build and before any measured N4.1 run · **Decided by:** owner, in the orchestrator's question widget (relayed by the orchestrating session; recorded by the builder). This sets the readings D-30 and specs/N4.1-agent-step/spec.md left OWNER TO SET. The thresholds in docs/prereg.md are unchanged.
+**Owner's answers, word for word:**
+- OD-1 to OD-8: "Accept all (Recommended)".
+- The trigger-set issues (a04 and a09 shared a key fact; a15's key fact did not credit a correct negated answer under D-10): "Fix both (Recommended)".
+**The orchestrator's reading of these answers (the expansion is the orchestrator's, not the owner's words):**
+- OD-1 `max_drop` = `2`;
+- OD-2 `guard_metrics` = `correct+grounded+citation-check`;
+- OD-3 `guard_reference` = `in-session`;
+- OD-4 `guard_set` = `original-100`;
+- OD-5 `trigger_reading` = `report`;
+- OD-6 `rerun_scope` = `step`;
+- OD-7 `unneeded_actions` = `report`;
+- OD-8 `voice_measure` = `text-only`;
+- "Fix both": a09 is rewritten to test a different key fact from a04, with every quote verbatim in the pinned snapshot; a15's key fact is widened so that a correct negated answer ("not allowed egress traffic") is credited under D-10, with a test for that case; the trigger-set checkers are run again.
+- With the answers, the orchestrator also relayed two changes: tests/test_n31_verdict.py reads the N3.1 amendment's own section (from its heading to the next amendment heading), and the N4.1 amendment moves to the end of docs/prereg.md, so the file stays in date order.
+**Recorded as** (builder, the mapping only):
+- `vrag.agent_prereg.READINGS` holds the eight values above; each is the recommendation spec.md put first. The prereg's N4.1 amendment names them, in place of OWNER TO SET.
+- a09 now asks the same question with the reply "I mean a Job that keeps retrying its Pods after they fail.": the key fact is a Job's default backoffLimit, 6 (concepts/workloads/controllers/job.md, "The .spec.backoffLimit is set by default to 6"); the other reading is a probe's failureThreshold, 3 (concepts/workloads/pods/probes.md, "Defaults to 3. Minimum value is 1."), now a distractor. a15's key fact is `re:(?:\bnot allow(?:ed|s)? (?:any )?)?\begress\b`: a match that starts at "not allowed" is not inside a negation, so "not allowed egress traffic" is credited, while "does not block egress" is still negated. `python -m vrag.agent_eval verify-trigger` passes on all 24 rows.
+- N3.1's run is unaffected by the prereg edit: its notebook records the sha256 of docs/prereg.md as cloned at n31-measured-v1, and vrag.land_opt compares it with the file read at the expected commit (`_git_show(repo, expect_commit, PREREG_REL)` in `check`), never the working tree.
+**Reopen if:** the owner changes an answer, before the measured N4.1 run.
