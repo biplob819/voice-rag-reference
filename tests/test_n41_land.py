@@ -1,0 +1,260 @@
+"""N4.1 safety: vrag.land_agent checks the Kaggle zip as untrusted input before anything lands: layout, sizes, links,
+weights, audio, secrets, hosted output (D-2), the session, every config and turn against the run it claims to be (the
+caps on every turn), every summary and the verdict recomputed. The zips come from the notebook run end to end on CPU with
+stand-ins (tests/n41_fakes.py) and are then broken one rule at a time (L-11). Nothing here is a result."""
+import json
+import stat
+import zipfile
+from pathlib import Path
+
+import pytest
+from n41_fakes import READINGS, make_remote, run_notebook
+
+from vrag import land_agent
+
+RUNS = ("nostep-r0", "step-r0", "step-r1")
+
+
+@pytest.fixture(scope="module")
+def remote(tmp_path_factory):
+    return make_remote(tmp_path_factory.mktemp("remote"), READINGS)
+
+
+@pytest.fixture(scope="module")
+def good(tmp_path_factory, remote):
+    with pytest.MonkeyPatch.context() as mp:
+        run = run_notebook(tmp_path_factory.mktemp("run"), mp, remote)
+    return run.zip, run.ns["RUN"]
+
+
+def _check(path, remote, readings=READINGS):
+    return land_agent.check(path, remote[0], readings=readings, expect_commit=remote[1])
+
+
+def _members(path):
+    with zipfile.ZipFile(path) as zf:
+        return {i.filename: zf.read(i) for i in zf.infolist()}
+
+
+def _write(path, members, infos=()):
+    with zipfile.ZipFile(path, "w") as zf:
+        for name, data in members.items():
+            zf.writestr(name, data)
+        for info, data in infos:
+            zf.writestr(info, data)
+    return path
+
+
+def _edit(good, tmp, rel, fn):
+    """The good zip with one member's text changed by fn (str -> str)."""
+    zpath, rid = good
+    m = _members(zpath)
+    name = f"results/raw/{rid}-{rel}"
+    m[name] = fn(m[name].decode()).encode()
+    return _write(tmp / "edited.zip", m)
+
+
+def _jsonl_edit(fn, n=0):
+    def edit(text):
+        rows = [json.loads(x) for x in text.splitlines()]
+        rows[n] = fn(rows[n])
+        return "".join(json.dumps(r, sort_keys=True) + "\n" for r in rows)
+    return edit
+
+
+def _json_edit(fn):
+    return lambda text: json.dumps(fn(json.loads(text)), indent=1, sort_keys=True) + "\n"
+
+
+def _refused(res, needle):
+    assert res.status is None and any(needle in p for p in res.problems), res.problems
+
+
+def test_the_good_zip_checks_complete_and_lands_once(good, remote, tmp_path):
+    res = _check(good[0], remote)
+    assert res.problems == [] and res.status == "complete" and res.run == good[1]
+    repo = tmp_path / "repo"
+    (repo / "results" / "raw").mkdir(parents=True)
+    import shutil
+    import subprocess
+    shutil.copytree(remote[0] / ".git", repo / ".git")
+    subprocess.run(["git", "checkout", "-q", "--", "."], cwd=repo, check=True)
+    landed = land_agent.land(good[0], repo, readings=READINGS, expect_commit=remote[1])
+    assert landed.problems == [] and (repo / "results" / "raw" / f"{good[1]}-landing.json").exists()
+    again = land_agent.land(good[0], repo, readings=READINGS, expect_commit=remote[1])
+    assert any("already landed" in p for p in again.problems)
+
+
+def test_a_hosted_llm_url_in_a_config_is_refused(good, remote, tmp_path):
+    z = _edit(good, tmp_path, "step-r0/config.json",
+              _json_edit(lambda c: c | {"llm_base_url": "https://integrate.api.nvidia.com/v1"}))
+    _refused(_check(z, remote), "hosted")
+
+
+@pytest.mark.parametrize("suffix", [".safetensors", ".bin", ".pt", ".gguf", ".pth", ".ckpt", ".onnx", ".h5", ".npz"])
+def test_model_weights_are_refused(good, remote, tmp_path, suffix):
+    m = _members(good[0])
+    m[f"results/raw/{good[1]}-model{suffix}"] = b"weights"
+    _refused(_check(_write(tmp_path / "w.zip", m), remote), "weights")
+
+
+@pytest.mark.parametrize("suffix", land_agent.AUDIO_SUFFIXES)
+def test_audio_is_refused(good, remote, tmp_path, suffix):
+    m = _members(good[0])
+    m[f"results/raw/{good[1]}-reply{suffix}"] = b"RIFF"
+    _refused(_check(_write(tmp_path / "a.zip", m), remote), "audio")
+
+
+@pytest.mark.parametrize("name, needle", [
+    ("/abs/path.json", "absolute path"),
+    ("results/raw/../x.json", "path traversal"),
+    ("results/raw/{run}-extra.json", "unexpected layout"),
+    ("results/raw/{run}-nostep-r1/config.json", "unexpected layout"),
+    ("results/raw/n41-20990101T000000Z-session.json", "more than one run"),
+    ("results/cache/hosted/turns.jsonl", "hosted cache"),
+])
+def test_bad_member_names_are_refused(good, remote, tmp_path, name, needle):
+    m = _members(good[0])
+    m[name.format(run=good[1])] = b"{}"
+    _refused(_check(_write(tmp_path / "n.zip", m), remote), needle)
+
+
+def test_a_symlink_is_refused(good, remote, tmp_path):
+    info = zipfile.ZipInfo(f"results/raw/{good[1]}-link.json")
+    info.external_attr = (stat.S_IFLNK | 0o777) << 16
+    _refused(_check(_write(tmp_path / "l.zip", _members(good[0]), [(info, "/etc/passwd")]), remote), "symlink")
+
+
+def test_an_oversize_member_is_refused(good, remote, tmp_path, monkeypatch):
+    monkeypatch.setattr(land_agent, "MAX_MEMBER_BYTES", 10)
+    _refused(_check(good[0], remote), "bytes, at most 10")
+
+
+def test_a_secret_is_refused(good, remote, tmp_path):
+    z = _edit(good, tmp_path, "session.json", lambda t: t.replace('"provider"', '"hf": "hf_' + "a" * 34 + '", "provider"', 1))
+    _refused(_check(z, remote), "looks like it holds")
+
+
+@pytest.mark.parametrize("key, value, needle", [
+    ("commit", "0" * 40, "commit"),
+    ("readings", {"max_drop": "5"}, "readings"),
+    ("llm_serve_args", "--dtype half", "llm_serve_args"),
+    ("model_revisions", {}, "model_revisions"),
+    ("model_licences", {}, "model_licences"),
+    ("runs", {"step-r0": "on"}, "runs"),
+    ("prereg_sha256", "f" * 64, "prereg_sha256"),
+    ("provider", "colab", "provider"),
+    ("failed_step", "eval-nope", "failed_step"),
+    ("install_branch", "cu129-untried", "install_branch"),
+    ("cuda_device_order", None, "cuda_device_order"),
+])
+def test_each_session_rule_refuses_its_own_case(good, remote, tmp_path, key, value, needle):
+    z = _edit(good, tmp_path, "session.json", _json_edit(lambda s: s | {key: value}))
+    _refused(_check(z, remote), needle)
+
+
+@pytest.mark.parametrize("key, value, needle", [
+    ("step", False, "step"),
+    ("agent_prompt_id", "agent-v0", "agent_prompt_id"),
+    ("agent_prompt_sha256", "0" * 64, "agent_prompt_sha256"),
+    ("agent_caps", {"max_actions": 2}, "agent_caps"),
+    ("max_tokens", 128, "max_tokens"),
+    ("k_final", 3, "k_final"),
+    ("k_search", 10, "k_search"),
+    ("seed", 1, "seed"),
+    ("questions_sha256", "0" * 64, "questions_sha256"),
+    ("trigger_questions_sha256", "0" * 64, "trigger_questions_sha256"),
+    ("llm_revision", "0" * 40, "llm_revision"),
+    ("simulated", True, "simulated"),
+    ("label", "fake (simulated)", "label"),
+    ("config_id", "other", "config_id"),
+    ("git_sha", "0" * 40, "git_sha"),
+])
+def test_each_config_rule_refuses_its_own_case(good, remote, tmp_path, key, value, needle):
+    z = _edit(good, tmp_path, "step-r0/config.json", _json_edit(lambda c: c | {key: value}))
+    _refused(_check(z, remote), needle)
+
+
+def _first(action):
+    def pick(text):
+        rows = [json.loads(x) for x in text.splitlines()]
+        return next(n for n, r in enumerate(rows) if r["action"] == action)
+    return pick
+
+
+@pytest.mark.parametrize("edit, needle", [
+    (lambda t: t | {"n_llm_calls": 3}, "n_llm_calls"),
+    (lambda t: t | {"n_actions": 2}, "n_actions"),
+    (lambda t: t | {"action": "search"}, "action"),
+    (lambda t: t | {"expected_action": "clarify"}, "expected_action"),
+    (lambda t: t | {"set": "trigger"}, "set"),
+    (lambda t: t | {"step": False}, "step"),
+    (lambda t: t | {"correct": not t["correct"]}, "rescored"),
+    (lambda t: t | {"grounded_correct": not t["grounded_correct"]}, "rescored"),
+    (lambda t: t | {"turn_ms": -1.0}, "turn_ms"),
+    (lambda t: t | {"label": "hosted, network included"}, "hosted"),
+    (lambda t: t | {"question_id": "k8s-999"}, "question ids"),
+])
+def test_each_turn_rule_refuses_its_own_case(good, remote, tmp_path, edit, needle):
+    z = _edit(good, tmp_path, "step-r0/turns.jsonl", _jsonl_edit(edit))
+    _refused(_check(z, remote), needle)
+
+
+@pytest.mark.parametrize("edit, needle", [
+    (lambda t: t | {"user_simulated": False}, "user_simulated"),
+    (lambda t: t | {"user_reply": "something the script never said"}, "user_reply"),
+    (lambda t: t | {"clarify_question": ""}, "clarify_question"),
+    (lambda t: t | {"n_llm_calls": 1}, "n_llm_calls"),
+    (lambda t: t | {"clarify_question": "Which one" + "?" * 0}, "clarify_question"),
+])
+def test_each_clarify_turn_rule_refuses_its_own_case(good, remote, tmp_path, edit, needle):
+    zpath, rid = good
+    text = _members(zpath)[f"results/raw/{rid}-step-r0/turns.jsonl"].decode()
+    z = _edit(good, tmp_path, "step-r0/turns.jsonl", _jsonl_edit(edit, _first("clarify")(text)))
+    _refused(_check(z, remote), needle)
+
+
+def test_a_step_off_turn_that_acted_is_refused(good, remote, tmp_path):
+    z = _edit(good, tmp_path, "nostep-r0/turns.jsonl", _jsonl_edit(lambda t: t | {"action": "clarify", "n_llm_calls": 2}))
+    _refused(_check(z, remote), "step off")
+
+
+def test_a_fallback_without_a_known_reason_is_refused(good, remote, tmp_path):
+    zpath, rid = good
+    text = _members(zpath)[f"results/raw/{rid}-step-r0/turns.jsonl"].decode()
+    rows = [json.loads(x) for x in text.splitlines()]
+    n = next((i for i, r in enumerate(rows) if r["action"] == "fallback"), None)
+    if n is None:
+        pytest.skip("the stand-in run has no fallback turn")
+    z = _edit(good, tmp_path, "step-r0/turns.jsonl", _jsonl_edit(lambda t: t | {"fallback_reason": "BECAUSE"}, n))
+    _refused(_check(z, remote), "fallback_reason")
+
+
+@pytest.mark.parametrize("key, value, needle", [
+    ("counts", {}, "summary"),
+    ("n_llm_calls", 0, "summary"),
+    ("n_unneeded_actions", 99, "summary"),
+    ("by_set", {}, "summary"),
+])
+def test_a_summary_that_is_not_its_turns_is_refused(good, remote, tmp_path, key, value, needle):
+    z = _edit(good, tmp_path, "step-r1/summary.json", _json_edit(lambda s: s | {key: value}))
+    _refused(_check(z, remote), needle)
+
+
+def test_a_verdict_that_is_not_the_summaries_is_refused(good, remote, tmp_path):
+    z = _edit(good, tmp_path, "verdict.json", _json_edit(lambda v: v | {"pass": not v["pass"]}))
+    _refused(_check(z, remote), "verdict")
+
+
+@pytest.mark.parametrize("missing", ["session.json", "verdict.json", "backend-smoke.json", "llm-smoke.json",
+                                     "pip-freeze.txt", "vllm.log", "step-r1/summary.json"])
+def test_a_complete_run_needs_every_file(good, remote, tmp_path, missing):
+    m = _members(good[0])
+    del m[f"results/raw/{good[1]}-{missing}"]
+    res = _check(_write(tmp_path / "m.zip", m), remote)
+    assert res.status is None and any(missing.split("/")[0] in p for p in res.problems), res.problems
+
+
+def test_a_backend_smoke_without_headroom_is_refused(good, remote, tmp_path):
+    z = _edit(good, tmp_path, "backend-smoke.json", _json_edit(lambda r: r | {"ok": False}))
+    _refused(_check(z, remote), "backend-smoke")

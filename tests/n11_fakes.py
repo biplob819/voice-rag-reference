@@ -140,7 +140,10 @@ class _Handler(BaseHTTPRequestHandler):
             return
         if mode == "slow":
             time.sleep(after)
-        from vrag.llm import ExtractiveFakeLLM
+        try:  # N4.1: the agent-aware fake; on any prompt but the agent step's it is the extractive fake exactly
+            from vrag.agent import AgentFakeLLM as ExtractiveFakeLLM
+        except ImportError:  # a clone from before N4.1
+            from vrag.llm import ExtractiveFakeLLM
 
         degenerate = mode == "degenerate" or (mode == "degenerate-after" and n > after)
         content = "!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!" if degenerate else ExtractiveFakeLLM().complete(body["messages"])
@@ -312,6 +315,9 @@ def _python(args: list[str]) -> int:
 
         (dest / "manifest.json").write_text(json.dumps({"commit": PINNED_COMMIT, "licence": "CC-BY-4.0"}))
         return 0
+    if mod == "vrag.agent_eval" and rest[:1] == ["verify-trigger"]:  # N4.1: the trigger set's quotes need the real snapshot
+        print("verify-trigger: 0 grounded FAIL" if _fail("verify-questions") else "verify-trigger: all grounded OK")
+        return 1 if _fail("verify-questions") else 0
     if mod == "vrag.evaluate" and rest[:1] == ["verify-questions"]:
         print("verify-questions: 0/100 grounded FAIL" if _fail("verify-questions") else "verify-questions: 100/100 grounded OK")
         return 1 if _fail("verify-questions") else 0

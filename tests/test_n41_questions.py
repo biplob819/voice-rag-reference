@@ -1,0 +1,88 @@
+"""N4.1: the trigger set (data/questions/k8s_agent_v1.jsonl): N1.1's rules on every row and across the union with the
+100 (D-9), plus the step's own fields. One refusal case per rule (L-11). The snapshot checks skip, shown as skipped,
+when the pinned snapshot is not on this machine."""
+import json
+from pathlib import Path
+
+import pytest
+
+from vrag import agent_eval
+from vrag.evaluate import load_questions
+
+ROOT = Path(__file__).resolve().parents[1]
+FX = Path(__file__).parent / "fixtures"
+SNAPSHOT = ROOT / "data" / "corpus" / "k8s" / "content" / "en" / "docs"
+REAL = [json.loads(x) for x in (ROOT / agent_eval.TRIGGER_REL).read_text().splitlines() if x.strip()]
+BASE = load_questions(ROOT / agent_eval.TEXT_REL)
+FIXTURE_ROWS = [json.loads(x) for x in (FX / "agent_questions.jsonl").read_text().splitlines()]
+FIXTURE_BASE = load_questions(FX / "questions.jsonl")
+
+
+def test_the_real_trigger_set_passes_every_rule():
+    assert agent_eval.trigger_problems(REAL, BASE) == []
+    ids = [r["id"] for r in REAL]
+    assert len(ids) == len(set(ids)) and all(i.startswith(("k8s-a", "k8s-l")) for i in ids)
+    clar = [r for r in REAL if r["expected_action"] == "clarify"]
+    look = [r for r in REAL if r["expected_action"] == "lookup"]
+    assert len(clar) >= 12 and len(look) >= 6, "the spec's trigger set"
+    assert all(r["provenance"] == "authored for this repo" and r["evidence_licence"] == "CC-BY-4.0" for r in REAL)
+
+
+def test_the_spec_and_run_state_quote_the_trigger_sets_size():
+    n_c = sum(r["expected_action"] == "clarify" for r in REAL)
+    n_l = sum(r["expected_action"] == "lookup" for r in REAL)
+    for rel in ("specs/N4.1-agent-step/RUN-STATE.md", "DATA_CARD.md"):
+        text = (ROOT / rel).read_text(encoding="utf-8")
+        assert f"{len(REAL)} questions ({n_c} clarify, {n_l} lookup)" in text, rel
+
+
+def test_every_quote_is_in_the_pinned_snapshot():
+    if not SNAPSHOT.is_dir():
+        pytest.skip("the pinned snapshot is not on this machine (python -m vrag.corpus snapshot)")
+    assert agent_eval.verify_trigger(REAL, SNAPSHOT) == []
+
+
+def test_the_fixture_rows_pass_against_the_fixture_docs():
+    assert agent_eval.trigger_problems(FIXTURE_ROWS, FIXTURE_BASE) == []
+    assert agent_eval.verify_trigger(FIXTURE_ROWS, FX / "k8s_docs") == []
+
+
+def _clar(**edit):
+    return [dict(FIXTURE_ROWS[0], **edit), FIXTURE_ROWS[1]]
+
+
+def _look(**edit):
+    return [FIXTURE_ROWS[0], dict(FIXTURE_ROWS[1], **edit)]
+
+
+@pytest.mark.parametrize("rows, needle", [
+    (_clar(expected_action="answer"), "expected_action must be clarify or lookup"),
+    (_clar(clarify_reply=""), "clarify_reply must be 1 to 25 words"),
+    (_clar(clarify_reply=" ".join(["word"] * 26)), "clarify_reply must be 1 to 25 words"),
+    (_clar(clarify_reply="I mean the 45 seconds a Pod gets."), "is in the clarify_reply"),
+    (_clar(clarify_reply="it gets a grace period before the kubelet sends KILL"), "copies its evidence"),
+    (_clar(alt_evidence=[]), "alt_path and alt_evidence are required"),
+    (_clar(alt_path=""), "alt_path and alt_evidence are required"),
+    (_clar(distractors=["re:\\b99 seconds\\b"]), "no distractor matches the other reading's evidence"),
+    (_look(lookup_page="tasks/configure-pod-container/other"), "lookup_page must be gold_path without .md"),
+    (_look(question="How often does the kubelet run the liveness check, on that page?"), "must name the page path"),
+    (_look(question=FIXTURE_ROWS[1]["question"] + " 7 seconds?"), "is in the question itself"),
+    ([FIXTURE_ROWS[0], dict(FIXTURE_ROWS[1], id="fx-a01")], "duplicate id"),
+    ([FIXTURE_ROWS[0], dict(FIXTURE_ROWS[1], id="fx-01")], "duplicate id"),
+    (_clar(question=FIXTURE_BASE[1]["question"]), "duplicate questions"),
+])
+def test_each_rule_refuses_its_own_case(rows, needle):
+    problems = agent_eval.trigger_problems(rows, FIXTURE_BASE)
+    assert any(needle in p for p in problems), problems
+
+
+def test_the_alt_evidence_must_be_in_the_docs():
+    rows = _clar(alt_evidence=["The timeoutSeconds field of a fixture probe defaults to 3 seconds."])
+    assert any("alt_evidence is not in one chunk" in p for p in agent_eval.verify_trigger(rows, FX / "k8s_docs"))
+
+
+def test_a_trigger_row_whose_text_answers_an_original_question_is_a_leak():
+    leak = dict(FIXTURE_ROWS[1], question="On the page tasks/configure-pod-container/configure-probes, is the default "
+                                          "timeout of 2 seconds ever too short?")
+    problems = agent_eval.trigger_problems([FIXTURE_ROWS[0], leak], FIXTURE_BASE)
+    assert any("leaks the answer to fx-04" in p for p in problems), problems
