@@ -124,6 +124,32 @@ def test_a_symlink_is_refused(good, remote, tmp_path):
     _refused(_check(_write(tmp_path / "l.zip", _members(good[0]), [(info, "/etc/passwd")]), remote), "symlink")
 
 
+def test_an_encrypted_member_is_refused(good, remote, tmp_path):
+    z = _write(tmp_path / "e.zip", {f"results/raw/{good[1]}-vllm.log": b"x"})
+    data = bytearray(z.read_bytes())  # zipfile clears the bit on write, so set it in both headers by hand
+    data[data.index(b"PK\x03\x04") + 6] |= 1
+    data[data.index(b"PK\x01\x02") + 8] |= 1
+    z.write_bytes(bytes(data))
+    assert zipfile.ZipFile(z).infolist()[0].flag_bits & 1
+    _refused(_check(z, remote), "encrypted")
+
+
+def test_a_special_file_is_refused(good, remote, tmp_path):
+    info = zipfile.ZipInfo(f"results/raw/{good[1]}-fifo.json")
+    info.external_attr = (stat.S_IFIFO | 0o644) << 16
+    _refused(_check(_write(tmp_path / "s.zip", _members(good[0]), [(info, "")]), remote), "special file")
+
+
+def test_a_duplicate_member_is_refused(good, remote, tmp_path):
+    info = zipfile.ZipInfo(f"results/raw/{good[1]}-VLLM.log")
+    _refused(_check(_write(tmp_path / "d.zip", _members(good[0]), [(info, "log")]), remote), "duplicate member")
+
+
+def test_too_many_members_are_refused(good, remote, tmp_path, monkeypatch):
+    monkeypatch.setattr(land_agent, "MAX_MEMBERS", 3)
+    _refused(_check(good[0], remote), "members, at most 3")
+
+
 def test_an_oversize_member_is_refused(good, remote, tmp_path, monkeypatch):
     monkeypatch.setattr(land_agent, "MAX_MEMBER_BYTES", 10)
     _refused(_check(good[0], remote), "bytes, at most 10")
@@ -146,32 +172,31 @@ def test_a_secret_is_refused(good, remote, tmp_path):
     ("failed_step", "eval-nope", "failed_step"),
     ("install_branch", "cu129-untried", "install_branch"),
     ("cuda_device_order", None, "cuda_device_order"),
+    ("llm_model", "Qwen/Qwen3-8B", "llm_model"),
+    ("run", "n41-20990101T000000Z", "run or repo_tag"),
+    ("error", "something broke", "no error"),
 ])
 def test_each_session_rule_refuses_its_own_case(good, remote, tmp_path, key, value, needle):
     z = _edit(good, tmp_path, "session.json", _json_edit(lambda s: s | {key: value}))
     _refused(_check(z, remote), needle)
 
 
-@pytest.mark.parametrize("key, value, needle", [
-    ("step", False, "step"),
-    ("agent_prompt_id", "agent-v0", "agent_prompt_id"),
-    ("agent_prompt_sha256", "0" * 64, "agent_prompt_sha256"),
-    ("agent_caps", {"max_actions": 2}, "agent_caps"),
-    ("max_tokens", 128, "max_tokens"),
-    ("k_final", 3, "k_final"),
-    ("k_search", 10, "k_search"),
-    ("seed", 1, "seed"),
-    ("questions_sha256", "0" * 64, "questions_sha256"),
-    ("trigger_questions_sha256", "0" * 64, "trigger_questions_sha256"),
-    ("llm_revision", "0" * 40, "llm_revision"),
-    ("simulated", True, "simulated"),
-    ("label", "fake (simulated)", "label"),
-    ("config_id", "other", "config_id"),
-    ("git_sha", "0" * 40, "git_sha"),
-])
-def test_each_config_rule_refuses_its_own_case(good, remote, tmp_path, key, value, needle):
-    z = _edit(good, tmp_path, "step-r0/config.json", _json_edit(lambda c: c | {key: value}))
-    _refused(_check(z, remote), needle)
+CONFIG_KEYS = ["run_id", "config_id", "backend", "label", "simulated", "retrieval", "step", "agent_prompt_id",
+               "agent_prompt_sha256", "agent_caps", "no_clarify_reply", "user_simulated", "llm_model", "llm_revision",
+               "embed_model", "embed_revision", "rerank_model", "rerank_revision", "max_tokens", "k_search", "k_final",
+               "max_chars", "seed", "temperature", "llm_extra_body", "rubric_version", "git_sha", "questions_sha256",
+               "trigger_questions_sha256"]
+
+
+def test_the_config_keys_listed_here_are_the_contracts():
+    assert sorted(land_agent.config_wants("step-r0", "n41-x", "0" * 40, {land_agent.TEXT_REL: "a",
+                                                                         land_agent.TRIGGER_REL: "b"})) == sorted(CONFIG_KEYS)
+
+
+@pytest.mark.parametrize("key", CONFIG_KEYS)
+def test_each_config_rule_refuses_its_own_case(good, remote, tmp_path, key):
+    z = _edit(good, tmp_path, "step-r0/config.json", _json_edit(lambda c: c | {key: "something else"}))
+    _refused(_check(z, remote), f"config.json: {key} ")
 
 
 def _first(action):
