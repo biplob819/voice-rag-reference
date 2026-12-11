@@ -50,7 +50,8 @@ Configurations (`vrag.optim.CONFIGS`): `baseline`, `o1-short`, `o2-specdec`, `o3
 ## Owner decisions
 Set by the owner (D-27, 2026-12-11; the prereg): per-sentence speaking with the fallback; "No drop beyond 2 points" for every latency change against N2.1's 73 correct and 66 grounded-correct; the combined voice-to-voice p50 under 2.5 seconds (the prereg's line); the p50 pooled over the three repeats (D-19).
 
-### Open decisions (OD): OWNER TO SET in `vrag.optim_prereg.READINGS`, recommendation first
+### Open decisions (OD): answered 2026-12-11, "Accept all (Recommended)" (D-29); `vrag.optim_prereg.READINGS` holds each recommendation
+They were OWNER TO SET until the owner's answer; the questions as put are kept below.
 - **OD-1, `guard_metrics`: which counts the 2-point guard reads.** The owner's words are "answer correctness and the citation pass rate", with N2.1's "73 correct / 66 grounded". The citation pass rate could be grounded-correct (66, as the note pairs it) or the citation-check pass rate (85 of 100 in N2.1 v0). Choices: `correct+grounded`, `correct+citation-check`, `correct+grounded+citation-check`. Recommended: `correct+grounded+citation-check` (each of the three may fall at most 2; the strictest reading, and it covers both senses).
 - **OD-2, `guard_reference`: against what.** Choices: `n21-published` (N2.1 v0: 73, 66, 85), `in-session-baseline` (this session's baseline config), `both`. Recommended: `n21-published`, as the owner worded it; the change against the in-session baseline is reported next to it.
 - **OD-3, `guard_repeats`: which repeat is judged.** Choices: `v0` (as D-14 and D-19), `every-repeat`. Recommended: `v0`; v1 and v2 are reported.

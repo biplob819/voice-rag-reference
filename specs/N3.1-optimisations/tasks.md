@@ -10,7 +10,7 @@
 7. `python3 harness/node_converge.py N3.1` until it passes; changelog `[N3.1]`, RUN-STATE.
 
 ## Before the measured run
-8. The owner answers OD-1 to OD-5; the builder records them (a new D entry) and sets `vrag.optim_prereg.READINGS`, and nothing else.
+8. ~~The owner answers OD-1 to OD-5; the builder records them and sets `vrag.optim_prereg.READINGS`.~~ Done 2026-12-11: D-29, "Accept all (Recommended)".
 9. Pre-run review of the notebook on the real stack (L-9): vLLM 0.34.0 with the ngram speculative config and with prefix caching on a T4 (TRITON_ATTN), `VLLM_SERVER_DEV_MODE=1` and `/reset_prefix_cache`, the `/metrics` counter names, logprobs on every streamed token with speculative decoding, the budgets.
 10. Tag the reviewed commit `n31-measured-v1`; the notebook clones the tag. Push only under D-16 or an explicit go.
 

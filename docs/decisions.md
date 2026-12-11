@@ -537,3 +537,19 @@ The owner writes these entries in the owner's own words, once the evidence exist
 **Strongest argument against:** the rerank depth and the passage count are chosen on records that cannot show ranks 6 to 20 or how a shorter prompt changes the answers, so either change can cost more than the 2-point guard.
 **Why it loses:** the guard is measured per change and published either way; every N3.1 turn records the 20 search ids and their rerank scores, so the run shows exactly what moved; picking the values after a GPU run would choose them on the results.
 **Reopen if:** the pre-run review finds a flag unsupported on the T4 stack, or the owner's OD answers change what is measured.
+
+## D-29: N3.1 readings: the owner accepts every recommendation for OD-1 to OD-5; the run whenever it fits (owner, 2026-12-11)
+
+**Date:** 2026-12-11, after the N3.1 CPU build and before any measured N3.1 run · **Decided by:** owner, in the orchestrator's question widget (relayed by the orchestrating session; recorded by the builder). This sets the readings D-28 and spec.md left OWNER TO SET. The thresholds in docs/prereg.md are unchanged.
+**Owner's answers, word for word:**
+- OD-1 to OD-5: "Accept all (Recommended)".
+- Run timing: "Whenever it fits (Recommended)".
+**The orchestrator's reading of these answers (the expansion is the orchestrator's, not the owner's words):**
+- OD-1 `guard_metrics` = `correct+grounded+citation-check`;
+- OD-2 `guard_reference` = `n21-published` (73, 66, 85);
+- OD-3 `guard_repeats` = `v0`;
+- OD-4 `overall_guard` = `required`;
+- OD-5 `rerun_scope` = `combined`;
+- run timing: after the pre-run review, as soon as a Kaggle slot is free and the quota covers the 8.4 h worst case.
+**Recorded as** (builder, the mapping only): `vrag.optim_prereg.READINGS` holds those five values; the prereg's N3.1 amendment has a dated line naming them. Each is the recommendation spec.md put first.
+**Reopen if:** the owner changes an answer, before the measured N3.1 run.

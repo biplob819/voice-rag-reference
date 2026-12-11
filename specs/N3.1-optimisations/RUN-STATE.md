@@ -1,6 +1,6 @@
 # N3.1 run state
 
-**Now:** the CPU part is built and converged (gates below). The measured run waits for three things, in order: the owner's answers to OD-1 to OD-5 (spec.md; `vrag.optim_prereg.READINGS` is all OWNER TO SET, so the notebook stops at `owner-set` and the verdict refuses), a fresh pre-run review of the notebook on the real stack (L-9; tasks.md item 9), and the tag `n31-measured-v1` on the reviewed commit. No measured run, no tag, no push and no Kaggle session by the builder. VR-03 is `building`; only the verifier flips it green.
+**Now:** the CPU part is built and converged (gates below), and the owner answered OD-1 to OD-5 on 2026-12-11, "Accept all (Recommended)", with the run timing "Whenever it fits (Recommended)" (D-29): `vrag.optim_prereg.READINGS` holds every recommendation, the prereg amendment's readings line is filled, the notebook passes `owner-set` and the verdict computes. The measured run waits for a fresh pre-run review of the notebook on the real stack (L-9; tasks.md item 9) and the tag `n31-measured-v1` on the reviewed commit; then it runs as soon as a Kaggle slot is free and the quota covers the 8.4 h worst case. No measured run, no tag, no push and no Kaggle session by the builder. VR-03 is `building`; only the verifier flips it green.
 
 ## What is built (CPU part)
 - **The five changes as flags** (`vrag.optim`, D-28): `short-answer` (prompt `short-v1`, `max_tokens` 128), `spec-decode` (vLLM `--speculative-config '{"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_max": 4, "prompt_lookup_min": 2}'`), `rerank-fewer` (the top 10 of the 20 candidates, one batch of 10), `ttft` (3 passages, `--enable-prefix-caching` with `VLLM_SERVER_DEV_MODE=1` and the cache emptied after each repeat's warm-up), `per-sentence` (speak mode `per-sentence-pass`, D-27). Seven configurations: `baseline`, `o1-short`, `o2-specdec`, `o3-rerank`, `o4-ttft`, `o5-sentence`, `combined`.
@@ -24,7 +24,7 @@
 - Pass 2 (fresh copies, the final tests): landing 40 of 41 (the 20 survivors and the 21 not run) caught; core 1 of 2 caught.
 - **Result: 126 of 128 caught; 2 equivalent mutants survive**: the sentence gate's early return after a failure (without it the failed claim is checked again and fails again, so nothing changes), and `session.json` in the complete-run list (a missing session record is refused earlier, so that entry is never reached).
 
-## The OD list (OWNER TO SET; recommendations first, as in spec.md)
+## The OD list (answered 2026-12-11, "Accept all (Recommended)", D-29; each reading is the recommendation)
 - OD-1, `guard_metrics`: which counts the 2-point guard reads ("answer correctness and the citation pass rate"): `correct+grounded`, `correct+citation-check`, `correct+grounded+citation-check`. Recommended: `correct+grounded+citation-check`.
 - OD-2, `guard_reference`: `n21-published` (73, 66, 85), `in-session-baseline`, `both`. Recommended: `n21-published`.
 - OD-3, `guard_repeats`: `v0`, `every-repeat`. Recommended: `v0`.
@@ -41,3 +41,4 @@ One Kaggle session, 2 x T4, free tier, $0. Worst case 8.4 session hours (505 min
 - 2026-12-11: two N2.1 assertions changed on purpose, not weakened (D-27): tests/test_n21_fallback.py pinned `SPEAK_MODES == ("after-check-pass",)`; it now pins both modes exactly and that N2.1's verdict still accepts only `after-check-pass`.
 - 2026-12-11: the verifier's N2.1 nits fixed: the n21 tool's nearest-rank test has [1,2,3,4,5] at p=50 (3), and its import test also refuses imports by name (`__import__`, `importlib`, `runpy`); a break adding `__import__("vrag.voice_eval")` fails it.
 - 2026-12-11: mutation passes 1 and 2 (above); converge PASS; records.
+- 2026-12-11: the owner's answers recorded word for word as D-29 ("Accept all (Recommended)", "Whenever it fits (Recommended)"; the expansion marked as the orchestrator's reading). Tests first (e023b6f, 5 failing), then READINGS set and the prereg amendment's readings line filled.

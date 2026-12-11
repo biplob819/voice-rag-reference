@@ -2,8 +2,8 @@
 
 Set by the owner: per-sentence speaking with the fallback, and "No drop beyond 2 points" for every latency change
 against N2.1's counts (D-27, 2026-12-11); the combined voice-to-voice p50 strictly under 2.5 seconds (the prereg's line),
-pooled over the three repeats (D-19). Open: OD-1 to OD-5, OWNER TO SET below. The builder never sets them. While any is
-unset the N3.1 verdict, an optimised measured run (`voice_eval run --backend local --opt-config ...`) and the
+pooled over the three repeats (D-19). OD-1 to OD-5: the owner accepted every recommendation, "Accept all (Recommended)"
+(D-29, 2026-12-11); they were OWNER TO SET until then, and the builder never sets them. While any is unset the N3.1 verdict, an optimised measured run (`voice_eval run --backend local --opt-config ...`) and the
 notebook's `owner-set` step refuse. A change is the owner's, recorded in docs/decisions.md, with
 tests/test_n31_verdict.py changed in the same commit.
 """
@@ -35,12 +35,12 @@ CHOICES: dict[str, tuple[str, ...]] = {
     "rerun_scope": ("combined", "every-config", "report"),
 }
 
-READINGS = {  # OD-1 to OD-5: the owner's, OWNER TO SET until answered; the notebook tests rewrite this
-    "guard_metrics": "OWNER TO SET",
-    "guard_reference": "OWNER TO SET",
-    "guard_repeats": "OWNER TO SET",
-    "overall_guard": "OWNER TO SET",
-    "rerun_scope": "OWNER TO SET",
+READINGS = {  # the owner's answer to OD-1 to OD-5, "Accept all (Recommended)" (D-29, 2026-12-11)
+    "guard_metrics": "correct+grounded+citation-check",
+    "guard_reference": "n21-published",
+    "guard_repeats": "v0",
+    "overall_guard": "required",
+    "rerun_scope": "combined",
 }
 
 
