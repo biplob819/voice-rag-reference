@@ -67,6 +67,8 @@ Kaggle, 2 x Tesla T4, vllm 0.34.0, tag n42-measured-v1 (0e5ddaf), kernel biplob8
 
 - After the pre-run review's minors, at f259daa (judged by exit status): `uv run ruff check .` exit 0; `python3 harness/node_converge.py N4.2` exit 0, RESULT PASS (the full suite; proofs and proofs-run SKIP, VR-07 not green); `python3 harness/node_converge.py N4.1` exit 0, RESULT PASS (proofs and proofs-run PASS). docs/prereg.md unchanged: f940936a9ff7520ce6f00c790fb3797443663be596096cec6e8d8fc329647147.
 
+- After landing run n42-20261211T154853Z, at 650d59a (judged by exit status): `uv run ruff check .` exit 0; `python3 harness/node_converge.py N4.2` exit 0, RESULT PASS (the full suite, tests/test_n42_results.py included; proofs and proofs-run SKIP, VR-07 not green); the dry run with VR-07 green in memory only: proofs PASS, proofs-run PASS (3 proof tests).
+
 ## The pre-run review of a3b4efa (READY, no blockers; its five minors fixed)
 - **Router records:** the router call's usage (prompt and completion tokens), finish reason and time are recorded on every step turn. The summary's `router` block and `tools/n42_compare.py` report its p50 and p95 time, token totals and finish reasons. All of it is reported, never judged.
 - **Smoke tests:** the action smoke never counts a reply that does not act: not JSON, an unknown page, or a clarifying question that is not a question. The router body's sampling and seed are pinned in a test.
