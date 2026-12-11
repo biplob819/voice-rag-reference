@@ -1,3 +1,71 @@
 # N4.2 run state
 
-**Now:** started (node_start GO at 73670f8, VR-07 building), planned after N4.1's published FAIL and the owner's "Redesign and re-run" (D-32); spec, criteria and tasks written, the design and the options' evidence in D-33. No measured run, no tag, no push and no Kaggle session by the builder.
+**Now:** started (node_start GO at 73670f8, VR-07 building) after N4.1's published FAIL and the owner's "Redesign and re-run" (D-32). The CPU part is built and converged (gates below). The measured run waits for the owner's answers to OD-1 to OD-10 (every reading OWNER TO SET in `vrag.agent2_prereg`; the notebook stops at `owner-set` while any is unset), then a fresh pre-run review on the real stack (L-9), which must run the router on the engine (L-21), and the tag `n42-measured-v1` on the reviewed commit. No measured run, no tag, no push and no Kaggle session by the builder. VR-07 is `building`; only the verifier flips it green.
+
+## What is built (CPU part)
+- **The router step** (`vrag.agent2`, D-33):
+  - A separate call (`router-v1`, at most 96 tokens, greedy and seeded, log-probabilities asked) is held to a JSON schema by vLLM's structured outputs (`structured_outputs: {"json": ROUTER_SCHEMA}`, no serve flag): `action` in answer, clarify or lookup; `question`; `page`.
+  - A reply that is not exactly the schema is `ROUTER_JSON`. A question or page that breaks N4.1's rules gets N4.1's reason, an unknown page is `UNKNOWN_PAGE`, and an action beyond the caps is `CAP`. Each falls back to N1.1's call.
+  - The caps drive the logic: one action and two calls (the router and the answer).
+- **No prompt drift:** on `answer` and every fallback the answer request is N1.1's, byte for byte.
+  - tests/test_n42_router.py checks the messages against N1.1's.
+  - tests/test_n42_eval.py checks the request bodies on the fake engine against the `--step off` run, turn by turn.
+  - Clarify answers with `build_clarified_messages` and lookup with the added passages, both on N1.1's system prompt.
+- **The action smoke** (L-21's control, `agent2_eval action-smoke`):
+  - It runs the router alone on the first 8 clarify trigger rows on the real engine, before any measured run, and writes `<RUN>-action-smoke.json`.
+  - It fails (exit 1) on a router error, or when fewer than the owner's `smoke_min_actions` rows give an executable action. It refuses while any reading is unset.
+  - In the notebook a failed smoke is a failed setup step: no measured run starts, and the zip lands as partial (tests/test_n42_notebook.py, with a fake router that never acts).
+- **The run, readings and verdict:** `agent2_eval run --step on|off` reuses N4.1's sets, turn record and summary; each turn adds `router_reply` and `router_action`. The verdict is N4.1's on the readings that carry over and refuses while any N4.2 reading is unset.
+- **Voice:** `RouterAgentRAG` has the text pipeline's interface, so N2.1's `VoiceRAG` and N4.1's `VoiceUser` wire it into the voice loop. Tested with fakes, not measured (OD-9).
+- **Landing** (`python -m vrag.land_agent2`): N4.1's checks, plus:
+  - every step turn's action must be the one its router reply decides, with the router's own question on a clarify turn;
+  - two calls per step turn (one when the router call errored);
+  - the action smoke's counts, rows and bar against the owner's readings.
+- **Notebook** `notebooks/kaggle/n42_agent_step_v2.ipynb` (drafted, not run): N4.1's pattern (tag-pinned clone into `/tmp`, owner-set before any install, N1.1's venv lock and engine flags word for word, the backend smoke with the D-25 headroom bar, step budgets, the session record and zip always written, saved output by design only, L-18), with the action smoke after the LLM smoke.
+- **Tools:** `tools/n42_compare.py` is independent (no vrag import). It recomputes counts, deltas, the action table, the caps and the rerun against 2, and counts the no-action turns whose answer is the no-step answer word for word.
+- **The memory plan:** `vrag.gpu_plan` reads the `agent2_eval` run and smoke commands; the notebook test checks every command against a T4 next to vLLM.
+
+## The recommendation and its evidence (D-33)
+Recommended: **(a) a router call**. Read on 2026-12-11:
+- **(a) works on the installed engine without changing it.** vLLM v0.34.0 (commit 62d4bc3c) takes `structured_outputs` (json, regex or choice) and `response_format` `json_schema` on chat completions (`vllm/entrypoints/openai/chat_completion/protocol.py`) with no serve flag, so N1.1's engine is unchanged.
+- **(b) brings N4.1's failure back.** Native tool calling for Qwen3 goes through the `hermes` parser (`qwen3_json` is an alias with a TODO, `vllm/tool_parsers/__init__.py`) and needs `--enable-auto-tool-choice --tool-call-parser hermes`. The model's chat template at cdbee75f writes a `# Tools` block with every signature into the system prompt whenever `tools` is sent, so it changes every answer's prompt, which is N4.1's failure.
+- **(c) is untested and would move the baselines.** A different model would change every answer and every baseline (D-8). N4.1 showed only that Qwen3-4B writes no optional action line, not that it cannot choose when forced to. (c) stays the fallback if the action smoke fails.
+
+## The OD list (OWNER TO SET; the builder sets none of them)
+- **OD-1, `design`: which redesign is measured.** Choices: `router-call` (built), `tool-calling` (not built), `other-model` (not built). Recommended: `router-call` (D-33: it keeps N1.1's answer request byte for byte on turns without an action, needs no engine flag, and forces a decision each turn; tool calling puts the tools into every prompt through the chat template; another model changes the answers too).
+- **OD-2, `max_drop`: the "no quality regression" bar.** How many of the 100 each guarded count may fall with the step against without it. Choices: `0`, `1`, `2`, `3`, `5`. Recommended: `2` (N4.1's reading, D-31).
+- **OD-3, `guard_metrics`: which counts.** Choices: `correct+grounded`, `correct+grounded+citation-check`. Recommended: `correct+grounded+citation-check` (D-31).
+- **OD-4, `guard_reference`: against what.** Choices: `in-session` (this session's `nostep-r0`), `n11-published` (88, 68, 81), `both`. Recommended: `in-session` (D-31).
+- **OD-5, `guard_set`: on which questions.** Choices: `original-100`, `all`. Recommended: `original-100` (D-31).
+- **OD-6, `trigger_reading`: what the trigger set must show.** Choices: `report`, `no-worse`. Recommended: `report` (D-31).
+- **OD-7, `rerun_scope`: the prereg's seeded-rerun line.** Choices: `step`, `report`. Recommended: `step` (D-31).
+- **OD-8, `unneeded_actions`: actions taken on the 100.** Choices: `report`, `at-most-5`. Recommended: `report` (D-31).
+- **OD-9, `voice_measure`.** Choices: `text-only` (built), `text-and-voice` (not built). Recommended: `text-only` (D-31).
+- **OD-10, `smoke_min_actions`: the action smoke's bar (L-21).** How many of the 8 smoke rows (ambiguous trigger questions) must produce an executable action before the measured runs start. Choices: `1`, `2`, `4`, `8`. Recommended: `1` (the control's purpose is to show that the action path fires on the real engine at all; a higher bar would judge the step's quality on the measured questions before the measured run, which the prereg's readings do).
+
+## Prereg
+docs/prereg.md ends with the dated N4.2 amendment, every reading OWNER TO SET. N4.1's amendment and its published result are unchanged. tests/test_n41_eval.py now reads N4.1's amendment as its own section, from its heading to the next amendment heading, and checks that it follows N3.1's in date order; its assertions on N4.1's slots are unchanged.
+
+## Mutation pass (L-11; one key per mutation, on copies of HEAD, never the working tree)
+- **The 127 single-key mutations:**
+  - 24 in `vrag.agent2`: the caps, the schema, every parse rule, the N1.1 request on no-action turns and fallbacks, the clarify retrieval and echo, the lookup exclusion, the call cap, the simulated label, the router action;
+  - 17 in `vrag.agent2_eval` and `agent2_prereg`: the smoke's rows, bar, executable rule, readings refusal and error; the hosted refusal; the step-off path; the router request body; the router record; the verdict's refusal and names; the design check, the carried readings and the smoke choices;
+  - 84 in `vrag.land_agent2`: N4.1's member, session, config, turn, summary and verdict rules on the copy, each audio suffix, each file a complete run needs, plus N4.2's router, call, action and smoke rules;
+  - 2 in the notebook.
+- **Pass 1** (one background command): 115 of 127 caught.
+  - One survivor, the router's empty-question branch, was redundant: N4.1's rule already returns `EMPTY_CLARIFY`, so the branch was removed.
+  - One was an equivalent mutation as written. It was rewritten and caught in pass 2.
+  - The others got their own test cases (7259b17).
+- **Pass 2** (one background command, the 11 survivors on fresh copies): 10 of 11 caught.
+  - The survivor, `t-clarify-q`, is equivalent: it disables N4.1's check that the clarifying question parses. On a step turn, `router_problems` requires the clarifying question to equal the router's, which `parse_router` has already held to N4.1's rules.
+- **Result: 125 of 126 caught; 1 equivalent mutant** (the removed branch is not counted).
+
+## Run plan
+- **The session:** one Kaggle session, 2 x T4, free tier, $0. Text mode: the action smoke, then nostep-r0, step-r0 and step-r1 over 124 questions.
+- **Worst case: 3.1 session hours** (184 min of step budgets, under the 9 h deadline; about 6.1 T4 GPU-hours).
+- **Expected: about 0.75 to 0.95 session hours** (1.5 to 1.9 T4 GPU-hours). This comes from N4.1's measured 0.714 h, plus the router call on 248 step turns, plus the smoke.
+- **Tag:** `n42-measured-v1`, not created.
+
+## History
+- 2026-12-11: planned (4b99a15): graph row, VR-07, spec, criteria and tasks; D-32 (the owner's words) and D-33. `node_start.py N4.2` said DO NOT START while N4.1 was building; GO after the verifier turned VR-04 green (5a55327).
+- 2026-12-11: tests first (b50efc1); the router step, readings, run, smoke and verdict, and the prereg amendment (6a0b90c); the landing check, the notebook and the compare tool (2cc843c); mutation pass 1 fixes (7259b17).
