@@ -64,7 +64,7 @@ As N1.1 ("Metrics on errors, timeouts and retries" in specs/N1.1-text-rag/spec.m
 - Text mode, as N1.1: N1.1's venv lock (`notebooks/kaggle/venv-cuda13.txt`) and engine flags (vllm 0.34.0, the same `vllm serve` arguments as run n11-20261209T131404Z), embed and rerank on GPU 0 in the eval process, vLLM on GPU 1. No speech package is installed.
 - Three runs over the 124 questions (the 100 and the trigger set), in this order: `nostep-r0` (the step off), `step-r0` (on), `step-r1` (on, the seeded rerun).
 - The D-25 memory guard: the backend smoke loads embed then rerank in the run's order and fails without 1 GiB of GPU 0 headroom; `vrag.gpu_plan` reads `agent_eval` commands, and a test checks every command the notebook runs against a T4 next to vLLM.
-- Steps and budgets (min): gpu-check 2, clone 5, owner-set 1, install 20, venv-check 5, backend-smoke 10, prereg 1, snapshot 10, verify-questions 5, vllm-start 20, llm-smoke 5, eval-nostep-r0 30, eval-step-r0 30, eval-step-r1 30, verdict 5. Total 184 min.
-- **Worst case: 3.1 session hours** (184 min), under the notebook's 9 h deadline and Kaggle's 12 h; about 6.1 T4 GPU-hours.
+- Steps and budgets (min): gpu-check 2, clone 5, owner-set 1, install 20, venv-check 5, backend-smoke 10, prereg 1, snapshot 10, verify-questions 5, vllm-start 20, llm-smoke 5, eval-nostep-r0 30, eval-step-r0 30, eval-step-r1 30, verdict 5. Total 179 min.
+- **Worst case: 3.0 session hours** (179 min), under the notebook's 9 h deadline and Kaggle's 12 h; about 6.0 T4 GPU-hours.
 - **Expected: about 0.8 to 1.1 session hours** (1.6 to 2.2 T4 GPU-hours): setup about 10 min (N1.1: install 1.55, backend smoke 0.98, vLLM start 3.13), each run about 13 to 17 min (N1.1: 10.72 min per 100 questions, so 13.3 for 124 without the step, plus the second calls of the turns that act).
 - One session; no retry is planned. Saved output by design: only the zip and four small files stay in `/kaggle/working` (L-18).

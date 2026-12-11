@@ -21,7 +21,7 @@ def test_the_notebook_is_drafted_never_run_and_clones_the_n41_tag():
     assert re.search(r"git clone -q --depth 1 --branch \{REPO_TAG\}", t)
     nb = json.loads((ROOT / "notebooks/kaggle/n41_agent_step.ipynb").read_text())
     assert not any(c.get("outputs") or c.get("execution_count") for c in nb["cells"] if c["cell_type"] == "code")
-    assert "integrate.api.nvidia.com" not in t and "--backend hosted" not in t and "nim" not in t.lower().split()
+    assert "integrate.api.nvidia.com" not in t and "--backend hosted" not in t and "nvcr.io" not in t
 
 
 def test_every_code_cell_is_plain_python():
@@ -51,14 +51,14 @@ def test_the_steps_and_budgets_fit_the_deadline_and_the_spec_quotes_them():
     budgets = ns["BUDGET_MIN"]
     assert tuple(budgets) == land_agent.STEPS
     total = sum(budgets.values())
-    assert ns["DEADLINE_H"] == 9.0 and total <= ns["DEADLINE_H"] * 60 and total == 184
+    assert ns["DEADLINE_H"] == 9.0 and total <= ns["DEADLINE_H"] * 60 and total == 179
     n11 = json.loads((ROOT / "results/raw/n11-20261209T131404Z-session.json").read_text())["steps_min"]
     per_q = n11["eval-r0"] / 100
     for run in ns["RUNS"]:
         assert budgets[f"eval-{run}"] >= 2 * per_q * N_TURNS, "twice N1.1's measured time per question"
     spec = SPEC.read_text(encoding="utf-8")
-    assert f"Total {total} min" in spec and "Worst case: 3.1 session hours** (184 min)" in spec
-    assert round(total / 60, 1) == 3.1
+    assert f"Total {total} min" in spec and "Worst case: 3.0 session hours** (179 min)" in spec
+    assert round(total / 60, 1) == 3.0
 
 
 @pytest.fixture(scope="module")
