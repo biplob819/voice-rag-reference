@@ -26,7 +26,7 @@ import sys
 import time
 from pathlib import Path
 
-from vrag import agent, agent2, agent2_prereg, agent_eval
+from vrag import agent, agent2, agent2_prereg, agent_eval, agent_prereg
 from vrag import evaluate as ev
 from vrag.agent_eval import RUNS, TEXT_REL, TRIGGER_REL, VerdictError, load_sets
 from vrag.llm import LLMError
@@ -36,13 +36,35 @@ __all__ = ["RUNS", "SMOKE_ROWS", "TEXT_REL", "TRIGGER_REL", "VerdictError", "smo
 
 
 def summarize(turns, config: dict) -> dict:
-    return agent_eval.summarize(turns, config)
+    """N4.1's summary, plus the router call's time, tokens and finish reasons (reported, never judged); None without
+    the step."""
+    s = agent_eval.summarize(turns, config)
+    if not config.get("step"):
+        s["router"] = None
+        return s
+    nr = agent_eval.nearest_rank
+    ms = [t["router_ms"] for t in turns if isinstance(t.get("router_ms"), (int, float))]
+    used = [t["router_usage"] for t in turns if isinstance(t.get("router_usage"), dict)]
+    prompt = [u["prompt_tokens"] for u in used]
+    done = [u["completion_tokens"] for u in used]
+    reasons: dict = {}
+    for t in turns:
+        if t.get("router_finish_reason") is not None:
+            reasons[t["router_finish_reason"]] = reasons.get(t["router_finish_reason"], 0) + 1
+    s["router"] = {"n": len(ms), "ms": {"p50": nr(ms, 50), "p95": nr(ms, 95)},
+                   "prompt_tokens": {"total": sum(prompt), "p50": nr(prompt, 50)},
+                   "completion_tokens": {"total": sum(done), "p50": nr(done, 50), "max": max(done) if done else None},
+                   "finish_reasons": dict(sorted(reasons.items()))}
+    return s
 
 
 def score_turn(q: dict, res, config: dict, step: bool, turn_ms: float) -> dict:
     turn = agent_eval.score_agent_turn(q, res, config, step, turn_ms)
     turn["router_reply"] = getattr(res, "router_reply", None) if step else None
     turn["router_action"] = getattr(res, "router_action", None) if step else None
+    turn["router_usage"] = getattr(res, "router_usage", None) if step else None
+    turn["router_finish_reason"] = getattr(res, "router_finish_reason", None) if step else None
+    turn["router_ms"] = getattr(res, "router_ms", None) if step else None
     return turn
 
 
@@ -59,6 +81,11 @@ def verdict(summaries, run: str, readings) -> dict:
     v = agent_eval.verdict(summaries, run, agent2_prereg.n41_readings(readings))
     v["readings"] = dict(readings)
     v["design"] = readings["design"]
+    # The amendment: N1.1's published r0 is reported next to the in-session reference, never judged.
+    got = summaries["step-r0"]["by_set"]["original"]["counts"]
+    pub = agent_prereg.N11_PUBLISHED
+    v["n11_published"] = {"source": f"{agent_prereg.N11_RUN}-r0", "judged": False, "counts": dict(pub),
+                          "with_step": {k: got[k] for k in pub}, "delta": {k: got[k] - n for k, n in pub.items()}}
     return v
 
 

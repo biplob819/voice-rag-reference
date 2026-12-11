@@ -302,6 +302,8 @@ def turn_problems(t: dict, q: dict, step: bool) -> list[str]:
             out.append(f"n_actions {acts!r}: a {action} turn takes one action")
         elif action in ("answer", "fallback") and acts != 0:
             out.append(f"n_actions {acts!r}: an {action} turn takes no action")
+        if router_failed and (action != "answer" or acts != 0):
+            out.append(f"a turn whose router call errored takes no action (action {action!r}, {acts!r} actions)")
         if not router_failed:
             out += router_problems(t)
     if action == "clarify":

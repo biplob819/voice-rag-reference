@@ -117,10 +117,23 @@ def router_action(text: str) -> str | None:
     return json.loads(text)["action"]
 
 
+def _usage(u) -> dict | None:
+    """The engine's usage block, as {prompt_tokens, completion_tokens} integers; None when it gave none."""
+    if not isinstance(u, dict):
+        return None
+    keys = ("prompt_tokens", "completion_tokens")
+    if not all(isinstance(u.get(k), int) and not isinstance(u.get(k), bool) for k in keys):
+        return None
+    return {k: u[k] for k in keys}
+
+
 @dataclass
 class RouterAnswer(AgentAnswer):
     router_reply: str | None = None   # the router's reply as written
     router_action: str | None = None  # its parsed action (answer, clarify, lookup) or None when it did not parse
+    router_usage: dict | None = None  # the router call's prompt and completion tokens, when the engine reports them
+    router_finish_reason: str | None = None
+    router_ms: float | None = None    # the route span's time
 
 
 class RouterAgentRAG:
@@ -149,9 +162,12 @@ class RouterAgentRAG:
         asked = bool(getattr(llm, "logprobs", False) or getattr(self.router, "logprobs", False))
         check_q, text, error, ttft = question, "", None, None
         try:
-            with span(spans, "route"):
+            with span(spans, "route") as route:
                 out.n_llm_calls = 1
                 reply = self.router.complete(build_router_messages(question, passages))
+            out.router_ms = route["dur_ms"]
+            out.router_usage = _usage(getattr(self.router, "last_usage", None))
+            out.router_finish_reason = getattr(self.router, "last_finish_reason", None)
             self._logs(self.router, logs)
             out.router_reply = reply
             action = parse_router(reply)
