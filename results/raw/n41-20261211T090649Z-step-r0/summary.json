@@ -1,0 +1,158 @@
+{
+ "abstained": 0,
+ "actions": {
+  "answer": {
+   "answer": 100,
+   "clarify": 0,
+   "fallback": 0,
+   "lookup": 0
+  },
+  "clarify": {
+   "answer": 16,
+   "clarify": 0,
+   "fallback": 0,
+   "lookup": 0
+  },
+  "lookup": {
+   "answer": 8,
+   "clarify": 0,
+   "fallback": 0,
+   "lookup": 0
+  }
+ },
+ "answer_correctness": 0.7741935483870968,
+ "by_action": {
+  "answer": {
+   "counts": {
+    "citation_check_ok": 95,
+    "citation_ok": 63,
+    "correct": 96,
+    "evidence_in_search": 124,
+    "evidence_match": 110,
+    "evidence_retrieved": 122,
+    "grounded_correct": 71
+   },
+   "n": 124
+  },
+  "clarify": {
+   "counts": {
+    "citation_check_ok": 0,
+    "citation_ok": 0,
+    "correct": 0,
+    "evidence_in_search": 0,
+    "evidence_match": 0,
+    "evidence_retrieved": 0,
+    "grounded_correct": 0
+   },
+   "n": 0
+  },
+  "fallback": {
+   "counts": {
+    "citation_check_ok": 0,
+    "citation_ok": 0,
+    "correct": 0,
+    "evidence_in_search": 0,
+    "evidence_match": 0,
+    "evidence_retrieved": 0,
+    "grounded_correct": 0
+   },
+   "n": 0
+  },
+  "lookup": {
+   "counts": {
+    "citation_check_ok": 0,
+    "citation_ok": 0,
+    "correct": 0,
+    "evidence_in_search": 0,
+    "evidence_match": 0,
+    "evidence_retrieved": 0,
+    "grounded_correct": 0
+   },
+   "n": 0
+  }
+ },
+ "by_set": {
+  "original": {
+   "counts": {
+    "citation_check_ok": 77,
+    "citation_ok": 54,
+    "correct": 86,
+    "evidence_in_search": 100,
+    "evidence_match": 90,
+    "evidence_retrieved": 99,
+    "grounded_correct": 63
+   },
+   "n": 100
+  },
+  "trigger": {
+   "counts": {
+    "citation_check_ok": 18,
+    "citation_ok": 9,
+    "correct": 10,
+    "evidence_in_search": 24,
+    "evidence_match": 20,
+    "evidence_retrieved": 23,
+    "grounded_correct": 8
+   },
+   "n": 24
+  }
+ },
+ "citation_accuracy": 0.5080645161290323,
+ "citation_check_pass_rate": 0.7661290322580645,
+ "config_id": "step-r0",
+ "counts": {
+  "citation_check_ok": 95,
+  "citation_ok": 63,
+  "correct": 96,
+  "evidence_in_search": 124,
+  "evidence_match": 110,
+  "evidence_retrieved": 122,
+  "grounded_correct": 71
+ },
+ "exact_evidence_match": 0.8870967741935484,
+ "fallback_reasons": {},
+ "grounded_correct": 0.5725806451612904,
+ "label": "open weights, self-run",
+ "max_llm_calls_per_turn": 1,
+ "n_bad_logprob": 0,
+ "n_degenerate": 0,
+ "n_fallback": 0,
+ "n_llm_calls": 124,
+ "n_llm_errors": 0,
+ "n_questions": 124,
+ "n_second_action": 0,
+ "n_truncated": 0,
+ "n_unneeded_actions": 0,
+ "retrieval_hit_at_k": 0.9838709677419355,
+ "retrieval_hit_at_search_k": 1.0,
+ "rubric_version": "vrag-evalkit-3",
+ "simulated": false,
+ "step": true,
+ "turn_ms": {
+  "all": {
+   "n": 124,
+   "p50": 4074.927,
+   "p95": 6442.852
+  },
+  "answer": {
+   "n": 124,
+   "p50": 4074.927,
+   "p95": 6442.852
+  },
+  "clarify": {
+   "n": 0,
+   "p50": null,
+   "p95": null
+  },
+  "fallback": {
+   "n": 0,
+   "p50": null,
+   "p95": null
+  },
+  "lookup": {
+   "n": 0,
+   "p50": null,
+   "p95": null
+  }
+ }
+}

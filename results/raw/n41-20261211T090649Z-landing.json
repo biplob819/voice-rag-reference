@@ -1,0 +1,28 @@
+{
+ "files": [
+  "n41-20261211T090649Z-backend-smoke.json",
+  "n41-20261211T090649Z-llm-smoke.json",
+  "n41-20261211T090649Z-nostep-r0/config.json",
+  "n41-20261211T090649Z-nostep-r0/spans.jsonl",
+  "n41-20261211T090649Z-nostep-r0/summary.json",
+  "n41-20261211T090649Z-nostep-r0/turns.jsonl",
+  "n41-20261211T090649Z-pip-freeze.txt",
+  "n41-20261211T090649Z-session.json",
+  "n41-20261211T090649Z-step-r0/config.json",
+  "n41-20261211T090649Z-step-r0/spans.jsonl",
+  "n41-20261211T090649Z-step-r0/summary.json",
+  "n41-20261211T090649Z-step-r0/turns.jsonl",
+  "n41-20261211T090649Z-step-r1/config.json",
+  "n41-20261211T090649Z-step-r1/spans.jsonl",
+  "n41-20261211T090649Z-step-r1/summary.json",
+  "n41-20261211T090649Z-step-r1/turns.jsonl",
+  "n41-20261211T090649Z-verdict.json",
+  "n41-20261211T090649Z-vllm.log"
+ ],
+ "incomplete": [],
+ "landed_utc": "2026-12-11T09:53:47+00:00",
+ "notes": [],
+ "run": "n41-20261211T090649Z",
+ "status": "complete",
+ "zip_sha256": "6659a18597ccfe7f403ecd3ed25fdb12df213d68e009649373e65a8b24d0fab6"
+}

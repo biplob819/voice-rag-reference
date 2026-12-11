@@ -1,0 +1,90 @@
+{
+  "provider": "kaggle",
+  "repo_tag": "n41-measured-v1",
+  "commit": "9bff5294a8d32a64b92014e5bc0320baa6108a6b",
+  "run": "n41-20261211T090649Z",
+  "llm_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "llm_serve_args": "--revision cdbee75f17c01a7cc42f958dc650907174af0554 --tokenizer-revision cdbee75f17c01a7cc42f958dc650907174af0554 --dtype half --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --generation-config vllm --attention-backend TRITON_ATTN --seed 0",
+  "runs": {
+    "nostep-r0": "off",
+    "step-r0": "on",
+    "step-r1": "on"
+  },
+  "vllm_spec": "vllm==0.34.0",
+  "vllm_extra": "-c notebooks/kaggle/venv-cuda13.txt",
+  "install_branch": "cuda13-pypi",
+  "driver_cuda": 13.0,
+  "cuda_device_order": "PCI_BUS_ID",
+  "hf_token_set": false,
+  "gpus": [
+    "Tesla T4, 580.178.04, 15360 MiB",
+    "Tesla T4, 580.178.04, 15360 MiB"
+  ],
+  "kernel_python": "3.13.16",
+  "vllm": "0.34.0",
+  "torch": "2.14.0+cu130",
+  "torch_cuda": "13.0",
+  "transformers": "5.22.2",
+  "sentence_transformers": "6.3.0",
+  "model_revisions": {
+    "Qwen/Qwen3-4B-Instruct-2507": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "nvidia/llama-nemotron-embed-1b-v2": "113abe4acafa848e77ead9c0623205e511932348",
+    "nvidia/llama-nemotron-rerank-1b-v2": "828765652b05bd439c9789d2a6d093db1caa1443"
+  },
+  "model_licences": {
+    "Qwen/Qwen3-4B-Instruct-2507": "Apache-2.0",
+    "nvidia/llama-nemotron-embed-1b-v2": "NVIDIA Open Model License + Llama 3.2 Community Licence",
+    "nvidia/llama-nemotron-rerank-1b-v2": "OpenMDW-1.1 + \"Built with Llama\""
+  },
+  "readings": {
+    "guard_metrics": "correct+grounded+citation-check",
+    "guard_reference": "in-session",
+    "guard_set": "original-100",
+    "max_drop": "2",
+    "rerun_scope": "step",
+    "trigger_reading": "report",
+    "unneeded_actions": "report",
+    "voice_measure": "text-only"
+  },
+  "prereg_sha256": "94755d49bef0ad26b334a8895970a12fa96bfe02f20dc482676a537ab1909c91",
+  "steps_min": {
+    "gpu-check": 0.01,
+    "clone": 0.02,
+    "owner-set": 0.0,
+    "install": 1.67,
+    "venv-check": 0.32,
+    "backend-smoke": 1.01,
+    "prereg": 0.0,
+    "snapshot": 0.04,
+    "verify-questions": 0.02,
+    "vllm-start": 3.13,
+    "llm-smoke": 0.06,
+    "eval-nostep-r0": 12.05,
+    "eval-step-r0": 12.26,
+    "eval-step-r1": 12.26,
+    "verdict": 0.0
+  },
+  "budget_min": {
+    "gpu-check": 2,
+    "clone": 5,
+    "owner-set": 1,
+    "install": 20,
+    "venv-check": 5,
+    "backend-smoke": 10,
+    "prereg": 1,
+    "snapshot": 10,
+    "verify-questions": 5,
+    "vllm-start": 20,
+    "llm-smoke": 5,
+    "eval-nostep-r0": 30,
+    "eval-step-r0": 30,
+    "eval-step-r1": 30,
+    "verdict": 5
+  },
+  "deadline_h": 9.0,
+  "failed_step": null,
+  "error": null,
+  "error_tail": null,
+  "session_hours": 0.714,
+  "finished_at": "2026-12-11T09:49:41Z"
+}

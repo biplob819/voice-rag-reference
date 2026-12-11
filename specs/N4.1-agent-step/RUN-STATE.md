@@ -1,6 +1,39 @@
 # N4.1 run state
 
-**Now:** the CPU part is built and converged (gates below), and the owner answered on 2026-12-11 (D-31): OD-1 to OD-8 "Accept all (Recommended)" (`vrag.agent_prereg.READINGS` holds every recommendation, the prereg's N4.1 amendment is filled and now ends docs/prereg.md, the notebook passes `owner-set` and the verdict computes) and the trigger set "Fix both (Recommended)" (a09 and a15 rewritten, below). The measured run waits for a fresh pre-run review of the notebook on the real stack (L-9; tasks.md item 9) and the tag `n41-measured-v1` on the reviewed commit. No measured run, no tag, no push and no Kaggle session by the builder. VR-04 is `building`; only the verifier flips it green.
+**Now:** the measured run n41-20261211T090649Z (Kaggle, 2 x T4, tag n41-measured-v1 at 9bff529, 0.714 h, $0, every step passed) is landed complete and **published as FAIL**: the guard on N1.1's 100 fails on grounded-correct (68 to 63, a drop of 5 against at most 2) and on citation-check passes (81 to 77, a drop of 4); correctness (88 to 86) and the seeded rerun (0 apart) pass. The agent step as built did not engage on this model: Qwen3-4B-Instruct-2507 took no action on any of the 124 questions, so the drop comes from the prompt change alone (Results below). This is a finding, not a bug to tune away after the result: any redesign of the step is later work with its own prereg, and the owner's call. No push, no tag and no Kaggle session by the builder. VR-04 is `building`; only the verifier flips it green.
+
+## Results: run n41-20261211T090649Z (published as FAIL)
+Kaggle, 2 x Tesla T4 (driver 580.178.04, CUDA 13.0), vllm 0.34.0, tag n41-measured-v1 (9bff529), kernel biplob819/voice-rag-reference-n41-agent-step version 1, finished 2026-12-11T09:49:41Z, 0.714 session hours, $0, `failed_step` null. `python -m vrag.land_agent --tag n41-measured-v1`: complete, 19 files landed. Saved kernel output: n41_results.zip, readings.json, venv-versions.json, venv_check.py and vllm.log only (L-18, by design). Step times (min): install 1.67, backend smoke 1.01, vLLM start 3.13, eval-nostep-r0 12.05, eval-step-r0 12.26, eval-step-r1 12.26.
+
+The verdict (`<RUN>-verdict.json`, the owner's readings D-31; recomputed by `tools/n41_compare.py`, which agrees):
+
+| metric | without the step (nostep-r0) | with it (step-r0) | drop | at most 2 |
+| --- | --- | --- | --- | --- |
+| correct | 88 | 86 | 2 | pass |
+| grounded_correct | 68 | 63 | 5 | FAIL |
+| citation_check_ok | 81 | 77 | 4 | FAIL |
+
+- Seeded rerun (step-r1 against step-r0, N1.1's 100): correct 86 and 86, grounded-correct 63 and 63, 0 apart: pass.
+- Trigger set (24 questions, reported, not judged): correct 10 and 10, grounded-correct 8 and 8, citation-check passes 19 to 18.
+- Actions taken by step-r0 and step-r1: 0 clarifying questions, 0 lookups and 0 fallbacks on all 124 questions, the 16 clarify and 8 lookup trigger rows included; every turn made one LLM call. Unneeded actions: 0 (reported).
+- Turn time p50 (reported): 4,289 ms without the step, 4,075 ms with it; the step added no call.
+- **N4.1 overall: FAIL** (published either way, as preregistered).
+- nostep-r0's 100 answers are N1.1 r0's, word for word, so the in-session reference reproduces N1.1's published 88, 68 and 81.
+
+### Why: the step never acted, so the drop is the prompt change alone
+- No first reply was an action line: every turn of step-r0 and step-r1 has `first_reply` null and one call. The model answered each question directly, under the action rules it was given. On the ambiguous trigger rows it listed the readings it found instead of asking which one was meant, for example:
+  - k8s-a01 "How long is the default timeout?": "The default timeout for device health monitoring is 30 seconds [P1]. The default timeout for binding conditions in DRA is 600 seconds [P2]. The default timeout for probes is 1 second [P3]." (not correct: it states the distractors too)
+  - k8s-a02 "How long can a name be?": "A name can be at most 63 characters long for DNS label names ... For DNS subdomain names, the length is limited to 253 characters [P2]. ..."
+  - k8s-a04 "How many finished runs does it hold on to by default?": "The default number of successful finished jobs held is 3 [P1]. The default number of failed finished jobs held is 1 [P1]. ..."
+  - On all 8 page-naming rows the named page was already among the passages, so by the step's own rule no lookup was due, and all 8 answers are correct; the lookup tool was never exercised on the real engine. For example k8s-l01 "The exec liveness example reads the file `/tmp/healthy` [P1][P4]." (correct)
+- The only difference between the runs is then the three action rules appended to the system prompt. With them, 41 of 124 answers are identical to nostep-r0's and the rest are reworded. On N1.1's 100: `correct` lost 3 (k8s-025, k8s-056, k8s-096), gained 1 (k8s-008); `grounded_correct` lost 8 (k8s-025, k8s-032, k8s-033, k8s-039, k8s-086, k8s-088, k8s-096, k8s-097), gained 3 (k8s-069, k8s-091, k8s-092); `citation_check_ok` lost 7 (k8s-032, k8s-033, k8s-039, k8s-066, k8s-088, k8s-096, k8s-097), gained 3 (k8s-069, k8s-091, k8s-092).
+- How the losses came about, from the turns (nostep-r0 against step-r0):
+  - More citations on one sentence: k8s-032 "Use `kubectl drain` ... before performing maintenance on the node [P1][P2][P3][P4]." and k8s-088 "... for backward compatibility with older workloads [P1][P2][P3][P4]." fail `TOO_MANY_CITATIONS` (4 > 3); without the step both cited 3.
+  - Sentences merged, or citations moved to the end of a longer sentence, so a cited passage no longer supports the claim it is attached to: k8s-033 and k8s-039 fail `NUMBER_MISSING` (k8s-039's merged claim cites the Cassandra page for 5120MB); k8s-096 and k8s-097 fail `IRRELEVANT_CITATION`; k8s-066 puts its only citation after the second sentence and fails `UNCITED_CLAIM`.
+  - A different answer: k8s-025 now names `privileged` and `baseline` beside `restricted` (both are distractors), so it is not correct; k8s-096 drops "never source NAT'd" (its key fact); k8s-056 drops `allowedRoutes`; k8s-086 says "`kompose convert`" and cites passages without the gold evidence span.
+  - The gains are the same effect the other way: k8s-069, k8s-091 and k8s-092 dropped a citation or a sentence that had failed the check.
+- So the step as built (one call with the actions in the prompt, D-30) did not engage on Qwen3-4B-Instruct-2507: it bought no clarification and no lookup, and its prompt cost 5 grounded-correct answers. D-30's "Reopen if" names exactly this case ("Qwen3-4B does not emit the action lines through vLLM 0.34.0"); the pre-run review did not run the step on the real engine, so the run found it (L-21). This is a finding of the run, not a bug to tune after the result: a redesign (a router call, tool calling, a different prompt or model) would be a new design with its own prereg, and is the owner's call.
+
 
 ## What is built (CPU part)
 - **The step** (`vrag.agent`, D-30): one LLM call with the actions in the prompt (`agent-v1`: N1.1's prompt plus three rules); a reply that is exactly one `CLARIFY:` or `LOOKUP:` line is an action; at most one action and two LLM calls per turn (`CAPS`: 1 action, 2 calls, 30-word clarifying question, 3 looked-up passages); the second call always uses N1.1's plain prompt; a malformed action (empty, too long, not a question, a citation label, a second line, an unknown page) falls back to N1.1's call on the same passages with its reason. Clarify retrieves again on the question and the reply, and the echo rule reads both. Lookup is the PRD's document lookup by id (a page path), the page's best chunks not already given appended as the next labels.
@@ -53,3 +86,4 @@ One Kaggle session, 2 x T4, free tier, $0. Text mode: nostep-r0, step-r0, step-r
 - 2026-12-11: tests first (bcec184): 7 new test files, 6 failing at collection (no vrag.agent, agent_eval, agent_prereg, land_agent) and the compare tests failing on the missing tool; the trigger set authored.
 - 2026-12-11: the step, readings, run, summary and verdict, the prereg amendment, DATA_CARD (21672f9); the landing check, the notebook and the compare tool (d8f0ac1); one landing case per key (a8a7422); records (af9729f).
 - 2026-12-11: mutation passes 1 and 2 (above); fixes in 3b779f1.
+- 2026-12-11: run n41-20261211T090649Z (tag n41-measured-v1, 9bff529) landed complete and published as FAIL (grounded-correct drop 5, citation-check drop 4, against at most 2; no action taken on any question); compute log; L-21.

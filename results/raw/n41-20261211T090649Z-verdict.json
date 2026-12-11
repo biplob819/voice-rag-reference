@@ -1,0 +1,132 @@
+{
+ "actions": {
+  "answer": {
+   "answer": 100,
+   "clarify": 0,
+   "fallback": 0,
+   "lookup": 0
+  },
+  "clarify": {
+   "answer": 16,
+   "clarify": 0,
+   "fallback": 0,
+   "lookup": 0
+  },
+  "lookup": {
+   "answer": 8,
+   "clarify": 0,
+   "fallback": 0,
+   "lookup": 0
+  }
+ },
+ "guard": {
+  "checks": [
+   {
+    "drop": 2,
+    "metric": "correct",
+    "pass": true,
+    "reference": "in-session",
+    "with": 86,
+    "without": 88
+   },
+   {
+    "drop": 5,
+    "metric": "grounded_correct",
+    "pass": false,
+    "reference": "in-session",
+    "with": 63,
+    "without": 68
+   },
+   {
+    "drop": 4,
+    "metric": "citation_check_ok",
+    "pass": false,
+    "reference": "in-session",
+    "with": 77,
+    "without": 81
+   }
+  ],
+  "max_drop": 2,
+  "metrics": [
+   "correct",
+   "grounded_correct",
+   "citation_check_ok"
+  ],
+  "pass": false,
+  "references": {
+   "in-session": {
+    "counts": {
+     "citation_check_ok": 81,
+     "correct": 88,
+     "grounded_correct": 68
+    },
+    "source": "n41-20261211T090649Z-nostep-r0"
+   }
+  },
+  "set": "original-100"
+ },
+ "n_fallback": 0,
+ "n_questions": {
+  "original": 100,
+  "trigger": 24
+ },
+ "pass": false,
+ "readings": {
+  "guard_metrics": "correct+grounded+citation-check",
+  "guard_reference": "in-session",
+  "guard_set": "original-100",
+  "max_drop": "2",
+  "rerun_scope": "step",
+  "trigger_reading": "report",
+  "unneeded_actions": "report",
+  "voice_measure": "text-only"
+ },
+ "rerun": {
+  "judged": true,
+  "metrics": {
+   "correct": {
+    "diff": 0,
+    "pass": true,
+    "r0": 86,
+    "r1": 86
+   },
+   "grounded_correct": {
+    "diff": 0,
+    "pass": true,
+    "r0": 63,
+    "r1": 63
+   }
+  },
+  "pass": true,
+  "unavailable": null
+ },
+ "rubric_version": "vrag-evalkit-3",
+ "run": "n41-20261211T090649Z",
+ "trigger": {
+  "delta": {
+   "citation_check_ok": -1,
+   "correct": 0,
+   "grounded_correct": 0
+  },
+  "judged": false,
+  "n": 24,
+  "pass": null,
+  "unavailable": null,
+  "with": {
+   "citation_check_ok": 18,
+   "correct": 10,
+   "grounded_correct": 8
+  },
+  "without": {
+   "citation_check_ok": 19,
+   "correct": 10,
+   "grounded_correct": 8
+  }
+ },
+ "unneeded_actions": {
+  "bound": null,
+  "judged": false,
+  "n": 0,
+  "pass": null
+ }
+}
