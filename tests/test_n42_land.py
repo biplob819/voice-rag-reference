@@ -370,3 +370,30 @@ def test_a_prereg_unreadable_at_the_commit_is_refused(good, remote, monkeypatch)
     res = _check(good[0], remote)
     want = f"expected: {land_agent2.PREREG_REL} is not readable at {remote[1][:12]}; the run's prereg_sha256 cannot be checked"
     assert res.status is None and res.problems == [want]
+
+
+def test_a_step_off_turn_with_a_router_reply_is_refused():
+    t = LOOKUP_TURN | {"step": False, "action": "answer", "n_llm_calls": 1, "n_actions": 0, "lookup_ids": [],
+                       "lookup_page": None}
+    assert land_agent2.turn_problems(t, Q, False) == ["a step off turn acted (action 'answer', 1 calls, 0 actions)"]
+    assert land_agent2.turn_problems(t | {"router_reply": None, "router_action": None}, Q, False) == []
+
+
+def test_a_step_turn_without_its_router_reply_is_refused():
+    t = LOOKUP_TURN | {"router_reply": None, "router_action": None}
+    assert land_agent2.turn_problems(t, Q, True) == ["router_reply None is missing on a turn whose router call answered"]
+
+
+def test_an_executable_smoke_row_must_have_an_acting_router_reply():
+    rec = {"ok": True, "min_actions": 1, "n_actions": 1, "rows": [
+        {"question_id": "k8s-a01", "router_reply": '{"action": "answer", "question": "", "page": ""}',
+         "executable": True, "error": None}]}
+    problems = land_agent2.smoke_problems(rec, "x-action-smoke.json", {"smoke_min_actions": "1"}, None)
+    assert problems == ["x-action-smoke.json: k8s-a01: executable, but its router_reply decides no action"]
+
+
+def test_a_session_whose_action_smoke_failed_names_a_notebook_step(good, remote, tmp_path):
+    z = _edit(good, tmp_path, "session.json",
+              _json_edit(lambda s: s | {"failed_step": "action-smoke", "error": "too few actions"}))
+    res = _check(z, remote)
+    assert not any("is not a notebook step" in p for p in res.problems), res.problems

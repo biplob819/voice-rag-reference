@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 from n11_fakes import LLMServer
-from vrag.agent2_prereg import OWNER_TO_SET
 
 from vrag import agent2, agent2_eval, agent2_prereg, agent_eval, agent_prereg, gpu_plan
 from vrag import evaluate as ev
+from vrag.agent2_prereg import OWNER_TO_SET
 
 ROOT = Path(__file__).resolve().parents[1]
 FX = Path(__file__).parent / "fixtures"
@@ -205,6 +205,27 @@ def _summary(orig=(88, 68, 81), step=True):
 
 def _sums(with_=(88, 68, 81)):
     return {"nostep-r0": _summary(step=False), "step-r0": _summary(with_), "step-r1": _summary(with_)}
+
+
+@pytest.mark.parametrize("key", ["design", "smoke_min_actions"])
+def test_the_verdict_refuses_while_an_n42_only_reading_is_unset(key):
+    with pytest.raises(agent_eval.VerdictError, match=f"{key}: {OWNER_TO_SET}"):
+        agent2_eval.verdict(_sums(), "n42-x", dict(READINGS_SET, **{key: OWNER_TO_SET}))
+
+
+def test_the_choices_are_these():
+    assert agent2_prereg.CHOICES == {
+        "design": ("router-call", "tool-calling", "other-model"),
+        "max_drop": ("0", "1", "2", "3", "5"),
+        "guard_metrics": ("correct+grounded", "correct+grounded+citation-check"),
+        "guard_reference": ("in-session", "n11-published", "both"),
+        "guard_set": ("original-100", "all"),
+        "trigger_reading": ("report", "no-worse"),
+        "rerun_scope": ("step", "report"),
+        "unneeded_actions": ("report", "at-most-5"),
+        "voice_measure": ("text-only", "text-and-voice"),
+        "smoke_min_actions": ("1", "2", "4", "8"),
+    }
 
 
 def test_the_verdict_refuses_while_any_reading_is_unset():

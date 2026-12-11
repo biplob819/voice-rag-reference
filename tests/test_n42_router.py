@@ -5,6 +5,9 @@ import json
 from pathlib import Path
 
 import pytest
+
+from vrag import agent, agent2
+from vrag.agent import ScriptedUser, SequenceFakeLLM, VoiceUser
 from vrag.agent2 import (
     ROUTER_PROMPT,
     ROUTER_SCHEMA,
@@ -13,9 +16,6 @@ from vrag.agent2 import (
     build_router_messages,
     parse_router,
 )
-
-from vrag import agent, agent2
-from vrag.agent import ScriptedUser, SequenceFakeLLM, VoiceUser
 from vrag.asr import FakeASR
 from vrag.audio import encode_text_audio
 from vrag.ingest import chunk_corpus
@@ -84,6 +84,7 @@ def test_a_reply_in_the_schema_is_its_decision(text, kind, arg):
     (_r("clarify", "Do you mean ClusterIP [P1]?"), "CITES_IN_ACTION"),
     (_r("clarify", "Which one?\nThe answer is 7 [P1]."), "MULTI_LINE"),
     (_r("lookup", page=""), "EMPTY_PAGE"),
+    (_r("lookup", page="tasks/a\ntasks/b"), "MULTI_LINE"),
 ])
 def test_a_reply_outside_the_rules_is_never_executed(text, reason):
     a = parse_router(text)
@@ -201,3 +202,31 @@ def test_the_router_step_sits_in_the_voice_loop():
     stages = [s["stage"] for s in va.spans]
     assert va.rag.action == "clarify" and va.rag.user_reply == "I mean the type of a Service."
     assert {"asr", "route", "tts-clarify", "asr-reply", "llm", "tts"} <= set(stages) and not va.fallback
+
+
+# ---------- mutation pass 1 findings ----------
+
+
+def test_a_clarification_retrieves_again_on_the_question_and_the_reply():
+    user = ScriptedUser({VAGUE: "I mean the type of a Service."})
+    rag, _, _ = _step([_r("clarify", "Which one?")], [GOOD], user)
+    queries = []
+    search = rag.rag.retriever.search
+    rag.rag.retriever.search = lambda q, spans=None: (queries.append(q), search(q, spans))[1]
+    rag.answer(VAGUE)
+    assert queries == [VAGUE, f"{VAGUE} I mean the type of a Service."]
+
+
+def test_the_echo_rule_reads_the_question_and_the_reply():
+    user = ScriptedUser({VAGUE: "I mean the fixture Service type ClusterIP."})
+    rag, _, _ = _step([_r("clarify", "Which type do you mean?")], ["The fixture Service type is ClusterIP [P1]."], user)
+    res = rag.answer(VAGUE)
+    assert not res.report.ok and any(p.code == "ECHO" for p in res.report.problems)
+
+
+def test_the_lookup_never_adds_a_passage_already_given():
+    rag, _, _ = _step([_r("lookup", page=PROBES)], [GOOD], k_final=4)
+    res = rag.answer("How often does the kubelet run the fixture liveness probe?")
+    first = [p.chunk.id for p in res.passages if p.chunk.id not in res.lookup_ids]
+    assert any(i.startswith(PROBES) for i in first), "the first pass already holds a chunk of the page"
+    assert not set(first) & set(res.lookup_ids)

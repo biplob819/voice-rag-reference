@@ -99,10 +99,7 @@ def parse_router(text: str) -> Action:
     if d["action"] == "answer":
         return Action("answer", "")
     if d["action"] == "clarify":
-        q = d["question"].strip()
-        if not q:
-            return Action("malformed", q, "EMPTY_CLARIFY")
-        a = agent.parse_action(f"CLARIFY: {d['question']}")
+        a = agent.parse_action(f"CLARIFY: {d['question']}")  # N4.1's rules: empty, long, not a question, labels, lines
         return a if a.kind == "malformed" else Action("clarify", a.arg)
     page = d["page"].strip()
     if not page:
