@@ -79,3 +79,31 @@ def test_the_cli_prints_the_table(run):
                           check=False)
     assert done.returncode == 0, done.stderr
     assert "no-action turns with the no-step answer" in done.stdout and "within 2:" in done.stdout
+
+
+def test_it_reports_the_routers_time_and_tokens_and_n11s_published_counts(run, tmp_path):
+    rid, raw = run.ns["RUN"], run.raw
+    out = _load().compare(raw, rid, ROOT / "data" / "questions" / "k8s_agent_v1.jsonl")
+    s = json.loads((raw / f"{rid}-step-r0" / "summary.json").read_text())
+    assert out["runs"]["step-r0"]["router"] == s["router"]
+    assert out["runs"]["nostep-r0"]["router"] is None
+    assert out["n11_published"] is None, "the stand-in raw folder holds no N1.1 run"
+    import shutil
+    for name in ("nostep-r0", "step-r0", "step-r1"):
+        shutil.copytree(raw / f"{rid}-{name}", tmp_path / f"{rid}-{name}")
+    n11 = tmp_path / "n11-20261209T131404Z-r0"
+    n11.mkdir()
+    (n11 / "summary.json").write_text(json.dumps({"counts": {"correct": 88, "grounded_correct": 68,
+                                                             "citation_check_ok": 81}}))
+    out = _load().compare(tmp_path, rid, ROOT / "data" / "questions" / "k8s_agent_v1.jsonl")
+    o = out["runs"]["step-r0"]["by_set"]["original"]
+    assert out["n11_published"] == {"counts": {"correct": 88, "grounded_correct": 68, "citation_check_ok": 81},
+                                    "delta": {k: o[k] - v for k, v in (("correct", 88), ("grounded_correct", 68),
+                                                                       ("citation_check_ok", 81))}}
+    done = subprocess.run([sys.executable, str(TOOL), "--raw", str(tmp_path), "--run", "n42-nope"],
+                          capture_output=True, text=True, check=False)
+    assert done.returncode == 1 and done.stderr.startswith("n42_compare:")
+    done = subprocess.run([sys.executable, str(TOOL), "--raw", str(tmp_path), "--run", rid, "--trigger",
+                           str(ROOT / "data" / "questions" / "k8s_agent_v1.jsonl")], capture_output=True, text=True,
+                          check=False)
+    assert "router p50" in done.stdout and "N1.1 published r0 (reported, not judged)" in done.stdout

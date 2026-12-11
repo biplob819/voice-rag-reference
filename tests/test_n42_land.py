@@ -397,3 +397,20 @@ def test_a_session_whose_action_smoke_failed_names_a_notebook_step(good, remote,
               _json_edit(lambda s: s | {"failed_step": "action-smoke", "error": "too few actions"}))
     res = _check(z, remote)
     assert not any("is not a notebook step" in p for p in res.problems), res.problems
+
+
+@pytest.mark.parametrize("action, acts, extra", [
+    ("clarify", 1, {"clarify_question": "Which one?", "user_reply": "Please answer the question as I asked it.",
+                    "user_simulated": True}),
+    ("lookup", 1, {"lookup_page": "tasks/x/probes", "lookup_ids": ["tasks/x/probes.md#timing"]}),
+    ("fallback", 0, {"fallback_reason": "ROUTER_JSON"}),
+    ("answer", 1, {}),
+])
+def test_a_turn_whose_router_call_errored_takes_no_action(action, acts, extra):
+    base = LOOKUP_TURN | {"action": "answer", "n_actions": 0, "lookup_ids": [], "lookup_page": None, "n_llm_calls": 1,
+                          "error": "engine down", "router_reply": None, "router_action": None, "answer": "",
+                          "correct": False}
+    q = Q | {"expected_action": "clarify", "clarify_reply": None}
+    t = base | {"action": action, "n_actions": acts, **extra}
+    problems = land_agent2.turn_problems(t, q, True)
+    assert f"a turn whose router call errored takes no action (action {action!r}, {acts} actions)" in problems, problems

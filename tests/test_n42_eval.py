@@ -66,6 +66,9 @@ def test_on_every_turn_without_an_action_the_answer_request_is_the_step_off_requ
     for b in routers:
         assert b["structured_outputs"] == {"json": agent2.ROUTER_SCHEMA} and b["max_tokens"] == agent2.ROUTER_MAX_TOKENS
         assert b["messages"][0]["content"] == agent2.ROUTER_PROMPT and b["logprobs"] is True
+        assert (b["temperature"], b["top_p"], b["top_k"], b["repetition_penalty"], b["seed"]) == (0.0, 1.0, -1, 1.0, 0)
+        assert {k: b[k] for k in ("temperature", "top_p", "top_k", "repetition_penalty", "seed")} == \
+            {k: answers[0][k] for k in ("temperature", "top_p", "top_k", "repetition_penalty", "seed")}
     acted = [n for n, t in enumerate(turns) if t["action"] in ("clarify", "lookup")]
     assert acted, "the fake router clarifies the fixture's vague trigger question"
     for n, t in enumerate(turns):
@@ -296,3 +299,49 @@ def test_the_memory_plan_reads_the_n42_commands():
         args = ["-m", "vrag.agent2_eval", cmd, "--backend", "local", "--embed-device", "cuda:0"]
         assert [x.model for x in gpu_plan.loads_for(args)] == [gpu_plan.EMBED_MODEL, gpu_plan.RERANK_MODEL]
         assert gpu_plan.loads_for(args[:4] + ["fake"]) == []
+
+
+# ---------- the pre-run review of a3b4efa ----------
+
+
+def test_every_step_turn_records_the_routers_usage_finish_reason_and_time(tmp_path):
+    with LLMServer() as srv:
+        code, out = _run(tmp_path, srv.url, "on")
+    assert code == 0
+    turns, s = _turns(out), json.loads((out / "summary.json").read_text())
+    for t in turns:
+        assert t["router_usage"] == {"prompt_tokens": 100, "completion_tokens": 20}, "the fake engine's usage"
+        assert t["router_finish_reason"] == "stop" and isinstance(t["router_ms"], float) and t["router_ms"] >= 0
+    r = s["router"]
+    assert r["n"] == len(turns) and r["prompt_tokens"]["total"] == 100 * len(turns)
+    assert r["completion_tokens"] == {"total": 20 * len(turns), "p50": 20, "max": 20}
+    assert r["finish_reasons"] == {"stop": len(turns)}
+    ms = sorted(t["router_ms"] for t in turns)
+    assert r["ms"] == {"p50": agent_eval.nearest_rank(ms, 50), "p95": agent_eval.nearest_rank(ms, 95)}
+
+
+def test_a_step_off_run_has_no_router_record(tmp_path):
+    with LLMServer() as srv:
+        _, out = _run(tmp_path, srv.url, "off")
+    turns, s = _turns(out), json.loads((out / "summary.json").read_text())
+    assert all(t["router_usage"] is None and t["router_finish_reason"] is None and t["router_ms"] is None for t in turns)
+    assert s["router"] is None
+
+
+@pytest.mark.parametrize("mode, reason", [("notjson", "ROUTER_JSON"), ("unknown-page", "UNKNOWN_PAGE"),
+                                          ("bad-clarify", "NOT_A_QUESTION")])
+def test_the_smoke_never_counts_a_reply_that_does_not_act(tmp_path, monkeypatch, mode, reason):
+    with LLMServer() as srv:
+        code, rec = _smoke(tmp_path, srv.url, READINGS_SET, monkeypatch, FAKE_ROUTER=mode)
+    assert code == 1 and rec["n_actions"] == 0
+    assert [(r["action"], r["reason"], r["executable"]) for r in rec["rows"]] == [("malformed", reason, False)]
+
+
+def test_the_verdict_reports_n11s_published_counts_next_to_the_in_session_reference_unjudged():
+    v = agent2_eval.verdict(_sums((86, 63, 77)), "n42-x", READINGS_SET)
+    n11 = v["n11_published"]
+    assert n11["source"] == "n11-20261209T131404Z-r0" and n11["judged"] is False
+    assert n11["counts"] == {"correct": 88, "grounded_correct": 68, "citation_check_ok": 81}
+    assert n11["with_step"] == {"correct": 86, "grounded_correct": 63, "citation_check_ok": 77}
+    assert n11["delta"] == {"correct": -2, "grounded_correct": -5, "citation_check_ok": -4}
+    assert {c["reference"] for c in v["guard"]["checks"]} == {"in-session"}, "reported, never judged"
