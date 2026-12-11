@@ -1,6 +1,6 @@
 # N4.1 tasks
 
-## CPU part (this build)
+## CPU part (this build): items 1 to 7 done 2026-12-11 (RUN-STATE)
 1. Spec, criteria, tasks; `node_start.py N4.1 --mark-building`; the builder's design as D-30.
 2. Failing tests first: the action grammar and caps, the fallback, clarify and lookup, the baseline equal to N1.1, the voice integration, the trigger set's checks, the readings and the verdict, the prereg amendment, the backend smoke's memory guard and the memory plan, the landing check, the notebook as written and end to end, the compare tool. Record how many fail before the code.
 3. Build `vrag.agent`, `vrag.agent_prereg`, `vrag.agent_eval`, `vrag.land_agent`, the notebook `notebooks/kaggle/n41_agent_step.ipynb`, and `tools/n41_compare.py`.
