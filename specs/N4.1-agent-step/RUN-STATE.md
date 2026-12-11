@@ -13,7 +13,7 @@
 - **Tools**: `tools/n41_compare.py` (independent: its own nearest rank and caps, no vrag import or dynamic import; reproduces the summaries' counts, action tables and calls and the verdict's deltas and rerun difference on the notebook's stand-in output).
 
 ## Trigger set
-`data/questions/k8s_agent_v1.jsonl`: 24 questions (16 clarify, 8 lookup), authored for this repo on 2026-12-11 against the pinned snapshot (31bcbb6), every evidence and alt-evidence span verbatim in one chunk (`python -m vrag.agent_eval verify-trigger`). Points for the owner's review: five clarify rows are about probes (a01, a03, a08, a09; a different fact and other reading each); a04 and a09 share the key fact pattern `3|three`; a15's key fact is `re:\begress\b`, so under D-10's negation rule an answer worded "not allowed egress traffic" would not be credited.
+`data/questions/k8s_agent_v1.jsonl`: 24 questions (16 clarify, 8 lookup), authored for this repo on 2026-12-11 against the pinned snapshot (31bcbb6), every evidence and alt-evidence span verbatim in one chunk (`python -m vrag.agent_eval verify-trigger`). Points for the owner's review: four clarify rows are about probes (a01, a03, a08, a09; a different fact and other reading each); a04 and a09 share the key fact pattern `3|three`; a15's key fact is `re:\begress\b`, so under D-10's negation rule an answer worded "not allowed egress traffic" would not be credited.
 
 ## The OD list (OWNER TO SET; the builder sets none of them)
 - **OD-1, `max_drop`: the "no quality regression" bar.** How many of the 100 each guarded count may fall with the step against without it. Choices: `0`, `1`, `2`, `3`, `5`. Recommended: `2` (the same 2 points as D-27's guard and the prereg's seeded-rerun bound, which is the run-to-run noise the prereg already accepts).
@@ -27,6 +27,12 @@
 
 ## Prereg
 docs/prereg.md has the dated N4.1 amendment with every reading OWNER TO SET. It sits above the N3.1 amendment, not at the end: tests/test_n31_verdict.py reads the N3.1 amendment to the end of the file and requires no OWNER TO SET there, and N3.1's files are not touched in this node. When N3.1 scopes that test to its own amendment, the N4.1 amendment can move below it.
+
+## Gates (2026-12-11, judged by exit status)
+- `python3 harness/node_converge.py N4.1` at 8d2dbd0: exit 0, RESULT PASS (claims-work, eligibility, secrets, conftest, lint, tests (the full suite), changed-tests (28 files since d86b78c), records PASS; proofs and proofs-run SKIP, VR-04 not green).
+- `uv run ruff check .`: exit 0.
+- Dry run with VR-04 treated as green in memory only (the catalog not edited): proofs PASS ("1 green rows, every dimension proven"); proofs-run PASS ("3 proof tests ran and passed, each checked by name").
+- The full suite earlier at d8f0ac1: exit 0 (1755 passed, 1 skipped: the token-count test, which needs the `tokenizers` package).
 
 ## Mutation pass (L-11; one key per mutation, on copies of HEAD, never the working tree)
 - 120 single-key mutations: 24 in `vrag.agent` (every cap, every malformed-action rule, the page rules, the lookup's exclusion, the prompts of the second call, the retrieval on the reply, the echo rule, the simulated label), 27 in `vrag.agent_eval` and `agent_prereg` (every trigger-set rule, the summary's unneeded count and prereg block, each verdict reading, the bounds, the headroom bar, the hosted refusal, the step-off path), 67 in `vrag.land_agent` (every member rule, each audio suffix, each session key, the hosted scan and label, each turn rule, the summary, the verdict, each file a complete run needs), 2 in the notebook.
