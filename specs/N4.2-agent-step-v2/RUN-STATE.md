@@ -1,6 +1,37 @@
 # N4.2 run state
 
-**Now:** started (node_start GO at 73670f8, VR-07 building) after N4.1's published FAIL and the owner's "Redesign and re-run" (D-32). The CPU part is built and converged (gates below), and the owner answered OD-1 to OD-10 on 2026-12-11, "Accept all (Recommended)" (D-34): `vrag.agent2_prereg.READINGS` holds every recommendation, the prereg's N4.2 amendment is filled, the notebook passes `owner-set` and the verdict computes. The measured run waits for a fresh pre-run review on the real stack (L-9), which must run the router on the engine (L-21), and the tag `n42-measured-v1` on the reviewed commit. No measured run, no tag, no push and no Kaggle session by the builder. VR-07 is `building`; only the verifier flips it green.
+**Now:** the measured run n42-20261211T154853Z (Kaggle, 2 x T4, tag n42-measured-v1 at 0e5ddaf, 0.946 h, $0, every step passed) is landed complete and **published as PASS on the preregistered guard**: with the router step, N1.1's 100 keep correct 88, grounded-correct 68 and citation-check passes 81 (a drop of 0 on each, against at most 2), and the seeded rerun is 0 apart. What the step buys comes from clarification on the ambiguous trigger questions; lookup almost never fired, so the lookup path stays unproven (Results below). No push, no tag and no Kaggle session by the builder. VR-07 is `building`; only a fresh verifier flips it green.
+
+## Results: run n42-20261211T154853Z (published as PASS)
+Kaggle, 2 x Tesla T4, vllm 0.34.0, tag n42-measured-v1 (0e5ddaf), kernel biplob819/voice-rag-reference-n42-agent-step-v2 version 1, 0.946 session hours, $0, `failed_step` null. `python -m vrag.land_agent2 --tag n42-measured-v1`: complete, 20 files landed. The session's prereg sha256 is the file at the tag (f940936a…), checked by the landing tool. Step times (min): install 2.12, backend smoke 0.95, vLLM start 3.13, action smoke 3.41, eval-nostep-r0 12.19, eval-step-r0 17.20, eval-step-r1 17.25. `tools/n42_compare.py` (independent) agrees with every number below.
+
+**The action smoke (L-21):** 7 of 8 smoke rows gave an executable action (every one a clarification; k8s-a07 was answered), against the owner's bar of 1. The run went on to the measured runs.
+
+**The verdict** (the owner's readings, D-34), on N1.1's 100, without the step (nostep-r0) and with it (step-r0):
+
+| metric | without the step (nostep-r0) | with it (step-r0) | drop | at most 2 |
+| --- | --- | --- | --- | --- |
+| correct | 88 | 88 | 0 | pass |
+| grounded_correct | 68 | 68 | 0 | pass |
+| citation_check_ok | 81 | 81 | 0 | pass |
+
+- Seeded rerun (step-r1 against step-r0, N1.1's 100): 88 and 88, 68 and 68, 0 apart: pass.
+- N1.1's published r0 (88, 68, 81), reported next to the in-session reference and not judged: the same counts.
+- **N4.2 overall: PASS** (published either way, as preregistered).
+
+### What the results show
+- **No regression on N1.1's 100, by design and in fact.** 106 of 106 turns without an action (answers and fallbacks) gave the no-step answer word for word, so the guard measured the step and not prompt drift (N4.1's failure).
+- **The step did act on the 100, without changing a count.** 9 of N1.1's 100 took an action: 6 clarifications (k8s-040, 056, 059, 066, 067, 069), 1 lookup (k8s-080, of tasks/extend-kubectl/kubectl-plugins), and 2 fallbacks because the clarifying question was over 30 words (k8s-048, 097). The scripted user answers an unexpected question with the fixed "Please answer the question as I asked it.", so these turns cost a round trip. Their answers changed on 7 turns, but no count flipped on any of the 100. Unneeded actions are reported, not judged (OD-8).
+- **The gain is from clarification, on the trigger set (reported, not judged, OD-6).** The router asked a clarifying question on 11 of the 16 ambiguous trigger rows; it answered k8s-a07, a09, a10, a11 and a15 directly. Over the 24 trigger questions: `correct` 10 to 17, `grounded_correct` 8 to 15, `citation_check_ok` 19 to 22. Correctness and grounded-correct gained (k8s-a02, k8s-a03, k8s-a04, k8s-a05, k8s-a08, k8s-a13, k8s-a16) and lost none; the citation check also gained k8s-a12.
+  - **The limits of that gain:**
+    - The user is scripted, and on a trigger row the reply always picks the reading the gold answer is for, so these numbers show what a cooperative user's clarification buys, not what a real caller would give.
+    - The 24 questions were authored for this repo.
+- **Lookup is unproven.** The router chose lookup on 0 of 8 page-naming rows (clarify on 11 of 16 ambiguous trigger rows; lookup on 0 of 8 page-naming rows). On all 8, the named page was already among the passages, so by its own rule no lookup was due, and the answers were correct as in nostep-r0 (7 of 8 grounded-correct). There was 1 lookup in the whole run, on an original question (k8s-080), and it changed no count. The lookup tool has run once on the real engine; whether it helps when a named page is missing from the passages is not measured.
+- **The cost is latency.** The router call adds a second LLM call to every step turn.
+  - Router call: router call p50 2,295 ms, p95 3,492 ms (step-r0).
+  - Tokens: prompt tokens p50 1,335 (167,163 over the run), completion tokens p50 20, max 62 (under the 96-token cap). Every router call finished with `stop`.
+  - Whole text turn: turn p50 4,377 ms without the step and 6,659 ms with it.
+  - In the voice loop, a step on every turn would add about that much to a voice-to-voice p50 already at 4.9 s (N2.1). That was not measured (OD-9, text mode only).
 
 ## What is built (CPU part)
 - **The router step** (`vrag.agent2`, D-33):
@@ -94,3 +125,4 @@ docs/prereg.md ends with the dated N4.2 amendment, every reading filled with the
 - 2026-12-11: tests first (b50efc1); the router step, readings, run, smoke and verdict, and the prereg amendment (6a0b90c); the landing check, the notebook and the compare tool (2cc843c); mutation pass 1 fixes (7259b17).
 - 2026-12-11: the owner's "Accept all (Recommended)" recorded as D-34 (the expansion marked as the orchestrator's reading); tests first (b5c39cc); READINGS set, the amendment filled, the notebook intro names D-34.
 - 2026-12-11: the pre-run review of a3b4efa (READY): tests first (7c65205), the five minors (5bb1601), mutation pass 3; RUN-STATE's "1 equivalent" corrected.
+- 2026-12-11: run n42-20261211T154853Z (tag n42-measured-v1, 0e5ddaf) landed complete and published as PASS on the preregistered guard (drop 0 on all three counts; rerun 0 apart); compute log; tests/test_n42_results.py pins the published numbers.

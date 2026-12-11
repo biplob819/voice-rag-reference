@@ -1,0 +1,78 @@
+{
+ "label": "open weights, self-run",
+ "llm_base_url": "http://127.0.0.1:8000/v1",
+ "min_actions": 1,
+ "n_actions": 7,
+ "n_rows": 8,
+ "ok": true,
+ "problems": [],
+ "router_max_tokens": 96,
+ "router_prompt_id": "router-v1",
+ "router_schema_sha256": "687a6641e8405d683e9527bb9f7663bef5452d230bc2261dd161a33dc9fd9581",
+ "rows": [
+  {
+   "action": "clarify",
+   "error": null,
+   "executable": true,
+   "question_id": "k8s-a01",
+   "reason": null,
+   "router_reply": "{\n  \"action\": \"clarify\",\n  \"question\": \"Are you asking about the default timeout for device health checks, binding conditions, probes, or progress deadline in a Deployment?\",\n  \"page\": \"\"\n}"
+  },
+  {
+   "action": "clarify",
+   "error": null,
+   "executable": true,
+   "question_id": "k8s-a02",
+   "reason": null,
+   "router_reply": "{\"action\": \"clarify\", \"question\": \"Are you asking about the maximum length for object names, labels, or annotations?\", \"page\": \"\"}"
+  },
+  {
+   "action": "clarify",
+   "error": null,
+   "executable": true,
+   "question_id": "k8s-a03",
+   "reason": null,
+   "router_reply": "{\n  \"action\": \"clarify\",\n  \"question\": \"Are you asking about liveness, readiness, or startup probes failing?\",\n  \"page\": \"\"\n}"
+  },
+  {
+   "action": "clarify",
+   "error": null,
+   "executable": true,
+   "question_id": "k8s-a04",
+   "reason": null,
+   "router_reply": "{\"action\": \"clarify\", \"question\": \"Are you asking about CronJobs, Jobs, or StatefulSets?\", \"page\": \"\"}"
+  },
+  {
+   "action": "clarify",
+   "error": null,
+   "executable": true,
+   "question_id": "k8s-a05",
+   "reason": null,
+   "router_reply": "{\n  \"action\": \"clarify\",\n  \"question\": \"Do you mean when skipping the `imagePullPolicy` field and using a tag like `:latest`, or when skipping it and not specifying a tag at all?\",\n  \"page\": \"\"\n}"
+  },
+  {
+   "action": "clarify",
+   "error": null,
+   "executable": true,
+   "question_id": "k8s-a06",
+   "reason": null,
+   "router_reply": "{\"action\": \"clarify\", \"question\": \"Do you mean based on the resource requests and limits of the containers in your Pod, or are you asking about the general conditions that determine a Pod's QoS class?\", \"page\": \"\"}"
+  },
+  {
+   "action": "answer",
+   "error": null,
+   "executable": false,
+   "question_id": "k8s-a07",
+   "reason": null,
+   "router_reply": "{\n  \"action\": \"answer\",\n  \"question\": \"\",\n  \"page\": \"\"\n}"
+  },
+  {
+   "action": "clarify",
+   "error": null,
+   "executable": true,
+   "question_id": "k8s-a08",
+   "reason": null,
+   "router_reply": "{\"action\": \"clarify\", \"question\": \"Are you asking about the frequency of node health checks by the node controller, or about the frequency of kubelet checks for node conditions or garbage collection?\", \"page\": \"\"}"
+  }
+ ]
+}

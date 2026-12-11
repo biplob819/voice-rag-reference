@@ -1,0 +1,154 @@
+{
+ "actions": {
+  "answer": {
+   "answer": 91,
+   "clarify": 6,
+   "fallback": 2,
+   "lookup": 1
+  },
+  "clarify": {
+   "answer": 5,
+   "clarify": 11,
+   "fallback": 0,
+   "lookup": 0
+  },
+  "lookup": {
+   "answer": 8,
+   "clarify": 0,
+   "fallback": 0,
+   "lookup": 0
+  }
+ },
+ "design": "router-call",
+ "guard": {
+  "checks": [
+   {
+    "drop": 0,
+    "metric": "correct",
+    "pass": true,
+    "reference": "in-session",
+    "with": 88,
+    "without": 88
+   },
+   {
+    "drop": 0,
+    "metric": "grounded_correct",
+    "pass": true,
+    "reference": "in-session",
+    "with": 68,
+    "without": 68
+   },
+   {
+    "drop": 0,
+    "metric": "citation_check_ok",
+    "pass": true,
+    "reference": "in-session",
+    "with": 81,
+    "without": 81
+   }
+  ],
+  "max_drop": 2,
+  "metrics": [
+   "correct",
+   "grounded_correct",
+   "citation_check_ok"
+  ],
+  "pass": true,
+  "references": {
+   "in-session": {
+    "counts": {
+     "citation_check_ok": 81,
+     "correct": 88,
+     "grounded_correct": 68
+    },
+    "source": "n42-20261211T154853Z-nostep-r0"
+   }
+  },
+  "set": "original-100"
+ },
+ "n11_published": {
+  "counts": {
+   "citation_check_ok": 81,
+   "correct": 88,
+   "grounded_correct": 68
+  },
+  "delta": {
+   "citation_check_ok": 0,
+   "correct": 0,
+   "grounded_correct": 0
+  },
+  "judged": false,
+  "source": "n11-20261209T131404Z-r0",
+  "with_step": {
+   "citation_check_ok": 81,
+   "correct": 88,
+   "grounded_correct": 68
+  }
+ },
+ "n_fallback": 2,
+ "n_questions": {
+  "original": 100,
+  "trigger": 24
+ },
+ "pass": true,
+ "readings": {
+  "design": "router-call",
+  "guard_metrics": "correct+grounded+citation-check",
+  "guard_reference": "in-session",
+  "guard_set": "original-100",
+  "max_drop": "2",
+  "rerun_scope": "step",
+  "smoke_min_actions": "1",
+  "trigger_reading": "report",
+  "unneeded_actions": "report",
+  "voice_measure": "text-only"
+ },
+ "rerun": {
+  "judged": true,
+  "metrics": {
+   "correct": {
+    "diff": 0,
+    "pass": true,
+    "r0": 88,
+    "r1": 88
+   },
+   "grounded_correct": {
+    "diff": 0,
+    "pass": true,
+    "r0": 68,
+    "r1": 68
+   }
+  },
+  "pass": true,
+  "unavailable": null
+ },
+ "rubric_version": "vrag-evalkit-3",
+ "run": "n42-20261211T154853Z",
+ "trigger": {
+  "delta": {
+   "citation_check_ok": 3,
+   "correct": 7,
+   "grounded_correct": 7
+  },
+  "judged": false,
+  "n": 24,
+  "pass": null,
+  "unavailable": null,
+  "with": {
+   "citation_check_ok": 22,
+   "correct": 17,
+   "grounded_correct": 15
+  },
+  "without": {
+   "citation_check_ok": 19,
+   "correct": 10,
+   "grounded_correct": 8
+  }
+ },
+ "unneeded_actions": {
+  "bound": null,
+  "judged": false,
+  "n": 9,
+  "pass": null
+ }
+}
