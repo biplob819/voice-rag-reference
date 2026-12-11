@@ -25,6 +25,13 @@
 - **Tools:** `tools/n42_compare.py` is independent (no vrag import). It recomputes counts, deltas, the action table, the caps and the rerun against 2, and counts the no-action turns whose answer is the no-step answer word for word.
 - **The memory plan:** `vrag.gpu_plan` reads the `agent2_eval` run and smoke commands; the notebook test checks every command against a T4 next to vLLM.
 
+## Gates (2026-12-11, judged by exit status)
+- `python3 harness/node_converge.py N4.2` at dcc95df (with this file's count correction): exit 0, RESULT PASS (the full suite in its tests gate; proofs and proofs-run SKIP, VR-07 not green).
+- `python3 harness/node_converge.py N4.1`: exit 0, RESULT PASS, proofs PASS (1 green row) and proofs-run PASS (3 proof tests).
+- `uv run ruff check .`: exit 0.
+- Dry run with VR-07 treated as green in memory only: proofs PASS ("1 green rows, every dimension proven"); proofs-run PASS ("3 proof tests ran and passed, each checked by name").
+- docs/prereg.md sha256 at dcc95df: 51de33163206b7c6c76177d8453b60d74d5a4cd2cce312cbca8b0c067807be0c; the notebook records the cloned file's sha256 and vrag.land_agent2 compares it with the file at the tag's commit.
+
 ## The recommendation and its evidence (D-33)
 Recommended: **(a) a router call**. Read on 2026-12-11:
 - **(a) works on the installed engine without changing it.** vLLM v0.34.0 (commit 62d4bc3c) takes `structured_outputs` (json, regex or choice) and `response_format` `json_schema` on chat completions (`vllm/entrypoints/openai/chat_completion/protocol.py`) with no serve flag, so N1.1's engine is unchanged.
@@ -48,8 +55,8 @@ docs/prereg.md ends with the dated N4.2 amendment, every reading OWNER TO SET. N
 
 ## Mutation pass (L-11; one key per mutation, on copies of HEAD, never the working tree)
 - **The 127 single-key mutations:**
-  - 24 in `vrag.agent2`: the caps, the schema, every parse rule, the N1.1 request on no-action turns and fallbacks, the clarify retrieval and echo, the lookup exclusion, the call cap, the simulated label, the router action;
-  - 17 in `vrag.agent2_eval` and `agent2_prereg`: the smoke's rows, bar, executable rule, readings refusal and error; the hosted refusal; the step-off path; the router request body; the router record; the verdict's refusal and names; the design check, the carried readings and the smoke choices;
+  - 25 in `vrag.agent2`: the caps, the schema, every parse rule, the N1.1 request on no-action turns and fallbacks, the clarify retrieval and echo, the lookup exclusion, the call cap, the simulated label, the router action;
+  - 16 in `vrag.agent2_eval` and `agent2_prereg`: the smoke's rows, bar, executable rule, readings refusal and error; the hosted refusal; the step-off path; the router request body; the router record; the verdict's refusal and names; the design check, the carried readings and the smoke choices;
   - 84 in `vrag.land_agent2`: N4.1's member, session, config, turn, summary and verdict rules on the copy, each audio suffix, each file a complete run needs, plus N4.2's router, call, action and smoke rules;
   - 2 in the notebook.
 - **Pass 1** (one background command): 115 of 127 caught.
