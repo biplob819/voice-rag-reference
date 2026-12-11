@@ -305,12 +305,15 @@ def test_the_verdict_command_writes_the_file_only_with_the_readings_set(tmp_path
 # ---------- the prereg ----------
 
 
-def test_the_prereg_ends_with_the_dated_n41_amendment_and_every_slot_is_filled():
+def test_the_prereg_has_the_dated_n41_amendment_after_n31s_and_every_slot_is_filled():
     text = (ROOT / "docs" / "prereg.md").read_text(encoding="utf-8")
     start = text.index("N4.1 amendment, 2026-12-11")
-    amend = text[start:]
+    # Its own section: from its heading to the next amendment heading (N4.2's follows it; D-32), or the end.
+    nxt = re.search(r"^N\d\.\d amendment", text[start + 1:], re.MULTILINE)
+    amend = text[start:start + 1 + nxt.start()] if nxt else text[start:]
     heads = re.findall(r"^(N\d\.\d amendment(?: \d)?), (\d{4}-\d{2}-\d{2})", text, re.MULTILINE)
-    assert heads[-1][0] == "N4.1 amendment", "the last amendment, so the file stays in date order"
+    names = [h for h, _ in heads]
+    assert names.index("N4.1 amendment") == names.index("N3.1 amendment") + 1, "in date order, after N3.1's"
     assert [d for _, d in heads] == sorted(d for _, d in heads)
     for needle in ("D-30", "D-31", "before any measured N4.1 run", "no quality regression", "nostep-r0", "step-r0",
                    "step-r1", "specs/N4.1-agent-step/spec.md", "src/vrag/agent_prereg.py", "No threshold above is changed"):

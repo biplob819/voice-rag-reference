@@ -105,6 +105,9 @@ def loads_for(args: Sequence[str]) -> list[Load]:
 
     if mod in ("vrag.evaluate", "vrag.agent_eval") and cmd == "backend-smoke":  # N4.1: agent_eval's has the headroom bar
         return backends_loads()
+    if mod == "vrag.agent2_eval" and cmd in ("run", "action-smoke"):  # N4.2: the run and its smoke load N1.1's retrieval
+        fake = v.get("--backend") == "fake" or v.get("--retrieval") == "fake"
+        return [] if fake else backends_loads()
     if mod in ("vrag.evaluate", "vrag.agent_eval") and cmd == "run":  # N4.1: the step's run loads what N1.1's does
         fake = v.get("--backend") == "fake" or v.get("--retrieval") == "fake"
         return [] if fake else backends_loads()
