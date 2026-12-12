@@ -310,6 +310,24 @@ def test_a_fact_from_a_run_that_cannot_show_it_was_self_run_is_refused(tmp_path)
     assert any("self-run" in p for p in kit.fact_problems(f, raw))
 
 
+def test_a_fact_from_a_run_whose_session_is_hosted_is_refused(tmp_path):
+    run = "n11-20991231T000000Z"
+    raw = _raw(tmp_path, run, files={f"{run}-prereg.json": {"thresholds": {"n": 90}},
+                                     f"{run}-session.json": {"label": "hosted, network included",
+                                                             "llm_serve_args": "--seed 0"}})
+    f = _fact(run=run, file=f"{run}-prereg.json", path=["thresholds", "n"], value=90, scale=1, shown="90",
+              context="x")
+    assert any("hosted" in p for p in kit.fact_problems(f, raw))
+
+
+def test_a_hosted_file_is_refused_even_in_a_run_whose_summaries_are_self_run(tmp_path):
+    run = "n11-20991231T000000Z"
+    raw = _raw(tmp_path, run, files={f"{run}-hosted-compare.json": {"label": "hosted, network included", "n": 90},
+                                     f"{run}-r0/summary.json": {"label": "open weights, self-run"}})
+    f = _fact(run=run, file=f"{run}-hosted-compare.json", path=["n"], value=90, scale=1, shown="90", context="x")
+    assert any("hosted" in p for p in kit.fact_problems(f, raw))
+
+
 def test_every_landed_run_the_kit_quotes_shows_it_was_self_run():
     reg = kit.load_registry(ROOT / kit.FACTS)
     for run in sorted({f["run"] for f in reg["facts"]}):
