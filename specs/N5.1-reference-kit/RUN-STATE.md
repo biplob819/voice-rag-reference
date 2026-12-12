@@ -74,6 +74,13 @@ Each choice below is yours; the first option is recommended.
 - **The plain-words check**, and the OD list's form checked on this file.
 - **Skeletons:** `docs/reference-architecture.md`, `docs/deployment-guide.md`, `docs/workshop/README.md`, an empty registry, and `docker-compose.yml` naming only `vllm/vllm-openai:v0.34.0` (the measured runs' vLLM, D-15; its tag exists on Docker Hub, checked 2026-12-12) with the model at its pinned commit. The compose skeleton is a placeholder for the checks, not a design choice; OD-1 and OD-5 decide its services and pinning.
 - **PyYAML** was added to the dev group (6.0.4, already in the lock), so the compose check parses real YAML.
+- **Mutation pass (L-2, L-11):** `python3 tools/n51_mutations.py` caught 71 of 71 single breaks. They cover:
+  - the compose file, the kit files, the registry and the OD list, each broken one at a time;
+  - one key at a time of every refusal set in `vrag.kit`: the never-linked folders, the secret-shaped names, the internal-id families, the job words, the not-a-number spans;
+  - each guard switched off alone.
+  The tests list the refused keys themselves and do not read them from the code, so dropping a key fails its case. Two parts of the first draft were found redundant by surviving mutations and removed:
+  - a separate list of moving tags (a tag without a digit is already refused);
+  - the run-id, version and commit patterns (a number joined to a letter, hyphen or dot is never read).
 
 ## Next
 1. The owner answers OD-1 to OD-9, and the answers are recorded word for word.

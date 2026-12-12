@@ -64,6 +64,8 @@ def _raw(tmp_path, run, status="complete", files=None):
     ("Qwen3-4B on 2 x T4 with parakeet-tdt-0.6b-v3", ["2"]),
     ("top-10 of 20", ["20"]),
     ("see [the results](../results/raw/n21-x-v0/summary.json) and https://example.org/a/123", []),
+    ("see [part two](parts/2/a.md)", []),
+    ("image @sha256:" + "a1" * 32, []),
 ])
 def test_numbers_in_reads_quoted_numbers_and_skips_ids_dates_versions_and_commits(line, expected):
     assert kit.numbers_in(line) == expected
@@ -97,7 +99,7 @@ def test_a_fact_whose_value_differs_from_the_results_is_refused():
     assert any("the results hold" in p for p in kit.fact_problems(_fact(value=0.0554), RAW))
 
 
-@pytest.mark.parametrize("shown", ["5.5%", "5.55%", "5.54", "5.54% and 8%", "about five"])
+@pytest.mark.parametrize("shown", ["5.6%", "5.55%", "5.54", "5.54% and 8%", "about five"])
 def test_a_shown_number_that_is_not_the_value_rounded_is_refused(shown):
     shown_problem = kit.fact_problems(_fact(shown=shown, scale=100 if "%" in shown else 1), RAW)
     assert shown_problem, shown
@@ -166,7 +168,8 @@ def test_a_fact_missing_a_required_key_is_refused(key):
     ({"path": ["no_such_key"]}, "no 'no_such_key'"),
     ({"derive": "mean", "files": [f"{N21}-v0/summary.json"]}, "unknown derive"),
     ({"file": None}, "no results file"),
-    ({"value": True}, "the results hold"),
+    ({"value": True}, "value must be a number"),
+    ({"value": "0.0554"}, "value must be a number"),
 ])
 def test_a_malformed_fact_is_refused(change, needle):
     assert any(needle in p for p in kit.fact_problems(_fact(**change), RAW))
@@ -267,7 +270,8 @@ def test_a_broken_or_disallowed_link_fails(tmp_path, body, needle):
     assert any(needle in p for p in kit.link_problems(md, root)), body
 
 
-@pytest.mark.parametrize("folder", kit.NEVER_LINKED)
+@pytest.mark.parametrize("folder", ["cache/hosted", "results/cache", "data/corpus", ".env"])  # listed here, not read
+# from kit.NEVER_LINKED, so dropping a key from the code fails its case (L-11)
 def test_a_link_into_a_folder_that_is_never_committed_fails(tmp_path, folder):
     root, md = _md_repo(tmp_path, f"[x](../{folder}/a.md)", extra={f"{folder}/a.md": "# a\n"})
     assert any("never committed" in p for p in kit.link_problems(md, root))
@@ -300,10 +304,10 @@ GOOD = "services:\n  llm:\n    image: vllm/vllm-openai:v0.34.0\n"
      "FROM python:3.11.11-slim AS base\nFROM base\nRUN true\n"),
     ("services:\n  app:\n    image: vrag-app:0.1.0\n    build:\n      context: .\n      dockerfile: Dockerfile\n",
      "FROM --platform=linux/amd64 python:3.11.11-slim\n"),
-    ("services:\n  llm:\n    image: vllm/vllm-openai:v0.34.0\n    environment:\n      NVIDIA_API_KEY: ${NVIDIA_API_KEY}\n"
-     "      HF_TOKEN:\n      OTHER: plain\n", None),
-    ("services:\n  llm:\n    image: vllm/vllm-openai:v0.34.0\n    environment:\n      - HF_TOKEN=${HF_TOKEN:-}\n"
-     "      - HF_HOME\n", None),
+    (("services:\n  llm:\n    image: vllm/vllm-openai:v0.34.0\n    environment:\n      NVIDIA_API_KEY: ${NVIDIA_API_KEY}\n"
+      "      HF_TOKEN:\n      OTHER: plain\n"), None),
+    (("services:\n  llm:\n    image: vllm/vllm-openai:v0.34.0\n    environment:\n      - HF_TOKEN=${HF_TOKEN:-}\n"
+      "      - HF_HOME\n"), None),
 ])
 def test_a_pinned_compose_file_passes(tmp_path, text, dockerfile):
     assert kit.compose_problems(_compose(tmp_path, text, dockerfile)) == []
@@ -335,8 +339,10 @@ def test_an_unpinned_or_invalid_compose_file_fails(tmp_path, text, dockerfile, n
     assert any(needle in p for p in probs), probs
 
 
-@pytest.mark.parametrize("tag", sorted(kit.MOVING_TAGS))
+@pytest.mark.parametrize("tag", ["latest", "main", "master", "nightly", "stable", "edge", "dev", "rolling", "beta",
+                                 "rc", "LATEST"])
 def test_every_moving_tag_is_refused(tag):
+    """A tag without a digit is a name that moves (latest, main, nightly...), never a version."""
     assert kit.image_problem(f"vllm/vllm-openai:{tag}")
 
 
@@ -350,7 +356,8 @@ def test_every_secret_shaped_variable_must_come_from_the_environment(tmp_path, k
 
 @pytest.mark.parametrize("line", ["as D-3 says", "lesson L-21", "OD-4 chose", "row VR-05", "node N3.1", "W0.1",
                                   "HAR-01", "run n32-20261213T000000Z", "an interview question", "my employer",
-                                  "a recruiter", "the hiring manager", "this job application"])
+                                  "a recruiter", "the hiring manager", "this job application",
+                                  "my job hunt"])
 def test_internal_ids_the_pending_rerun_and_job_context_are_refused(line):
     assert kit.wording_problems("docs/x.md", line)
 
@@ -395,16 +402,16 @@ def test_the_kit_quotes_nothing_from_the_pending_same_audio_rerun():
 
 def _od_section() -> str:
     text = (SPEC / "RUN-STATE.md").read_text()
-    m = re.search(r"^## The OD list, as it is put to the owner\n(.*?)(?=^## |\Z)", text, re.M | re.S)
+    m = re.search(r"^## The OD list, as it is put to the owner\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
     assert m, "RUN-STATE.md has no OD list"
     return m.group(1)
 
 
 def _ods() -> list[tuple[str, list[str]]]:
-    blocks = re.split(r"^\*\*(OD-\d+)\. ", _od_section(), flags=re.M)[1:]
+    blocks = re.split(r"^\*\*(OD-\d+)\. ", _od_section(), flags=re.MULTILINE)[1:]
     out = []
     for name, body in zip(blocks[::2], blocks[1::2], strict=True):
-        out.append((name, [b for b in re.findall(r"^- (.*)$", body, re.M)]))
+        out.append((name, [b for b in re.findall(r"^- (.*)$", body, re.MULTILINE)]))
     return out
 
 

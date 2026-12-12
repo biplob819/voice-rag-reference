@@ -1,0 +1,17 @@
+# Placeholder for the reference kit's checks (draft). The services, profiles and pinning follow the owner's choices on
+# the kit's open questions; until then this names only the LLM server the measured runs used, at the same version,
+# with the model at its pinned commit. Keys come from the environment (.env, never committed).
+services:
+  llm:
+    image: vllm/vllm-openai:v0.34.0
+    command:
+      - --model
+      - Qwen/Qwen3-4B-Instruct-2507
+      - --revision
+      - cdbee75f17c01a7cc42f958dc650907174af0554
+      - --tokenizer-revision
+      - cdbee75f17c01a7cc42f958dc650907174af0554
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    ports:
+      - "127.0.0.1:8000:8000"
