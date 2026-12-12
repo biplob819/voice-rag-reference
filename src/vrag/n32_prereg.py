@@ -1,8 +1,8 @@
 """The readings N3.2 needs (specs/N3.2-optimisations-same-audio/spec.md, OD-1 to OD-10), and the refusal of a measured
 N3.2 run while they or the prereg amendment are unfilled.
 
-Every reading is the owner's and OWNER TO SET until the owner answers; the builder never sets them and drafts no prereg
-value (D-35). The recommendation is each choice listed first. A change is the owner's, recorded in docs/decisions.md word
+Every reading is the owner's: OWNER TO SET until the owner answered "Accept all 10 (Recommended)" (D-36, 2026-12-12);
+the builder never sets them and drafts no prereg value (D-35). The recommendation is each choice listed first. A change is the owner's, recorded in docs/decisions.md word
 for word, with tests/test_n32_prereg.py changed in the same commit.
 """
 from __future__ import annotations
@@ -39,7 +39,18 @@ CHOICES: dict[str, tuple[str, ...]] = {
 }
 RECOMMENDED = {k: v[0] for k, v in CHOICES.items()}
 
-READINGS = dict.fromkeys(CHOICES, OWNER_TO_SET)  # OD-1 to OD-10: the owner's, unset until answered
+READINGS = {  # the owner's answer to OD-1 to OD-10, "Accept all 10 (Recommended)" (D-36, 2026-12-12)
+    "guard_reference": "in-session",
+    "seeded_audio": "seed",
+    "max_drop": "2",
+    "guard_metrics": "correct+grounded+citation-check",
+    "configs": "all-seven",
+    "latency_bar": "under-2500",
+    "rerun_scope": "combined",
+    "same_audio_proof": "per-turn",
+    "guard_repeats": "v0",
+    "published": "side-by-side",
+}
 
 
 def readings_problems(readings: Mapping[str, str] | None = None) -> list[str]:

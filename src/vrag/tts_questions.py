@@ -36,6 +36,10 @@ PIPER_ATTRIBUTION = ("Question audio synthesised with Piper (piper-tts 1.9.0, GP
                      "voice en_US-ljspeech-high from rhasspy/piper-voices (MIT), trained on the LJ Speech Dataset "
                      "(public domain); not redistributed")
 QUESTION_RATE = 16000
+# N3.2 (the owner's OD-2, D-36): the question audio is made with this fixed seed, recorded in the manifest. Piper takes no
+# seed; its noise comes from the voice's unseeded random operators, which take onnxruntime's seed when it is set before
+# the voice loads (checked on the laptop, 2026-12-12; the run checks it on its own machine: `voice_eval seed-check`).
+AUDIO_SEED = 0
 _DIR = "en/en_US/ljspeech/high"
 ONNX, CONFIG, CARD = f"{_DIR}/{PIPER_VOICE}.onnx", f"{_DIR}/{PIPER_VOICE}.onnx.json", f"{_DIR}/MODEL_CARD"
 # The sha256 of each voice file at the pinned commit: the model's LFS oid from the Hub tree API, and the hash of the
@@ -67,10 +71,11 @@ class PiperQuestionTTS:
     sample_rate = QUESTION_RATE
     precision = "float32 (onnxruntime, CPU)"
 
-    def __init__(self, revision: str = PIPER_VOICES_REVISION):
+    def __init__(self, revision: str = PIPER_VOICES_REVISION, seed: int | None = None):
         from vrag.backends import pinned
 
         self.revision = pinned(revision)
+        self.seed = None if seed is None else int(seed)
         from huggingface_hub import hf_hub_download
 
         paths = {}
@@ -81,6 +86,10 @@ class PiperQuestionTTS:
                 raise TTSError(f"{PIPER_VOICES_REPO}/{fn} at {self.revision[:12]}: sha256 {got} is not the pinned "
                                f"{want}; the voice is not loaded")
             paths[fn] = path
+        if self.seed is not None:  # before the voice loads: its random operators take the seed when the session is made
+            import onnxruntime
+
+            onnxruntime.set_seed(self.seed)
         from piper_tts import PiperVoice
 
         self._voice = PiperVoice.load(str(paths[ONNX]), config_path=str(paths[CONFIG]), use_cuda=False)

@@ -70,7 +70,8 @@ def test_the_seed_is_set_before_the_voice_loads_and_recorded_in_the_manifest(ser
 
 def test_the_same_seed_gives_the_same_audio_and_no_seed_does_not(served, tmp_path, monkeypatch):
     monkeypatch.setenv("FAKE_PIPER_NOISE", "1")
-    for d, extra in (("s1", ("--seed", "0")), ("s2", ("--seed", "0")), ("n1", ()), ("n2", ())):
+    for d, extra in (("n1", ()), ("n2", ()), ("s1", ("--seed", "0")), ("s2", ("--seed", "0"))):  # unseeded first: a
+        # seed, once set, stays set in the process, as onnxruntime's does
         assert _make(tmp_path / d, *extra) == 0
     assert _shas(tmp_path / "s1") == _shas(tmp_path / "s2")
     assert _shas(tmp_path / "n1") != _shas(tmp_path / "n2")

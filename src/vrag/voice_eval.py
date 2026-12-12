@@ -180,6 +180,8 @@ def make_audio(rows: Sequence[dict], tts, out_dir: Path, answer_tts: str = TTS_M
     manifest = {"rows": man_rows, "simulated": tts.name.startswith("fake"), "rule": SPOKEN_RULE,
                 "repeat_identical": bool(rows) and hashlib.sha256(again).hexdigest() == man_rows[0]["sha256"],
                 "attribution": getattr(tts, "attribution", None)}
+    if getattr(tts, "seed", None) is not None:  # N3.2 (D-36): the fixed seed the audio was made with
+        manifest["seed"] = tts.seed
     (out_dir / MANIFEST).write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     return manifest
 
@@ -350,6 +352,8 @@ def score_voice_turn(item: VoiceItem, va, config: dict) -> dict:
         "fallback": va.fallback,
         "text_scores": text_scores,
     })
+    if config.get("record_audio_sha"):  # N3.2 (D-36, OD-8): the question audio this turn heard, as its WAV's sha256
+        base["question_audio_sha256"] = hashlib.sha256(write_wav(item.audio)).hexdigest()
     return base
 
 
@@ -674,15 +678,15 @@ def _asr(kind: str, revision: str, device: str):
     return ParakeetASR(revision=revision, device=device)
 
 
-def _tts(kind: str, revision: str, device: str, voice: str):
+def _tts(kind: str, revision: str, device: str, voice: str, seed: int | None = None):
     from vrag.tts import FakeTTS, KokoroTTS
 
     if kind == "fake":
         return FakeTTS()
-    if kind == "piper":  # the question synthesiser (D-22), never the answer TTS
+    if kind == "piper":  # the question synthesiser (D-22), never the answer TTS; N3.2 makes it with a fixed seed (D-36)
         from vrag.tts_questions import PiperQuestionTTS
 
-        return PiperQuestionTTS(revision=revision or PIPER_VOICES_REVISION)
+        return PiperQuestionTTS(revision=revision or PIPER_VOICES_REVISION, seed=seed)
     return KokoroTTS(revision=revision, device=device, voice=voice)
 
 
@@ -715,7 +719,7 @@ def _spoken_set(args) -> list[dict]:
 def _cmd_make_audio(args) -> int:
     revision = args.piper_revision if args.tts == "piper" else None
     try:
-        man = make_audio(_spoken_set(args), _tts(args.tts, revision, "cpu", TTS_VOICE), args.out)
+        man = make_audio(_spoken_set(args), _tts(args.tts, revision, "cpu", TTS_VOICE, args.seed), args.out)
     except VoiceSetError as exc:
         print(f"make-audio: refused: {exc}")
         return 1
@@ -726,6 +730,39 @@ def _cmd_make_audio(args) -> int:
     print(f"make-audio: {len(man['rows'])} files in {args.out} (synthesised by {man['rows'][0]['synthesiser']['model']}, "
           f"{total / 60:.1f} min, repeat_identical={man['repeat_identical']}, simulated={man['simulated']})")
     return 0
+
+
+def seed_check(rows: Sequence[dict], make_tts, seed: int, n: int) -> dict:
+    """N3.2 (D-36): the fixed seed reproduces the question audio on this machine. Two fresh loads of the synthesiser,
+    each with the seed set before it loads, say the first `n` spoken questions in order; the run may go on only if
+    every file is byte-identical between the loads (the sha256 of each WAV, as the manifest computes it)."""
+    rows = list(rows)[:n]
+    loads = []
+    for _ in range(2):
+        tts = make_tts(seed)
+        loads.append([hashlib.sha256(write_wav(concat(list(tts.stream(r["spoken"]))))).hexdigest() for r in rows])
+    differ = sum(a != b for a, b in zip(*loads, strict=True))
+    why = f"two fresh loads with seed {seed} do not reproduce the audio on this machine: {differ} of {len(rows)} differ"
+    problems = [] if loads[0] == loads[1] else [why]
+    return {"ok": not problems, "seed": seed, "n": len(rows), "ids": [r["id"] for r in rows], "loads": loads,
+            "problems": problems}
+
+
+def _cmd_seed_check(args) -> int:
+    rec = seed_check(_spoken_set(args), lambda seed: _tts("piper", args.piper_revision, "cpu", TTS_VOICE, seed),
+                     args.seed, args.n)
+    try:
+        import onnxruntime
+
+        rec["onnxruntime"] = getattr(onnxruntime, "__version__", None)
+    except ImportError:
+        rec["onnxruntime"] = None
+    _write_json(args.out, rec)
+    for p in rec["problems"]:
+        print(f"  - {p}")
+    print(f"seed-check: {'OK' if rec['ok'] else 'FAIL'} (seed {rec['seed']}, {rec['n']} questions, two fresh loads); "
+          f"wrote {args.out}", flush=True)
+    return 0 if rec["ok"] else 1
 
 
 def _cmd_check_audio(args) -> int:
@@ -922,6 +959,8 @@ def _cmd_run(args) -> int:
         "audio_synthesiser": synths.pop() if len(synths) == 1 else None,  # one synthesiser for every question, or none
         "created_utc": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
     })
+    if args.record_audio_sha:  # N3.2 (D-36): every turn records the sha256 of the question audio it heard
+        config["record_audio_sha"] = True
     writer = evaluate.RunWriter(args.out, config, root=args.root)
     counters: dict = {}
     after_warmup = extra = None
@@ -1027,8 +1066,16 @@ def main(argv: list[str] | None = None) -> int:
                            help="the question synthesiser (D-22: piper); it may not be the answer TTS")
             p.add_argument("--piper-revision", type=_revision, default=PIPER_VOICES_REVISION)
             p.add_argument("--out", type=Path, required=True, help="the audio folder: outside the repo")
+            p.add_argument("--seed", type=int, help="N3.2 (D-36): make the audio with this fixed seed, recorded")
         else:
             p.add_argument("--audio-dir", type=Path)
+    sc = sub.add_parser("seed-check", help="N3.2: the fixed seed reproduces the question audio on this machine")
+    sc.add_argument("--questions", type=Path, default=REPO_ROOT / TEXT_REL)
+    sc.add_argument("--spoken", type=Path, default=REPO_ROOT / SPOKEN_REL)
+    sc.add_argument("--piper-revision", type=_revision, default=PIPER_VOICES_REVISION)
+    sc.add_argument("--seed", type=int, required=True)
+    sc.add_argument("--n", type=int, default=3)
+    sc.add_argument("--out", type=Path, required=True)
     ws = sub.add_parser("wer-set", help="WER on a pinned public speech set, every row (D-22)")
     ws.add_argument("--set", choices=tuple(wer_sets.WER_SETS), required=True)
     ws.add_argument("--asr", choices=("fake", "parakeet"), required=True)
@@ -1064,6 +1111,8 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--audio-dir", type=Path, required=True)
     r.add_argument("--repeat", choices=REPEATS, default="v0")
     r.add_argument("--warmup", type=int, default=0, help="unrecorded turns before the run (the notebook uses 2)")
+    r.add_argument("--record-audio-sha", action="store_true",
+                   help="N3.2 (D-36): record the sha256 of the question audio on every turn")
     r.add_argument("--speak-mode", default="after-check-pass", choices=("after-check-pass",))
     from vrag.optim import CONFIGS as OPT_CONFIGS
 
@@ -1076,6 +1125,7 @@ def main(argv: list[str] | None = None) -> int:
     vd.add_argument("--run", required=True)
     args = ap.parse_args(argv)
     return {"spoken": _cmd_spoken, "make-audio": _cmd_make_audio, "check-audio": _cmd_check_audio,
+            "seed-check": _cmd_seed_check,
             "wer-set": _cmd_wer_set, "readings": _cmd_readings, "speech-smoke": _cmd_speech_smoke, "run": _cmd_run,
             "verdict": _cmd_verdict}[args.cmd](args)
 

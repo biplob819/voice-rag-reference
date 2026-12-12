@@ -644,3 +644,22 @@ The owner writes these entries in the owner's own words, once the evidence exist
 **Owner's answer, word for word:** "Redesign and re-run (Recommended)". The option read: "New node N3.2 with a fresh prereg: the guard is judged on the same audio, either against an in-session baseline or with the earlier audio regenerated identically. One free Kaggle session (about 4 h, worst case 8.4 h), fitted around the inference-bench SGLang sweep sessions; may slip to the 19 Dec quota reset. The page then shows both runs."
 **As relayed with the answer (the orchestrator's instructions, not the owner's words):** a new node N3.2 depending on N3.1, set up as N4.2 was; the open choices put to the owner as an OD list with recommendations; no prereg values drafted by the builder; tests first for what can be built before the prereg is filled.
 **Reopen if:** the owner changes the answer.
+
+## D-36: N3.2 readings: the owner accepts every recommendation for OD-1 to OD-10 (owner, 2026-12-12)
+
+**Date:** 2026-12-12, before any measured N3.2 run · **Decided by:** owner, in the orchestrator's question widget (relayed by the orchestrating session; recorded by the builder). This sets the readings D-35 and specs/N3.2-optimisations-same-audio/spec.md left OWNER TO SET. The thresholds in docs/prereg.md above the N3.2 amendment are unchanged.
+**Owner's answer, word for word:** "Accept all 10 (Recommended)".
+**The preview the owner saw, as relayed:** 1. the same-session baseline as the quality bar; 2. a fixed, recorded seed for the question audio, checked on Kaggle in the pre-run review; 3. a fall of at most 2 of 100; 4. correct, grounded-correct and citation-check guarded; 5. all 7 configurations x 3 repeats (about 4.2 h expected, 8.4 h worst case); 6. the speed target kept: combined median under 2,500 ms; 7. a repeat check on combined, within 2; 8. every turn records its audio checksum; 9. quality read on the first repeat; 10. the first run's FAIL stays published, with N3.2 beside it.
+**The orchestrator's reading of this answer (the expansion is the orchestrator's, not the owner's words):**
+- OD-1 `guard_reference` = `in-session`;
+- OD-2 `seeded_audio` = `seed`;
+- OD-3 `max_drop` = `2`;
+- OD-4 `guard_metrics` = `correct+grounded+citation-check`;
+- OD-5 `configs` = `all-seven`;
+- OD-6 `latency_bar` = `under-2500`;
+- OD-7 `rerun_scope` = `combined`;
+- OD-8 `same_audio_proof` = `per-turn`;
+- OD-9 `guard_repeats` = `v0`;
+- OD-10 `published` = `side-by-side`;
+**Recorded as** (builder, the mapping only): `vrag.n32_prereg.READINGS` holds the ten values; the prereg's N3.2 amendment names them. The seed's value is the builder's (0, `vrag.tts_questions.AUDIO_SEED`); the owner chose a fixed, recorded seed, not its number. The relayed instructions also ask that the seed be checked on Kaggle's machine inside the run: a `seed-check` step before the question audio, which stops the run before any measured step if two fresh loads differ.
+**Reopen if:** the owner changes the answer, before the measured N3.2 run.

@@ -36,8 +36,8 @@ Does not deliver: a change to N3.1's records or landed run, new optimisations, a
   - all seven configurations: about 4.2 session hours expected, worst case 8.4 h (N3.1's 505 min of step budgets);
   - the baseline and the combined configuration only: about 1.3 session hours expected (setup 7.74, the two engine starts and smokes 5.25, the baseline's three repeats 37.57, the combined configuration's 24.09), worst case 3.75 h (their step budgets: 225 min).
 
-## Open decisions (OD): OWNER TO SET in `vrag.n32_prereg.READINGS`
-The builder sets none of them; the list as it is put to the owner is in RUN-STATE.md. While any is unset, `n32_prereg.readings_problems()` names it, and a measured N3.2 run refuses.
+## Open decisions (OD): answered 2026-12-12, "Accept all 10 (Recommended)" (D-36); `vrag.n32_prereg.READINGS` holds each recommendation
+They were OWNER TO SET until the owner's answer; the list as it was put to the owner is in RUN-STATE.md. While any is unset, `n32_prereg.readings_problems()` names it, and a measured N3.2 run refuses.
 - **OD-1, `guard_reference`:** `in-session` (recommended) or `in-session+n21-reported`.
 - **OD-2, `seeded_audio`:** `seed` (recommended) or `no-seed`.
 - **OD-3, `max_drop`:** `2` (recommended), `0` or `5`.
@@ -48,6 +48,21 @@ The builder sets none of them; the list as it is put to the owner is in RUN-STAT
 - **OD-8, `same_audio_proof`:** `per-turn` (recommended) or `manifest`.
 - **OD-9, `guard_repeats`:** `v0` (recommended) or `every-repeat`.
 - **OD-10, `published`:** `side-by-side` (recommended) or `n32-leads`.
+
+## The build after the owner's answers (D-36)
+- **Seeded question audio (OD-2):** `voice_eval make-audio --tts piper --seed 0` sets onnxruntime's seed before the voice loads, and the manifest records `seed`. The seed is seed 0 (`vrag.tts_questions.AUDIO_SEED`); its value is the builder's.
+- **The seed check, inside the run:** `voice_eval seed-check --seed 0 --n 3` loads Piper twice, fresh, each time with the seed, and says the first 3 spoken questions in order.
+  - If any file differs between the two loads, it fails. It runs as a setup step before the question audio, so the run stops before any measured step.
+  - The landing check compares its hashes with the run manifest's first 3.
+- **Every turn's question-audio checksum (OD-8):** `voice_eval run --record-audio-sha` adds `question_audio_sha256`, the sha256 of the question WAV it heard, to every turn, and sets `record_audio_sha` in the config. Without the flag, N2.1's and N3.1's records are unchanged.
+- **The verdict (OD-1, OD-3 to OD-7, OD-9):** `python -m vrag.n32 verdict`. It is N3.1's verdict (`vrag.optim.opt_verdict`) read against the in-session baseline, with:
+  - the same three counts, at most 2 of 100, on v0;
+  - the combined configuration's p50 strictly under 2,500 ms and its own guard required;
+  - the rerun on the combined configuration.
+
+  A configuration any of whose repeats fails the same-audio check (`vrag.same_audio`, against the session manifest) is not judged, with why.
+- **Landing and comparing:** `python -m vrag.land_opt2` (N3.1's checks, plus the seed, the seed check, the per-turn checksums and the N3.2 verdict) and `tools/n32_compare.py` (independent, no vrag import).
+- **The notebook:** `notebooks/kaggle/n32_optimisations_same_audio.ipynb`, generated from N3.1's by a fixed transformation. It clones the tag `n32-measured-v1`, not created by the builder.
 
 ## Metrics on errors, timeouts and retries
 As N3.1 (specs/N3.1-optimisations/spec.md). In addition, a repeat whose question audio is not the session manifest's, by sha256, cannot be judged: the verdict marks its configuration not judged, with why. It never counts as a pass.

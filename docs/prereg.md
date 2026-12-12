@@ -55,3 +55,16 @@ N4.2 amendment, 2026-12-11, before any measured N4.2 run (D-32, the owner's "Red
 - OD-9, `voice_measure` `text-only`: the run is text mode only.
 - OD-10, `smoke_min_actions` `1`: at least 1 of the action smoke's 8 rows must give an executable action, or the run stops before the measured runs.
 - The N4.2 pass: every guarded count holds and the seeded rerun is within 2. The result is published pass or fail.
+
+N3.2 amendment, 2026-12-12, before any measured N3.2 run (D-35, the owner's "Redesign and re-run (Recommended)" after N3.1 was published as FAIL; D-36, the owner's answer "Accept all 10 (Recommended)" for OD-1 to OD-10). No threshold above is changed, and the N3.1 amendment and its published FAIL stand as they are. One Kaggle session re-measures N3.1's seven configurations (the in-session baseline, which is N2.1's configuration exactly, each of the five changes alone, and all five combined), three repeats each with two warm-ups, on the 100 Piper-spoken questions. The question audio is made once, with a fixed, recorded seed, after a check in the same session that the seed reproduces the audio on that machine; every turn records the sha256 of the question audio it heard. The readings, set by the owner on 2026-12-12 before any measured N3.2 run (specs/N3.2-optimisations-same-audio/spec.md; src/vrag/n32_prereg.py):
+- OD-1, `guard_reference` `in-session`: each configuration's quality is compared with the baseline measured in the same session on the same audio.
+- OD-2, `seeded_audio` `seed`: the question audio is made with a fixed seed (0), recorded in the manifest; the run stops before any measured step if two fresh loads with the seed do not give the same audio.
+- OD-3, `max_drop` `2`: each guarded count may fall at most 2 of 100 against the in-session baseline.
+- OD-4, `guard_metrics` `correct+grounded+citation-check`: answer correctness, grounded-correct and the citation-check pass count are each guarded.
+- OD-5, `configs` `all-seven`: the baseline, each of the five changes alone and all five combined, three repeats each.
+- OD-6, `latency_bar` `under-2500`: the combined configuration's voice-to-voice p50, nearest rank, pooled over its three repeats, must be under 2.5 seconds (strict: 2,500 ms fails), and its own quality guard must hold; each change's latency effect is reported.
+- OD-7, `rerun_scope` `combined`: the seeded-rerun line above (v1 within 2 of v0 on answer correctness and grounded-correct) is judged on the combined configuration and is part of its pass.
+- OD-8, `same_audio_proof` `per-turn`: a configuration is judged only if every turn of every one of its repeats heard exactly the session manifest's question audio, each of the 100 files by sha256.
+- OD-9, `guard_repeats` `v0`: the guard reads the first repeat; v1 and v2 are reported.
+- OD-10, `published` `side-by-side`: N3.1's FAIL stays published unchanged, and N3.2's result is shown beside it, each with its own reference.
+- The N3.2 pass: the combined configuration's p50 is under 2.5 seconds, its guard holds and its rerun is within 2, on the same audio as its baseline. The result is published pass or fail.

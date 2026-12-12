@@ -279,9 +279,13 @@ def test_the_verdict_command_writes_the_file_only_with_the_readings_set(tmp_path
 def test_the_prereg_ends_with_the_dated_n42_amendment_holding_the_owners_words():
     text = (ROOT / "docs" / "prereg.md").read_text(encoding="utf-8")
     start = text.index("N4.2 amendment, 2026-12-11")
-    amend = text[start:]
+    # Its own section: from its heading to the next amendment heading (N3.2's follows it; D-36), or the end.
+    nxt = re.search(r"^N\d\.\d amendment", text[start + 1:], re.MULTILINE)
+    amend = text[start:start + 1 + nxt.start()] if nxt else text[start:]
     heads = re.findall(r"^(N\d\.\d amendment(?: \d)?), (\d{4}-\d{2}-\d{2})", text, re.MULTILINE)
-    assert heads[-1][0] == "N4.2 amendment"
+    names = [h for h, _ in heads]
+    assert names.index("N4.2 amendment") == names.index("N4.1 amendment") + 1, "in date order, after N4.1's"
+    assert [d for _, d in heads] == sorted(d for _, d in heads)
     for needle in ("D-32", "D-33", "D-34", "before any measured N4.2 run", "no quality regression", "nostep-r0",
                    "step-r0", "step-r1", "action smoke", "specs/N4.2-agent-step-v2/spec.md", "src/vrag/agent2_prereg.py",
                    "No threshold above is changed"):
