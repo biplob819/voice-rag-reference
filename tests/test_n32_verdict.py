@@ -1,6 +1,6 @@
-"""N3.2: vrag.n32.verdict on fabricated summaries, turns and manifests (the pre-run review's findings 1 and 2): the
-combined pass needs its own guard and its rerun, and a bad manifest row means nothing is judged. Nothing here is a
-result."""
+"""N3.2: vrag.n32.verdict on fabricated summaries, turns and manifests (the pre-run review's findings 1 to 3): the
+combined pass needs its own guard and its rerun, a bad or empty manifest means nothing is judged, and a repeat with a
+summary but no turns has no audio proof, so its configuration is not judged. Nothing here is a result."""
 import pytest
 
 from vrag import evaluate, n32, n32_prereg, optim
@@ -87,10 +87,28 @@ def test_a_rerun_within_2_passes():
     (lambda rows: rows + [dict(rows[5])], "duplicate row"),
     (lambda rows: rows[:5] + [{"id": rows[5]["id"], "sha256": "x" * 64}] + rows[6:], "not a 64-hex sha256"),
     (lambda rows: rows[:5] + [{"id": rows[5]["id"]}] + rows[6:], "not a 64-hex sha256"),
+    (lambda rows: [], "no rows"),
 ])
-def test_a_duplicate_or_malformed_manifest_row_means_nothing_is_judged(edit, needle):
+def test_a_duplicate_malformed_or_empty_manifest_means_nothing_is_judged(edit, needle):
     v = _verdict(manifest=edit(_manifest()))
     assert any(p.startswith("manifest:") and needle in p for p in v["same_audio"]["problems"]), v["same_audio"]
     assert v["same_audio"]["not_judged"] == list(optim.CONFIGS)
     assert not any(c["judged"] for c in v["configs"].values())
     assert v["overall"]["pass"] is None and all(d["pass"] is None for d in v["changes"].values())
+
+
+# ---------- finding 3: every summarised repeat needs its audio proof ----------
+
+
+@pytest.mark.parametrize("missing", ["o3-rerank-v2", "baseline-v1", "combined-v0"])
+def test_a_repeat_with_a_summary_but_no_turns_has_no_audio_proof_and_is_not_judged(missing):
+    turns = _turns()
+    del turns[missing]
+    v = _verdict(turns=turns)
+    name = missing.rsplit("-", 1)[0]
+    assert f"{missing}: no turns, so no audio proof" in v["same_audio"]["problems"], v["same_audio"]
+    assert v["same_audio"]["not_judged"] == [name] and not v["configs"][name]["judged"]
+    if name in ("baseline", "combined"):
+        assert v["overall"]["pass"] is None, "the N3.2 pass is on the same audio as its baseline"
+    else:
+        assert v["overall"]["pass"] is True and v["configs"]["combined"]["judged"]

@@ -95,3 +95,66 @@ def test_the_guard_allows_a_fall_of_2_and_not_3(run, tmp_path, fall, passes):
     c = _tool().compare_n32(raw, rid)
     g = c["guard_in_session"]["combined"]["correct"]
     assert g["drop"] == fall and g["pass"] is passes and c["overall"]["guard_pass"] is passes
+
+
+def _vrag_verdict(raw, rid):
+    from vrag import n32, n32_prereg
+
+    summaries, turns, rows = n32._load(raw, rid)
+    return n32.verdict(summaries, rid, n32_prereg.READINGS, rows, turns)
+
+
+def _broken(run, tmp_path, rel, edit):
+    rid = run.ns["RUN"]
+    raw = tmp_path / "raw"
+    shutil.copytree(run.raw, raw)
+    edit(raw / f"{rid}-{rel}")
+    return raw, rid
+
+
+def _other_audio(n):
+    def edit(path):
+        turns = [json.loads(x) for x in path.read_text().splitlines()]
+        turns[n]["question_audio_sha256"] = "e" * 64
+        path.write_text("".join(json.dumps(t, sort_keys=True) + "\n" for t in turns))
+    return edit
+
+
+@pytest.mark.parametrize("rel, edit, not_judged", [
+    ("baseline-v1/turns.jsonl", _other_audio(3), ["baseline"]),
+    ("o4-ttft-v2/turns.jsonl", _other_audio(7), ["o4-ttft"]),
+    ("combined-v0/turns.jsonl", _other_audio(0), ["combined"]),
+    ("o3-rerank-v2/turns.jsonl", lambda p: p.unlink(), ["o3-rerank"]),
+    ("baseline-v0/turns.jsonl", lambda p: p.unlink(), ["baseline"]),
+])
+def test_the_tool_and_the_verdict_agree_on_what_is_judged_and_on_the_pass(run, tmp_path, rel, edit, not_judged):
+    """The pre-run review's finding 3: the N3.2 pass is on the same audio as its baseline, so one baseline turn on other
+    audio leaves the pass unjudged in both; a repeat with a summary but no turns has no audio proof in both; and the
+    tool reports no guard, rerun or before -> after for a configuration vrag does not judge."""
+    raw, rid = _broken(run, tmp_path, rel, edit)
+    c, v = _tool().compare_n32(raw, rid), _vrag_verdict(raw, rid)
+    assert c["same_audio"]["problems"] == v["same_audio"]["problems"] and c["same_audio"]["problems"]
+    assert c["same_audio"]["not_judged"] == v["same_audio"]["not_judged"] == not_judged
+    assert c["overall"]["pass"] == v["overall"]["pass"]
+    assert c["overall"]["latency_pass"] == v["overall"]["latency_pass"]
+    if {"baseline", "combined"} & set(not_judged):
+        assert c["overall"]["pass"] is None
+    for name in optim.CONFIGS:
+        g = v["configs"][name]["guard"]
+        assert (name in c["guard_in_session"]) is g["judged"], name
+        if g["judged"]:
+            lines = {ln["metric"]: (ln["drop"], ln["pass"]) for ln in g["lines"]}
+            assert {m: (x["drop"], x["pass"]) for m, x in c["guard_in_session"][name].items()} == lines, name
+        assert c["rerun"].get(name) == v["configs"][name]["rerun"]["pass"], name
+    for d in v["changes"].values():
+        ba = c["before_after"].get(d["config"]) or {}
+        assert (ba.get("before_ms"), ba.get("after_ms")) == (d["before_ms"], d["after_ms"]), d["config"]
+
+
+def test_an_empty_manifest_judges_nothing_in_the_tool_or_the_verdict(run, tmp_path):
+    raw, rid = _broken(run, tmp_path, "audio-manifest.json",
+                       lambda p: p.write_text(json.dumps(json.loads(p.read_text()) | {"rows": []})))
+    c, v = _tool().compare_n32(raw, rid), _vrag_verdict(raw, rid)
+    assert c["same_audio"]["problems"] == v["same_audio"]["problems"] == ["manifest: no rows"]
+    assert c["same_audio"]["not_judged"] == v["same_audio"]["not_judged"] == list(optim.CONFIGS)
+    assert c["overall"]["pass"] is v["overall"]["pass"] is None and c["guard_in_session"] == {}
