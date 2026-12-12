@@ -57,7 +57,7 @@
 - **N2.1's numbers, reported only and never judged:** the reference p50 of 4,878.058 ms and the counts 73, 66 and 85 sit in the verdict's `reference` beside the in-session baseline.
 
 ### What the results show
-- **On the same audio, the changes cost no quality.** Every configuration kept or improved on the same-session baseline. Fewer passages with prefix caching, and the combined configuration, gained 3 correct and 5 grounded-correct.
+- **On this take, no guarded count fell below the same-session baseline; the differences are one audio take's.** Every configuration kept or improved on the same-session baseline. Fewer passages with prefix caching, and the combined configuration, were 3 correct and 5 grounded-correct above it. On another take, N3.1's in-session comparison had o4-ttft 2 below its baseline on grounded-correct (60 against 62, run n31-20261212T000812Z, v0; reported there, not judged).
 - **The speed result holds.** It was 2,236.842 ms in N3.1 and is 2,312.150 ms here, both under the 2,500 ms target.
 - **N3.1's FAIL stands.** Its guard compared against N2.1's counts on other audio (L-22), and N3.1 is not re-read after its result (D-35, OD-10). The two results are published side by side.
 - **This run's baseline differs from N2.1's.** It scored 68, 60 and 86, against N2.1's 73, 66 and 85, on another take of the same 100 questions. That is the drift L-22 named, which is why the guard here is judged in-session.
