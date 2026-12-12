@@ -1,6 +1,41 @@
 # N3.1 run state
 
-**Now:** the CPU part is built and converged (gates below), and the owner answered OD-1 to OD-5 on 2026-12-11, "Accept all (Recommended)", with the run timing "Whenever it fits (Recommended)" (D-29): `vrag.optim_prereg.READINGS` holds every recommendation, the prereg amendment's readings line is filled, the notebook passes `owner-set` and the verdict computes. The measured run waits for a fresh pre-run review of the notebook on the real stack (L-9; tasks.md item 9) and the tag `n31-measured-v1` on the reviewed commit; then it runs as soon as a Kaggle slot is free and the quota covers the 8.4 h worst case. No measured run, no tag, no push and no Kaggle session by the builder. VR-03 is `building`; only the verifier flips it green.
+**Now:** the measured run n31-20261212T000812Z (Kaggle, 2 x T4, tag n31-measured-v1, 4.167 session hours, $0, every step passed) is landed complete and **published as FAIL**: the combined configuration's voice-to-voice p50 is 2,236.842 ms, under the 2.5 s target, but its quality guard fails against N2.1's published counts (correct 70, a drop of 3; grounded-correct 62, a drop of 4; at most 2), as does every configuration's, the in-session baseline included; the drift is in the freshly synthesised question audio (Results below). No push and no tag by the builder. VR-03 is `building`; only a fresh verifier flips it green.
+
+## Results: run n31-20261212T000812Z (published as FAIL)
+Kaggle, 2 x Tesla T4, vllm 0.34.0, tag n31-measured-v1 (d86b78c), kernel biplob819/voice-rag-reference-n31-optimisations, finished 2026-12-12T04:18:14Z, 4.167 session hours, $0. Every step passed: `failed_step` null, no engine group failed, nothing skipped. `python -m vrag.land_opt --tag n31-measured-v1`: complete, 120 files landed. The session's prereg sha256 is the file at the tag (69a471cb…), checked by the landing tool. `tools/n31_compare.py` (independent) agrees with every p50 and change below. Step times: setup about 14 min (Piper 3.52, install 1.66), the four vLLM starts 3.17, 2.53, 1.10 and 1.97 min, the 21 repeats 7.95 to 12.63 min each.
+
+**The overall bar (the prereg; D-27, D-29: `overall_guard` required, `rerun_scope` combined):**
+- Latency: the combined voice-to-voice p50 2,236.842 ms, pooled over v0 to v2 (nearest rank), under 2,500 ms: **pass**.
+- Quality guard on the combined configuration, v0 against N2.1's published 73, 66 and 85 (`guard_reference` n21-published, `guard_metrics` correct+grounded+citation-check, `guard_repeats` v0): correct 70 (drop 3), grounded-correct 62 (drop 4), citation-check passes 89 (a gain of 4), against at most 2: **FAIL**.
+- Seeded rerun on the combined configuration (v1 against v0): 0 apart on correctness and grounded-correct: **pass**.
+- **N3.1 overall: FAIL** (published either way, as preregistered): the latency target is met, the quality guard is not.
+
+**Every configuration** (voice-to-voice p50 pooled over the three repeats, ms; v0 counts with the drop against N2.1's published 73, 66, 85 in brackets; the guard at most 2 on each):
+
+| configuration | p50 ms | correct (drop) | grounded-correct (drop) | citation-check (drop) | guard |
+| --- | --- | --- | --- | --- | --- |
+| baseline | 4,820.0 | 68 (5) | 62 (4) | 86 (-1) | FAIL |
+| combined | 2,236.8 | 70 (3) | 62 (4) | 89 (-4) | FAIL |
+| o1-short | 4,422.3 | 69 (4) | 63 (3) | 87 (-2) | FAIL |
+| o2-specdec | 4,263.1 | 67 (6) | 61 (5) | 85 (0) | FAIL |
+| o3-rerank | 4,173.2 | 70 (3) | 62 (4) | 88 (-3) | FAIL |
+| o4-ttft | 3,752.2 | 69 (4) | 60 (6) | 86 (-1) | FAIL |
+| o5-sentence | 3,824.7 | 68 (5) | 62 (4) | 86 (-1) | FAIL |
+
+**Each change's latency effect** (before = the in-session baseline 4,820.0 ms; N2.1's 4,878.058 ms next to it), reported, not judged; each change's quality guard as above:
+  - per-sentence (o5-sentence): 4,820.0 → 3,824.7 ms (-995.3 ms, -20.7%); guard FAIL; rerun pass.
+  - rerank-fewer (o3-rerank): 4,820.0 → 4,173.2 ms (-646.8 ms, -13.4%); guard FAIL; rerun pass.
+  - short-answer (o1-short): 4,820.0 → 4,422.3 ms (-397.7 ms, -8.3%); guard FAIL; rerun pass.
+  - spec-decode (o2-specdec): 4,820.0 → 4,263.1 ms (-557.0 ms, -11.6%); guard FAIL; rerun pass.
+  - ttft (o4-ttft): 4,820.0 → 3,752.2 ms (-1,067.9 ms, -22.2%); guard FAIL; rerun pass.
+
+### What the results show
+- **Every change made the loop faster**, and all five together brought the voice-to-voice p50 from 4,820.0 ms to 2,236.8 ms, under the 2.5 s target. The largest single effects were 3 passages with prefix caching (−1,067.9 ms) and per-sentence speaking (−995.3 ms).
+- **Every configuration failed the quality guard, the in-session baseline included.** The baseline is N2.1's configuration exactly, yet its v0 scored correct 68, grounded-correct 62 and citation-check 86, against N2.1's published 73, 66 and 85 (a drop of 5 and 4 on the guarded counts). The guard's reference is N2.1's published counts (OD-2, the owner's), so a change could pass it only by gaining back more than this session's own drift.
+- **The drift is in the audio, not the pipeline.** Piper says the questions afresh in each session, with noise (D-23), so none of the 100 question audio files matched N2.1's sha256 (`repeat_identical` false in both runs). Parakeet's transcripts differ on 61 of the 100 questions: the in-session baseline and N2.1 v0 share 39 of 100 transcripts. On every question with the same transcript the answer is the same word for word; all 9 correct answers lost against N2.1 had a different transcript. The loop's WER moved from 6.76% to 7.10% (1,465 reference words).
+- **Against the in-session baseline** (reported, not judged; correct / grounded-correct / citation-check, v0): combined +2 / +0 / +3; o1-short +1 / +1 / +1; o2-specdec -1 / -1 / -1; o3-rerank +2 / +0 / +2; o4-ttft +1 / -2 / +0; o5-sentence +0 / +0 / +0. No change lost more than 2 on any count against the in-session baseline; the largest moves are o4-ttft's grounded-correct (−2) and the combined configuration's citation-check (+3).
+- Every repeat reproduced its own v0 exactly (0 apart on every configuration), so the run-to-run noise within one session's audio is nil; the drift comes from new audio, which is a finding about the method (the guard's reference was recorded on other audio), not a fault of a change. It is not re-read after the result: the guard stays as preregistered, and N3.1 is published as FAIL.
 
 ## What is built (CPU part)
 - **The five changes as flags** (`vrag.optim`, D-28): `short-answer` (prompt `short-v1`, `max_tokens` 128), `spec-decode` (vLLM `--speculative-config '{"method": "ngram", "num_speculative_tokens": 4, "prompt_lookup_max": 4, "prompt_lookup_min": 2}'`), `rerank-fewer` (the top 10 of the 20 candidates, one batch of 10), `ttft` (3 passages, `--enable-prefix-caching` with `VLLM_SERVER_DEV_MODE=1` and the cache emptied after each repeat's warm-up), `per-sentence` (speak mode `per-sentence-pass`, D-27). Seven configurations: `baseline`, `o1-short`, `o2-specdec`, `o3-rerank`, `o4-ttft`, `o5-sentence`, `combined`.
@@ -43,3 +78,4 @@ One Kaggle session, 2 x T4, free tier, $0. Worst case 8.4 session hours (505 min
 - 2026-12-11: mutation passes 1 and 2 (above); converge PASS; records.
 - 2026-12-11: the owner's answers recorded word for word as D-29 ("Accept all (Recommended)", "Whenever it fits (Recommended)"; the expansion marked as the orchestrator's reading). Tests first (e023b6f, 5 failing), then READINGS set and the prereg amendment's readings line filled.
 - 2026-12-11: gates after D-29, at 9a3d3be (judged by exit status): `uv run ruff check .` exit 0; the full suite exit 0 (1532 passed, 1 skipped: the token-count test, which needs the `tokenizers` package); `python3 harness/node_converge.py N3.1` exit 0, RESULT PASS (proofs and proofs-run skip: VR-03 not green). docs/prereg.md sha256 at 9a3d3be: 69a471cb50d74f00e152e4dd5b456665e852dce18b9c119ee45401579f571efd. The notebook does not pin it as a literal: its `prereg` step records the cloned file's sha256 in the session, and vrag.land_opt compares that with the file at the tag's commit.
+- 2026-12-12: run n31-20261212T000812Z (tag n31-measured-v1, d86b78c) landed complete with vrag.land_opt (120 files) and published as FAIL: combined p50 2,236.842 ms under 2,500 (pass), its guard against N2.1's published counts fails (drop 3 and 4), its rerun passes; every configuration's guard fails, the in-session baseline included, because the Piper question audio differs from N2.1's; compute log; tests/test_n31_results.py.
