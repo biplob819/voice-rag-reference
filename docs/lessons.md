@@ -229,3 +229,12 @@ It also found:
 **Control:**
 - The `lint` gate (harness/gates.tsv), CI and `make lint` run `uv run ruff check --no-cache .`. `tests/test_w01_harness.py::test_lint_never_reads_a_stale_cache` pins all three.
 - After a push, read CI's result before calling the push done.
+
+## L-24: CI's shallow checkout could not read the older commits the results tests check (CI run on 1ed5ccf)
+
+**What happened:** GitHub CI on main 1ed5ccf failed 2 of 2,402 tests: `tests/test_n11_results.py::test_committed_results_still_meet_the_landing_contract` and `tests/test_n31_configs.py::test_the_baseline_prompt_is_the_one_n21_ran`, where `git show c4c1a2ad...:src/vrag/llm.py` exits 128. `actions/checkout@v4` fetches one commit and no tags by default. Locally every commit is present, so the suite and the pre-push gate passed. A `git clone --depth 1 --no-tags` reproduced both failures; a full clone passed both.
+**Why:** the results tests read older commits with git, and nothing checked that CI's checkout has the history a local clone has. The same gap was found in train-to-serve and gpu-cluster-scheduler first.
+**Control:**
+- ci.yml's checkout takes `fetch-depth: 0` (all history and tags).
+- The W0.1 guard (tests/test_w01_harness.py) allows that one input and no other; `test_the_ci_guard_refuses_any_other_input_or_change` shows it still fails for any other input, a different depth or an input on another step.
+- Before a test reads git history or tags, ask whether CI's checkout has them.
