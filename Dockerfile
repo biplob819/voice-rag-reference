@@ -3,8 +3,9 @@
 #   gpu     the open-weight stack as measured: Parakeet ASR, NeMo Retriever embed and rerank, Kokoro TTS, on the measured
 #           lock (notebooks/kaggle/venv-n21-cuda13.txt, the same pins as the measured run's pip freeze); the LLM runs in
 #           its own vLLM container
-# Built on your machine; this project publishes no image. Model weights are downloaded at run time into a cache volume,
-# never into the image.
+# Built on your machine; this project publishes no image. The models' weights (ASR, embed, rerank, TTS and the LLM) are
+# downloaded at run time into a cache volume, not built into the image. The one model the GPU image does hold is
+# spaCy's small English pipeline, en_core_web_sm 3.8.0, which the speech output needs and which installs as a package.
 FROM python:3.11.18-slim-bookworm@sha256:ef56ae98435cc40d8a27020b0b32a9941515acd5840f0fba34858bb34dd362d1 AS base
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/app/src
 WORKDIR /app

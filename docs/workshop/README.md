@@ -1,6 +1,6 @@
 # Workshop: voice RAG you can measure
 
-A 60 minutes workshop for engineers on their own laptops. It covers how a voice assistant over your own documents is built, where its time goes, and what its published measurements say, failures included. Attendees then work hands-on with the system.
+A 60-minute workshop for engineers on their own laptops. It covers how a voice assistant over your own documents is built, where its time goes, and what its published measurements say, failures included. Attendees then work hands-on with the system.
 
 ## Who it is for
 

@@ -116,6 +116,82 @@ def test_every_runs_seeded_repeat_agreed_as_the_kit_says():
     assert "agreed exactly" in ARCH.read_text()
 
 
+# ---------- the prose says what the records say ----------
+
+def _sentences(text: str):
+    text = re.sub(r"^(```|~~~).*?^\1", "", text, flags=re.MULTILINE | re.DOTALL)
+    for para in re.split(r"\n\s*\n", text):
+        if para.lstrip().startswith("|"):
+            continue
+        for part in re.split(r"\n(?=\s*(?:[-*] |\d+\. |#))", para):
+            joined = " ".join(ln.strip() for ln in part.splitlines())
+            yield from (x.strip() for x in re.split(r"(?<=[.!?:])\s+(?=[A-Z*`\[#])", joined) if x.strip())
+
+
+def _verdicts():
+    n31 = _load("n31-20261212T000812Z-verdict.json")
+    return {"n31": n31["overall"]["pass"], "n31-guard": n31["configs"]["combined"]["guard"]["pass"],
+            "n31-baseline-guard": n31["configs"]["baseline"]["guard"]["pass"],
+            "n32": _load("n32-20261212T112024Z-verdict.json")["overall"]["pass"],
+            "n41": _load("n41-20261211T090649Z-verdict.json")["pass"],
+            "n42": _load("n42-20261211T154853Z-verdict.json")["pass"]}
+
+
+# Every sentence that gives a run, a step or a baseline a verdict, with the verdicts it claims.
+VERDICT_CLAIMS = {
+    "The first run failed its quality check and the re-run passed": {"n31": False, "n32": True},
+    "the first run failed and the re-run passed": {"n31": False, "n32": True},
+    "Why the first speed run failed its quality check": {"n31-guard": False},
+    "so even the unchanged baseline failed it": {"n31-baseline-guard": False},
+    "so even the unchanged baseline failed.": {"n31-baseline-guard": False},
+    "Even the unchanged baseline failed the check": {"n31-baseline-guard": False},
+    "The re-run on identical audio, judged against a baseline in the same session, passed": {"n32": True},
+    "2,312 ms and no loss of quality, so it passed": {"n32": True},
+    "the longer prompt alone cost answers: published as a failure": {"n41": False},
+    "sends the plain answer request unchanged: published as a pass": {"n42": True},
+    "yet that run is published as a failure, while the re-run passed": {"n31": False, "n32": True},
+    "Why is that run published as a failure, when the re-run passed?": {"n31": False, "n32": True},
+    "The run failed its quality check because": {"n31-guard": False},
+}
+# Sentences with a verdict word and a run word that give no verdict: policy lines and questions.
+NEUTRAL = {
+    "Each target was written down before its run, and every run is published as it came out, pass or fail.",
+    "Every number here comes from a published run, pass or fail.",
+    "Predict which pass before you run it.",
+    "**Question:** before you run it, which of the three answers will pass, and why will each of the others fail?",
+}
+VERDICT_WORD = re.compile(r"\b(pass(ed|es)?|fail(ed|s|ure)?)\b", re.IGNORECASE)
+RUN_WORD = re.compile(r"\b(runs?|re-run|baseline|design|redesign|agent step)\b", re.IGNORECASE)
+
+
+def test_every_verdict_in_the_kits_prose_is_the_published_one():
+    v = _verdicts()
+    for phrase, claims in VERDICT_CLAIMS.items():
+        assert all(v[k] == want for k, want in claims.items()), phrase
+    text = {f: f.read_text() for f in kit.kit_files(ROOT)}
+    for phrase in VERDICT_CLAIMS:
+        assert any(phrase in t for t in text.values()), f"unused claim: {phrase}"
+    for f, t in text.items():
+        for sent in _sentences(t):
+            if VERDICT_WORD.search(sent) and RUN_WORD.search(sent) and sent not in NEUTRAL:
+                assert any(p in sent for p in VERDICT_CLAIMS), f"{f.name}: an unchecked verdict: {sent!r}"
+
+
+LAPTOP = re.compile(r"laptop (profile|deployment|container)|`laptop`", re.IGNORECASE)
+REAL_STACK = re.compile(r"\bmeasured\b|same models|open[- ]weight|real (speech|answers?|models?)|parakeet|qwen|kokoro|"
+                        r"nemo", re.IGNORECASE)
+
+
+def test_every_mention_of_the_laptop_profile_keeps_it_simulated():
+    for f in kit.kit_files(ROOT):
+        for sent in _sentences(f.read_text()):
+            if not LAPTOP.search(sent):
+                continue
+            assert not REAL_STACK.search(sent), f"{f.name}: the laptop profile is not the measured stack: {sent!r}"
+            if re.search(r"\b(runs?|uses)\b", sent):
+                assert re.search(r"stand-in|simulated", sent), f"{f.name}: say it is simulated: {sent!r}"
+
+
 # ---------- the compose file (OD-1, OD-5) ----------
 
 def _compose():
@@ -284,7 +360,7 @@ def _data_card_licences() -> dict[str, str]:
 
 KIT_COMPONENTS = {"nvidia/parakeet-tdt-0.6b-v3", "nvidia/llama-nemotron-embed-1b-v2",
                   "nvidia/llama-nemotron-rerank-1b-v2", "Qwen/Qwen3-4B-Instruct-2507", "hexgrad/Kokoro-82M",
-                  "kokoro", "misaki", "phonemizer-fork", "espeakng-loader", "num2words",
+                  "kokoro", "misaki", "phonemizer-fork", "espeakng-loader", "num2words", "en-core-web-sm",
                   "Kubernetes documentation"}
 
 
@@ -294,6 +370,23 @@ def test_every_licence_cell_is_the_data_cards():
     assert set(rows) == KIT_COMPONENTS
     for comp in KIT_COMPONENTS:
         assert rows[comp] == card[comp], comp
+
+
+def test_the_kit_says_what_the_images_and_the_licence_table_hold():
+    df = DOCKERFILE.read_text()
+    comments = " ".join(ln for ln in df.splitlines() if ln.startswith("#"))
+    assert "never into the image" not in df
+    assert "en_core_web_sm" in comments, "the one model the GPU image holds is said to be there"
+    g = GUIDE.read_text()
+    assert "every model, package and document" not in g
+    assert "not tabulated" in g and "measured lock" in _section(GUIDE, "Licences")
+
+
+def test_the_small_wording_fixes_hold():
+    assert "including two warm-up turns and model loading" in ARCH.read_text()
+    assert "60-minute workshop" in (WORKSHOP / "README.md").read_text()
+    assert "POSIX shell" in EXERCISES.read_text() and "Git Bash or WSL" in EXERCISES.read_text()
+    assert "A bare `docker compose up` starts nothing" in GUIDE.read_text()
 
 
 # ---------- NVIDIA's packaged services (OD-9) ----------

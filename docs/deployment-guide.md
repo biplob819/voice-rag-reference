@@ -1,6 +1,6 @@
 # Deployment guide: docker compose
 
-The system runs with one docker compose command, in one of two profiles:
+The system runs with one docker compose command, in one of two profiles. A bare `docker compose up` starts nothing, because every service belongs to a profile, so always name one:
 - **`laptop`** runs on any CPU with stand-in models. Everything it shows is labelled simulated. Use it to learn the plumbing and for the [workshop](workshop/README.md).
 - **`gpu`** runs the open-weight stack with the same models and versions as the published runs. It needs an NVIDIA GPU machine. It has **not yet run on a GPU**; see [What has and has not been proven](#what-has-and-has-not-been-proven).
 
@@ -85,4 +85,4 @@ The JSON reply carries `answer`, `citations`, `citation_check_ok`, `spans` (one 
 
 ## Licences
 
-The images are built on your machine, and nothing is redistributed. The licence of every model, package and document is in the [reference architecture's licence table](reference-architecture.md#licences).
+The images are built on your machine, and nothing is redistributed. The licences of the models, the speech packages and the documents are in the [reference architecture's licence table](reference-architecture.md#licences). The other Python packages are pinned in the measured lock; their licences are not tabulated.

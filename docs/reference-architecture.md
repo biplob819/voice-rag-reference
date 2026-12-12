@@ -102,7 +102,7 @@ The measured stack runs open-weight models directly. NVIDIA packages the same ki
 
 ## What it costs to run
 
-No price is quoted. Every measured run used free GPUs: two Tesla T4s on Kaggle's free tier. One repeat of the voice loop's 100 questions took 11.98 minutes of GPU session time, plus two warm-up turns (run n21-20261210T190959Z), and the median voice-to-voice time was 4,878 ms per question. Price it on your own hardware from those figures.
+No price is quoted. Every measured run used free GPUs: two Tesla T4s on Kaggle's free tier. One repeat of the voice loop's 100 questions took 11.98 minutes of GPU session time, including two warm-up turns and model loading (run n21-20261210T190959Z), and the median voice-to-voice time was 4,878 ms per question. Price it on your own hardware from those figures.
 
 ## Licences
 
@@ -118,6 +118,7 @@ No price is quoted. Every measured run used free GPUs: two Tesla T4s on Kaggle's
 | phonemizer-fork | GPL-3.0-or-later | https://pypi.org/project/phonemizer-fork/ |
 | espeakng-loader | no licence field on PyPI; it loads the espeak-ng library, which is GPL-3.0 (not verified for this wheel) | https://pypi.org/project/espeakng-loader/ |
 | num2words | LGPL | https://pypi.org/project/num2words/ |
+| en-core-web-sm | not read in this session (spaCy's model releases page) | https://github.com/explosion/spacy-models/releases |
 | Kubernetes documentation | CC-BY-4.0 | https://github.com/kubernetes/website |
 
 The images are built on your machine. This project publishes no image and redistributes no model weights. The GPL and LGPL packages run inside the image you build. The full record, with the dates each licence was read, is the [data card](../DATA_CARD.md).

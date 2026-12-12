@@ -1,6 +1,6 @@
 # Workshop exercises
 
-All three run on the laptop profile (see [pre-work](pre-work.md)). Start it first:
+All three run on the laptop profile, with stand-in models labelled simulated (see [pre-work](pre-work.md)). Start it first:
 
 ```
 docker compose --profile laptop up
@@ -19,7 +19,7 @@ The models are stand-ins, so every answer and timing on the page is labelled sim
 
 ## Exercise two: break a citation and watch the check catch it
 
-Run the citation check on three answers about one passage, in the laptop container:
+Run the citation check on three answers about one passage, in the laptop container. The command uses a here-document, so it needs a POSIX shell: macOS or Linux, or Git Bash or WSL on Windows.
 
 ```
 docker compose --profile laptop run --rm -T app-laptop python - <<'PY'
