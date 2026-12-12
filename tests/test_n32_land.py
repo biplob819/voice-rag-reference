@@ -76,6 +76,15 @@ def test_a_hosted_llm_url_in_a_config_is_refused(good, remote, tmp_path):
     _refused(_check(z, remote), "hosted")
 
 
+def test_a_public_llm_url_the_whole_zip_scan_does_not_know_is_refused_by_the_config_check(good, remote, tmp_path):
+    """The per-config check alone (land_opt2's is_hosted_url on llm_base_url): a public host that is not NVIDIA's names
+    no hosted inference domain, so the whole-zip scan (check_hosted) passes it, and llm_base_url is not a CONFIG_KEYS
+    key, so only the config check refuses it (N3.2 verifier, 2026-12-12)."""
+    z = _edit(good, tmp_path, "combined-v0/config.json",
+              _json_edit(lambda c: c | {"llm_base_url": "https://llm.example.org/v1"}))
+    _refused(_check(z, remote), "the voice loop is self-run")
+
+
 @pytest.mark.parametrize("suffix", [".wav", ".flac", ".safetensors", ".onnx"])
 def test_audio_and_weights_are_refused(good, remote, tmp_path, suffix):
     m = _members(good[0])

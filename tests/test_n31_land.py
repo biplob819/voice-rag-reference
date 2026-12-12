@@ -137,6 +137,14 @@ def test_a_hosted_llm_url_in_a_config_is_refused(good, tmp_path):
     _refused(path, good, "the voice loop is self-run")
 
 
+def test_a_public_llm_url_the_whole_zip_scan_does_not_know_is_refused_by_the_config_check(good, tmp_path):
+    """The per-config check alone (land_opt's is_hosted_url on llm_base_url): a public host that is not NVIDIA's passes
+    the whole-zip scan and is not a CONFIG_KEYS key, so only the config check refuses it (N3.2 verifier, 2026-12-12)."""
+    rel = _raw(good, "o1-short-v0/config.json")
+    path = _rewrite(good, tmp_path, edit={rel: _json_edit(lambda c: c.update(llm_base_url="https://llm.example.org/v1"))})
+    _refused(path, good, "the voice loop is self-run")
+
+
 def test_a_hosted_request_in_the_session_record_is_refused(good, tmp_path):
     path = _rewrite(good, tmp_path, edit={_raw(good, "session.json"): _json_edit(
         lambda s: s.update(error_tail=["POST https://integrate.api.nvidia.com/v1/chat/completions"]))})
