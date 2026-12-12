@@ -8,5 +8,5 @@
 4. [done 2026-12-13] [builder] `vrag.summary`, `vrag.site`, `vrag.docs`, `vrag.diagrams`; the Makefile targets; the Pages workflow; CI runs
    `make check`.
 5. [done 2026-12-13] [builder] docs/how-i-built-it.md, docs/walkthrough.md; the GIF and the screenshots from real output.
-6. [builder] Gates, converge, a converge from a fresh clone; changelog `[N6.1]`. Commit locally; no push.
-7. [review] Fresh verifier.
+6. [done 2026-12-13] [builder] Gates, converge, a converge from a fresh clone; changelog `[N6.1]`. Commit locally; no push.
+7. [done 2026-12-13: PASS at e3c0192; minors fixed in e2f55d7 and d63cc83] [review] Fresh verifier.

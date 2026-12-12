@@ -1,6 +1,6 @@
 # N6.1 run state
 
-**Now:** building (2026-12-13). Nothing is measured in this node; every number comes from the landed runs.
+**Now:** green (2026-12-13), after the fresh verifier's PASS at e3c0192 and its minors fixed. Nothing is measured in this node; every number comes from the landed runs.
 
 ## History
 - 2026-12-13: spec, criteria and tasks written from the graph row, the PRD, the Tech Spec and inference-bench's finished
@@ -44,3 +44,4 @@
 
   The dashboard screenshot was re-cut (the results table's target column changed width). The GIF's scenes did not
   change and were not re-recorded.
+- 2026-12-13: VR-06 flipped green after the verifier PASS; `node_converge.py N6.1` run, and again from a fresh clone of this commit.
