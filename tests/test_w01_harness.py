@@ -67,7 +67,7 @@ ALLOWED_CI_STEPS = [
     "- uses: actions/checkout@v4",
     "- uses: astral-sh/setup-uv@v3",
     "- run: uv sync",
-    "- run: uv run ruff check .",
+    "- run: uv run ruff check --no-cache .",
     f"- run: {TEST_CMD}",
     ("- run: python3 harness/node_start.py --self-test && python3 harness/node_converge.py --self-test && "
      "python3 harness/secret_scan.py --self-test"),
@@ -95,6 +95,18 @@ def test_ci_runs_ruff_and_pytest_on_every_push():
 
 
 ALLOWED_PYTEST_OPTIONS = {"testpaths", "asyncio_mode", "asyncio_default_fixture_loop_scope"}
+
+
+LINT_CMD = "uv run ruff check --no-cache ."
+
+
+def test_lint_never_reads_a_stale_cache():
+    """A stale .ruff_cache hid two lint errors from the local gate while CI on main was red (2026-12-09 to 12-12):
+    the gate, CI and make lint run ruff without its cache."""
+    gates = (ROOT / "harness" / "gates.tsv").read_text().splitlines()
+    assert f"lint\tboth\t{LINT_CMD}" in gates
+    assert f"- run: {LINT_CMD}" in ALLOWED_CI_STEPS
+    assert f"\t{LINT_CMD}" in (ROOT / "Makefile").read_text()
 
 
 def test_the_test_command_ignores_other_pytest_config_files():

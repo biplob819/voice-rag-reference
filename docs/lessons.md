@@ -221,3 +221,11 @@ It also found:
 - A guard against a published reference runs on the same input the reference was measured on (here: the same audio files, checked by sha256 against the reference run's manifest), or it judges against an in-session baseline measured in the same session on the same input.
 - When a guard is proposed, its OD says which input the reference was measured on and whether the run will have the same input; the pre-run review checks it.
 - N3.1 is not re-read after the result: its guard stays as preregistered and its FAIL stands. A later node that re-measures these changes uses one of the two forms above, with its own prereg.
+
+## L-23: A stale lint cache hid two errors locally while CI on main was red
+
+**What happened:** Two ruff I001 import-order errors (tests/test_n21_tts_questions.py and tests/test_n31_gate.py) failed every fresh clone and GitHub CI on main from 2026-12-09. Every local `ruff check .`, including converge's `lint` gate, passed in that time: the live checkout's `.ruff_cache` held results from before the errors. The N3.2 verifier found it in a fresh clone on 2026-12-12.
+**Why:** The local gate trusted a cache that a fresh clone and CI do not have, and nobody read CI's result after a push.
+**Control:**
+- The `lint` gate (harness/gates.tsv), CI and `make lint` run `uv run ruff check --no-cache .`. `tests/test_w01_harness.py::test_lint_never_reads_a_stale_cache` pins all three.
+- After a push, read CI's result before calling the push done.
