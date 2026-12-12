@@ -1,0 +1,125 @@
+"""N3.2 before the owner's answers: every reading is OWNER TO SET, a measured run refuses while any reading or the prereg
+amendment is unfilled, and the same-audio check (every repeat of every configuration heard the session manifest's 100
+files, by sha256). Nothing here is a result."""
+from pathlib import Path
+
+import pytest
+
+from vrag import n32_prereg, same_audio
+from vrag.n32_prereg import OWNER_TO_SET
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = ROOT / "specs" / "N3.2-optimisations-same-audio" / "spec.md"
+RECOMMENDED = {"guard_reference": "in-session", "seeded_audio": "seed", "max_drop": "2",
+               "guard_metrics": "correct+grounded+citation-check", "configs": "all-seven", "latency_bar": "under-2500",
+               "rerun_scope": "combined", "same_audio_proof": "per-turn", "guard_repeats": "v0",
+               "published": "side-by-side"}
+
+
+# ---------- the readings ----------
+
+
+def test_every_reading_is_owner_to_set_in_the_tree():
+    assert n32_prereg.READINGS == dict.fromkeys(n32_prereg.CHOICES, OWNER_TO_SET)
+    assert n32_prereg.readings_problems() == [f"{k}: {OWNER_TO_SET}" for k in n32_prereg.CHOICES]
+
+
+def test_the_choices_are_the_spec_ods_with_the_recommendation_first():
+    assert n32_prereg.RECOMMENDED == RECOMMENDED
+    assert all(n32_prereg.CHOICES[k][0] == v for k, v in RECOMMENDED.items())
+    spec = SPEC.read_text(encoding="utf-8")
+    for n, (k, choices) in enumerate(n32_prereg.CHOICES.items(), start=1):
+        line = next(ln for ln in spec.splitlines() if ln.startswith(f"- **OD-{n}, `{k}`:**"))
+        assert f"`{choices[0]}` (recommended)" in line, k
+        for c in choices:
+            assert f"`{c}`" in line, (k, c)
+
+
+def test_the_choices_are_these():
+    assert n32_prereg.CHOICES == {
+        "guard_reference": ("in-session", "in-session+n21-reported"),
+        "seeded_audio": ("seed", "no-seed"),
+        "max_drop": ("2", "0", "5"),
+        "guard_metrics": ("correct+grounded+citation-check", "correct+grounded"),
+        "configs": ("all-seven", "baseline+combined"),
+        "latency_bar": ("under-2500", "report"),
+        "rerun_scope": ("combined", "every-config", "report"),
+        "same_audio_proof": ("per-turn", "manifest"),
+        "guard_repeats": ("v0", "every-repeat"),
+        "published": ("side-by-side", "n32-leads"),
+    }
+
+
+@pytest.mark.parametrize("key", list(RECOMMENDED))
+def test_one_unset_or_unknown_reading_is_named(key):
+    assert n32_prereg.readings_problems(dict(RECOMMENDED, **{key: OWNER_TO_SET})) == [f"{key}: {OWNER_TO_SET}"]
+    bad = n32_prereg.readings_problems(dict(RECOMMENDED, **{key: "something else"}))
+    assert bad == [f"{key}: 'something else' is not one of {n32_prereg.CHOICES[key]}"]
+
+
+def test_a_full_set_of_readings_has_no_problem():
+    assert n32_prereg.readings_problems(RECOMMENDED) == []
+
+
+# ---------- the refusal while the prereg is unfilled ----------
+
+
+def test_the_measured_run_refuses_while_anything_is_unfilled():
+    problems = n32_prereg.run_problems()
+    assert any(p.startswith("readings:") for p in problems)
+    assert any("no N3.2 amendment" in p for p in problems), "the tree's prereg has none yet"
+
+
+@pytest.mark.parametrize("text, needle", [
+    ("# Pre-registration\n", "no N3.2 amendment"),
+    ("N3.2 amendment, 2026-12-12, before any measured N3.2 run.\n- OD-1, `guard_reference` OWNER TO SET\n",
+     "OWNER TO SET"),
+])
+def test_the_prereg_check_refuses_an_absent_or_unfilled_amendment(text, needle):
+    assert any(needle in p for p in n32_prereg.prereg_problems(text))
+
+
+def test_a_filled_amendment_passes_the_prereg_check():
+    assert n32_prereg.prereg_problems("N3.2 amendment, 2026-12-20, before any measured N3.2 run. Filled.\n") == []
+
+
+def test_the_measured_run_passes_once_the_readings_and_the_amendment_are_filled(monkeypatch):
+    monkeypatch.setattr(n32_prereg, "READINGS", dict(RECOMMENDED))
+    assert n32_prereg.run_problems("N3.2 amendment, 2026-12-20, before any measured N3.2 run. Filled.\n") == []
+
+
+# ---------- the same-audio check ----------
+
+IDS = [f"k8s-{n:03d}" for n in range(1, 6)]
+MANIFEST = [{"id": q, "sha256": f"{n:064x}"} for n, q in enumerate(IDS, start=1)]
+
+
+def _turns(sha=None, ids=IDS):
+    shas = {r["id"]: r["sha256"] for r in MANIFEST}
+    return [{"question_id": q, "question_audio_sha256": (sha or shas)[q] if isinstance(sha or shas, dict) else sha}
+            for q in ids]
+
+
+def test_every_repeat_that_heard_the_manifest_passes():
+    repeats = {f"{c}-{r}": _turns() for c in ("baseline", "combined") for r in ("v0", "v1", "v2")}
+    assert same_audio.problems(MANIFEST, repeats) == []
+
+
+@pytest.mark.parametrize("edit, needle", [
+    (lambda t: [dict(t[0], question_audio_sha256="f" * 64), *t[1:]], "k8s-001: question audio ffffffff"),
+    (lambda t: t[1:], "k8s-001: not heard"),
+    (lambda t: [*t, dict(t[0])], "k8s-001: heard 2 times"),
+    (lambda t: [*t, {"question_id": "k8s-999", "question_audio_sha256": "0" * 64}], "k8s-999: not in the manifest"),
+    (lambda t: [{k: v for k, v in t[0].items() if k != "question_audio_sha256"}, *t[1:]],
+     "k8s-001: no question_audio_sha256"),
+])
+def test_a_repeat_that_did_not_hear_the_manifest_is_named(edit, needle):
+    repeats = {"baseline-v0": _turns(), "combined-v1": edit(_turns())}
+    problems = same_audio.problems(MANIFEST, repeats)
+    assert problems and all(p.startswith("combined-v1: ") for p in problems), problems
+    assert any(needle in p for p in problems), problems
+
+
+def test_a_manifest_with_a_duplicate_or_bad_row_is_refused():
+    assert any("duplicate" in p for p in same_audio.problems([*MANIFEST, MANIFEST[0]], {}))
+    assert any("not a 64-hex sha256" in p for p in same_audio.problems([{"id": "k8s-001", "sha256": "abc"}], {}))
