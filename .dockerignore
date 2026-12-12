@@ -1,0 +1,13 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+.ruff_cache
+.env
+cache
+results
+data/corpus
+docs
+specs
+harness
+tools

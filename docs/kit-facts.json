@@ -1,4 +1,833 @@
 {
-  "facts": [],
-  "not_measured": []
+  "facts": [
+    {
+      "id": "n21-v0-asr-p50",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "asr",
+        "p50"
+      ],
+      "value": 141.103,
+      "shown": "141",
+      "context": "asr"
+    },
+    {
+      "id": "n21-v0-asr-p95",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "asr",
+        "p95"
+      ],
+      "value": 178.407,
+      "shown": "178",
+      "context": "asr"
+    },
+    {
+      "id": "n21-v0-embed-p50",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "embed",
+        "p50"
+      ],
+      "value": 22.57,
+      "shown": "23",
+      "context": "embed"
+    },
+    {
+      "id": "n21-v0-embed-p95",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "embed",
+        "p95"
+      ],
+      "value": 24.887,
+      "shown": "25",
+      "context": "embed"
+    },
+    {
+      "id": "n21-v0-search-p50",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "search",
+        "p50"
+      ],
+      "value": 2.6,
+      "shown": "2.6",
+      "context": "search"
+    },
+    {
+      "id": "n21-v0-search-p95",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "search",
+        "p95"
+      ],
+      "value": 2.712,
+      "shown": "2.7",
+      "context": "search"
+    },
+    {
+      "id": "n21-v0-rerank-p50",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "rerank",
+        "p50"
+      ],
+      "value": 810.267,
+      "shown": "810",
+      "context": "rerank"
+    },
+    {
+      "id": "n21-v0-rerank-p95",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "rerank",
+        "p95"
+      ],
+      "value": 1074.798,
+      "shown": "1,075",
+      "context": "rerank"
+    },
+    {
+      "id": "n21-v0-ttft-p50",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "ttft",
+        "p50"
+      ],
+      "value": 1194.214,
+      "shown": "1,194",
+      "context": "first token"
+    },
+    {
+      "id": "n21-v0-ttft-p95",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "ttft",
+        "p95"
+      ],
+      "value": 2221.366,
+      "shown": "2,221",
+      "context": "first token"
+    },
+    {
+      "id": "n21-v0-llm-p50",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "llm",
+        "p50"
+      ],
+      "value": 3462.063,
+      "shown": "3,462",
+      "context": "whole answer"
+    },
+    {
+      "id": "n21-v0-llm-p95",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "llm",
+        "p95"
+      ],
+      "value": 6320.41,
+      "shown": "6,320",
+      "context": "whole answer"
+    },
+    {
+      "id": "n21-v0-cite-p50",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "cite",
+        "p50"
+      ],
+      "value": 0.999,
+      "shown": "1.0",
+      "context": "citation check"
+    },
+    {
+      "id": "n21-v0-cite-p95",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "cite",
+        "p95"
+      ],
+      "value": 1.94,
+      "shown": "1.9",
+      "context": "citation check"
+    },
+    {
+      "id": "n21-v0-ttfa-p50",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "ttfa",
+        "p50"
+      ],
+      "value": 339.61,
+      "shown": "340",
+      "context": "first audio"
+    },
+    {
+      "id": "n21-v0-ttfa-p95",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "latency_ms",
+        "ttfa",
+        "p95"
+      ],
+      "value": 617.888,
+      "shown": "618",
+      "context": "first audio"
+    },
+    {
+      "id": "n21-v0-n-questions",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-v0/summary.json",
+      "path": [
+        "n_questions"
+      ],
+      "value": 100,
+      "shown": "100",
+      "context": "repeat"
+    },
+    {
+      "id": "n21-eval-v0-minutes",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-session.json",
+      "path": [
+        "steps_min",
+        "eval-v0"
+      ],
+      "value": 11.98,
+      "shown": "11.98",
+      "context": "repeat"
+    },
+    {
+      "id": "n21-v2v-p50-pooled",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-prereg.json",
+      "path": [
+        "latency",
+        "p50_ms"
+      ],
+      "value": 4878.058,
+      "shown": "4,878",
+      "context": "voice-to-voice"
+    },
+    {
+      "id": "n21-v2v-target",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-prereg.json",
+      "path": [
+        "thresholds",
+        "v2v_p50_max_ms"
+      ],
+      "value": 2500,
+      "shown": "2,500",
+      "context": "voice-to-voice"
+    },
+    {
+      "id": "n21-wer-heysquad",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-prereg.json",
+      "path": [
+        "wer",
+        "corpus_pct"
+      ],
+      "value": 5.5410569484574514,
+      "shown": "5.54%",
+      "context": "word error rate"
+    },
+    {
+      "id": "n21-wer-target",
+      "run": "n21-20261210T190959Z",
+      "file": "n21-20261210T190959Z-prereg.json",
+      "path": [
+        "thresholds",
+        "wer_max_pct"
+      ],
+      "value": 8,
+      "shown": "8%",
+      "context": "word error rate"
+    },
+    {
+      "id": "n11-correct-target",
+      "run": "n11-20261209T131404Z",
+      "file": "n11-20261209T131404Z-prereg.json",
+      "path": [
+        "thresholds",
+        "answer_correctness_min_count"
+      ],
+      "value": 80,
+      "shown": "80",
+      "context": "answer correctness"
+    },
+    {
+      "id": "n11-correct",
+      "run": "n11-20261209T131404Z",
+      "file": "n11-20261209T131404Z-prereg.json",
+      "path": [
+        "runs",
+        "r0",
+        "counts",
+        "correct"
+      ],
+      "value": 88,
+      "shown": "88",
+      "context": "answer correctness"
+    },
+    {
+      "id": "n11-grounded-target",
+      "run": "n11-20261209T131404Z",
+      "file": "n11-20261209T131404Z-prereg.json",
+      "path": [
+        "thresholds",
+        "grounded_correct_min_count"
+      ],
+      "value": 90,
+      "shown": "90",
+      "context": "grounded-correct, text"
+    },
+    {
+      "id": "n11-grounded",
+      "run": "n11-20261209T131404Z",
+      "file": "n11-20261209T131404Z-prereg.json",
+      "path": [
+        "runs",
+        "r0",
+        "counts",
+        "grounded_correct"
+      ],
+      "value": 68,
+      "shown": "68",
+      "context": "grounded-correct, text"
+    },
+    {
+      "id": "n11-n-questions",
+      "run": "n11-20261209T131404Z",
+      "file": "n11-20261209T131404Z-prereg.json",
+      "path": [
+        "thresholds",
+        "n_questions"
+      ],
+      "value": 100,
+      "shown": "100",
+      "context": ", text"
+    },
+    {
+      "id": "n31-baseline-p50",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "configs",
+        "baseline",
+        "p50_ms"
+      ],
+      "value": 4820.023,
+      "shown": "4,820",
+      "context": "in-session baseline"
+    },
+    {
+      "id": "n31-short-answer-p50",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "changes",
+        "short-answer",
+        "after_ms"
+      ],
+      "value": 4422.292,
+      "shown": "4,422",
+      "context": "shorter answers"
+    },
+    {
+      "id": "n31-short-answer-faster",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "changes",
+        "short-answer",
+        "delta_ms"
+      ],
+      "value": -397.73099999999977,
+      "shown": "398",
+      "context": "shorter answers",
+      "scale": -1
+    },
+    {
+      "id": "n31-spec-decode-p50",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "changes",
+        "spec-decode",
+        "after_ms"
+      ],
+      "value": 4263.054,
+      "shown": "4,263",
+      "context": "speculative"
+    },
+    {
+      "id": "n31-spec-decode-faster",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "changes",
+        "spec-decode",
+        "delta_ms"
+      ],
+      "value": -556.969,
+      "shown": "557",
+      "context": "speculative",
+      "scale": -1
+    },
+    {
+      "id": "n31-rerank-fewer-p50",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "changes",
+        "rerank-fewer",
+        "after_ms"
+      ],
+      "value": 4173.245,
+      "shown": "4,173",
+      "context": "rerank fewer"
+    },
+    {
+      "id": "n31-rerank-fewer-faster",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "changes",
+        "rerank-fewer",
+        "delta_ms"
+      ],
+      "value": -646.7780000000002,
+      "shown": "647",
+      "context": "rerank fewer",
+      "scale": -1
+    },
+    {
+      "id": "n31-ttft-p50",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "changes",
+        "ttft",
+        "after_ms"
+      ],
+      "value": 3752.165,
+      "shown": "3,752",
+      "context": "prefix caching"
+    },
+    {
+      "id": "n31-ttft-faster",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "changes",
+        "ttft",
+        "delta_ms"
+      ],
+      "value": -1067.8580000000002,
+      "shown": "1,068",
+      "context": "prefix caching",
+      "scale": -1
+    },
+    {
+      "id": "n31-per-sentence-p50",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "changes",
+        "per-sentence",
+        "after_ms"
+      ],
+      "value": 3824.677,
+      "shown": "3,825",
+      "context": "each sentence"
+    },
+    {
+      "id": "n31-per-sentence-faster",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "changes",
+        "per-sentence",
+        "delta_ms"
+      ],
+      "value": -995.346,
+      "shown": "995",
+      "context": "each sentence",
+      "scale": -1
+    },
+    {
+      "id": "n31-combined-p50",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "overall",
+        "p50_ms"
+      ],
+      "value": 2236.842,
+      "shown": "2,237",
+      "context": "all five together"
+    },
+    {
+      "id": "n31-combined-target",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "overall",
+        "max_ms"
+      ],
+      "value": 2500,
+      "shown": "2,500",
+      "context": "all five together"
+    },
+    {
+      "id": "n31-guard-max-drop",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "max_drop"
+      ],
+      "value": 2,
+      "shown": "2",
+      "context": "all five together"
+    },
+    {
+      "id": "n31-guard-correct-reference",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        0,
+        "reference_count"
+      ],
+      "value": 73,
+      "shown": "73",
+      "context": "all five together"
+    },
+    {
+      "id": "n31-guard-correct-count",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        0,
+        "count"
+      ],
+      "value": 70,
+      "shown": "70",
+      "context": "all five together"
+    },
+    {
+      "id": "n31-guard-grounded-reference",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        1,
+        "reference_count"
+      ],
+      "value": 66,
+      "shown": "66",
+      "context": "all five together"
+    },
+    {
+      "id": "n31-guard-grounded-count",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        1,
+        "count"
+      ],
+      "value": 62,
+      "shown": "62",
+      "context": "all five together"
+    },
+    {
+      "id": "n31-guard-citation-reference",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        2,
+        "reference_count"
+      ],
+      "value": 85,
+      "shown": "85",
+      "context": "all five together"
+    },
+    {
+      "id": "n31-guard-citation-count",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        2,
+        "count"
+      ],
+      "value": 89,
+      "shown": "89",
+      "context": "all five together"
+    },
+    {
+      "id": "n41-max-drop",
+      "run": "n41-20261211T090649Z",
+      "file": "n41-20261211T090649Z-verdict.json",
+      "path": [
+        "guard",
+        "max_drop"
+      ],
+      "value": 2,
+      "shown": "2",
+      "context": "first design"
+    },
+    {
+      "id": "n41-grounded-without",
+      "run": "n41-20261211T090649Z",
+      "file": "n41-20261211T090649Z-verdict.json",
+      "path": [
+        "guard",
+        "checks",
+        1,
+        "without"
+      ],
+      "value": 68,
+      "shown": "68",
+      "context": "first design"
+    },
+    {
+      "id": "n41-grounded-with",
+      "run": "n41-20261211T090649Z",
+      "file": "n41-20261211T090649Z-verdict.json",
+      "path": [
+        "guard",
+        "checks",
+        1,
+        "with"
+      ],
+      "value": 63,
+      "shown": "63",
+      "context": "first design"
+    },
+    {
+      "id": "n41-citation-without",
+      "run": "n41-20261211T090649Z",
+      "file": "n41-20261211T090649Z-verdict.json",
+      "path": [
+        "guard",
+        "checks",
+        2,
+        "without"
+      ],
+      "value": 81,
+      "shown": "81",
+      "context": "first design"
+    },
+    {
+      "id": "n41-citation-with",
+      "run": "n41-20261211T090649Z",
+      "file": "n41-20261211T090649Z-verdict.json",
+      "path": [
+        "guard",
+        "checks",
+        2,
+        "with"
+      ],
+      "value": 77,
+      "shown": "77",
+      "context": "first design"
+    },
+    {
+      "id": "n42-max-drop",
+      "run": "n42-20261211T154853Z",
+      "file": "n42-20261211T154853Z-verdict.json",
+      "path": [
+        "guard",
+        "max_drop"
+      ],
+      "value": 2,
+      "shown": "2",
+      "context": "redesign"
+    },
+    {
+      "id": "n42-correct-with",
+      "run": "n42-20261211T154853Z",
+      "file": "n42-20261211T154853Z-verdict.json",
+      "path": [
+        "guard",
+        "checks",
+        0,
+        "with"
+      ],
+      "value": 88,
+      "shown": "88",
+      "context": "redesign"
+    },
+    {
+      "id": "n42-grounded-with",
+      "run": "n42-20261211T154853Z",
+      "file": "n42-20261211T154853Z-verdict.json",
+      "path": [
+        "guard",
+        "checks",
+        1,
+        "with"
+      ],
+      "value": 68,
+      "shown": "68",
+      "context": "redesign"
+    },
+    {
+      "id": "n42-citation-with",
+      "run": "n42-20261211T154853Z",
+      "file": "n42-20261211T154853Z-verdict.json",
+      "path": [
+        "guard",
+        "checks",
+        2,
+        "with"
+      ],
+      "value": 81,
+      "shown": "81",
+      "context": "redesign"
+    },
+    {
+      "id": "n42-correct-drop",
+      "run": "n42-20261211T154853Z",
+      "file": "n42-20261211T154853Z-verdict.json",
+      "path": [
+        "guard",
+        "checks",
+        0,
+        "drop"
+      ],
+      "value": 0,
+      "shown": "0",
+      "context": "redesign"
+    }
+  ],
+  "not_measured": [
+    {
+      "file": "docs/reference-architecture.md",
+      "token": "3.2",
+      "context": "Llama 3.2 Community Licence",
+      "why": "part of a licence's name, copied from the data card; not a measurement"
+    },
+    {
+      "file": "docs/deployment-guide.md",
+      "token": "13",
+      "context": "CUDA 13",
+      "why": "the CUDA major version the driver must support (the runs' driver reported CUDA 13.0); a requirement"
+    },
+    {
+      "file": "docs/workshop/README.md",
+      "token": "60",
+      "context": "minutes",
+      "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
+    },
+    {
+      "file": "docs/workshop/README.md",
+      "token": "25",
+      "context": "minutes",
+      "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
+    },
+    {
+      "file": "docs/workshop/README.md",
+      "token": "30",
+      "context": "minutes",
+      "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
+    },
+    {
+      "file": "docs/workshop/README.md",
+      "token": "5",
+      "context": "minutes",
+      "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
+    },
+    {
+      "file": "docs/workshop/deck.md",
+      "token": "25",
+      "context": "minutes",
+      "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
+    },
+    {
+      "file": "docs/workshop/deck.md",
+      "token": "30",
+      "context": "minutes",
+      "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
+    },
+    {
+      "file": "docs/workshop/deck.md",
+      "token": "5",
+      "context": "minutes",
+      "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
+    },
+    {
+      "file": "docs/workshop/exercises.md",
+      "token": "31000",
+      "context": "range",
+      "why": "the sample doc's port range in the exercise's own passage, and a deliberately wrong one"
+    },
+    {
+      "file": "docs/workshop/exercises.md",
+      "token": "30000",
+      "context": "range",
+      "why": "the sample doc's port range in the exercise's own passage, and a deliberately wrong one"
+    }
+  ]
 }

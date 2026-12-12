@@ -37,3 +37,5 @@ data/corpus/
 *.aif
 *.caf
 recordings/
+# The workshop deck's PDF is made by `make deck-pdf` from docs/workshop/deck.md, never committed (D-37)
+docs/workshop/deck.pdf

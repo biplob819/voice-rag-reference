@@ -1,17 +1,94 @@
-# Placeholder for the reference kit's checks (draft). The services, profiles and pinning follow the owner's choices on
-# the kit's open questions; until then this names only the LLM server the measured runs used, at the same version,
-# with the model at its pinned commit. Keys come from the environment (.env, never committed).
+# The reference kit's deployment. Two profiles:
+#   docker compose --profile laptop up --build   the simulated demo on any CPU: stand-in models, labelled simulated
+#   docker compose --profile gpu up --build      the open-weight stack as measured (not yet run on a GPU)
+# Images are built on your machine and nothing is redistributed. Keys come from .env (see .env.example), never this file.
+# The guide: docs/deployment-guide.md.
+name: voice-rag-reference
+
 services:
+  app-laptop:
+    profiles: ["laptop"]
+    build:
+      context: .
+      target: laptop
+    image: vrag-app:0.0.1-laptop
+    command: ["python", "-m", "vrag.demo", "--fake", "--host", "0.0.0.0", "--port", "8765"]
+    ports:
+      - "127.0.0.1:8765:8765"
+
+  # The LLM as measured: the vLLM release and every serve argument of run n21-20261210T190959Z, on GPU 1 as in the runs.
   llm:
-    image: vllm/vllm-openai:v0.34.0
+    profiles: ["gpu"]
+    image: vllm/vllm-openai:v0.34.0@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1
+    entrypoint: ["vllm", "serve"]
     command:
-      - --model
       - Qwen/Qwen3-4B-Instruct-2507
       - --revision
       - cdbee75f17c01a7cc42f958dc650907174af0554
       - --tokenizer-revision
       - cdbee75f17c01a7cc42f958dc650907174af0554
+      - --dtype
+      - half
+      - --max-model-len
+      - "8192"
+      - --gpu-memory-utilization
+      - "0.85"
+      - --no-enable-prefix-caching
+      - --generation-config
+      - vllm
+      - --attention-backend
+      - TRITON_ATTN
+      - --seed
+      - "0"
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
     environment:
       HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - hf-cache:/root/.cache/huggingface
+    ipc: host
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 80
+      start_period: 120s
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["1"]
+              capabilities: [gpu]
+
+  # ASR, embed, rerank and TTS on GPU 0, as in the runs; the models download into the cache volume on first start.
+  app-gpu:
+    profiles: ["gpu"]
+    build:
+      context: .
+      target: gpu
+    image: vrag-app:0.0.1-gpu
+    command: ["python", "-m", "vrag.demo", "--docs", "/app/data/corpus/k8s/content/en/docs",
+              "--llm-base-url", "http://llm:8000/v1", "--llm-model", "Qwen/Qwen3-4B-Instruct-2507",
+              "--asr", "parakeet", "--tts", "kokoro", "--device", "cuda:0", "--host", "0.0.0.0", "--port", "8765"]
+    environment:
+      HF_TOKEN: ${HF_TOKEN:-}
+    volumes:
+      - hf-cache:/root/.cache/huggingface
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:8765:8765"
+    depends_on:
+      llm:
+        condition: service_healthy
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids: ["0"]
+              capabilities: [gpu]
+
+volumes:
+  hf-cache: {}
