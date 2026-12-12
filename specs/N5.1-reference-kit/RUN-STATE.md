@@ -4,7 +4,7 @@
 - **What it holds:** the reference architecture, the deployment guide, the compose file with the laptop and GPU profiles, the Dockerfile, the Marp deck with three exercises and pre-work, and 78 facts read from landed results. Every number traces.
 - **N3.2:** it landed PASS (run n32-20261212T112024Z) and now shows as published in the results table, the speed table, the deck and the exercises. N3.1's FAIL stands beside it.
 - **Done in review:** the laptop profile's start from scratch on a clean machine (OD-2) passed on 2026-12-12 (below), and the revised mutation pass caught 75 of 75 after one fix. What remains is a fresh verifier.
-- No push, no tag, no GPU session. VR-05 is `building`.
+- **Status:** VR-05 is `green` after the fresh verifier's PASS (2026-12-12, on 77e3c4f), with its findings fixed tests first (below). Converge passes in a fresh clone. No push, no tag, no GPU session.
 
 ## The OD list, as it is put to the owner
 The reference kit packages this project for a customer's technical team. It has three parts: a one-page reference architecture, a deployment guide built on docker compose, and a workshop deck with exercises. The requirements already fix three things:
@@ -179,4 +179,4 @@ Its one blocker was the lint gate from a fresh clone, fixed in c690e40, with the
 - **Mutation pass:** 83 of 83 caught (ab2a584).
 
 ## Next
-1. Converge, then a fresh verifier.
+N6.1 (the dashboard and docs) builds on the kit.
