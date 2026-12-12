@@ -51,7 +51,7 @@ def test_the_tool_imports_nothing_from_vrag_and_reaches_nothing_by_name():
 
 def test_the_tool_reproduces_the_verdict(run):
     rid = run.ns["RUN"]
-    c = _tool().compare(run.raw, rid)
+    c = _tool().compare_n32(run.raw, rid)
     v = json.loads((run.raw / f"{rid}-verdict.json").read_text())
     for name in optim.CONFIGS:
         assert c["configs"][name]["pooled"]["voice_to_voice"]["p50"] == v["configs"][name]["p50_ms"], name
@@ -66,7 +66,7 @@ def test_the_tool_reproduces_the_verdict(run):
 
 def test_the_tool_checks_the_same_audio_as_vrag_does(run, tmp_path):
     rid = run.ns["RUN"]
-    c = _tool().compare(run.raw, rid)
+    c = _tool().compare_n32(run.raw, rid)
     man = json.loads((run.raw / f"{rid}-audio-manifest.json").read_text())["rows"]
     turns = {f"{n}-{r}": [json.loads(x) for x in (run.raw / f"{rid}-{n}-{r}" / "turns.jsonl").read_text().splitlines()]
              for n in optim.CONFIGS for r in REPEATS}

@@ -63,6 +63,8 @@ They were OWNER TO SET until the owner's answer; the list as it was put to the o
   A configuration any of whose repeats fails the same-audio check (`vrag.same_audio`, against the session manifest) is not judged, with why.
 - **Landing and comparing:** `python -m vrag.land_opt2` (N3.1's checks, plus the seed, the seed check, the per-turn checksums and the N3.2 verdict) and `tools/n32_compare.py` (independent, no vrag import).
 - **The notebook:** `notebooks/kaggle/n32_optimisations_same_audio.ipynb`, generated from N3.1's by a fixed transformation. It clones the tag `n32-measured-v1`, not created by the builder.
+- **Worst case: 8.5 session hours** (510 min), N3.1's 505 min of step budgets and the 5-minute seed check, under the notebook's 9 h deadline and Kaggle's 12 h; about 17 T4 GPU-hours.
+- **Expected: about 4.2 session hours** (N3.1's steps took 249.96 min in run n31-20261212T000812Z; the seed check adds under a minute).
 
 ## Metrics on errors, timeouts and retries
 As N3.1 (specs/N3.1-optimisations/spec.md). In addition, a repeat whose question audio is not the session manifest's, by sha256, cannot be judged: the verdict marks its configuration not judged, with why. It never counts as a pass.
