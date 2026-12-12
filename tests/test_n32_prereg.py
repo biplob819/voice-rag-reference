@@ -39,6 +39,22 @@ def test_d36_holds_the_owners_words_and_marks_the_expansion_as_the_orchestrators
         assert f"`{k}` = `{v}`" in d36, k
 
 
+def test_d36_flags_the_carried_conditions_and_the_builders_readings():
+    """The pre-run review's findings 5 and 6 (records only): D-36 names what the owner did not choose in the ten
+    answers: the combined pass needing its own guard (carried from N3.1's D-29, OD-4 `overall_guard` = `required`), the
+    seed check's n = 3 (the builder's call), and OD-8's "refused" built as "not judged, never PASS"."""
+    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
+    d36 = text[text.index("## D-36:"):]
+    d36 = d36[:d36.index("\n## ", 1)] if "\n## " in d36[1:] else d36
+    for needle in ("combined's own quality guard must hold", "carried from N3.1's D-29", "`overall_guard` = `required`",
+                   "not from the ten answers", "n = 3", "`vrag.tts_questions.SEED_CHECK_N`", "the builder's call",
+                   "The result is refused unless every repeat of every configuration heard the same 100 files",
+                   '"refused" was built as "not judged, never PASS"', "the builder's reading", "Both fail closed",
+                   "The prereg's meaning is unchanged"):
+        assert needle in d36, needle
+    assert n32_prereg.READINGS == RECOMMENDED, "records only: no reading changes"
+
+
 def test_the_prereg_ends_with_the_dated_n32_amendment_holding_the_owners_words():
     import re
 
