@@ -57,7 +57,7 @@ from vrag.land_voice import (
 )
 from vrag.llm import OPEN_WEIGHTS_LABEL, is_hosted_url
 from vrag.tts import TTS_MODEL, TTS_REVISION
-from vrag.tts_questions import AUDIO_SEED, PIPER_NAME
+from vrag.tts_questions import AUDIO_SEED, PIPER_NAME, SEED_CHECK_N
 from vrag.voice import FALLBACK_TEXT, STAGES
 
 NOTEBOOK = Path("notebooks/kaggle/n32_optimisations_same_audio.ipynb")
@@ -67,7 +67,7 @@ PREREG_REL = "docs/prereg.md"
 REPEATS = voice_eval.REPEATS
 GROUPS = tuple(optim.ENGINE_GROUPS)
 SETUP_STEPS = ("gpu-check", "clone", "owner-set", "install", "venv-check", "backend-smoke", "speech-smoke", "prereg",
-               "seed-check", "question-audio", "snapshot", "verify-questions")
+               "seed-check", "question-audio", "seed-match", "snapshot", "verify-questions")
 GROUP_STEPS = tuple(s for g, names in optim.ENGINE_GROUPS.items()
                     for s in (f"vllm-start-{g}", f"llm-smoke-{g}", *(f"eval-{n}-{r}" for n in names for r in REPEATS)))
 STEPS = (*SETUP_STEPS, *GROUP_STEPS, "verdict")
@@ -375,8 +375,10 @@ def check_repeat(name: str, rep_name: str, run: str, files: dict[str, Path], ses
 
 
 def seed_check_problems(rec, man, failed: str | None) -> list[str]:
-    """The seed check (D-36): it passed unless the session names it failed; its seed is the fixed one; its two loads
-    agree; and what it heard is the run manifest's first files, so the run's audio is the seed's."""
+    """The seed check (D-36): it passed unless the session names it failed; its seed is the fixed one; it said exactly
+    SEED_CHECK_N questions (0 would prove nothing), each load holding n files and the record n question ids; its two
+    loads agree; and what it heard is the run manifest's first files and ids, so the run's audio is the seed's. A run
+    whose notebook seed match failed (`failed_step` seed-match) is partial, and that mismatch is its published reason."""
     if not isinstance(rec, dict) or not isinstance(rec.get("loads"), list) or len(rec["loads"]) != 2:
         return ["not a seed check record (two loads)"]
     out = []
@@ -384,12 +386,22 @@ def seed_check_problems(rec, man, failed: str | None) -> list[str]:
         out.append("the seed check did not pass and the session names no failed seed-check")
     if rec.get("seed") != AUDIO_SEED:
         out.append(f"seed {rec.get('seed')!r}, expected the fixed {AUDIO_SEED}")
+    n = rec.get("n")
+    if n != SEED_CHECK_N:
+        out.append(f"n {n!r}, expected the fixed {SEED_CHECK_N} (D-36)")
     a, b = rec["loads"]
+    if not (isinstance(a, list) and isinstance(b, list) and len(a) == len(b) == n):
+        out.append("each load holds n files: it does not")
+    ids = rec.get("ids")
+    if not (isinstance(ids, list) and len(ids) == n):
+        out.append("the record holds n question ids: it does not")
     if rec.get("ok") is True and a != b:
         out.append("ok, but the two loads differ")
-    if rec.get("ok") is True and isinstance(man, dict):
-        first = [r.get("sha256") for r in (man.get("rows") or [])[:len(a)]]
-        if a != first:
+    if rec.get("ok") is True and isinstance(man, dict) and failed != "seed-match":
+        rows = (man.get("rows") or [])[:SEED_CHECK_N]
+        if ids != [r.get("id") for r in rows]:
+            out.append("the seed check's question ids are not the manifest's first")
+        if a != [r.get("sha256") for r in rows]:
             out.append("what the seed check heard is not the manifest's first files: the run's audio is not the seed's")
     return out
 

@@ -36,7 +36,7 @@ from vrag import evaluate, wer_sets
 from vrag.asr import ASR_MODEL, ASR_REVISION, word_errors
 from vrag.audio import Audio, AudioError, audio_problem, concat, read_wav, write_wav
 from vrag.tts import TTS_MODEL, TTS_REVISION, TTS_VOICE
-from vrag.tts_questions import PIPER_NAME, PIPER_VOICES_REVISION
+from vrag.tts_questions import PIPER_NAME, PIPER_VOICES_REVISION, SEED_CHECK_N
 from vrag.voice import STAGES
 from vrag.voice_prereg import (
     BUILT_SPEAK_MODES,
@@ -735,7 +735,11 @@ def _cmd_make_audio(args) -> int:
 def seed_check(rows: Sequence[dict], make_tts, seed: int, n: int) -> dict:
     """N3.2 (D-36): the fixed seed reproduces the question audio on this machine. Two fresh loads of the synthesiser,
     each with the seed set before it loads, say the first `n` spoken questions in order; the run may go on only if
-    every file is byte-identical between the loads (the sha256 of each WAV, as the manifest computes it)."""
+    every file is byte-identical between the loads (the sha256 of each WAV, as the manifest computes it). A check of
+    fewer than 1 question proves nothing, so it fails."""
+    if n < 1:
+        return {"ok": False, "seed": seed, "n": n, "ids": [], "loads": [[], []],
+                "problems": [f"n {n}: the seed check needs at least 1 question"]}
     rows = list(rows)[:n]
     loads = []
     for _ in range(2):
@@ -1074,7 +1078,7 @@ def main(argv: list[str] | None = None) -> int:
     sc.add_argument("--spoken", type=Path, default=REPO_ROOT / SPOKEN_REL)
     sc.add_argument("--piper-revision", type=_revision, default=PIPER_VOICES_REVISION)
     sc.add_argument("--seed", type=int, required=True)
-    sc.add_argument("--n", type=int, default=3)
+    sc.add_argument("--n", type=int, default=SEED_CHECK_N)
     sc.add_argument("--out", type=Path, required=True)
     ws = sub.add_parser("wer-set", help="WER on a pinned public speech set, every row (D-22)")
     ws.add_argument("--set", choices=tuple(wer_sets.WER_SETS), required=True)

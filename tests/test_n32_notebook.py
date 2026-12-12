@@ -91,7 +91,8 @@ def test_the_committed_notebook_is_the_generators_output():
 def test_the_seed_check_n_is_the_codes_and_the_command_uses_it():
     ns = helpers()
     assert ns["SEED_CHECK_N"] == tts_questions.SEED_CHECK_N == 3
-    assert "seed-check --seed {AUDIO_SEED} --n {SEED_CHECK_N} " in text()
+    assert re.search(r'seed-check --seed \{AUDIO_SEED\} "\s*f"--n \{SEED_CHECK_N\} ', text())
+    assert "--n 3" not in text()
 
 
 def _seed_rec(rows, n=3, **over):

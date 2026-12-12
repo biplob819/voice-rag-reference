@@ -40,6 +40,9 @@ QUESTION_RATE = 16000
 # seed; its noise comes from the voice's unseeded random operators, which take onnxruntime's seed when it is set before
 # the voice loads (checked on the laptop, 2026-12-12; the run checks it on its own machine: `voice_eval seed-check`).
 AUDIO_SEED = 0
+# How many questions the seed check says (two fresh loads, the first N spoken questions): the builder's call, named in
+# D-36. Landing and the notebook's seed match require exactly this n; 0 would prove nothing.
+SEED_CHECK_N = 3
 _DIR = "en/en_US/ljspeech/high"
 ONNX, CONFIG, CARD = f"{_DIR}/{PIPER_VOICE}.onnx", f"{_DIR}/{PIPER_VOICE}.onnx.json", f"{_DIR}/MODEL_CARD"
 # The sha256 of each voice file at the pinned commit: the model's LFS oid from the Hub tree API, and the hash of the
