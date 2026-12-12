@@ -8,7 +8,8 @@ in-session baseline, at most 2 of 100 (D-27's bound, which the owner kept) on co
 citation-check pass count, read on v0; the combined configuration's p50 strictly under 2,500 ms with its own guard
 required; the seeded rerun on the combined configuration. Before it, the same-audio check (vrag.same_audio, the owner's
 OD-8): every repeat of a configuration must have heard exactly the session manifest's question audio, by sha256, or the
-configuration is not judged, with why.
+configuration is not judged, with why. A repeat with a summary but no turns has no audio proof, so it is not judged; a
+bad or empty manifest judges nothing.
 """
 from __future__ import annotations
 
@@ -44,6 +45,9 @@ def verdict(summaries: Mapping[str, Mapping[str, dict]], run: str, readings: Map
     if off:
         raise VerdictError(f"not built: {', '.join(off)}; only the owner's answers (D-36) are")
     sa = same_audio.problems(manifest_rows, turns)
+    # Every summarised repeat needs its audio proof: same_audio checks only the repeats it is given (finding 3).
+    sa += [f"{name}-{rep}: no turns, so no audio proof" for name, reps in summaries.items() for rep in reps
+           if f"{name}-{rep}" not in turns]
     bad = sorted({p.split(": ", 1)[0].rsplit("-", 1)[0] for p in sa if not p.startswith("manifest:")} & set(optim.CONFIGS))
     if any(p.startswith("manifest:") for p in sa):
         bad = list(optim.CONFIGS)

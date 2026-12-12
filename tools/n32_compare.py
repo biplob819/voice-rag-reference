@@ -148,6 +148,8 @@ def same_audio_problems(manifest_rows: list[dict], repeats: dict[str, list[dict]
             out.append(f"manifest: {qid}: {sha!r} is not a 64-hex sha256")
         else:
             shas[qid] = sha
+    if not manifest_rows:
+        return ["manifest: no rows"]
     if out:
         return out
     for name, turns in repeats.items():
@@ -172,31 +174,50 @@ def same_audio_problems(manifest_rows: list[dict], repeats: dict[str, list[dict]
 
 
 def compare_n32(raw: Path, run: str) -> dict:
+    """N3.1's table plus N3.2's checks. A configuration is judged only when its three repeats are here and every one
+    of them heard the session's audio (vrag.n32 reads the same): a repeat with a summary but no turns has no audio
+    proof, and a bad or empty manifest judges nothing. The guard, the rerun and before -> after are reported for
+    judged configurations only; the N3.2 pass needs both combined and its baseline judged, on the same audio."""
     c = compare(raw, run)
     rows = json.loads((Path(raw) / f"{run}-audio-manifest.json").read_text(encoding="utf-8")).get("rows") or []
     repeats = {f"{n}-{r}": _jsonl(Path(raw) / f"{run}-{n}-{r}" / "turns.jsonl") for n in CONFIGS for r in REPEATS
                if (Path(raw) / f"{run}-{n}-{r}" / "turns.jsonl").is_file()}
     sa = same_audio_problems(rows, repeats)
-    c["same_audio"] = {"problems": sa, "turns_checked": sum(len(t) for t in repeats.values())}
-    base = c["configs"].get("baseline")
+    sa += [f"{n}-{r}: no turns, so no audio proof" for n in CONFIGS for r in REPEATS
+           if (Path(raw) / f"{run}-{n}-{r}" / "summary.json").is_file() and f"{n}-{r}" not in repeats]
+    if any(p.startswith("manifest:") for p in sa):
+        not_judged = list(CONFIGS)
+    else:
+        not_judged = sorted({p.split(": ", 1)[0].rsplit("-", 1)[0] for p in sa} & set(CONFIGS))
+    judged = [n for n in CONFIGS if n in c["configs"] and n not in not_judged]
+    c["same_audio"] = {"problems": sa, "not_judged": not_judged, "turns_checked": sum(len(t) for t in repeats.values())}
+    base = c["configs"]["baseline"] if "baseline" in judged else None
+    before = base["pooled"]["voice_to_voice"]["p50"] if base else None
+    c["before_after"] = {}
+    for name in CONFIGS:
+        after = c["configs"][name]["pooled"]["voice_to_voice"]["p50"] if name in judged else None
+        c["before_after"][name] = {"before_ms": before, "after_ms": after,
+                                   "delta_ms": None if before is None or after is None else after - before}
     c["guard_in_session"], c["rerun"] = {}, {}
-    for name, b in c["configs"].items():
+    for name in judged:
+        b = c["configs"][name]
         if base is not None:
             c["guard_in_session"][name] = {
                 m: {"drop": base["counts"]["v0"][m] - b["counts"]["v0"][m],
                     "pass": base["counts"]["v0"][m] - b["counts"]["v0"][m] <= MAX_DROP} for m in COUNTS}
         c["rerun"][name] = all(abs(b["counts"]["v0"][m] - b["counts"]["v1"][m]) <= RERUN_MAX for m in RERUN_COUNTS)
-    comb = c["configs"].get("combined")
-    bad_comb = any(p.startswith(("manifest:", "combined-")) for p in sa)
-    if comb is None or base is None or bad_comb:
-        c["overall"] = {"pass": None, "latency_pass": None, "why": "combined or the baseline is missing, or its audio is "
-                        "not the session's" if comb is None or base is None or bad_comb else None}
-    else:
-        p50 = comb["pooled"]["voice_to_voice"]["p50"]
-        lat = p50 < P50_MAX_MS
-        guard = all(g["pass"] for g in c["guard_in_session"]["combined"].values())
-        c["overall"] = {"p50_ms": p50, "latency_pass": lat, "guard_pass": guard, "rerun_pass": c["rerun"]["combined"],
-                        "pass": lat and guard and c["rerun"]["combined"]}
+    if "combined" not in judged:
+        c["overall"] = {"pass": None, "latency_pass": None,
+                        "why": "combined is missing, or a repeat of it did not hear the session's audio"}
+        return c
+    p50 = c["configs"]["combined"]["pooled"]["voice_to_voice"]["p50"]
+    lat = p50 < P50_MAX_MS
+    guard = all(g["pass"] for g in c["guard_in_session"]["combined"].values()) if base is not None else None
+    rerun = c["rerun"]["combined"]
+    c["overall"] = {"p50_ms": p50, "latency_pass": lat, "guard_pass": guard, "rerun_pass": rerun,
+                    "pass": False if (not lat or guard is False or not rerun) else (None if guard is None else True)}
+    if guard is None:
+        c["overall"]["why"] = "the baseline is missing, or a repeat of it did not hear the session's audio"
     return c
 
 

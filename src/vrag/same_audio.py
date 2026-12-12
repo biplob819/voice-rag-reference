@@ -26,6 +26,8 @@ def problems(manifest_rows: Sequence[Mapping], repeats: Mapping[str, Sequence[Ma
             out.append(f"manifest: {qid}: {sha!r} is not a 64-hex sha256")
         else:
             shas[qid] = sha
+    if not manifest_rows:
+        return ["manifest: no rows"]
     if out:
         return out
     for name, turns in repeats.items():
