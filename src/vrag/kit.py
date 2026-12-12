@@ -309,13 +309,13 @@ def image_problem(ref: str) -> str | None:
     if "$" in ref:
         return f"{ref}: a variable image cannot be checked"
     name, at, digest = ref.partition("@")
-    if at:
-        return None if re.fullmatch(r"sha256:[0-9a-f]{64}", digest) else f"{ref}: a digest must be sha256:<64 hex>"
+    if at and not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):
+        return f"{ref}: a digest must be sha256:<64 hex>"
     last = name.rsplit("/", 1)[-1]
     if ":" not in last:
-        return f"{ref}: no tag, so it means latest"
+        return None if at else f"{ref}: no tag, so it means latest"
     tag = last.split(":", 1)[1]
-    if not re.search(r"\d", tag):  # latest, main, nightly, stable, cuda...: a name, not a version
+    if not re.search(r"\d", tag):  # latest, main, nightly, stable, cuda...: a name, not a version, even beside a digest
         return f"{ref}: the tag {tag!r} moves; pin a version"
     return None
 

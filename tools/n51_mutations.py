@@ -1,7 +1,7 @@
 """N5.1: the single-break mutation pass over the kit checks (L-2, L-11).
 
 Each mutation breaks one thing (a kit file, the compose file, the fact registry, the OD list, or one key of one refusal
-set in vrag.kit), runs tests/test_n51_kit.py, and restores the file from the git index. Every mutation must be caught.
+set in vrag.kit), runs the N5.1 tests (the kit checks and the kit content), and restores the file from the git index. Every mutation must be caught.
 
 Run it from the repo root on a tree whose files it touches are committed or staged, with nothing else editing them:
 
@@ -14,7 +14,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 env = dict(os.environ, HF_HUB_OFFLINE="1", PYTEST_DISABLE_PLUGIN_AUTOLOAD="1")
-CMD = ["uv", "run", "pytest", "-q", "-x", "-c", "pyproject.toml", "-o", "addopts=", "tests/test_n51_kit.py"]
+CMD = ["uv", "run", "pytest", "-q", "-x", "-c", "pyproject.toml", "-o", "addopts=", "tests/test_n51_kit.py",
+       "tests/test_n51_content.py"]
 
 
 def sub(path, old, new):
@@ -34,6 +35,8 @@ M = []
 # repo-level breaks
 M += [("compose latest", *sub("docker-compose.yml", "vllm/vllm-openai:v0.34.0", "vllm/vllm-openai:latest")),
       ("compose no tag", *sub("docker-compose.yml", "vllm/vllm-openai:v0.34.0", "vllm/vllm-openai")),
+      ("compose digest dropped", *sub("docker-compose.yml", "@sha256:20fdb089454afbb324efa4110a2c025ff7b27cc1a086e07aa580b18df8ad1ce1", "")),
+      ("dockerfile base unpinned", *sub("Dockerfile", "python:3.11.18-slim-bookworm@sha256:", "python:latest@sha256:")),
       ("compose bad yaml", *append("docker-compose.yml", "  bad: [\n")),
       ("compose literal key", *sub("docker-compose.yml", "${HF_TOKEN:-}", "hf_literal")),
       ("untraced number", *append("docs/reference-architecture.md", "\nVoice-to-voice p50 was 4,900 ms.\n")),
@@ -83,7 +86,8 @@ M += [("pending off", *sub(K, "if run.startswith(PENDING_RUN_PREFIXES):", "if Fa
       ("outside repo off", *sub(K, "if root.resolve() not in [dest, *dest.parents]:", "if False:")),
       ("exists off", *sub(K, "if not dest.exists():", "if False:")),
       ("digit tag off", *sub(K, 'if not re.search(r"\\d", tag):', "if False:")),
-      ("digest form off", *sub(K, 'return None if re.fullmatch(r"sha256:[0-9a-f]{64}", digest) else', "return None if True else")),
+      ("digest form off", *sub(K, 'if at and not re.fullmatch(r"sha256:[0-9a-f]{64}", digest):', "if False:")),
+      ("tagless digest off", *sub(K, 'return None if at else f"{ref}: no tag, so it means latest"', "return None")),
       ("variable image off", *sub(K, 'if "$" in ref:', "if False:")),
       ("dockerfile FROM off", *sub(K, "                for ref in refs:", "                for ref in []:")),
       ("no FROM off", *sub(K, "                if not refs:", "                if False:")),

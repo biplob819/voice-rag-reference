@@ -3,7 +3,7 @@
 **Now:** the kit is built to the owner's answers. The owner chose "Accept all 9 (Recommended)" (D-37), so OD-1 to OD-9 take option A.
 - **What it holds:** the reference architecture, the deployment guide, the compose file with the laptop and GPU profiles, the Dockerfile, the Marp deck with three exercises and pre-work, and 78 facts read from landed results. Every number traces.
 - **N3.2:** it landed PASS (run n32-20261212T112024Z) and now shows as published in the results table, the speed table, the deck and the exercises. N3.1's FAIL stands beside it.
-- **Not done yet:** the laptop profile's start from scratch on a clean machine (OD-2), which needs Docker on this laptop and waits for the orchestrator's go (Next, below); and a rerun of the mutation pass on the revised list, which also waits for a go.
+- **Not done yet:** the laptop profile's start from scratch on a clean machine (OD-2; Next, below). The revised mutation pass is done: 75 of 75 caught after one fix.
 - No push, no tag, no GPU session. VR-05 is `building`.
 
 ## The OD list, as it is put to the owner
@@ -111,7 +111,15 @@ Each choice below is yours; the first option is recommended.
   - "wrong fact" now changes a real registry value;
   - mutations are added for the pending-wording guard and the list-marker pattern.
 
-  The revised list has not been run: it needs a quiet tree and the orchestrator's go.
+  **The revised pass (2026-12-12, with the orchestrator's go, quiet tree):**
+  - On 4643f27 it caught 70 of 72. The tree stayed clean and identical to 4643f27 afterwards (`git status` and `git diff --stat` empty).
+  - The 2 survivors were "compose latest" and "compose no tag". With the vLLM image pinned by digest, those breaks became `vllm/vllm-openai:latest@sha256:…` and `vllm/vllm-openai@sha256:…`. The kit check accepted any digest-pinned reference, and the tool ran only the kit-check tests, not the content tests that hold the owner's tag-and-digest rule.
+  - **Fixed tests first:**
+    - A case for `latest@sha256:…` failed first. `image_problem` now refuses a tag without a digit even beside a digest.
+    - The tool now runs both N5.1 test files.
+    - The "digest form" mutation was retargeted to the changed line.
+    - Three breaks were added: tagless digest, compose digest dropped, and the Dockerfile base on `latest`.
+  - **Rerun:** 75 of 75 caught.
 
 ## Next
 1. **The clean start of the laptop profile (OD-2).** It waits for the orchestrator's go, and never touches the default colima profile. The proposal:
@@ -124,5 +132,5 @@ Each choice below is yours; the first option is recommended.
      - `docker --context colima-vrag compose --profile laptop down`.
    - Then `colima delete -p vrag`.
    - The result is recorded here and in the guide's "What has and has not been proven".
-2. **The mutation pass** on the revised list, with the orchestrator's go.
+2. **The mutation pass:** done (75 of 75, above).
 3. **Converge,** then a fresh verifier.

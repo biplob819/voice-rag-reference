@@ -328,6 +328,7 @@ def test_a_pinned_compose_file_passes(tmp_path, text, dockerfile):
     ("services:\n  llm:\n    image: vllm/vllm-openai:${TAG}\n", None, "variable image"),
     ("services:\n  llm:\n    image: vllm/vllm-openai@sha256:abc\n", None, "digest must be"),
     ("services:\n  llm:\n    image: vllm/vllm-openai:cuda\n", None, "moves"),
+    ("services:\n  llm:\n    image: vllm/vllm-openai:latest@sha256:" + "a" * 64 + "\n", None, "moves"),
     ("services:\n  app:\n    image: vrag-app:0.1.0\n    build: .\n", None, "does not exist"),
     ("services:\n  app:\n    image: vrag-app:0.1.0\n    build: .\n", "RUN true\n", "has no FROM"),
     ("services:\n  app:\n    image: vrag-app:0.1.0\n    build: .\n", "FROM python\n", "FROM python: no tag"),
