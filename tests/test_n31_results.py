@@ -75,6 +75,15 @@ def test_the_numbers_run_state_quotes_are_the_committed_files():
         assert row in text, row
     s = json.loads((RAW / f"{RUN}-session.json").read_text())
     assert f"{s['session_hours']} session hours" in text
+    steps = s["steps_min"]
+    setup = list(steps)[:list(steps).index("verify-questions") + 1]  # gpu-check through verify-questions
+    total = round(sum(steps[k] for k in setup), 2)
+    with_engine = round(total + steps["vllm-start-base"] + steps["llm-smoke-base"], 2)
+    assert f"setup {total} min (gpu-check through verify-questions, from session.json's steps_min)" in text
+    assert f"{with_engine} min with the first vLLM start and its LLM smoke" in text
+    assert "setup about 14 min" not in text, "a number that does not trace to results/ (verifier, 2026-12-12)"
+    assert "The evidence points to the audio, not the pipeline" in text and "no same-audio control" in text
+    assert "L-22" in text
     a = {t["question_id"]: t for t in map(json.loads, (RAW / "n21-20261210T190959Z-v0" / "turns.jsonl").read_text().splitlines())}
     b = {t["question_id"]: t for t in map(json.loads, (RAW / f"{RUN}-baseline-v0" / "turns.jsonl").read_text().splitlines())}
     same_tr = sum(1 for q in a if a[q]["transcript"] == b[q]["transcript"])

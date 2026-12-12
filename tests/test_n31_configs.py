@@ -163,6 +163,10 @@ def test_the_baseline_sends_n21s_requests_and_gives_n21s_turns(tmp_path, reading
     c = json.loads((tmp_path / "base" / "config.json").read_text())
     assert c["opt_config"] == "baseline" and c["opt_flags"] == [] and c["serve_args"] == optim.N21_SERVE_ARGS
     assert c["system_prompt_sha256"] == optim.prompt_sha256("n11") and c["max_tokens"] == 512 and c["k_final"] == 5
+    # Rerank depth and batch (the criterion's words): all 20 search candidates, in N2.1's reranker batch (the
+    # NemotronReranker default N2.1 ran with); a batch of 10, the o3-rerank value, must fail here (verifier, 2026-12-12).
+    n21_batch = inspect.signature(backends.NemotronReranker.__init__).parameters["batch_size"].default
+    assert (c["k_search"], c["rerank_candidates"], c["rerank_batch"]) == (20, None, n21_batch) == (20, None, 8)
     s = json.loads((tmp_path / "base" / "summary.json").read_text())
     assert s["opt_config"] == "baseline" and s["n_speak_errors"] == 0 and len(s["answers_sha256"]) == 4
     assert (tmp_path / "base" / "engine.json").is_file()
