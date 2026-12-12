@@ -67,11 +67,57 @@ def test_the_steps_and_budgets_fit_the_deadline_and_the_spec_quotes_them():
     assert tuple(budgets) == land_opt2.STEPS
     total = sum(budgets.values())
     assert ns["DEADLINE_H"] == 9.0 and total <= ns["DEADLINE_H"] * 60
-    assert total == 510, "N3.1's 505 and the 5-minute seed check"
+    assert total == 511, "N3.1's 505, the 5-minute seed check and the 1-minute seed match"
+    setup = list(ns["SETUP_BUDGET"])
+    assert setup.index("seed-check") < setup.index("question-audio") == setup.index("seed-match") - 1
+    assert setup.index("seed-match") < setup.index("snapshot") and ns["SETUP_BUDGET"]["seed-match"] == 1
     evals = [v for k, v in budgets.items() if k.startswith("eval-")]
     assert len(evals) == N_EVALS and min(evals) >= 1.3 * 12.18, "1.3 x N2.1's slowest repeat"
     spec = SPEC.read_text(encoding="utf-8")
-    assert "Worst case: 8.5 session hours** (510 min)" in spec and round(total / 60, 1) == 8.5
+    assert "Worst case: 8.5 session hours** (511 min)" in spec and round(total / 60, 1) == 8.5
+    assert "Worst case 511 min (8.5 h)" in text() and "| seed-match | 1 |" in text()
+
+
+def test_the_committed_notebook_is_the_generators_output():
+    """L-17: the notebook is made from N3.1's by a fixed, committed generator; regenerate, never hand-edit."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("make_nb_n32", ROOT / "tools" / "make_nb_n32.py")
+    gen = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gen)
+    assert gen.build(ROOT) == (ROOT / "notebooks" / "kaggle" / "n32_optimisations_same_audio.ipynb").read_text()
+
+
+def test_the_seed_check_n_is_the_codes_and_the_command_uses_it():
+    ns = helpers()
+    assert ns["SEED_CHECK_N"] == tts_questions.SEED_CHECK_N == 3
+    assert "seed-check --seed {AUDIO_SEED} --n {SEED_CHECK_N} " in text()
+
+
+def _seed_rec(rows, n=3, **over):
+    shas = [r["sha256"] for r in rows[:n]]
+    return {"ok": True, "seed": 0, "n": n, "ids": [r["id"] for r in rows[:n]], "loads": [shas, list(shas)],
+            "problems": []} | over
+
+
+ROWS = [{"id": f"q{i}", "sha256": f"{i:064x}"} for i in range(5)]
+
+
+@pytest.mark.parametrize("rec, needle", [
+    (_seed_rec(ROWS), None),
+    (_seed_rec(ROWS, n=0), "n=0"),
+    (_seed_rec(ROWS, n=2), "n=2"),
+    (_seed_rec(ROWS, ids=["q1", "q0", "q2"]), "question ids"),
+    (_seed_rec(ROWS, loads=[["0" * 64] * 3] * 2), "not the manifest's first files"),
+    (_seed_rec(ROWS, ok=False), "did not pass"),
+    (_seed_rec(ROWS[:2], n=2), "n=2"),
+])
+def test_the_seed_match_compares_the_seed_checks_first_files_with_the_manifests(rec, needle):
+    problems = helpers()["seed_match_problems"](rec, ROWS)
+    if needle is None:
+        assert problems == []
+    else:
+        assert any(needle in p for p in problems), problems
 
 
 @pytest.fixture(scope="module")
@@ -177,6 +223,24 @@ def test_the_seed_check_stops_the_run_before_any_measured_step_when_the_seed_doe
     assert rec["ok"] is False and rec["seed"] == tts_questions.AUDIO_SEED
     res = _check(run, remote)
     assert res.problems == [] and res.status == "partial", res.problems
+
+
+def test_a_seed_check_that_is_not_the_question_audio_stops_the_run_before_any_measured_step(
+        tmp_path, monkeypatch, remote, hub):
+    """Finding 4: the seed reproduces inside each process but the question audio (another process) differs from what
+    the seed check heard. The seed match stops the run right after the question audio, before any engine starts,
+    instead of the landing check finding it after the whole run."""
+    run = run_notebook(tmp_path, monkeypatch, remote, hub[0], piper_noise="per-process")
+    assert run.session["failed_step"] == "seed-match" and not run.calls("vllm") and "!! FAILED" in run.out
+    assert "not the manifest's first files" in run.session["error"]
+    assert run.session["steps_min"].keys() >= {"seed-check", "question-audio", "seed-match"}
+    assert "snapshot" not in run.session["steps_min"]
+    res = _check(run, remote)
+    assert res.problems == [] and res.status == "partial", res.problems
+
+
+def test_the_verdict_printout_names_n32(good_run):
+    assert "N3.2 overall:" in good_run.out and "N3.1 overall" not in text()
 
 
 def test_every_turn_heard_the_seeded_manifest_and_the_seed_check_heard_it_too(good_run):

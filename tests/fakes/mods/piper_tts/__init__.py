@@ -4,10 +4,13 @@ hear what Piper "said". FAKE_PIPER_FAIL=load fails the load; FAKE_PIPER_SILENT=1
 
 N3.2: FAKE_PIPER_NOISE=1 adds 0 to 40 samples of trailing silence to each chunk, drawn from onnxruntime's seed when one
 was set before the voice loaded (the real voice's noise comes from seeded random operators), else from os.urandom, so
-unseeded takes differ and seeded fresh loads repeat; FAKE_PIPER_NOISE=unseedable ignores the seed."""
+unseeded takes differ and seeded fresh loads repeat; FAKE_PIPER_NOISE=unseedable ignores the seed;
+FAKE_PIPER_NOISE=per-process draws from the seed and the process's command line, so fresh loads in one process repeat
+while the seed check and the question audio (two processes) differ."""
 import os
 import random
 import re
+import sys
 from dataclasses import dataclass
 
 import fakecalls
@@ -34,7 +37,9 @@ class PiperVoice:
 
         mode, seed = os.environ.get("FAKE_PIPER_NOISE", ""), getattr(onnxruntime, "_SEED", None)
         self._rng = None
-        if mode:
+        if mode == "per-process" and seed is not None:
+            self._rng = random.Random(f"{seed}:{' '.join(sys.argv)}")
+        elif mode:
             self._rng = random.Random(seed if (seed is not None and mode != "unseedable") else os.urandom(8))
 
     @staticmethod

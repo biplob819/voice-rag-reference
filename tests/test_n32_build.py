@@ -101,6 +101,26 @@ def test_the_seed_check_fails_when_the_seed_does_not_reproduce(served, tmp_path,
     assert rec["ok"] is False and any("do not reproduce" in p for p in rec["problems"])
 
 
+def test_the_seed_check_refuses_n_0(served, tmp_path, monkeypatch):
+    """Finding 4: a seed check over no questions would prove nothing, so it fails."""
+    monkeypatch.setenv("FAKE_PIPER_NOISE", "1")
+    out = tmp_path / "seed-check.json"
+    assert voice_eval.main(["seed-check", "--seed", "0", "--n", "0", "--questions", str(QUESTIONS), "--spoken",
+                            str(SPOKEN), "--out", str(out)]) == 1
+    rec = json.loads(out.read_text())
+    assert rec["ok"] is False and rec["n"] == 0 and any("at least 1" in p for p in rec["problems"])
+
+
+def test_the_seed_check_n_is_fixed_and_the_cli_default(served, tmp_path, monkeypatch):
+    """The builder's call, named in D-36: the seed check says the first 3 questions."""
+    monkeypatch.setenv("FAKE_PIPER_NOISE", "1")
+    assert tts_questions.SEED_CHECK_N == 3
+    out = tmp_path / "seed-check.json"
+    assert voice_eval.main(["seed-check", "--seed", "0", "--questions", str(QUESTIONS), "--spoken", str(SPOKEN),
+                            "--out", str(out)]) == 0
+    assert json.loads(out.read_text())["n"] == tts_questions.SEED_CHECK_N
+
+
 # ---------- every turn's question-audio checksum (OD-8) ----------
 
 

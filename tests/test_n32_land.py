@@ -115,10 +115,21 @@ def test_the_manifest_must_record_the_seed(good, remote, tmp_path, edit, needle)
     (lambda r: r | {"seed": 7}, "seed 7"),
     (lambda r: r | {"loads": [r["loads"][0], ["0" * 64] * len(r["loads"][0])]}, "the two loads differ"),
     (lambda r: r | {"loads": [["0" * 64] * r["n"]] * 2}, "not the manifest's first"),
+    (lambda r: r | {"n": 0, "ids": [], "loads": [[], []]}, "n 0, expected the fixed 3"),
+    (lambda r: r | {"n": 2, "ids": r["ids"][:2], "loads": [x[:2] for x in r["loads"]]}, "n 2, expected the fixed 3"),
+    (lambda r: r | {"n": 4}, "n 4, expected the fixed 3"),
+    (lambda r: r | {"loads": [x[:2] for x in r["loads"]]}, "each load holds n files"),
+    (lambda r: r | {"ids": r["ids"][:2]}, "n question ids"),
+    (lambda r: r | {"ids": list(reversed(r["ids"]))}, "question ids are not the manifest's first"),
 ])
 def test_each_seed_check_rule_refuses_its_own_case(good, remote, tmp_path, edit, needle):
     z = _edit(good, tmp_path, "seed-check.json", _json_edit(edit))
     _refused(_check(z, remote), needle)
+
+
+def test_a_seed_check_of_no_questions_is_refused_without_a_manifest_too():
+    rec = {"ok": True, "seed": 0, "n": 0, "ids": [], "loads": [[], []], "problems": []}
+    assert any("n 0" in p for p in land_opt2.seed_check_problems(rec, None, None))
 
 
 @pytest.mark.parametrize("edit, needle", [
