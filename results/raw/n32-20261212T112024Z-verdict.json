@@ -1,0 +1,1001 @@
+{
+ "changes": {
+  "per-sentence": {
+   "after_ms": 4120.261,
+   "before_ms": 4913.373,
+   "config": "o5-sentence",
+   "delta_ms": -793.1119999999992,
+   "delta_pct": -16.14190496019739,
+   "guard_pass": true,
+   "n21_before_ms": 4878.058,
+   "pass": true,
+   "rerun_pass": true
+  },
+  "rerank-fewer": {
+   "after_ms": 4194.329,
+   "before_ms": 4913.373,
+   "config": "o3-rerank",
+   "delta_ms": -719.0439999999999,
+   "delta_pct": -14.634427306862312,
+   "guard_pass": true,
+   "n21_before_ms": 4878.058,
+   "pass": true,
+   "rerun_pass": true
+  },
+  "short-answer": {
+   "after_ms": 4441.161,
+   "before_ms": 4913.373,
+   "config": "o1-short",
+   "delta_ms": -472.21199999999953,
+   "delta_pct": -9.610750089602389,
+   "guard_pass": true,
+   "n21_before_ms": 4878.058,
+   "pass": true,
+   "rerun_pass": true
+  },
+  "spec-decode": {
+   "after_ms": 4435.756,
+   "before_ms": 4913.373,
+   "config": "o2-specdec",
+   "delta_ms": -477.6169999999993,
+   "delta_pct": -9.720755985755595,
+   "guard_pass": true,
+   "n21_before_ms": 4878.058,
+   "pass": true,
+   "rerun_pass": true
+  },
+  "ttft": {
+   "after_ms": 4032.808,
+   "before_ms": 4913.373,
+   "config": "o4-ttft",
+   "delta_ms": -880.5649999999996,
+   "delta_pct": -17.921802395218105,
+   "guard_pass": true,
+   "n21_before_ms": 4878.058,
+   "pass": true,
+   "rerun_pass": true
+  }
+ },
+ "configs": {
+  "baseline": {
+   "counts": {
+    "v0": {
+     "citation_check_ok": 86,
+     "correct": 68,
+     "grounded_correct": 60
+    },
+    "v1": {
+     "citation_check_ok": 86,
+     "correct": 68,
+     "grounded_correct": 60
+    },
+    "v2": {
+     "citation_check_ok": 86,
+     "correct": 68,
+     "grounded_correct": 60
+    }
+   },
+   "guard": {
+    "judged": true,
+    "lines": [
+     {
+      "count": 68,
+      "drop": 0,
+      "metric": "correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 68,
+      "repeat": "v0"
+     },
+     {
+      "count": 60,
+      "drop": 0,
+      "metric": "grounded_correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 60,
+      "repeat": "v0"
+     },
+     {
+      "count": 86,
+      "drop": 0,
+      "metric": "citation_check_ok",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 86,
+      "repeat": "v0"
+     }
+    ],
+    "max_drop": 2,
+    "pass": true,
+    "why": null
+   },
+   "identical_answers_to_baseline": 100,
+   "judged": true,
+   "n_fallback": {
+    "v0": 14,
+    "v1": 14,
+    "v2": 14
+   },
+   "n_partial_spoken": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0
+   },
+   "n_questions": 100,
+   "p50_ms": 4913.373,
+   "p50_ms_per_repeat": {
+    "v0": 4889.506,
+    "v1": 4913.373,
+    "v2": 4902.2
+   },
+   "p95_ms": 8064.687,
+   "rerun": {
+    "diffs": {
+     "correct": 0,
+     "grounded_correct": 0
+    },
+    "judged": true,
+    "pass": true
+   },
+   "stage_p50_ms": {
+    "v0": {
+     "asr": 134.233,
+     "cite": 0.911,
+     "embed": 20.989,
+     "llm": 3443.514,
+     "rerank": 1029.21,
+     "search": 2.45,
+     "speak_at": null,
+     "ttfa": 336.618,
+     "ttft": 1236.479,
+     "tts": 420.504,
+     "voice_to_voice": 4889.506,
+     "voice_to_voice_answered": 4950.142
+    },
+    "v1": {
+     "asr": 134.116,
+     "cite": 0.927,
+     "embed": 21.405,
+     "llm": 3433.151,
+     "rerank": 1031.716,
+     "search": 2.511,
+     "speak_at": null,
+     "ttfa": 340.256,
+     "ttft": 1245.364,
+     "tts": 424.445,
+     "voice_to_voice": 4913.373,
+     "voice_to_voice_answered": 4996.224
+    },
+    "v2": {
+     "asr": 134.058,
+     "cite": 0.914,
+     "embed": 21.312,
+     "llm": 3425.689,
+     "rerank": 1031.254,
+     "search": 2.468,
+     "speak_at": null,
+     "ttfa": 342.46,
+     "ttft": 1235.234,
+     "tts": 433.185,
+     "voice_to_voice": 4902.2,
+     "voice_to_voice_answered": 4948.142
+    }
+   },
+   "why": null
+  },
+  "combined": {
+   "counts": {
+    "v0": {
+     "citation_check_ok": 89,
+     "correct": 71,
+     "grounded_correct": 65
+    },
+    "v1": {
+     "citation_check_ok": 89,
+     "correct": 71,
+     "grounded_correct": 65
+    },
+    "v2": {
+     "citation_check_ok": 89,
+     "correct": 71,
+     "grounded_correct": 65
+    }
+   },
+   "guard": {
+    "judged": true,
+    "lines": [
+     {
+      "count": 71,
+      "drop": -3,
+      "metric": "correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 68,
+      "repeat": "v0"
+     },
+     {
+      "count": 65,
+      "drop": -5,
+      "metric": "grounded_correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 60,
+      "repeat": "v0"
+     },
+     {
+      "count": 89,
+      "drop": -3,
+      "metric": "citation_check_ok",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 86,
+      "repeat": "v0"
+     }
+    ],
+    "max_drop": 2,
+    "pass": true,
+    "why": null
+   },
+   "identical_answers_to_baseline": 24,
+   "judged": true,
+   "n_fallback": {
+    "v0": 11,
+    "v1": 11,
+    "v2": 11
+   },
+   "n_partial_spoken": {
+    "v0": 2,
+    "v1": 2,
+    "v2": 2
+   },
+   "n_questions": 100,
+   "p50_ms": 2312.15,
+   "p50_ms_per_repeat": {
+    "v0": 2312.639,
+    "v1": 2294.9,
+    "v2": 2312.15
+   },
+   "p95_ms": 3456.382,
+   "rerun": {
+    "diffs": {
+     "correct": 0,
+     "grounded_correct": 0
+    },
+    "judged": true,
+    "pass": true
+   },
+   "stage_p50_ms": {
+    "v0": {
+     "asr": 129.265,
+     "cite": 0.672,
+     "embed": 20.998,
+     "llm": 1542.191,
+     "rerank": 519.361,
+     "search": 2.439,
+     "speak_at": 2028.891,
+     "ttfa": 288.61,
+     "ttft": 607.648,
+     "tts": 332.852,
+     "voice_to_voice": 2312.639,
+     "voice_to_voice_answered": 2290.613
+    },
+    "v1": {
+     "asr": 130.148,
+     "cite": 0.667,
+     "embed": 20.807,
+     "llm": 1519.401,
+     "rerank": 525.85,
+     "search": 2.486,
+     "speak_at": 2016.499,
+     "ttfa": 291.489,
+     "ttft": 604.828,
+     "tts": 331.863,
+     "voice_to_voice": 2294.9,
+     "voice_to_voice_answered": 2260.626
+    },
+    "v2": {
+     "asr": 130.317,
+     "cite": 0.693,
+     "embed": 21.322,
+     "llm": 1526.387,
+     "rerank": 524.069,
+     "search": 2.481,
+     "speak_at": 2046.006,
+     "ttfa": 287.856,
+     "ttft": 606.36,
+     "tts": 331.858,
+     "voice_to_voice": 2312.15,
+     "voice_to_voice_answered": 2299.219
+    }
+   },
+   "why": null
+  },
+  "o1-short": {
+   "counts": {
+    "v0": {
+     "citation_check_ok": 87,
+     "correct": 69,
+     "grounded_correct": 61
+    },
+    "v1": {
+     "citation_check_ok": 87,
+     "correct": 69,
+     "grounded_correct": 61
+    },
+    "v2": {
+     "citation_check_ok": 87,
+     "correct": 69,
+     "grounded_correct": 61
+    }
+   },
+   "guard": {
+    "judged": true,
+    "lines": [
+     {
+      "count": 69,
+      "drop": -1,
+      "metric": "correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 68,
+      "repeat": "v0"
+     },
+     {
+      "count": 61,
+      "drop": -1,
+      "metric": "grounded_correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 60,
+      "repeat": "v0"
+     },
+     {
+      "count": 87,
+      "drop": -1,
+      "metric": "citation_check_ok",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 86,
+      "repeat": "v0"
+     }
+    ],
+    "max_drop": 2,
+    "pass": true,
+    "why": null
+   },
+   "identical_answers_to_baseline": 51,
+   "judged": true,
+   "n_fallback": {
+    "v0": 13,
+    "v1": 13,
+    "v2": 13
+   },
+   "n_partial_spoken": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0
+   },
+   "n_questions": 100,
+   "p50_ms": 4441.161,
+   "p50_ms_per_repeat": {
+    "v0": 4441.161,
+    "v1": 4436.985,
+    "v2": 4426.038
+   },
+   "p95_ms": 6852.474,
+   "rerun": {
+    "diffs": {
+     "correct": 0,
+     "grounded_correct": 0
+    },
+    "judged": true,
+    "pass": true
+   },
+   "stage_p50_ms": {
+    "v0": {
+     "asr": 134.192,
+     "cite": 0.792,
+     "embed": 20.897,
+     "llm": 2930.288,
+     "rerank": 1032.557,
+     "search": 2.494,
+     "speak_at": null,
+     "ttfa": 344.631,
+     "ttft": 1242.982,
+     "tts": 361.738,
+     "voice_to_voice": 4441.161,
+     "voice_to_voice_answered": 4541.386
+    },
+    "v1": {
+     "asr": 132.614,
+     "cite": 0.745,
+     "embed": 21.036,
+     "llm": 2939.015,
+     "rerank": 1033.686,
+     "search": 2.436,
+     "speak_at": null,
+     "ttfa": 339.362,
+     "ttft": 1251.423,
+     "tts": 370.828,
+     "voice_to_voice": 4436.985,
+     "voice_to_voice_answered": 4583.508
+    },
+    "v2": {
+     "asr": 132.833,
+     "cite": 0.789,
+     "embed": 20.785,
+     "llm": 2914.891,
+     "rerank": 1027.704,
+     "search": 2.447,
+     "speak_at": null,
+     "ttfa": 342.669,
+     "ttft": 1257.067,
+     "tts": 368.83,
+     "voice_to_voice": 4426.038,
+     "voice_to_voice_answered": 4472.051
+    }
+   },
+   "why": null
+  },
+  "o2-specdec": {
+   "counts": {
+    "v0": {
+     "citation_check_ok": 86,
+     "correct": 68,
+     "grounded_correct": 61
+    },
+    "v1": {
+     "citation_check_ok": 86,
+     "correct": 68,
+     "grounded_correct": 61
+    },
+    "v2": {
+     "citation_check_ok": 86,
+     "correct": 68,
+     "grounded_correct": 61
+    }
+   },
+   "guard": {
+    "judged": true,
+    "lines": [
+     {
+      "count": 68,
+      "drop": 0,
+      "metric": "correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 68,
+      "repeat": "v0"
+     },
+     {
+      "count": 61,
+      "drop": -1,
+      "metric": "grounded_correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 60,
+      "repeat": "v0"
+     },
+     {
+      "count": 86,
+      "drop": 0,
+      "metric": "citation_check_ok",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 86,
+      "repeat": "v0"
+     }
+    ],
+    "max_drop": 2,
+    "pass": true,
+    "why": null
+   },
+   "identical_answers_to_baseline": 93,
+   "judged": true,
+   "n_fallback": {
+    "v0": 14,
+    "v1": 14,
+    "v2": 14
+   },
+   "n_partial_spoken": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0
+   },
+   "n_questions": 100,
+   "p50_ms": 4435.756,
+   "p50_ms_per_repeat": {
+    "v0": 4438.331,
+    "v1": 4427.016,
+    "v2": 4435.756
+   },
+   "p95_ms": 6986.843,
+   "rerun": {
+    "diffs": {
+     "correct": 0,
+     "grounded_correct": 0
+    },
+    "judged": true,
+    "pass": true
+   },
+   "stage_p50_ms": {
+    "v0": {
+     "asr": 132.063,
+     "cite": 0.916,
+     "embed": 21.208,
+     "llm": 2803.928,
+     "rerank": 1032.177,
+     "search": 2.475,
+     "speak_at": null,
+     "ttfa": 327.182,
+     "ttft": 1232.896,
+     "tts": 414.88,
+     "voice_to_voice": 4438.331,
+     "voice_to_voice_answered": 4462.303
+    },
+    "v1": {
+     "asr": 132.31,
+     "cite": 0.931,
+     "embed": 21.107,
+     "llm": 2792.874,
+     "rerank": 1031.202,
+     "search": 2.471,
+     "speak_at": null,
+     "ttfa": 325.358,
+     "ttft": 1238.285,
+     "tts": 405.957,
+     "voice_to_voice": 4427.016,
+     "voice_to_voice_answered": 4435.056
+    },
+    "v2": {
+     "asr": 132.19,
+     "cite": 0.911,
+     "embed": 21.235,
+     "llm": 2797.798,
+     "rerank": 1034.598,
+     "search": 2.467,
+     "speak_at": null,
+     "ttfa": 327.372,
+     "ttft": 1230.522,
+     "tts": 406.399,
+     "voice_to_voice": 4435.756,
+     "voice_to_voice_answered": 4459.173
+    }
+   },
+   "why": null
+  },
+  "o3-rerank": {
+   "counts": {
+    "v0": {
+     "citation_check_ok": 89,
+     "correct": 69,
+     "grounded_correct": 63
+    },
+    "v1": {
+     "citation_check_ok": 89,
+     "correct": 69,
+     "grounded_correct": 63
+    },
+    "v2": {
+     "citation_check_ok": 89,
+     "correct": 69,
+     "grounded_correct": 63
+    }
+   },
+   "guard": {
+    "judged": true,
+    "lines": [
+     {
+      "count": 69,
+      "drop": -1,
+      "metric": "correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 68,
+      "repeat": "v0"
+     },
+     {
+      "count": 63,
+      "drop": -3,
+      "metric": "grounded_correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 60,
+      "repeat": "v0"
+     },
+     {
+      "count": 89,
+      "drop": -3,
+      "metric": "citation_check_ok",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 86,
+      "repeat": "v0"
+     }
+    ],
+    "max_drop": 2,
+    "pass": true,
+    "why": null
+   },
+   "identical_answers_to_baseline": 56,
+   "judged": true,
+   "n_fallback": {
+    "v0": 11,
+    "v1": 11,
+    "v2": 11
+   },
+   "n_partial_spoken": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0
+   },
+   "n_questions": 100,
+   "p50_ms": 4194.329,
+   "p50_ms_per_repeat": {
+    "v0": 4192.354,
+    "v1": 4194.329,
+    "v2": 4193.405
+   },
+   "p95_ms": 7775.78,
+   "rerun": {
+    "diffs": {
+     "correct": 0,
+     "grounded_correct": 0
+    },
+    "judged": true,
+    "pass": true
+   },
+   "stage_p50_ms": {
+    "v0": {
+     "asr": 132.428,
+     "cite": 0.862,
+     "embed": 21.195,
+     "llm": 3068.121,
+     "rerank": 529.093,
+     "search": 2.491,
+     "speak_at": null,
+     "ttfa": 334.317,
+     "ttft": 1218.364,
+     "tts": 388.321,
+     "voice_to_voice": 4192.354,
+     "voice_to_voice_answered": 4208.917
+    },
+    "v1": {
+     "asr": 132.966,
+     "cite": 0.867,
+     "embed": 21.042,
+     "llm": 3057.721,
+     "rerank": 530.087,
+     "search": 2.456,
+     "speak_at": null,
+     "ttfa": 330.805,
+     "ttft": 1221.667,
+     "tts": 373.1,
+     "voice_to_voice": 4194.329,
+     "voice_to_voice_answered": 4208.612
+    },
+    "v2": {
+     "asr": 131.546,
+     "cite": 0.849,
+     "embed": 20.953,
+     "llm": 3071.025,
+     "rerank": 513.103,
+     "search": 2.454,
+     "speak_at": null,
+     "ttfa": 333.211,
+     "ttft": 1216.581,
+     "tts": 372.064,
+     "voice_to_voice": 4193.405,
+     "voice_to_voice_answered": 4214.847
+    }
+   },
+   "why": null
+  },
+  "o4-ttft": {
+   "counts": {
+    "v0": {
+     "citation_check_ok": 90,
+     "correct": 71,
+     "grounded_correct": 65
+    },
+    "v1": {
+     "citation_check_ok": 90,
+     "correct": 71,
+     "grounded_correct": 65
+    },
+    "v2": {
+     "citation_check_ok": 90,
+     "correct": 71,
+     "grounded_correct": 65
+    }
+   },
+   "guard": {
+    "judged": true,
+    "lines": [
+     {
+      "count": 71,
+      "drop": -3,
+      "metric": "correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 68,
+      "repeat": "v0"
+     },
+     {
+      "count": 65,
+      "drop": -5,
+      "metric": "grounded_correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 60,
+      "repeat": "v0"
+     },
+     {
+      "count": 90,
+      "drop": -4,
+      "metric": "citation_check_ok",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 86,
+      "repeat": "v0"
+     }
+    ],
+    "max_drop": 2,
+    "pass": true,
+    "why": null
+   },
+   "identical_answers_to_baseline": 22,
+   "judged": true,
+   "n_fallback": {
+    "v0": 10,
+    "v1": 10,
+    "v2": 10
+   },
+   "n_partial_spoken": {
+    "v0": 0,
+    "v1": 0,
+    "v2": 0
+   },
+   "n_questions": 100,
+   "p50_ms": 4032.808,
+   "p50_ms_per_repeat": {
+    "v0": 3988.144,
+    "v1": 4032.808,
+    "v2": 3986.641
+   },
+   "p95_ms": 6929.587,
+   "rerun": {
+    "diffs": {
+     "correct": 0,
+     "grounded_correct": 0
+    },
+    "judged": true,
+    "pass": true
+   },
+   "stage_p50_ms": {
+    "v0": {
+     "asr": 134.473,
+     "cite": 0.87,
+     "embed": 21.031,
+     "llm": 2430.33,
+     "rerank": 1029.919,
+     "search": 2.455,
+     "speak_at": null,
+     "ttfa": 299.412,
+     "ttft": 624.634,
+     "tts": 453.572,
+     "voice_to_voice": 3988.144,
+     "voice_to_voice_answered": 3966.7
+    },
+    "v1": {
+     "asr": 130.244,
+     "cite": 0.832,
+     "embed": 21.009,
+     "llm": 2453.96,
+     "rerank": 1022.377,
+     "search": 2.455,
+     "speak_at": null,
+     "ttfa": 308.777,
+     "ttft": 630.746,
+     "tts": 438.855,
+     "voice_to_voice": 4032.808,
+     "voice_to_voice_answered": 3997.813
+    },
+    "v2": {
+     "asr": 129.356,
+     "cite": 0.886,
+     "embed": 20.708,
+     "llm": 2459.284,
+     "rerank": 1027.492,
+     "search": 2.465,
+     "speak_at": null,
+     "ttfa": 297.85,
+     "ttft": 631.602,
+     "tts": 437.345,
+     "voice_to_voice": 3986.641,
+     "voice_to_voice_answered": 3985.761
+    }
+   },
+   "why": null
+  },
+  "o5-sentence": {
+   "counts": {
+    "v0": {
+     "citation_check_ok": 86,
+     "correct": 68,
+     "grounded_correct": 60
+    },
+    "v1": {
+     "citation_check_ok": 86,
+     "correct": 68,
+     "grounded_correct": 60
+    },
+    "v2": {
+     "citation_check_ok": 86,
+     "correct": 68,
+     "grounded_correct": 60
+    }
+   },
+   "guard": {
+    "judged": true,
+    "lines": [
+     {
+      "count": 68,
+      "drop": 0,
+      "metric": "correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 68,
+      "repeat": "v0"
+     },
+     {
+      "count": 60,
+      "drop": 0,
+      "metric": "grounded_correct",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 60,
+      "repeat": "v0"
+     },
+     {
+      "count": 86,
+      "drop": 0,
+      "metric": "citation_check_ok",
+      "pass": true,
+      "reference": "in-session-baseline",
+      "reference_count": 86,
+      "repeat": "v0"
+     }
+    ],
+    "max_drop": 2,
+    "pass": true,
+    "why": null
+   },
+   "identical_answers_to_baseline": 100,
+   "judged": true,
+   "n_fallback": {
+    "v0": 14,
+    "v1": 14,
+    "v2": 14
+   },
+   "n_partial_spoken": {
+    "v0": 1,
+    "v1": 1,
+    "v2": 1
+   },
+   "n_questions": 100,
+   "p50_ms": 4120.261,
+   "p50_ms_per_repeat": {
+    "v0": 4116.857,
+    "v1": 4112.8,
+    "v2": 4120.261
+   },
+   "p95_ms": 5759.064,
+   "rerun": {
+    "diffs": {
+     "correct": 0,
+     "grounded_correct": 0
+    },
+    "judged": true,
+    "pass": true
+   },
+   "stage_p50_ms": {
+    "v0": {
+     "asr": 132.612,
+     "cite": 0.941,
+     "embed": 21.171,
+     "llm": 3444.907,
+     "rerank": 1026.385,
+     "search": 2.451,
+     "speak_at": 3796.862,
+     "ttfa": 334.406,
+     "ttft": 1231.878,
+     "tts": 430.554,
+     "voice_to_voice": 4116.857,
+     "voice_to_voice_answered": 4116.857
+    },
+    "v1": {
+     "asr": 134.501,
+     "cite": 0.861,
+     "embed": 20.828,
+     "llm": 3438.173,
+     "rerank": 1027.905,
+     "search": 2.464,
+     "speak_at": 3798.821,
+     "ttfa": 334.925,
+     "ttft": 1225.899,
+     "tts": 431.87,
+     "voice_to_voice": 4112.8,
+     "voice_to_voice_answered": 4146.073
+    },
+    "v2": {
+     "asr": 135.657,
+     "cite": 0.901,
+     "embed": 21.337,
+     "llm": 3409.582,
+     "rerank": 1029.008,
+     "search": 2.495,
+     "speak_at": 3769.222,
+     "ttfa": 345.237,
+     "ttft": 1230.487,
+     "tts": 426.632,
+     "voice_to_voice": 4120.261,
+     "voice_to_voice_answered": 4122.372
+    }
+   },
+   "why": null
+  }
+ },
+ "n32_readings": {
+  "configs": "all-seven",
+  "guard_metrics": "correct+grounded+citation-check",
+  "guard_reference": "in-session",
+  "guard_repeats": "v0",
+  "latency_bar": "under-2500",
+  "max_drop": "2",
+  "published": "side-by-side",
+  "rerun_scope": "combined",
+  "same_audio_proof": "per-turn",
+  "seeded_audio": "seed"
+ },
+ "overall": {
+  "config": "combined",
+  "guard_pass": true,
+  "latency_pass": true,
+  "max_ms": 2500,
+  "p50_ms": 2312.15,
+  "pass": true,
+  "rerun_pass": true,
+  "why": null
+ },
+ "owner_set": {
+  "guard_max_drop": 2,
+  "latency_pooling": "pooled",
+  "speak_mode": "per-sentence-pass",
+  "v2v_p50_max_ms": 2500
+ },
+ "reading": "Owner (D-27, the prereg, D-19): the combined voice-to-voice p50, nearest rank, pooled over v0 to v2, strictly under 2500 ms; each guarded count may fall at most 2 of 100. OD-1 to OD-5 (readings): which counts are guarded, against what, on which repeats, whether the combined pass needs its guard, and where the rerun line is judged. Builder (D-28): each change's latency is reported before (the in-session baseline) -> after, with N2.1's p50 next to it; a configuration with a missing, failed or simulated repeat is not judged.",
+ "readings": {
+  "guard_metrics": "correct+grounded+citation-check",
+  "guard_reference": "in-session-baseline",
+  "guard_repeats": "v0",
+  "overall_guard": "required",
+  "rerun_scope": "combined"
+ },
+ "reference": {
+  "counts": {
+   "citation_check_ok": 85,
+   "correct": 73,
+   "grounded_correct": 66
+  },
+  "run": "n21-20261210T190959Z",
+  "v2v_p50_ms": 4878.058
+ },
+ "run": "n32-20261212T112024Z",
+ "same_audio": {
+  "not_judged": [],
+  "problems": [],
+  "turns_checked": 2100
+ }
+}

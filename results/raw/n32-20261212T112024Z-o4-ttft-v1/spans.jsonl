@@ -1,0 +1,700 @@
+{"config_id": "o4-ttft", "dur_ms": 126.762, "ok": true, "stage": "asr", "start_ms": 1797086943535.458, "trace_id": "o4-ttft-k8s-001"}
+{"config_id": "o4-ttft", "dur_ms": 20.508, "ok": true, "stage": "embed", "start_ms": 1797086943662.265, "trace_id": "o4-ttft-k8s-001"}
+{"config_id": "o4-ttft", "dur_ms": 2.672, "ok": true, "stage": "search", "start_ms": 1797086943682.79, "trace_id": "o4-ttft-k8s-001"}
+{"config_id": "o4-ttft", "dur_ms": 798.024, "ok": true, "stage": "rerank", "start_ms": 1797086943685.498, "trace_id": "o4-ttft-k8s-001"}
+{"config_id": "o4-ttft", "dur_ms": 1463.829, "ok": true, "stage": "llm", "start_ms": 1797086944483.641, "trace_id": "o4-ttft-k8s-001", "ttft_ms": 505.751}
+{"config_id": "o4-ttft", "dur_ms": 0.786, "ok": true, "stage": "cite", "start_ms": 1797086945947.518, "trace_id": "o4-ttft-k8s-001"}
+{"config_id": "o4-ttft", "dur_ms": 233.641, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797086945948.44, "trace_id": "o4-ttft-k8s-001", "ttfa_ms": 233.582}
+{"config_id": "o4-ttft", "dur_ms": 115.247, "ok": true, "stage": "asr", "start_ms": 1797086946185.501, "trace_id": "o4-ttft-k8s-002"}
+{"config_id": "o4-ttft", "dur_ms": 23.993, "ok": true, "stage": "embed", "start_ms": 1797086946300.778, "trace_id": "o4-ttft-k8s-002"}
+{"config_id": "o4-ttft", "dur_ms": 3.282, "ok": true, "stage": "search", "start_ms": 1797086946324.79, "trace_id": "o4-ttft-k8s-002"}
+{"config_id": "o4-ttft", "dur_ms": 929.506, "ok": true, "stage": "rerank", "start_ms": 1797086946328.106, "trace_id": "o4-ttft-k8s-002"}
+{"config_id": "o4-ttft", "dur_ms": 1188.084, "ok": true, "stage": "llm", "start_ms": 1797086947257.74, "trace_id": "o4-ttft-k8s-002", "ttft_ms": 415.615}
+{"config_id": "o4-ttft", "dur_ms": 0.762, "ok": true, "stage": "cite", "start_ms": 1797086948445.849, "trace_id": "o4-ttft-k8s-002"}
+{"config_id": "o4-ttft", "dur_ms": 191.756, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797086948446.681, "trace_id": "o4-ttft-k8s-002", "ttfa_ms": 191.706}
+{"config_id": "o4-ttft", "dur_ms": 125.068, "ok": true, "stage": "asr", "start_ms": 1797086948640.779, "trace_id": "o4-ttft-k8s-003"}
+{"config_id": "o4-ttft", "dur_ms": 21.593, "ok": true, "stage": "embed", "start_ms": 1797086948765.879, "trace_id": "o4-ttft-k8s-003"}
+{"config_id": "o4-ttft", "dur_ms": 2.556, "ok": true, "stage": "search", "start_ms": 1797086948787.492, "trace_id": "o4-ttft-k8s-003"}
+{"config_id": "o4-ttft", "dur_ms": 1076.673, "ok": true, "stage": "rerank", "start_ms": 1797086948790.085, "trace_id": "o4-ttft-k8s-003"}
+{"config_id": "o4-ttft", "dur_ms": 3673.553, "ok": true, "stage": "llm", "start_ms": 1797086949866.872, "trace_id": "o4-ttft-k8s-003", "ttft_ms": 785.139}
+{"config_id": "o4-ttft", "dur_ms": 0.974, "ok": true, "stage": "cite", "start_ms": 1797086953540.451, "trace_id": "o4-ttft-k8s-003"}
+{"config_id": "o4-ttft", "dur_ms": 822.289, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797086953541.495, "trace_id": "o4-ttft-k8s-003", "ttfa_ms": 344.509}
+{"config_id": "o4-ttft", "dur_ms": 149.723, "ok": true, "stage": "asr", "start_ms": 1797086954368.532, "trace_id": "o4-ttft-k8s-004"}
+{"config_id": "o4-ttft", "dur_ms": 21.843, "ok": true, "stage": "embed", "start_ms": 1797086954518.284, "trace_id": "o4-ttft-k8s-004"}
+{"config_id": "o4-ttft", "dur_ms": 2.432, "ok": true, "stage": "search", "start_ms": 1797086954540.146, "trace_id": "o4-ttft-k8s-004"}
+{"config_id": "o4-ttft", "dur_ms": 930.503, "ok": true, "stage": "rerank", "start_ms": 1797086954542.635, "trace_id": "o4-ttft-k8s-004"}
+{"config_id": "o4-ttft", "dur_ms": 2099.967, "ok": true, "stage": "llm", "start_ms": 1797086955473.263, "trace_id": "o4-ttft-k8s-004", "ttft_ms": 888.382}
+{"config_id": "o4-ttft", "dur_ms": 1.051, "ok": true, "stage": "cite", "start_ms": 1797086957573.256, "trace_id": "o4-ttft-k8s-004"}
+{"config_id": "o4-ttft", "dur_ms": 193.865, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1797086957574.363, "trace_id": "o4-ttft-k8s-004", "ttfa_ms": 193.822}
+{"config_id": "o4-ttft", "dur_ms": 155.893, "ok": true, "stage": "asr", "start_ms": 1797086957771.769, "trace_id": "o4-ttft-k8s-005"}
+{"config_id": "o4-ttft", "dur_ms": 21.065, "ok": true, "stage": "embed", "start_ms": 1797086957927.7, "trace_id": "o4-ttft-k8s-005"}
+{"config_id": "o4-ttft", "dur_ms": 2.459, "ok": true, "stage": "search", "start_ms": 1797086957948.785, "trace_id": "o4-ttft-k8s-005"}
+{"config_id": "o4-ttft", "dur_ms": 1009.848, "ok": true, "stage": "rerank", "start_ms": 1797086957951.281, "trace_id": "o4-ttft-k8s-005"}
+{"config_id": "o4-ttft", "dur_ms": 6053.117, "ok": true, "stage": "llm", "start_ms": 1797086958961.25, "trace_id": "o4-ttft-k8s-005", "ttft_ms": 739.111}
+{"config_id": "o4-ttft", "dur_ms": 1.579, "ok": true, "stage": "cite", "start_ms": 1797086965014.396, "trace_id": "o4-ttft-k8s-005"}
+{"config_id": "o4-ttft", "dur_ms": 190.07, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1797086965016.024, "trace_id": "o4-ttft-k8s-005", "ttfa_ms": 190.024}
+{"config_id": "o4-ttft", "dur_ms": 136.058, "ok": true, "stage": "asr", "start_ms": 1797086965209.013, "trace_id": "o4-ttft-k8s-006"}
+{"config_id": "o4-ttft", "dur_ms": 19.926, "ok": true, "stage": "embed", "start_ms": 1797086965345.102, "trace_id": "o4-ttft-k8s-006"}
+{"config_id": "o4-ttft", "dur_ms": 2.367, "ok": true, "stage": "search", "start_ms": 1797086965365.05, "trace_id": "o4-ttft-k8s-006"}
+{"config_id": "o4-ttft", "dur_ms": 952.836, "ok": true, "stage": "rerank", "start_ms": 1797086965367.452, "trace_id": "o4-ttft-k8s-006"}
+{"config_id": "o4-ttft", "dur_ms": 4835.271, "ok": true, "stage": "llm", "start_ms": 1797086966320.481, "trace_id": "o4-ttft-k8s-006", "ttft_ms": 571.227}
+{"config_id": "o4-ttft", "dur_ms": 1.109, "ok": true, "stage": "cite", "start_ms": 1797086971155.787, "trace_id": "o4-ttft-k8s-006"}
+{"config_id": "o4-ttft", "dur_ms": 1023.39, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797086971156.971, "trace_id": "o4-ttft-k8s-006", "ttfa_ms": 467.417}
+{"config_id": "o4-ttft", "dur_ms": 98.349, "ok": true, "stage": "asr", "start_ms": 1797086972188.169, "trace_id": "o4-ttft-k8s-007"}
+{"config_id": "o4-ttft", "dur_ms": 21.126, "ok": true, "stage": "embed", "start_ms": 1797086972286.546, "trace_id": "o4-ttft-k8s-007"}
+{"config_id": "o4-ttft", "dur_ms": 4.107, "ok": true, "stage": "search", "start_ms": 1797086972307.697, "trace_id": "o4-ttft-k8s-007"}
+{"config_id": "o4-ttft", "dur_ms": 1069.327, "ok": true, "stage": "rerank", "start_ms": 1797086972311.838, "trace_id": "o4-ttft-k8s-007"}
+{"config_id": "o4-ttft", "dur_ms": 1724.739, "ok": true, "stage": "llm", "start_ms": 1797086973381.28, "trace_id": "o4-ttft-k8s-007", "ttft_ms": 869.634}
+{"config_id": "o4-ttft", "dur_ms": 0.374, "ok": true, "stage": "cite", "start_ms": 1797086975106.044, "trace_id": "o4-ttft-k8s-007"}
+{"config_id": "o4-ttft", "dur_ms": 186.641, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797086975106.469, "trace_id": "o4-ttft-k8s-007", "ttfa_ms": 186.595}
+{"config_id": "o4-ttft", "dur_ms": 123.955, "ok": true, "stage": "asr", "start_ms": 1797086975295.351, "trace_id": "o4-ttft-k8s-008"}
+{"config_id": "o4-ttft", "dur_ms": 21.811, "ok": true, "stage": "embed", "start_ms": 1797086975419.335, "trace_id": "o4-ttft-k8s-008"}
+{"config_id": "o4-ttft", "dur_ms": 2.455, "ok": true, "stage": "search", "start_ms": 1797086975441.187, "trace_id": "o4-ttft-k8s-008"}
+{"config_id": "o4-ttft", "dur_ms": 1462.873, "ok": true, "stage": "rerank", "start_ms": 1797086975443.681, "trace_id": "o4-ttft-k8s-008"}
+{"config_id": "o4-ttft", "dur_ms": 3338.948, "ok": true, "stage": "llm", "start_ms": 1797086976906.675, "trace_id": "o4-ttft-k8s-008", "ttft_ms": 635.605}
+{"config_id": "o4-ttft", "dur_ms": 0.619, "ok": true, "stage": "cite", "start_ms": 1797086980245.649, "trace_id": "o4-ttft-k8s-008"}
+{"config_id": "o4-ttft", "dur_ms": 190.957, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1797086980246.303, "trace_id": "o4-ttft-k8s-008", "ttfa_ms": 190.914}
+{"config_id": "o4-ttft", "dur_ms": 162.162, "ok": true, "stage": "asr", "start_ms": 1797086980440.351, "trace_id": "o4-ttft-k8s-009"}
+{"config_id": "o4-ttft", "dur_ms": 22.137, "ok": true, "stage": "embed", "start_ms": 1797086980602.544, "trace_id": "o4-ttft-k8s-009"}
+{"config_id": "o4-ttft", "dur_ms": 2.439, "ok": true, "stage": "search", "start_ms": 1797086980624.701, "trace_id": "o4-ttft-k8s-009"}
+{"config_id": "o4-ttft", "dur_ms": 1113.531, "ok": true, "stage": "rerank", "start_ms": 1797086980627.175, "trace_id": "o4-ttft-k8s-009"}
+{"config_id": "o4-ttft", "dur_ms": 1704.23, "ok": true, "stage": "llm", "start_ms": 1797086981740.842, "trace_id": "o4-ttft-k8s-009", "ttft_ms": 756.403}
+{"config_id": "o4-ttft", "dur_ms": 0.636, "ok": true, "stage": "cite", "start_ms": 1797086983445.1, "trace_id": "o4-ttft-k8s-009"}
+{"config_id": "o4-ttft", "dur_ms": 283.688, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797086983445.809, "trace_id": "o4-ttft-k8s-009", "ttfa_ms": 283.636}
+{"config_id": "o4-ttft", "dur_ms": 127.039, "ok": true, "stage": "asr", "start_ms": 1797086983732.576, "trace_id": "o4-ttft-k8s-010"}
+{"config_id": "o4-ttft", "dur_ms": 20.4, "ok": true, "stage": "embed", "start_ms": 1797086983859.645, "trace_id": "o4-ttft-k8s-010"}
+{"config_id": "o4-ttft", "dur_ms": 2.503, "ok": true, "stage": "search", "start_ms": 1797086983880.061, "trace_id": "o4-ttft-k8s-010"}
+{"config_id": "o4-ttft", "dur_ms": 919.198, "ok": true, "stage": "rerank", "start_ms": 1797086983882.598, "trace_id": "o4-ttft-k8s-010"}
+{"config_id": "o4-ttft", "dur_ms": 1011.173, "ok": true, "stage": "llm", "start_ms": 1797086984801.934, "trace_id": "o4-ttft-k8s-010", "ttft_ms": 621.162}
+{"config_id": "o4-ttft", "dur_ms": 0.024, "ok": true, "stage": "cite", "start_ms": 1797086985813.132, "trace_id": "o4-ttft-k8s-010"}
+{"config_id": "o4-ttft", "dur_ms": 184.274, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797086985813.215, "trace_id": "o4-ttft-k8s-010", "ttfa_ms": 184.228}
+{"config_id": "o4-ttft", "dur_ms": 103.03, "ok": true, "stage": "asr", "start_ms": 1797086986001.167, "trace_id": "o4-ttft-k8s-011"}
+{"config_id": "o4-ttft", "dur_ms": 20.41, "ok": true, "stage": "embed", "start_ms": 1797086986104.224, "trace_id": "o4-ttft-k8s-011"}
+{"config_id": "o4-ttft", "dur_ms": 2.477, "ok": true, "stage": "search", "start_ms": 1797086986124.651, "trace_id": "o4-ttft-k8s-011"}
+{"config_id": "o4-ttft", "dur_ms": 1076.019, "ok": true, "stage": "rerank", "start_ms": 1797086986127.163, "trace_id": "o4-ttft-k8s-011"}
+{"config_id": "o4-ttft", "dur_ms": 1603.221, "ok": true, "stage": "llm", "start_ms": 1797086987203.322, "trace_id": "o4-ttft-k8s-011", "ttft_ms": 646.571}
+{"config_id": "o4-ttft", "dur_ms": 0.809, "ok": true, "stage": "cite", "start_ms": 1797086988806.585, "trace_id": "o4-ttft-k8s-011"}
+{"config_id": "o4-ttft", "dur_ms": 252.946, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797086988807.461, "trace_id": "o4-ttft-k8s-011", "ttfa_ms": 252.824}
+{"config_id": "o4-ttft", "dur_ms": 122.417, "ok": true, "stage": "asr", "start_ms": 1797086989062.946, "trace_id": "o4-ttft-k8s-012"}
+{"config_id": "o4-ttft", "dur_ms": 20.846, "ok": true, "stage": "embed", "start_ms": 1797086989185.391, "trace_id": "o4-ttft-k8s-012"}
+{"config_id": "o4-ttft", "dur_ms": 2.446, "ok": true, "stage": "search", "start_ms": 1797086989206.256, "trace_id": "o4-ttft-k8s-012"}
+{"config_id": "o4-ttft", "dur_ms": 871.293, "ok": true, "stage": "rerank", "start_ms": 1797086989208.736, "trace_id": "o4-ttft-k8s-012"}
+{"config_id": "o4-ttft", "dur_ms": 3272.64, "ok": true, "stage": "llm", "start_ms": 1797086990080.143, "trace_id": "o4-ttft-k8s-012", "ttft_ms": 248.559}
+{"config_id": "o4-ttft", "dur_ms": 0.791, "ok": true, "stage": "cite", "start_ms": 1797086993352.81, "trace_id": "o4-ttft-k8s-012"}
+{"config_id": "o4-ttft", "dur_ms": 796.131, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797086993353.673, "trace_id": "o4-ttft-k8s-012", "ttfa_ms": 309.185}
+{"config_id": "o4-ttft", "dur_ms": 152.156, "ok": true, "stage": "asr", "start_ms": 1797086994154.111, "trace_id": "o4-ttft-k8s-013"}
+{"config_id": "o4-ttft", "dur_ms": 21.009, "ok": true, "stage": "embed", "start_ms": 1797086994306.297, "trace_id": "o4-ttft-k8s-013"}
+{"config_id": "o4-ttft", "dur_ms": 2.406, "ok": true, "stage": "search", "start_ms": 1797086994327.342, "trace_id": "o4-ttft-k8s-013"}
+{"config_id": "o4-ttft", "dur_ms": 1100.023, "ok": true, "stage": "rerank", "start_ms": 1797086994329.782, "trace_id": "o4-ttft-k8s-013"}
+{"config_id": "o4-ttft", "dur_ms": 2248.863, "ok": true, "stage": "llm", "start_ms": 1797086995429.921, "trace_id": "o4-ttft-k8s-013", "ttft_ms": 1210.059}
+{"config_id": "o4-ttft", "dur_ms": 0.737, "ok": true, "stage": "cite", "start_ms": 1797086997678.808, "trace_id": "o4-ttft-k8s-013"}
+{"config_id": "o4-ttft", "dur_ms": 319.158, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797086997679.599, "trace_id": "o4-ttft-k8s-013", "ttfa_ms": 319.082}
+{"config_id": "o4-ttft", "dur_ms": 148.948, "ok": true, "stage": "asr", "start_ms": 1797086998002.565, "trace_id": "o4-ttft-k8s-014"}
+{"config_id": "o4-ttft", "dur_ms": 21.61, "ok": true, "stage": "embed", "start_ms": 1797086998151.542, "trace_id": "o4-ttft-k8s-014"}
+{"config_id": "o4-ttft", "dur_ms": 2.625, "ok": true, "stage": "search", "start_ms": 1797086998173.17, "trace_id": "o4-ttft-k8s-014"}
+{"config_id": "o4-ttft", "dur_ms": 950.027, "ok": true, "stage": "rerank", "start_ms": 1797086998175.831, "trace_id": "o4-ttft-k8s-014"}
+{"config_id": "o4-ttft", "dur_ms": 4546.093, "ok": true, "stage": "llm", "start_ms": 1797086999125.977, "trace_id": "o4-ttft-k8s-014", "ttft_ms": 469.017}
+{"config_id": "o4-ttft", "dur_ms": 1.176, "ok": true, "stage": "cite", "start_ms": 1797087003672.096, "trace_id": "o4-ttft-k8s-014"}
+{"config_id": "o4-ttft", "dur_ms": 1005.257, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087003673.362, "trace_id": "o4-ttft-k8s-014", "ttfa_ms": 340.444}
+{"config_id": "o4-ttft", "dur_ms": 111.971, "ok": true, "stage": "asr", "start_ms": 1797087004684.025, "trace_id": "o4-ttft-k8s-015"}
+{"config_id": "o4-ttft", "dur_ms": 21.125, "ok": true, "stage": "embed", "start_ms": 1797087004796.025, "trace_id": "o4-ttft-k8s-015"}
+{"config_id": "o4-ttft", "dur_ms": 4.656, "ok": true, "stage": "search", "start_ms": 1797087004817.168, "trace_id": "o4-ttft-k8s-015"}
+{"config_id": "o4-ttft", "dur_ms": 959.017, "ok": true, "stage": "rerank", "start_ms": 1797087004821.87, "trace_id": "o4-ttft-k8s-015"}
+{"config_id": "o4-ttft", "dur_ms": 3587.165, "ok": true, "stage": "llm", "start_ms": 1797087005781.007, "trace_id": "o4-ttft-k8s-015", "ttft_ms": 674.351}
+{"config_id": "o4-ttft", "dur_ms": 0.92, "ok": true, "stage": "cite", "start_ms": 1797087009368.206, "trace_id": "o4-ttft-k8s-015"}
+{"config_id": "o4-ttft", "dur_ms": 917.446, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087009369.204, "trace_id": "o4-ttft-k8s-015", "ttfa_ms": 291.7}
+{"config_id": "o4-ttft", "dur_ms": 128.59, "ok": true, "stage": "asr", "start_ms": 1797087010292.05, "trace_id": "o4-ttft-k8s-016"}
+{"config_id": "o4-ttft", "dur_ms": 20.886, "ok": true, "stage": "embed", "start_ms": 1797087010420.679, "trace_id": "o4-ttft-k8s-016"}
+{"config_id": "o4-ttft", "dur_ms": 2.542, "ok": true, "stage": "search", "start_ms": 1797087010441.584, "trace_id": "o4-ttft-k8s-016"}
+{"config_id": "o4-ttft", "dur_ms": 792.516, "ok": true, "stage": "rerank", "start_ms": 1797087010444.161, "trace_id": "o4-ttft-k8s-016"}
+{"config_id": "o4-ttft", "dur_ms": 3253.284, "ok": true, "stage": "llm", "start_ms": 1797087011236.799, "trace_id": "o4-ttft-k8s-016", "ttft_ms": 406.015}
+{"config_id": "o4-ttft", "dur_ms": 0.802, "ok": true, "stage": "cite", "start_ms": 1797087014490.11, "trace_id": "o4-ttft-k8s-016"}
+{"config_id": "o4-ttft", "dur_ms": 875.239, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087014490.978, "trace_id": "o4-ttft-k8s-016", "ttfa_ms": 329.099}
+{"config_id": "o4-ttft", "dur_ms": 142.805, "ok": true, "stage": "asr", "start_ms": 1797087015371.13, "trace_id": "o4-ttft-k8s-017"}
+{"config_id": "o4-ttft", "dur_ms": 20.83, "ok": true, "stage": "embed", "start_ms": 1797087015513.97, "trace_id": "o4-ttft-k8s-017"}
+{"config_id": "o4-ttft", "dur_ms": 2.37, "ok": true, "stage": "search", "start_ms": 1797087015534.816, "trace_id": "o4-ttft-k8s-017"}
+{"config_id": "o4-ttft", "dur_ms": 996.699, "ok": true, "stage": "rerank", "start_ms": 1797087015537.217, "trace_id": "o4-ttft-k8s-017"}
+{"config_id": "o4-ttft", "dur_ms": 4473.931, "ok": true, "stage": "llm", "start_ms": 1797087016534.042, "trace_id": "o4-ttft-k8s-017", "ttft_ms": 1158.827}
+{"config_id": "o4-ttft", "dur_ms": 1.364, "ok": true, "stage": "cite", "start_ms": 1797087021007.998, "trace_id": "o4-ttft-k8s-017"}
+{"config_id": "o4-ttft", "dur_ms": 1039.15, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087021009.444, "trace_id": "o4-ttft-k8s-017", "ttfa_ms": 509.725}
+{"config_id": "o4-ttft", "dur_ms": 150.853, "ok": true, "stage": "asr", "start_ms": 1797087022054.911, "trace_id": "o4-ttft-k8s-018"}
+{"config_id": "o4-ttft", "dur_ms": 23.048, "ok": true, "stage": "embed", "start_ms": 1797087022205.798, "trace_id": "o4-ttft-k8s-018"}
+{"config_id": "o4-ttft", "dur_ms": 2.427, "ok": true, "stage": "search", "start_ms": 1797087022228.865, "trace_id": "o4-ttft-k8s-018"}
+{"config_id": "o4-ttft", "dur_ms": 1087.021, "ok": true, "stage": "rerank", "start_ms": 1797087022231.34, "trace_id": "o4-ttft-k8s-018"}
+{"config_id": "o4-ttft", "dur_ms": 4123.501, "ok": true, "stage": "llm", "start_ms": 1797087023318.499, "trace_id": "o4-ttft-k8s-018", "ttft_ms": 370.372}
+{"config_id": "o4-ttft", "dur_ms": 0.854, "ok": true, "stage": "cite", "start_ms": 1797087027442.027, "trace_id": "o4-ttft-k8s-018"}
+{"config_id": "o4-ttft", "dur_ms": 1001.589, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087027442.956, "trace_id": "o4-ttft-k8s-018", "ttfa_ms": 345.516}
+{"config_id": "o4-ttft", "dur_ms": 109.372, "ok": true, "stage": "asr", "start_ms": 1797087028451.488, "trace_id": "o4-ttft-k8s-019"}
+{"config_id": "o4-ttft", "dur_ms": 22.136, "ok": true, "stage": "embed", "start_ms": 1797087028560.888, "trace_id": "o4-ttft-k8s-019"}
+{"config_id": "o4-ttft", "dur_ms": 2.451, "ok": true, "stage": "search", "start_ms": 1797087028583.061, "trace_id": "o4-ttft-k8s-019"}
+{"config_id": "o4-ttft", "dur_ms": 1049.917, "ok": true, "stage": "rerank", "start_ms": 1797087028585.547, "trace_id": "o4-ttft-k8s-019"}
+{"config_id": "o4-ttft", "dur_ms": 3818.453, "ok": true, "stage": "llm", "start_ms": 1797087029635.598, "trace_id": "o4-ttft-k8s-019", "ttft_ms": 880.648}
+{"config_id": "o4-ttft", "dur_ms": 1.317, "ok": true, "stage": "cite", "start_ms": 1797087033454.081, "trace_id": "o4-ttft-k8s-019"}
+{"config_id": "o4-ttft", "dur_ms": 891.774, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087033455.484, "trace_id": "o4-ttft-k8s-019", "ttfa_ms": 254.411}
+{"config_id": "o4-ttft", "dur_ms": 153.336, "ok": true, "stage": "asr", "start_ms": 1797087034352.422, "trace_id": "o4-ttft-k8s-020"}
+{"config_id": "o4-ttft", "dur_ms": 21.192, "ok": true, "stage": "embed", "start_ms": 1797087034505.788, "trace_id": "o4-ttft-k8s-020"}
+{"config_id": "o4-ttft", "dur_ms": 2.365, "ok": true, "stage": "search", "start_ms": 1797087034526.999, "trace_id": "o4-ttft-k8s-020"}
+{"config_id": "o4-ttft", "dur_ms": 1147.291, "ok": true, "stage": "rerank", "start_ms": 1797087034529.397, "trace_id": "o4-ttft-k8s-020"}
+{"config_id": "o4-ttft", "dur_ms": 1344.316, "ok": true, "stage": "llm", "start_ms": 1797087035676.803, "trace_id": "o4-ttft-k8s-020", "ttft_ms": 741.044}
+{"config_id": "o4-ttft", "dur_ms": 0.401, "ok": true, "stage": "cite", "start_ms": 1797087037021.145, "trace_id": "o4-ttft-k8s-020"}
+{"config_id": "o4-ttft", "dur_ms": 194.232, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087037021.595, "trace_id": "o4-ttft-k8s-020", "ttfa_ms": 194.186}
+{"config_id": "o4-ttft", "dur_ms": 118.168, "ok": true, "stage": "asr", "start_ms": 1797087037218.986, "trace_id": "o4-ttft-k8s-021"}
+{"config_id": "o4-ttft", "dur_ms": 22.89, "ok": true, "stage": "embed", "start_ms": 1797087037337.192, "trace_id": "o4-ttft-k8s-021"}
+{"config_id": "o4-ttft", "dur_ms": 2.528, "ok": true, "stage": "search", "start_ms": 1797087037360.1, "trace_id": "o4-ttft-k8s-021"}
+{"config_id": "o4-ttft", "dur_ms": 1347.476, "ok": true, "stage": "rerank", "start_ms": 1797087037362.681, "trace_id": "o4-ttft-k8s-021"}
+{"config_id": "o4-ttft", "dur_ms": 4796.712, "ok": true, "stage": "llm", "start_ms": 1797087038710.307, "trace_id": "o4-ttft-k8s-021", "ttft_ms": 806.88}
+{"config_id": "o4-ttft", "dur_ms": 1.68, "ok": true, "stage": "cite", "start_ms": 1797087043507.044, "trace_id": "o4-ttft-k8s-021"}
+{"config_id": "o4-ttft", "dur_ms": 901.075, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087043508.809, "trace_id": "o4-ttft-k8s-021", "ttfa_ms": 409.941}
+{"config_id": "o4-ttft", "dur_ms": 130.141, "ok": true, "stage": "asr", "start_ms": 1797087044416.337, "trace_id": "o4-ttft-k8s-022"}
+{"config_id": "o4-ttft", "dur_ms": 20.266, "ok": true, "stage": "embed", "start_ms": 1797087044546.507, "trace_id": "o4-ttft-k8s-022"}
+{"config_id": "o4-ttft", "dur_ms": 2.6, "ok": true, "stage": "search", "start_ms": 1797087044566.79, "trace_id": "o4-ttft-k8s-022"}
+{"config_id": "o4-ttft", "dur_ms": 912.362, "ok": true, "stage": "rerank", "start_ms": 1797087044569.438, "trace_id": "o4-ttft-k8s-022"}
+{"config_id": "o4-ttft", "dur_ms": 4358.103, "ok": true, "stage": "llm", "start_ms": 1797087045481.914, "trace_id": "o4-ttft-k8s-022", "ttft_ms": 686.68}
+{"config_id": "o4-ttft", "dur_ms": 1.035, "ok": true, "stage": "cite", "start_ms": 1797087049840.043, "trace_id": "o4-ttft-k8s-022"}
+{"config_id": "o4-ttft", "dur_ms": 187.911, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1797087049841.119, "trace_id": "o4-ttft-k8s-022", "ttfa_ms": 187.869}
+{"config_id": "o4-ttft", "dur_ms": 122.676, "ok": true, "stage": "asr", "start_ms": 1797087050031.866, "trace_id": "o4-ttft-k8s-023"}
+{"config_id": "o4-ttft", "dur_ms": 19.826, "ok": true, "stage": "embed", "start_ms": 1797087050154.57, "trace_id": "o4-ttft-k8s-023"}
+{"config_id": "o4-ttft", "dur_ms": 2.536, "ok": true, "stage": "search", "start_ms": 1797087050174.412, "trace_id": "o4-ttft-k8s-023"}
+{"config_id": "o4-ttft", "dur_ms": 1009.467, "ok": true, "stage": "rerank", "start_ms": 1797087050176.984, "trace_id": "o4-ttft-k8s-023"}
+{"config_id": "o4-ttft", "dur_ms": 1968.891, "ok": true, "stage": "llm", "start_ms": 1797087051186.578, "trace_id": "o4-ttft-k8s-023", "ttft_ms": 441.047}
+{"config_id": "o4-ttft", "dur_ms": 0.345, "ok": true, "stage": "cite", "start_ms": 1797087053155.492, "trace_id": "o4-ttft-k8s-023"}
+{"config_id": "o4-ttft", "dur_ms": 448.887, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087053155.887, "trace_id": "o4-ttft-k8s-023", "ttfa_ms": 448.809}
+{"config_id": "o4-ttft", "dur_ms": 107.3, "ok": true, "stage": "asr", "start_ms": 1797087053608.034, "trace_id": "o4-ttft-k8s-024"}
+{"config_id": "o4-ttft", "dur_ms": 20.603, "ok": true, "stage": "embed", "start_ms": 1797087053715.364, "trace_id": "o4-ttft-k8s-024"}
+{"config_id": "o4-ttft", "dur_ms": 2.479, "ok": true, "stage": "search", "start_ms": 1797087053735.984, "trace_id": "o4-ttft-k8s-024"}
+{"config_id": "o4-ttft", "dur_ms": 822.999, "ok": true, "stage": "rerank", "start_ms": 1797087053738.496, "trace_id": "o4-ttft-k8s-024"}
+{"config_id": "o4-ttft", "dur_ms": 2599.289, "ok": true, "stage": "llm", "start_ms": 1797087054561.628, "trace_id": "o4-ttft-k8s-024", "ttft_ms": 226.272}
+{"config_id": "o4-ttft", "dur_ms": 0.566, "ok": true, "stage": "cite", "start_ms": 1797087057160.943, "trace_id": "o4-ttft-k8s-024"}
+{"config_id": "o4-ttft", "dur_ms": 542.931, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087057161.572, "trace_id": "o4-ttft-k8s-024", "ttfa_ms": 250.945}
+{"config_id": "o4-ttft", "dur_ms": 97.584, "ok": true, "stage": "asr", "start_ms": 1797087057707.858, "trace_id": "o4-ttft-k8s-025"}
+{"config_id": "o4-ttft", "dur_ms": 20.279, "ok": true, "stage": "embed", "start_ms": 1797087057805.467, "trace_id": "o4-ttft-k8s-025"}
+{"config_id": "o4-ttft", "dur_ms": 2.426, "ok": true, "stage": "search", "start_ms": 1797087057825.773, "trace_id": "o4-ttft-k8s-025"}
+{"config_id": "o4-ttft", "dur_ms": 1019.374, "ok": true, "stage": "rerank", "start_ms": 1797087057828.232, "trace_id": "o4-ttft-k8s-025"}
+{"config_id": "o4-ttft", "dur_ms": 4274.001, "ok": true, "stage": "llm", "start_ms": 1797087058847.737, "trace_id": "o4-ttft-k8s-025", "ttft_ms": 344.189}
+{"config_id": "o4-ttft", "dur_ms": 0.883, "ok": true, "stage": "cite", "start_ms": 1797087063121.762, "trace_id": "o4-ttft-k8s-025"}
+{"config_id": "o4-ttft", "dur_ms": 1081.012, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087063122.722, "trace_id": "o4-ttft-k8s-025", "ttfa_ms": 540.297}
+{"config_id": "o4-ttft", "dur_ms": 136.21, "ok": true, "stage": "asr", "start_ms": 1797087064210.263, "trace_id": "o4-ttft-k8s-026"}
+{"config_id": "o4-ttft", "dur_ms": 19.879, "ok": true, "stage": "embed", "start_ms": 1797087064346.501, "trace_id": "o4-ttft-k8s-026"}
+{"config_id": "o4-ttft", "dur_ms": 4.394, "ok": true, "stage": "search", "start_ms": 1797087064366.399, "trace_id": "o4-ttft-k8s-026"}
+{"config_id": "o4-ttft", "dur_ms": 1116.288, "ok": true, "stage": "rerank", "start_ms": 1797087064370.826, "trace_id": "o4-ttft-k8s-026"}
+{"config_id": "o4-ttft", "dur_ms": 4142.013, "ok": true, "stage": "llm", "start_ms": 1797087065487.236, "trace_id": "o4-ttft-k8s-026", "ttft_ms": 555.811}
+{"config_id": "o4-ttft", "dur_ms": 1.015, "ok": true, "stage": "cite", "start_ms": 1797087069629.296, "trace_id": "o4-ttft-k8s-026"}
+{"config_id": "o4-ttft", "dur_ms": 988.265, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087069630.435, "trace_id": "o4-ttft-k8s-026", "ttfa_ms": 400.705}
+{"config_id": "o4-ttft", "dur_ms": 140.595, "ok": true, "stage": "asr", "start_ms": 1797087070624.756, "trace_id": "o4-ttft-k8s-027"}
+{"config_id": "o4-ttft", "dur_ms": 20.523, "ok": true, "stage": "embed", "start_ms": 1797087070765.38, "trace_id": "o4-ttft-k8s-027"}
+{"config_id": "o4-ttft", "dur_ms": 2.302, "ok": true, "stage": "search", "start_ms": 1797087070785.918, "trace_id": "o4-ttft-k8s-027"}
+{"config_id": "o4-ttft", "dur_ms": 1040.061, "ok": true, "stage": "rerank", "start_ms": 1797087070788.271, "trace_id": "o4-ttft-k8s-027"}
+{"config_id": "o4-ttft", "dur_ms": 3169.585, "ok": true, "stage": "llm", "start_ms": 1797087071828.479, "trace_id": "o4-ttft-k8s-027", "ttft_ms": 999.753}
+{"config_id": "o4-ttft", "dur_ms": 1.357, "ok": true, "stage": "cite", "start_ms": 1797087074998.087, "trace_id": "o4-ttft-k8s-027"}
+{"config_id": "o4-ttft", "dur_ms": 187.912, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1797087074999.486, "trace_id": "o4-ttft-k8s-027", "ttfa_ms": 187.868}
+{"config_id": "o4-ttft", "dur_ms": 129.078, "ok": true, "stage": "asr", "start_ms": 1797087075190.301, "trace_id": "o4-ttft-k8s-028"}
+{"config_id": "o4-ttft", "dur_ms": 19.819, "ok": true, "stage": "embed", "start_ms": 1797087075319.405, "trace_id": "o4-ttft-k8s-028"}
+{"config_id": "o4-ttft", "dur_ms": 4.5, "ok": true, "stage": "search", "start_ms": 1797087075339.252, "trace_id": "o4-ttft-k8s-028"}
+{"config_id": "o4-ttft", "dur_ms": 986.387, "ok": true, "stage": "rerank", "start_ms": 1797087075343.786, "trace_id": "o4-ttft-k8s-028"}
+{"config_id": "o4-ttft", "dur_ms": 4195.185, "ok": true, "stage": "llm", "start_ms": 1797087076330.295, "trace_id": "o4-ttft-k8s-028", "ttft_ms": 563.693}
+{"config_id": "o4-ttft", "dur_ms": 1.323, "ok": true, "stage": "cite", "start_ms": 1797087080525.505, "trace_id": "o4-ttft-k8s-028"}
+{"config_id": "o4-ttft", "dur_ms": 1066.315, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087080526.9, "trace_id": "o4-ttft-k8s-028", "ttfa_ms": 423.75}
+{"config_id": "o4-ttft", "dur_ms": 145.405, "ok": true, "stage": "asr", "start_ms": 1797087081600.15, "trace_id": "o4-ttft-k8s-029"}
+{"config_id": "o4-ttft", "dur_ms": 22.556, "ok": true, "stage": "embed", "start_ms": 1797087081745.586, "trace_id": "o4-ttft-k8s-029"}
+{"config_id": "o4-ttft", "dur_ms": 2.478, "ok": true, "stage": "search", "start_ms": 1797087081768.161, "trace_id": "o4-ttft-k8s-029"}
+{"config_id": "o4-ttft", "dur_ms": 847.441, "ok": true, "stage": "rerank", "start_ms": 1797087081770.693, "trace_id": "o4-ttft-k8s-029"}
+{"config_id": "o4-ttft", "dur_ms": 2285.76, "ok": true, "stage": "llm", "start_ms": 1797087082618.258, "trace_id": "o4-ttft-k8s-029", "ttft_ms": 580.325}
+{"config_id": "o4-ttft", "dur_ms": 0.801, "ok": true, "stage": "cite", "start_ms": 1797087084904.045, "trace_id": "o4-ttft-k8s-029"}
+{"config_id": "o4-ttft", "dur_ms": 426.413, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087084904.909, "trace_id": "o4-ttft-k8s-029", "ttfa_ms": 426.348}
+{"config_id": "o4-ttft", "dur_ms": 141.188, "ok": true, "stage": "asr", "start_ms": 1797087085334.668, "trace_id": "o4-ttft-k8s-030"}
+{"config_id": "o4-ttft", "dur_ms": 22.703, "ok": true, "stage": "embed", "start_ms": 1797087085475.885, "trace_id": "o4-ttft-k8s-030"}
+{"config_id": "o4-ttft", "dur_ms": 2.536, "ok": true, "stage": "search", "start_ms": 1797087085498.605, "trace_id": "o4-ttft-k8s-030"}
+{"config_id": "o4-ttft", "dur_ms": 1295.548, "ok": true, "stage": "rerank", "start_ms": 1797087085501.179, "trace_id": "o4-ttft-k8s-030"}
+{"config_id": "o4-ttft", "dur_ms": 3770.22, "ok": true, "stage": "llm", "start_ms": 1797087086796.879, "trace_id": "o4-ttft-k8s-030", "ttft_ms": 844.838}
+{"config_id": "o4-ttft", "dur_ms": 1.159, "ok": true, "stage": "cite", "start_ms": 1797087090567.123, "trace_id": "o4-ttft-k8s-030"}
+{"config_id": "o4-ttft", "dur_ms": 819.661, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087090568.395, "trace_id": "o4-ttft-k8s-030", "ttfa_ms": 262.619}
+{"config_id": "o4-ttft", "dur_ms": 139.624, "ok": true, "stage": "asr", "start_ms": 1797087091392.919, "trace_id": "o4-ttft-k8s-031"}
+{"config_id": "o4-ttft", "dur_ms": 23.388, "ok": true, "stage": "embed", "start_ms": 1797087091532.572, "trace_id": "o4-ttft-k8s-031"}
+{"config_id": "o4-ttft", "dur_ms": 2.329, "ok": true, "stage": "search", "start_ms": 1797087091555.977, "trace_id": "o4-ttft-k8s-031"}
+{"config_id": "o4-ttft", "dur_ms": 1270.626, "ok": true, "stage": "rerank", "start_ms": 1797087091558.357, "trace_id": "o4-ttft-k8s-031"}
+{"config_id": "o4-ttft", "dur_ms": 2324.052, "ok": true, "stage": "llm", "start_ms": 1797087092829.142, "trace_id": "o4-ttft-k8s-031", "ttft_ms": 1149.43}
+{"config_id": "o4-ttft", "dur_ms": 0.898, "ok": true, "stage": "cite", "start_ms": 1797087095153.221, "trace_id": "o4-ttft-k8s-031"}
+{"config_id": "o4-ttft", "dur_ms": 359.027, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087095154.185, "trace_id": "o4-ttft-k8s-031", "ttfa_ms": 358.961}
+{"config_id": "o4-ttft", "dur_ms": 136.568, "ok": true, "stage": "asr", "start_ms": 1797087095516.241, "trace_id": "o4-ttft-k8s-032"}
+{"config_id": "o4-ttft", "dur_ms": 19.989, "ok": true, "stage": "embed", "start_ms": 1797087095652.836, "trace_id": "o4-ttft-k8s-032"}
+{"config_id": "o4-ttft", "dur_ms": 2.38, "ok": true, "stage": "search", "start_ms": 1797087095672.842, "trace_id": "o4-ttft-k8s-032"}
+{"config_id": "o4-ttft", "dur_ms": 1348.687, "ok": true, "stage": "rerank", "start_ms": 1797087095675.261, "trace_id": "o4-ttft-k8s-032"}
+{"config_id": "o4-ttft", "dur_ms": 4112.472, "ok": true, "stage": "llm", "start_ms": 1797087097024.083, "trace_id": "o4-ttft-k8s-032", "ttft_ms": 876.988}
+{"config_id": "o4-ttft", "dur_ms": 1.844, "ok": true, "stage": "cite", "start_ms": 1797087101136.582, "trace_id": "o4-ttft-k8s-032"}
+{"config_id": "o4-ttft", "dur_ms": 870.787, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087101138.501, "trace_id": "o4-ttft-k8s-032", "ttfa_ms": 332.36}
+{"config_id": "o4-ttft", "dur_ms": 143.151, "ok": true, "stage": "asr", "start_ms": 1797087102014.509, "trace_id": "o4-ttft-k8s-033"}
+{"config_id": "o4-ttft", "dur_ms": 20.37, "ok": true, "stage": "embed", "start_ms": 1797087102157.691, "trace_id": "o4-ttft-k8s-033"}
+{"config_id": "o4-ttft", "dur_ms": 2.42, "ok": true, "stage": "search", "start_ms": 1797087102178.077, "trace_id": "o4-ttft-k8s-033"}
+{"config_id": "o4-ttft", "dur_ms": 1035.394, "ok": true, "stage": "rerank", "start_ms": 1797087102180.531, "trace_id": "o4-ttft-k8s-033"}
+{"config_id": "o4-ttft", "dur_ms": 4744.644, "ok": true, "stage": "llm", "start_ms": 1797087103216.06, "trace_id": "o4-ttft-k8s-033", "ttft_ms": 566.873}
+{"config_id": "o4-ttft", "dur_ms": 1.033, "ok": true, "stage": "cite", "start_ms": 1797087107960.74, "trace_id": "o4-ttft-k8s-033"}
+{"config_id": "o4-ttft", "dur_ms": 1183.768, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087107961.855, "trace_id": "o4-ttft-k8s-033", "ttfa_ms": 548.933}
+{"config_id": "o4-ttft", "dur_ms": 106.83, "ok": true, "stage": "asr", "start_ms": 1797087109152.139, "trace_id": "o4-ttft-k8s-034"}
+{"config_id": "o4-ttft", "dur_ms": 21.835, "ok": true, "stage": "embed", "start_ms": 1797087109258.999, "trace_id": "o4-ttft-k8s-034"}
+{"config_id": "o4-ttft", "dur_ms": 2.586, "ok": true, "stage": "search", "start_ms": 1797087109280.852, "trace_id": "o4-ttft-k8s-034"}
+{"config_id": "o4-ttft", "dur_ms": 1253.397, "ok": true, "stage": "rerank", "start_ms": 1797087109283.478, "trace_id": "o4-ttft-k8s-034"}
+{"config_id": "o4-ttft", "dur_ms": 2274.237, "ok": true, "stage": "llm", "start_ms": 1797087110537.001, "trace_id": "o4-ttft-k8s-034", "ttft_ms": 862.615}
+{"config_id": "o4-ttft", "dur_ms": 1.158, "ok": true, "stage": "cite", "start_ms": 1797087112811.268, "trace_id": "o4-ttft-k8s-034"}
+{"config_id": "o4-ttft", "dur_ms": 186.497, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1797087112812.476, "trace_id": "o4-ttft-k8s-034", "ttfa_ms": 186.457}
+{"config_id": "o4-ttft", "dur_ms": 150.687, "ok": true, "stage": "asr", "start_ms": 1797087113001.154, "trace_id": "o4-ttft-k8s-035"}
+{"config_id": "o4-ttft", "dur_ms": 22.286, "ok": true, "stage": "embed", "start_ms": 1797087113151.869, "trace_id": "o4-ttft-k8s-035"}
+{"config_id": "o4-ttft", "dur_ms": 2.418, "ok": true, "stage": "search", "start_ms": 1797087113174.174, "trace_id": "o4-ttft-k8s-035"}
+{"config_id": "o4-ttft", "dur_ms": 1030.927, "ok": true, "stage": "rerank", "start_ms": 1797087113176.626, "trace_id": "o4-ttft-k8s-035"}
+{"config_id": "o4-ttft", "dur_ms": 1015.591, "ok": true, "stage": "llm", "start_ms": 1797087114207.685, "trace_id": "o4-ttft-k8s-035", "ttft_ms": 615.736}
+{"config_id": "o4-ttft", "dur_ms": 0.073, "ok": true, "stage": "cite", "start_ms": 1797087115223.302, "trace_id": "o4-ttft-k8s-035"}
+{"config_id": "o4-ttft", "dur_ms": 175.849, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087115223.447, "trace_id": "o4-ttft-k8s-035", "ttfa_ms": 175.805}
+{"config_id": "o4-ttft", "dur_ms": 117.566, "ok": true, "stage": "asr", "start_ms": 1797087115402.353, "trace_id": "o4-ttft-k8s-036"}
+{"config_id": "o4-ttft", "dur_ms": 21.258, "ok": true, "stage": "embed", "start_ms": 1797087115519.946, "trace_id": "o4-ttft-k8s-036"}
+{"config_id": "o4-ttft", "dur_ms": 2.389, "ok": true, "stage": "search", "start_ms": 1797087115541.22, "trace_id": "o4-ttft-k8s-036"}
+{"config_id": "o4-ttft", "dur_ms": 1061.541, "ok": true, "stage": "rerank", "start_ms": 1797087115543.641, "trace_id": "o4-ttft-k8s-036"}
+{"config_id": "o4-ttft", "dur_ms": 4658.448, "ok": true, "stage": "llm", "start_ms": 1797087116605.311, "trace_id": "o4-ttft-k8s-036", "ttft_ms": 250.327}
+{"config_id": "o4-ttft", "dur_ms": 0.968, "ok": true, "stage": "cite", "start_ms": 1797087121263.789, "trace_id": "o4-ttft-k8s-036"}
+{"config_id": "o4-ttft", "dur_ms": 1187.738, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087121264.84, "trace_id": "o4-ttft-k8s-036", "ttfa_ms": 540.301}
+{"config_id": "o4-ttft", "dur_ms": 146.734, "ok": true, "stage": "asr", "start_ms": 1797087122459.009, "trace_id": "o4-ttft-k8s-037"}
+{"config_id": "o4-ttft", "dur_ms": 22.033, "ok": true, "stage": "embed", "start_ms": 1797087122605.773, "trace_id": "o4-ttft-k8s-037"}
+{"config_id": "o4-ttft", "dur_ms": 3.889, "ok": true, "stage": "search", "start_ms": 1797087122627.823, "trace_id": "o4-ttft-k8s-037"}
+{"config_id": "o4-ttft", "dur_ms": 1152.363, "ok": true, "stage": "rerank", "start_ms": 1797087122631.749, "trace_id": "o4-ttft-k8s-037"}
+{"config_id": "o4-ttft", "dur_ms": 1086.889, "ok": true, "stage": "llm", "start_ms": 1797087123784.238, "trace_id": "o4-ttft-k8s-037", "ttft_ms": 698.936}
+{"config_id": "o4-ttft", "dur_ms": 0.024, "ok": true, "stage": "cite", "start_ms": 1797087124871.152, "trace_id": "o4-ttft-k8s-037"}
+{"config_id": "o4-ttft", "dur_ms": 161.871, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087124871.232, "trace_id": "o4-ttft-k8s-037", "ttfa_ms": 161.829}
+{"config_id": "o4-ttft", "dur_ms": 148.278, "ok": true, "stage": "asr", "start_ms": 1797087125035.314, "trace_id": "o4-ttft-k8s-038"}
+{"config_id": "o4-ttft", "dur_ms": 21.873, "ok": true, "stage": "embed", "start_ms": 1797087125183.62, "trace_id": "o4-ttft-k8s-038"}
+{"config_id": "o4-ttft", "dur_ms": 2.48, "ok": true, "stage": "search", "start_ms": 1797087125205.511, "trace_id": "o4-ttft-k8s-038"}
+{"config_id": "o4-ttft", "dur_ms": 1120.349, "ok": true, "stage": "rerank", "start_ms": 1797087125208.026, "trace_id": "o4-ttft-k8s-038"}
+{"config_id": "o4-ttft", "dur_ms": 1751.362, "ok": true, "stage": "llm", "start_ms": 1797087126328.597, "trace_id": "o4-ttft-k8s-038", "ttft_ms": 498.396}
+{"config_id": "o4-ttft", "dur_ms": 0.774, "ok": true, "stage": "cite", "start_ms": 1797087128079.986, "trace_id": "o4-ttft-k8s-038"}
+{"config_id": "o4-ttft", "dur_ms": 334.184, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087128080.821, "trace_id": "o4-ttft-k8s-038", "ttfa_ms": 334.121}
+{"config_id": "o4-ttft", "dur_ms": 144.529, "ok": true, "stage": "asr", "start_ms": 1797087128418.865, "trace_id": "o4-ttft-k8s-039"}
+{"config_id": "o4-ttft", "dur_ms": 22.588, "ok": true, "stage": "embed", "start_ms": 1797087128563.425, "trace_id": "o4-ttft-k8s-039"}
+{"config_id": "o4-ttft", "dur_ms": 2.397, "ok": true, "stage": "search", "start_ms": 1797087128586.03, "trace_id": "o4-ttft-k8s-039"}
+{"config_id": "o4-ttft", "dur_ms": 772.81, "ok": true, "stage": "rerank", "start_ms": 1797087128588.462, "trace_id": "o4-ttft-k8s-039"}
+{"config_id": "o4-ttft", "dur_ms": 661.811, "ok": true, "stage": "llm", "start_ms": 1797087129361.416, "trace_id": "o4-ttft-k8s-039", "ttft_ms": 247.911}
+{"config_id": "o4-ttft", "dur_ms": 0.022, "ok": true, "stage": "cite", "start_ms": 1797087130023.251, "trace_id": "o4-ttft-k8s-039"}
+{"config_id": "o4-ttft", "dur_ms": 169.567, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087130023.374, "trace_id": "o4-ttft-k8s-039", "ttfa_ms": 169.505}
+{"config_id": "o4-ttft", "dur_ms": 131.0, "ok": true, "stage": "asr", "start_ms": 1797087130195.178, "trace_id": "o4-ttft-k8s-040"}
+{"config_id": "o4-ttft", "dur_ms": 20.523, "ok": true, "stage": "embed", "start_ms": 1797087130326.205, "trace_id": "o4-ttft-k8s-040"}
+{"config_id": "o4-ttft", "dur_ms": 2.435, "ok": true, "stage": "search", "start_ms": 1797087130346.745, "trace_id": "o4-ttft-k8s-040"}
+{"config_id": "o4-ttft", "dur_ms": 1220.138, "ok": true, "stage": "rerank", "start_ms": 1797087130349.212, "trace_id": "o4-ttft-k8s-040"}
+{"config_id": "o4-ttft", "dur_ms": 2236.971, "ok": true, "stage": "llm", "start_ms": 1797087131569.482, "trace_id": "o4-ttft-k8s-040", "ttft_ms": 1273.906}
+{"config_id": "o4-ttft", "dur_ms": 0.903, "ok": true, "stage": "cite", "start_ms": 1797087133806.48, "trace_id": "o4-ttft-k8s-040"}
+{"config_id": "o4-ttft", "dur_ms": 246.079, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087133807.449, "trace_id": "o4-ttft-k8s-040", "ttfa_ms": 246.034}
+{"config_id": "o4-ttft", "dur_ms": 140.833, "ok": true, "stage": "asr", "start_ms": 1797087134056.738, "trace_id": "o4-ttft-k8s-041"}
+{"config_id": "o4-ttft", "dur_ms": 20.643, "ok": true, "stage": "embed", "start_ms": 1797087134197.602, "trace_id": "o4-ttft-k8s-041"}
+{"config_id": "o4-ttft", "dur_ms": 2.486, "ok": true, "stage": "search", "start_ms": 1797087134218.262, "trace_id": "o4-ttft-k8s-041"}
+{"config_id": "o4-ttft", "dur_ms": 1016.65, "ok": true, "stage": "rerank", "start_ms": 1797087134220.785, "trace_id": "o4-ttft-k8s-041"}
+{"config_id": "o4-ttft", "dur_ms": 3041.342, "ok": true, "stage": "llm", "start_ms": 1797087135237.554, "trace_id": "o4-ttft-k8s-041", "ttft_ms": 248.757}
+{"config_id": "o4-ttft", "dur_ms": 0.88, "ok": true, "stage": "cite", "start_ms": 1797087138278.947, "trace_id": "o4-ttft-k8s-041"}
+{"config_id": "o4-ttft", "dur_ms": 821.005, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087138279.905, "trace_id": "o4-ttft-k8s-041", "ttfa_ms": 278.277}
+{"config_id": "o4-ttft", "dur_ms": 148.911, "ok": true, "stage": "asr", "start_ms": 1797087139105.48, "trace_id": "o4-ttft-k8s-042"}
+{"config_id": "o4-ttft", "dur_ms": 22.271, "ok": true, "stage": "embed", "start_ms": 1797087139254.424, "trace_id": "o4-ttft-k8s-042"}
+{"config_id": "o4-ttft", "dur_ms": 2.495, "ok": true, "stage": "search", "start_ms": 1797087139276.714, "trace_id": "o4-ttft-k8s-042"}
+{"config_id": "o4-ttft", "dur_ms": 988.276, "ok": true, "stage": "rerank", "start_ms": 1797087139279.246, "trace_id": "o4-ttft-k8s-042"}
+{"config_id": "o4-ttft", "dur_ms": 1868.975, "ok": true, "stage": "llm", "start_ms": 1797087140267.65, "trace_id": "o4-ttft-k8s-042", "ttft_ms": 942.969}
+{"config_id": "o4-ttft", "dur_ms": 0.832, "ok": true, "stage": "cite", "start_ms": 1797087142136.649, "trace_id": "o4-ttft-k8s-042"}
+{"config_id": "o4-ttft", "dur_ms": 238.733, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087142137.532, "trace_id": "o4-ttft-k8s-042", "ttfa_ms": 238.688}
+{"config_id": "o4-ttft", "dur_ms": 127.208, "ok": true, "stage": "asr", "start_ms": 1797087142379.344, "trace_id": "o4-ttft-k8s-043"}
+{"config_id": "o4-ttft", "dur_ms": 22.656, "ok": true, "stage": "embed", "start_ms": 1797087142506.582, "trace_id": "o4-ttft-k8s-043"}
+{"config_id": "o4-ttft", "dur_ms": 2.469, "ok": true, "stage": "search", "start_ms": 1797087142529.255, "trace_id": "o4-ttft-k8s-043"}
+{"config_id": "o4-ttft", "dur_ms": 1039.556, "ok": true, "stage": "rerank", "start_ms": 1797087142531.761, "trace_id": "o4-ttft-k8s-043"}
+{"config_id": "o4-ttft", "dur_ms": 3941.537, "ok": true, "stage": "llm", "start_ms": 1797087143571.444, "trace_id": "o4-ttft-k8s-043", "ttft_ms": 454.272}
+{"config_id": "o4-ttft", "dur_ms": 1.571, "ok": true, "stage": "cite", "start_ms": 1797087147513.01, "trace_id": "o4-ttft-k8s-043"}
+{"config_id": "o4-ttft", "dur_ms": 971.016, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087147514.665, "trace_id": "o4-ttft-k8s-043", "ttfa_ms": 407.237}
+{"config_id": "o4-ttft", "dur_ms": 119.904, "ok": true, "stage": "asr", "start_ms": 1797087148491.865, "trace_id": "o4-ttft-k8s-044"}
+{"config_id": "o4-ttft", "dur_ms": 20.166, "ok": true, "stage": "embed", "start_ms": 1797087148611.797, "trace_id": "o4-ttft-k8s-044"}
+{"config_id": "o4-ttft", "dur_ms": 3.819, "ok": true, "stage": "search", "start_ms": 1797087148631.981, "trace_id": "o4-ttft-k8s-044"}
+{"config_id": "o4-ttft", "dur_ms": 918.592, "ok": true, "stage": "rerank", "start_ms": 1797087148635.837, "trace_id": "o4-ttft-k8s-044"}
+{"config_id": "o4-ttft", "dur_ms": 1255.402, "ok": true, "stage": "llm", "start_ms": 1797087149554.56, "trace_id": "o4-ttft-k8s-044", "ttft_ms": 302.813}
+{"config_id": "o4-ttft", "dur_ms": 0.263, "ok": true, "stage": "cite", "start_ms": 1797087150809.986, "trace_id": "o4-ttft-k8s-044"}
+{"config_id": "o4-ttft", "dur_ms": 223.597, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087150810.298, "trace_id": "o4-ttft-k8s-044", "ttfa_ms": 223.555}
+{"config_id": "o4-ttft", "dur_ms": 126.464, "ok": true, "stage": "asr", "start_ms": 1797087151035.929, "trace_id": "o4-ttft-k8s-045"}
+{"config_id": "o4-ttft", "dur_ms": 21.036, "ok": true, "stage": "embed", "start_ms": 1797087151162.421, "trace_id": "o4-ttft-k8s-045"}
+{"config_id": "o4-ttft", "dur_ms": 2.438, "ok": true, "stage": "search", "start_ms": 1797087151183.475, "trace_id": "o4-ttft-k8s-045"}
+{"config_id": "o4-ttft", "dur_ms": 1172.123, "ok": true, "stage": "rerank", "start_ms": 1797087151185.947, "trace_id": "o4-ttft-k8s-045"}
+{"config_id": "o4-ttft", "dur_ms": 1842.186, "ok": true, "stage": "llm", "start_ms": 1797087152358.209, "trace_id": "o4-ttft-k8s-045", "ttft_ms": 574.548}
+{"config_id": "o4-ttft", "dur_ms": 0.719, "ok": true, "stage": "cite", "start_ms": 1797087154200.42, "trace_id": "o4-ttft-k8s-045"}
+{"config_id": "o4-ttft", "dur_ms": 285.721, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087154201.194, "trace_id": "o4-ttft-k8s-045", "ttfa_ms": 285.67}
+{"config_id": "o4-ttft", "dur_ms": 158.479, "ok": true, "stage": "asr", "start_ms": 1797087154489.757, "trace_id": "o4-ttft-k8s-046"}
+{"config_id": "o4-ttft", "dur_ms": 20.164, "ok": true, "stage": "embed", "start_ms": 1797087154648.264, "trace_id": "o4-ttft-k8s-046"}
+{"config_id": "o4-ttft", "dur_ms": 2.508, "ok": true, "stage": "search", "start_ms": 1797087154668.445, "trace_id": "o4-ttft-k8s-046"}
+{"config_id": "o4-ttft", "dur_ms": 996.04, "ok": true, "stage": "rerank", "start_ms": 1797087154670.987, "trace_id": "o4-ttft-k8s-046"}
+{"config_id": "o4-ttft", "dur_ms": 4044.4, "ok": true, "stage": "llm", "start_ms": 1797087155667.151, "trace_id": "o4-ttft-k8s-046", "ttft_ms": 440.945}
+{"config_id": "o4-ttft", "dur_ms": 0.686, "ok": true, "stage": "cite", "start_ms": 1797087159711.576, "trace_id": "o4-ttft-k8s-046"}
+{"config_id": "o4-ttft", "dur_ms": 1150.899, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087159712.396, "trace_id": "o4-ttft-k8s-046", "ttfa_ms": 411.82}
+{"config_id": "o4-ttft", "dur_ms": 125.405, "ok": true, "stage": "asr", "start_ms": 1797087160870.06, "trace_id": "o4-ttft-k8s-047"}
+{"config_id": "o4-ttft", "dur_ms": 21.613, "ok": true, "stage": "embed", "start_ms": 1797087160995.493, "trace_id": "o4-ttft-k8s-047"}
+{"config_id": "o4-ttft", "dur_ms": 2.568, "ok": true, "stage": "search", "start_ms": 1797087161017.14, "trace_id": "o4-ttft-k8s-047"}
+{"config_id": "o4-ttft", "dur_ms": 883.331, "ok": true, "stage": "rerank", "start_ms": 1797087161019.742, "trace_id": "o4-ttft-k8s-047"}
+{"config_id": "o4-ttft", "dur_ms": 1329.446, "ok": true, "stage": "llm", "start_ms": 1797087161903.204, "trace_id": "o4-ttft-k8s-047", "ttft_ms": 340.258}
+{"config_id": "o4-ttft", "dur_ms": 0.279, "ok": true, "stage": "cite", "start_ms": 1797087163232.675, "trace_id": "o4-ttft-k8s-047"}
+{"config_id": "o4-ttft", "dur_ms": 148.654, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1797087163232.991, "trace_id": "o4-ttft-k8s-047", "ttfa_ms": 148.601}
+{"config_id": "o4-ttft", "dur_ms": 119.885, "ok": true, "stage": "asr", "start_ms": 1797087163383.662, "trace_id": "o4-ttft-k8s-048"}
+{"config_id": "o4-ttft", "dur_ms": 20.834, "ok": true, "stage": "embed", "start_ms": 1797087163503.573, "trace_id": "o4-ttft-k8s-048"}
+{"config_id": "o4-ttft", "dur_ms": 2.516, "ok": true, "stage": "search", "start_ms": 1797087163524.425, "trace_id": "o4-ttft-k8s-048"}
+{"config_id": "o4-ttft", "dur_ms": 938.172, "ok": true, "stage": "rerank", "start_ms": 1797087163526.975, "trace_id": "o4-ttft-k8s-048"}
+{"config_id": "o4-ttft", "dur_ms": 4354.831, "ok": true, "stage": "llm", "start_ms": 1797087164465.265, "trace_id": "o4-ttft-k8s-048", "ttft_ms": 727.42}
+{"config_id": "o4-ttft", "dur_ms": 1.037, "ok": true, "stage": "cite", "start_ms": 1797087168820.121, "trace_id": "o4-ttft-k8s-048"}
+{"config_id": "o4-ttft", "dur_ms": 192.456, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1797087168821.202, "trace_id": "o4-ttft-k8s-048", "ttfa_ms": 192.414}
+{"config_id": "o4-ttft", "dur_ms": 171.893, "ok": true, "stage": "asr", "start_ms": 1797087169016.694, "trace_id": "o4-ttft-k8s-049"}
+{"config_id": "o4-ttft", "dur_ms": 22.858, "ok": true, "stage": "embed", "start_ms": 1797087169188.617, "trace_id": "o4-ttft-k8s-049"}
+{"config_id": "o4-ttft", "dur_ms": 2.374, "ok": true, "stage": "search", "start_ms": 1797087169211.495, "trace_id": "o4-ttft-k8s-049"}
+{"config_id": "o4-ttft", "dur_ms": 825.388, "ok": true, "stage": "rerank", "start_ms": 1797087169213.904, "trace_id": "o4-ttft-k8s-049"}
+{"config_id": "o4-ttft", "dur_ms": 1932.521, "ok": true, "stage": "llm", "start_ms": 1797087170039.456, "trace_id": "o4-ttft-k8s-049", "ttft_ms": 488.594}
+{"config_id": "o4-ttft", "dur_ms": 0.708, "ok": true, "stage": "cite", "start_ms": 1797087171972.009, "trace_id": "o4-ttft-k8s-049"}
+{"config_id": "o4-ttft", "dur_ms": 365.776, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087171972.782, "trace_id": "o4-ttft-k8s-049", "ttfa_ms": 365.708}
+{"config_id": "o4-ttft", "dur_ms": 129.641, "ok": true, "stage": "asr", "start_ms": 1797087172341.788, "trace_id": "o4-ttft-k8s-050"}
+{"config_id": "o4-ttft", "dur_ms": 19.993, "ok": true, "stage": "embed", "start_ms": 1797087172471.458, "trace_id": "o4-ttft-k8s-050"}
+{"config_id": "o4-ttft", "dur_ms": 2.383, "ok": true, "stage": "search", "start_ms": 1797087172491.467, "trace_id": "o4-ttft-k8s-050"}
+{"config_id": "o4-ttft", "dur_ms": 1049.324, "ok": true, "stage": "rerank", "start_ms": 1797087172493.884, "trace_id": "o4-ttft-k8s-050"}
+{"config_id": "o4-ttft", "dur_ms": 2345.99, "ok": true, "stage": "llm", "start_ms": 1797087173543.325, "trace_id": "o4-ttft-k8s-050", "ttft_ms": 751.096}
+{"config_id": "o4-ttft", "dur_ms": 0.442, "ok": true, "stage": "cite", "start_ms": 1797087175889.382, "trace_id": "o4-ttft-k8s-050"}
+{"config_id": "o4-ttft", "dur_ms": 420.364, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087175889.879, "trace_id": "o4-ttft-k8s-050", "ttfa_ms": 420.297}
+{"config_id": "o4-ttft", "dur_ms": 164.06, "ok": true, "stage": "asr", "start_ms": 1797087176313.632, "trace_id": "o4-ttft-k8s-051"}
+{"config_id": "o4-ttft", "dur_ms": 20.154, "ok": true, "stage": "embed", "start_ms": 1797087176477.721, "trace_id": "o4-ttft-k8s-051"}
+{"config_id": "o4-ttft", "dur_ms": 2.465, "ok": true, "stage": "search", "start_ms": 1797087176497.893, "trace_id": "o4-ttft-k8s-051"}
+{"config_id": "o4-ttft", "dur_ms": 907.402, "ok": true, "stage": "rerank", "start_ms": 1797087176500.39, "trace_id": "o4-ttft-k8s-051"}
+{"config_id": "o4-ttft", "dur_ms": 3237.238, "ok": true, "stage": "llm", "start_ms": 1797087177407.915, "trace_id": "o4-ttft-k8s-051", "ttft_ms": 736.926}
+{"config_id": "o4-ttft", "dur_ms": 0.961, "ok": true, "stage": "cite", "start_ms": 1797087180645.188, "trace_id": "o4-ttft-k8s-051"}
+{"config_id": "o4-ttft", "dur_ms": 641.495, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087180646.224, "trace_id": "o4-ttft-k8s-051", "ttfa_ms": 308.777}
+{"config_id": "o4-ttft", "dur_ms": 164.258, "ok": true, "stage": "asr", "start_ms": 1797087181292.04, "trace_id": "o4-ttft-k8s-052"}
+{"config_id": "o4-ttft", "dur_ms": 20.938, "ok": true, "stage": "embed", "start_ms": 1797087181456.345, "trace_id": "o4-ttft-k8s-052"}
+{"config_id": "o4-ttft", "dur_ms": 2.507, "ok": true, "stage": "search", "start_ms": 1797087181477.303, "trace_id": "o4-ttft-k8s-052"}
+{"config_id": "o4-ttft", "dur_ms": 1083.778, "ok": true, "stage": "rerank", "start_ms": 1797087181479.843, "trace_id": "o4-ttft-k8s-052"}
+{"config_id": "o4-ttft", "dur_ms": 1954.967, "ok": true, "stage": "llm", "start_ms": 1797087182563.765, "trace_id": "o4-ttft-k8s-052", "ttft_ms": 647.758}
+{"config_id": "o4-ttft", "dur_ms": 0.373, "ok": true, "stage": "cite", "start_ms": 1797087184518.756, "trace_id": "o4-ttft-k8s-052"}
+{"config_id": "o4-ttft", "dur_ms": 410.86, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087184519.179, "trace_id": "o4-ttft-k8s-052", "ttfa_ms": 410.793}
+{"config_id": "o4-ttft", "dur_ms": 130.244, "ok": true, "stage": "asr", "start_ms": 1797087184933.209, "trace_id": "o4-ttft-k8s-053"}
+{"config_id": "o4-ttft", "dur_ms": 20.159, "ok": true, "stage": "embed", "start_ms": 1797087185063.48, "trace_id": "o4-ttft-k8s-053"}
+{"config_id": "o4-ttft", "dur_ms": 2.444, "ok": true, "stage": "search", "start_ms": 1797087185083.654, "trace_id": "o4-ttft-k8s-053"}
+{"config_id": "o4-ttft", "dur_ms": 1022.377, "ok": true, "stage": "rerank", "start_ms": 1797087185086.131, "trace_id": "o4-ttft-k8s-053"}
+{"config_id": "o4-ttft", "dur_ms": 4655.404, "ok": true, "stage": "llm", "start_ms": 1797087186108.635, "trace_id": "o4-ttft-k8s-053", "ttft_ms": 460.697}
+{"config_id": "o4-ttft", "dur_ms": 0.789, "ok": true, "stage": "cite", "start_ms": 1797087190764.064, "trace_id": "o4-ttft-k8s-053"}
+{"config_id": "o4-ttft", "dur_ms": 1501.821, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087190764.934, "trace_id": "o4-ttft-k8s-053", "ttfa_ms": 721.807}
+{"config_id": "o4-ttft", "dur_ms": 134.742, "ok": true, "stage": "asr", "start_ms": 1797087192275.58, "trace_id": "o4-ttft-k8s-054"}
+{"config_id": "o4-ttft", "dur_ms": 21.506, "ok": true, "stage": "embed", "start_ms": 1797087192410.372, "trace_id": "o4-ttft-k8s-054"}
+{"config_id": "o4-ttft", "dur_ms": 2.446, "ok": true, "stage": "search", "start_ms": 1797087192431.895, "trace_id": "o4-ttft-k8s-054"}
+{"config_id": "o4-ttft", "dur_ms": 963.791, "ok": true, "stage": "rerank", "start_ms": 1797087192434.382, "trace_id": "o4-ttft-k8s-054"}
+{"config_id": "o4-ttft", "dur_ms": 2161.488, "ok": true, "stage": "llm", "start_ms": 1797087193398.291, "trace_id": "o4-ttft-k8s-054", "ttft_ms": 667.552}
+{"config_id": "o4-ttft", "dur_ms": 0.347, "ok": true, "stage": "cite", "start_ms": 1797087195559.804, "trace_id": "o4-ttft-k8s-054"}
+{"config_id": "o4-ttft", "dur_ms": 487.71, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087195560.215, "trace_id": "o4-ttft-k8s-054", "ttfa_ms": 487.64}
+{"config_id": "o4-ttft", "dur_ms": 123.001, "ok": true, "stage": "asr", "start_ms": 1797087196051.579, "trace_id": "o4-ttft-k8s-055"}
+{"config_id": "o4-ttft", "dur_ms": 20.104, "ok": true, "stage": "embed", "start_ms": 1797087196174.615, "trace_id": "o4-ttft-k8s-055"}
+{"config_id": "o4-ttft", "dur_ms": 2.367, "ok": true, "stage": "search", "start_ms": 1797087196194.737, "trace_id": "o4-ttft-k8s-055"}
+{"config_id": "o4-ttft", "dur_ms": 1067.62, "ok": true, "stage": "rerank", "start_ms": 1797087196197.135, "trace_id": "o4-ttft-k8s-055"}
+{"config_id": "o4-ttft", "dur_ms": 1638.194, "ok": true, "stage": "llm", "start_ms": 1797087197264.895, "trace_id": "o4-ttft-k8s-055", "ttft_ms": 253.58}
+{"config_id": "o4-ttft", "dur_ms": 0.359, "ok": true, "stage": "cite", "start_ms": 1797087198903.113, "trace_id": "o4-ttft-k8s-055"}
+{"config_id": "o4-ttft", "dur_ms": 148.715, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1797087198903.529, "trace_id": "o4-ttft-k8s-055", "ttfa_ms": 148.671}
+{"config_id": "o4-ttft", "dur_ms": 157.817, "ok": true, "stage": "asr", "start_ms": 1797087199054.449, "trace_id": "o4-ttft-k8s-056"}
+{"config_id": "o4-ttft", "dur_ms": 19.791, "ok": true, "stage": "embed", "start_ms": 1797087199212.292, "trace_id": "o4-ttft-k8s-056"}
+{"config_id": "o4-ttft", "dur_ms": 2.562, "ok": true, "stage": "search", "start_ms": 1797087199232.099, "trace_id": "o4-ttft-k8s-056"}
+{"config_id": "o4-ttft", "dur_ms": 1060.837, "ok": true, "stage": "rerank", "start_ms": 1797087199234.696, "trace_id": "o4-ttft-k8s-056"}
+{"config_id": "o4-ttft", "dur_ms": 683.946, "ok": true, "stage": "llm", "start_ms": 1797087200295.663, "trace_id": "o4-ttft-k8s-056", "ttft_ms": 284.818}
+{"config_id": "o4-ttft", "dur_ms": 0.022, "ok": true, "stage": "cite", "start_ms": 1797087200979.635, "trace_id": "o4-ttft-k8s-056"}
+{"config_id": "o4-ttft", "dur_ms": 169.849, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087200979.711, "trace_id": "o4-ttft-k8s-056", "ttfa_ms": 169.808}
+{"config_id": "o4-ttft", "dur_ms": 113.231, "ok": true, "stage": "asr", "start_ms": 1797087201153.51, "trace_id": "o4-ttft-k8s-057"}
+{"config_id": "o4-ttft", "dur_ms": 20.694, "ok": true, "stage": "embed", "start_ms": 1797087201266.77, "trace_id": "o4-ttft-k8s-057"}
+{"config_id": "o4-ttft", "dur_ms": 2.385, "ok": true, "stage": "search", "start_ms": 1797087201287.48, "trace_id": "o4-ttft-k8s-057"}
+{"config_id": "o4-ttft", "dur_ms": 782.857, "ok": true, "stage": "rerank", "start_ms": 1797087201289.895, "trace_id": "o4-ttft-k8s-057"}
+{"config_id": "o4-ttft", "dur_ms": 1164.499, "ok": true, "stage": "llm", "start_ms": 1797087202072.905, "trace_id": "o4-ttft-k8s-057", "ttft_ms": 150.988}
+{"config_id": "o4-ttft", "dur_ms": 0.572, "ok": true, "stage": "cite", "start_ms": 1797087203237.433, "trace_id": "o4-ttft-k8s-057"}
+{"config_id": "o4-ttft", "dur_ms": 235.197, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087203238.07, "trace_id": "o4-ttft-k8s-057", "ttfa_ms": 235.149}
+{"config_id": "o4-ttft", "dur_ms": 114.369, "ok": true, "stage": "asr", "start_ms": 1797087203475.571, "trace_id": "o4-ttft-k8s-058"}
+{"config_id": "o4-ttft", "dur_ms": 20.926, "ok": true, "stage": "embed", "start_ms": 1797087203589.966, "trace_id": "o4-ttft-k8s-058"}
+{"config_id": "o4-ttft", "dur_ms": 2.515, "ok": true, "stage": "search", "start_ms": 1797087203610.91, "trace_id": "o4-ttft-k8s-058"}
+{"config_id": "o4-ttft", "dur_ms": 944.037, "ok": true, "stage": "rerank", "start_ms": 1797087203613.462, "trace_id": "o4-ttft-k8s-058"}
+{"config_id": "o4-ttft", "dur_ms": 1557.509, "ok": true, "stage": "llm", "start_ms": 1797087204557.635, "trace_id": "o4-ttft-k8s-058", "ttft_ms": 741.417}
+{"config_id": "o4-ttft", "dur_ms": 0.404, "ok": true, "stage": "cite", "start_ms": 1797087206115.168, "trace_id": "o4-ttft-k8s-058"}
+{"config_id": "o4-ttft", "dur_ms": 286.327, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087206115.628, "trace_id": "o4-ttft-k8s-058", "ttfa_ms": 286.252}
+{"config_id": "o4-ttft", "dur_ms": 121.914, "ok": true, "stage": "asr", "start_ms": 1797087206405.461, "trace_id": "o4-ttft-k8s-059"}
+{"config_id": "o4-ttft", "dur_ms": 20.287, "ok": true, "stage": "embed", "start_ms": 1797087206527.406, "trace_id": "o4-ttft-k8s-059"}
+{"config_id": "o4-ttft", "dur_ms": 2.352, "ok": true, "stage": "search", "start_ms": 1797087206547.709, "trace_id": "o4-ttft-k8s-059"}
+{"config_id": "o4-ttft", "dur_ms": 1009.406, "ok": true, "stage": "rerank", "start_ms": 1797087206550.094, "trace_id": "o4-ttft-k8s-059"}
+{"config_id": "o4-ttft", "dur_ms": 4166.222, "ok": true, "stage": "llm", "start_ms": 1797087207559.644, "trace_id": "o4-ttft-k8s-059", "ttft_ms": 572.194}
+{"config_id": "o4-ttft", "dur_ms": 1.584, "ok": true, "stage": "cite", "start_ms": 1797087211725.899, "trace_id": "o4-ttft-k8s-059"}
+{"config_id": "o4-ttft", "dur_ms": 1017.643, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087211727.568, "trace_id": "o4-ttft-k8s-059", "ttfa_ms": 351.794}
+{"config_id": "o4-ttft", "dur_ms": 127.703, "ok": true, "stage": "asr", "start_ms": 1797087212750.723, "trace_id": "o4-ttft-k8s-060"}
+{"config_id": "o4-ttft", "dur_ms": 22.247, "ok": true, "stage": "embed", "start_ms": 1797087212878.457, "trace_id": "o4-ttft-k8s-060"}
+{"config_id": "o4-ttft", "dur_ms": 2.409, "ok": true, "stage": "search", "start_ms": 1797087212900.727, "trace_id": "o4-ttft-k8s-060"}
+{"config_id": "o4-ttft", "dur_ms": 1003.662, "ok": true, "stage": "rerank", "start_ms": 1797087212903.171, "trace_id": "o4-ttft-k8s-060"}
+{"config_id": "o4-ttft", "dur_ms": 1492.658, "ok": true, "stage": "llm", "start_ms": 1797087213906.961, "trace_id": "o4-ttft-k8s-060", "ttft_ms": 839.645}
+{"config_id": "o4-ttft", "dur_ms": 0.424, "ok": true, "stage": "cite", "start_ms": 1797087215399.643, "trace_id": "o4-ttft-k8s-060"}
+{"config_id": "o4-ttft", "dur_ms": 211.977, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087215400.116, "trace_id": "o4-ttft-k8s-060", "ttfa_ms": 211.927}
+{"config_id": "o4-ttft", "dur_ms": 111.34, "ok": true, "stage": "asr", "start_ms": 1797087215614.482, "trace_id": "o4-ttft-k8s-061"}
+{"config_id": "o4-ttft", "dur_ms": 19.9, "ok": true, "stage": "embed", "start_ms": 1797087215725.847, "trace_id": "o4-ttft-k8s-061"}
+{"config_id": "o4-ttft", "dur_ms": 2.361, "ok": true, "stage": "search", "start_ms": 1797087215745.763, "trace_id": "o4-ttft-k8s-061"}
+{"config_id": "o4-ttft", "dur_ms": 996.234, "ok": true, "stage": "rerank", "start_ms": 1797087215748.158, "trace_id": "o4-ttft-k8s-061"}
+{"config_id": "o4-ttft", "dur_ms": 733.301, "ok": true, "stage": "llm", "start_ms": 1797087216744.529, "trace_id": "o4-ttft-k8s-061", "ttft_ms": 333.434}
+{"config_id": "o4-ttft", "dur_ms": 0.022, "ok": true, "stage": "cite", "start_ms": 1797087217477.855, "trace_id": "o4-ttft-k8s-061"}
+{"config_id": "o4-ttft", "dur_ms": 168.084, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087217477.931, "trace_id": "o4-ttft-k8s-061", "ttfa_ms": 168.038}
+{"config_id": "o4-ttft", "dur_ms": 139.655, "ok": true, "stage": "asr", "start_ms": 1797087217648.281, "trace_id": "o4-ttft-k8s-062"}
+{"config_id": "o4-ttft", "dur_ms": 20.534, "ok": true, "stage": "embed", "start_ms": 1797087217787.979, "trace_id": "o4-ttft-k8s-062"}
+{"config_id": "o4-ttft", "dur_ms": 2.47, "ok": true, "stage": "search", "start_ms": 1797087217808.53, "trace_id": "o4-ttft-k8s-062"}
+{"config_id": "o4-ttft", "dur_ms": 930.455, "ok": true, "stage": "rerank", "start_ms": 1797087217811.033, "trace_id": "o4-ttft-k8s-062"}
+{"config_id": "o4-ttft", "dur_ms": 4087.866, "ok": true, "stage": "llm", "start_ms": 1797087218741.637, "trace_id": "o4-ttft-k8s-062", "ttft_ms": 501.539}
+{"config_id": "o4-ttft", "dur_ms": 1.252, "ok": true, "stage": "cite", "start_ms": 1797087222829.534, "trace_id": "o4-ttft-k8s-062"}
+{"config_id": "o4-ttft", "dur_ms": 953.308, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087222830.876, "trace_id": "o4-ttft-k8s-062", "ttfa_ms": 373.714}
+{"config_id": "o4-ttft", "dur_ms": 128.987, "ok": true, "stage": "asr", "start_ms": 1797087223790.053, "trace_id": "o4-ttft-k8s-063"}
+{"config_id": "o4-ttft", "dur_ms": 22.246, "ok": true, "stage": "embed", "start_ms": 1797087223919.068, "trace_id": "o4-ttft-k8s-063"}
+{"config_id": "o4-ttft", "dur_ms": 2.431, "ok": true, "stage": "search", "start_ms": 1797087223941.349, "trace_id": "o4-ttft-k8s-063"}
+{"config_id": "o4-ttft", "dur_ms": 944.545, "ok": true, "stage": "rerank", "start_ms": 1797087223943.816, "trace_id": "o4-ttft-k8s-063"}
+{"config_id": "o4-ttft", "dur_ms": 2904.971, "ok": true, "stage": "llm", "start_ms": 1797087224888.485, "trace_id": "o4-ttft-k8s-063", "ttft_ms": 1204.461}
+{"config_id": "o4-ttft", "dur_ms": 1.373, "ok": true, "stage": "cite", "start_ms": 1797087227793.486, "trace_id": "o4-ttft-k8s-063"}
+{"config_id": "o4-ttft", "dur_ms": 539.641, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087227794.938, "trace_id": "o4-ttft-k8s-063", "ttfa_ms": 539.547}
+{"config_id": "o4-ttft", "dur_ms": 138.957, "ok": true, "stage": "asr", "start_ms": 1797087228338.528, "trace_id": "o4-ttft-k8s-064"}
+{"config_id": "o4-ttft", "dur_ms": 21.101, "ok": true, "stage": "embed", "start_ms": 1797087228477.515, "trace_id": "o4-ttft-k8s-064"}
+{"config_id": "o4-ttft", "dur_ms": 2.414, "ok": true, "stage": "search", "start_ms": 1797087228498.644, "trace_id": "o4-ttft-k8s-064"}
+{"config_id": "o4-ttft", "dur_ms": 1010.895, "ok": true, "stage": "rerank", "start_ms": 1797087228501.092, "trace_id": "o4-ttft-k8s-064"}
+{"config_id": "o4-ttft", "dur_ms": 3913.131, "ok": true, "stage": "llm", "start_ms": 1797087229512.111, "trace_id": "o4-ttft-k8s-064", "ttft_ms": 755.295}
+{"config_id": "o4-ttft", "dur_ms": 1.343, "ok": true, "stage": "cite", "start_ms": 1797087233425.266, "trace_id": "o4-ttft-k8s-064"}
+{"config_id": "o4-ttft", "dur_ms": 185.102, "fallback": true, "ok": true, "stage": "tts", "start_ms": 1797087233426.648, "trace_id": "o4-ttft-k8s-064", "ttfa_ms": 185.062}
+{"config_id": "o4-ttft", "dur_ms": 123.394, "ok": true, "stage": "asr", "start_ms": 1797087233614.459, "trace_id": "o4-ttft-k8s-065"}
+{"config_id": "o4-ttft", "dur_ms": 22.031, "ok": true, "stage": "embed", "start_ms": 1797087233737.88, "trace_id": "o4-ttft-k8s-065"}
+{"config_id": "o4-ttft", "dur_ms": 2.718, "ok": true, "stage": "search", "start_ms": 1797087233759.927, "trace_id": "o4-ttft-k8s-065"}
+{"config_id": "o4-ttft", "dur_ms": 935.61, "ok": true, "stage": "rerank", "start_ms": 1797087233762.68, "trace_id": "o4-ttft-k8s-065"}
+{"config_id": "o4-ttft", "dur_ms": 3531.053, "ok": true, "stage": "llm", "start_ms": 1797087234698.451, "trace_id": "o4-ttft-k8s-065", "ttft_ms": 252.863}
+{"config_id": "o4-ttft", "dur_ms": 0.684, "ok": true, "stage": "cite", "start_ms": 1797087238229.531, "trace_id": "o4-ttft-k8s-065"}
+{"config_id": "o4-ttft", "dur_ms": 893.996, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087238230.275, "trace_id": "o4-ttft-k8s-065", "ttfa_ms": 302.993}
+{"config_id": "o4-ttft", "dur_ms": 160.422, "ok": true, "stage": "asr", "start_ms": 1797087239129.307, "trace_id": "o4-ttft-k8s-066"}
+{"config_id": "o4-ttft", "dur_ms": 22.726, "ok": true, "stage": "embed", "start_ms": 1797087239289.76, "trace_id": "o4-ttft-k8s-066"}
+{"config_id": "o4-ttft", "dur_ms": 2.397, "ok": true, "stage": "search", "start_ms": 1797087239312.505, "trace_id": "o4-ttft-k8s-066"}
+{"config_id": "o4-ttft", "dur_ms": 1110.304, "ok": true, "stage": "rerank", "start_ms": 1797087239314.935, "trace_id": "o4-ttft-k8s-066"}
+{"config_id": "o4-ttft", "dur_ms": 1037.836, "ok": true, "stage": "llm", "start_ms": 1797087240425.405, "trace_id": "o4-ttft-k8s-066", "ttft_ms": 636.144}
+{"config_id": "o4-ttft", "dur_ms": 0.027, "ok": true, "stage": "cite", "start_ms": 1797087241463.271, "trace_id": "o4-ttft-k8s-066"}
+{"config_id": "o4-ttft", "dur_ms": 173.733, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087241463.398, "trace_id": "o4-ttft-k8s-066", "ttfa_ms": 173.69}
+{"config_id": "o4-ttft", "dur_ms": 100.503, "ok": true, "stage": "asr", "start_ms": 1797087241639.702, "trace_id": "o4-ttft-k8s-067"}
+{"config_id": "o4-ttft", "dur_ms": 20.818, "ok": true, "stage": "embed", "start_ms": 1797087241740.235, "trace_id": "o4-ttft-k8s-067"}
+{"config_id": "o4-ttft", "dur_ms": 2.451, "ok": true, "stage": "search", "start_ms": 1797087241761.07, "trace_id": "o4-ttft-k8s-067"}
+{"config_id": "o4-ttft", "dur_ms": 957.522, "ok": true, "stage": "rerank", "start_ms": 1797087241763.557, "trace_id": "o4-ttft-k8s-067"}
+{"config_id": "o4-ttft", "dur_ms": 3469.777, "ok": true, "stage": "llm", "start_ms": 1797087242721.206, "trace_id": "o4-ttft-k8s-067", "ttft_ms": 478.902}
+{"config_id": "o4-ttft", "dur_ms": 0.665, "ok": true, "stage": "cite", "start_ms": 1797087246191.009, "trace_id": "o4-ttft-k8s-067"}
+{"config_id": "o4-ttft", "dur_ms": 879.123, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087246191.737, "trace_id": "o4-ttft-k8s-067", "ttfa_ms": 272.032}
+{"config_id": "o4-ttft", "dur_ms": 138.699, "ok": true, "stage": "asr", "start_ms": 1797087247075.24, "trace_id": "o4-ttft-k8s-068"}
+{"config_id": "o4-ttft", "dur_ms": 20.711, "ok": true, "stage": "embed", "start_ms": 1797087247213.967, "trace_id": "o4-ttft-k8s-068"}
+{"config_id": "o4-ttft", "dur_ms": 2.417, "ok": true, "stage": "search", "start_ms": 1797087247234.695, "trace_id": "o4-ttft-k8s-068"}
+{"config_id": "o4-ttft", "dur_ms": 1363.766, "ok": true, "stage": "rerank", "start_ms": 1797087247237.146, "trace_id": "o4-ttft-k8s-068"}
+{"config_id": "o4-ttft", "dur_ms": 4061.601, "ok": true, "stage": "llm", "start_ms": 1797087248601.048, "trace_id": "o4-ttft-k8s-068", "ttft_ms": 1587.078}
+{"config_id": "o4-ttft", "dur_ms": 1.136, "ok": true, "stage": "cite", "start_ms": 1797087252662.682, "trace_id": "o4-ttft-k8s-068"}
+{"config_id": "o4-ttft", "dur_ms": 690.581, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087252663.878, "trace_id": "o4-ttft-k8s-068", "ttfa_ms": 338.331}
+{"config_id": "o4-ttft", "dur_ms": 159.745, "ok": true, "stage": "asr", "start_ms": 1797087253359.063, "trace_id": "o4-ttft-k8s-069"}
+{"config_id": "o4-ttft", "dur_ms": 21.14, "ok": true, "stage": "embed", "start_ms": 1797087253518.85, "trace_id": "o4-ttft-k8s-069"}
+{"config_id": "o4-ttft", "dur_ms": 2.442, "ok": true, "stage": "search", "start_ms": 1797087253540.005, "trace_id": "o4-ttft-k8s-069"}
+{"config_id": "o4-ttft", "dur_ms": 1551.914, "ok": true, "stage": "rerank", "start_ms": 1797087253542.485, "trace_id": "o4-ttft-k8s-069"}
+{"config_id": "o4-ttft", "dur_ms": 6681.665, "ok": true, "stage": "llm", "start_ms": 1797087255094.531, "trace_id": "o4-ttft-k8s-069", "ttft_ms": 830.9}
+{"config_id": "o4-ttft", "dur_ms": 1.133, "ok": true, "stage": "cite", "start_ms": 1797087261776.226, "trace_id": "o4-ttft-k8s-069"}
+{"config_id": "o4-ttft", "dur_ms": 1733.064, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087261777.464, "trace_id": "o4-ttft-k8s-069", "ttfa_ms": 845.94}
+{"config_id": "o4-ttft", "dur_ms": 142.791, "ok": true, "stage": "asr", "start_ms": 1797087263519.045, "trace_id": "o4-ttft-k8s-070"}
+{"config_id": "o4-ttft", "dur_ms": 23.131, "ok": true, "stage": "embed", "start_ms": 1797087263661.868, "trace_id": "o4-ttft-k8s-070"}
+{"config_id": "o4-ttft", "dur_ms": 2.532, "ok": true, "stage": "search", "start_ms": 1797087263685.019, "trace_id": "o4-ttft-k8s-070"}
+{"config_id": "o4-ttft", "dur_ms": 791.634, "ok": true, "stage": "rerank", "start_ms": 1797087263687.588, "trace_id": "o4-ttft-k8s-070"}
+{"config_id": "o4-ttft", "dur_ms": 1388.144, "ok": true, "stage": "llm", "start_ms": 1797087264479.36, "trace_id": "o4-ttft-k8s-070", "ttft_ms": 698.053}
+{"config_id": "o4-ttft", "dur_ms": 0.619, "ok": true, "stage": "cite", "start_ms": 1797087265867.529, "trace_id": "o4-ttft-k8s-070"}
+{"config_id": "o4-ttft", "dur_ms": 249.527, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087265868.199, "trace_id": "o4-ttft-k8s-070", "ttfa_ms": 249.463}
+{"config_id": "o4-ttft", "dur_ms": 104.638, "ok": true, "stage": "asr", "start_ms": 1797087266120.556, "trace_id": "o4-ttft-k8s-071"}
+{"config_id": "o4-ttft", "dur_ms": 20.383, "ok": true, "stage": "embed", "start_ms": 1797087266225.224, "trace_id": "o4-ttft-k8s-071"}
+{"config_id": "o4-ttft", "dur_ms": 2.568, "ok": true, "stage": "search", "start_ms": 1797087266245.624, "trace_id": "o4-ttft-k8s-071"}
+{"config_id": "o4-ttft", "dur_ms": 1166.214, "ok": true, "stage": "rerank", "start_ms": 1797087266248.229, "trace_id": "o4-ttft-k8s-071"}
+{"config_id": "o4-ttft", "dur_ms": 4585.155, "ok": true, "stage": "llm", "start_ms": 1797087267414.564, "trace_id": "o4-ttft-k8s-071", "ttft_ms": 743.526}
+{"config_id": "o4-ttft", "dur_ms": 1.894, "ok": true, "stage": "cite", "start_ms": 1797087271999.744, "trace_id": "o4-ttft-k8s-071"}
+{"config_id": "o4-ttft", "dur_ms": 1035.817, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087272001.718, "trace_id": "o4-ttft-k8s-071", "ttfa_ms": 384.506}
+{"config_id": "o4-ttft", "dur_ms": 134.431, "ok": true, "stage": "asr", "start_ms": 1797087273043.418, "trace_id": "o4-ttft-k8s-072"}
+{"config_id": "o4-ttft", "dur_ms": 20.809, "ok": true, "stage": "embed", "start_ms": 1797087273177.877, "trace_id": "o4-ttft-k8s-072"}
+{"config_id": "o4-ttft", "dur_ms": 2.464, "ok": true, "stage": "search", "start_ms": 1797087273198.704, "trace_id": "o4-ttft-k8s-072"}
+{"config_id": "o4-ttft", "dur_ms": 1005.268, "ok": true, "stage": "rerank", "start_ms": 1797087273201.203, "trace_id": "o4-ttft-k8s-072"}
+{"config_id": "o4-ttft", "dur_ms": 3827.069, "ok": true, "stage": "llm", "start_ms": 1797087274206.604, "trace_id": "o4-ttft-k8s-072", "ttft_ms": 457.858}
+{"config_id": "o4-ttft", "dur_ms": 1.119, "ok": true, "stage": "cite", "start_ms": 1797087278033.703, "trace_id": "o4-ttft-k8s-072"}
+{"config_id": "o4-ttft", "dur_ms": 978.719, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087278034.907, "trace_id": "o4-ttft-k8s-072", "ttfa_ms": 344.403}
+{"config_id": "o4-ttft", "dur_ms": 137.157, "ok": true, "stage": "asr", "start_ms": 1797087279020.436, "trace_id": "o4-ttft-k8s-073"}
+{"config_id": "o4-ttft", "dur_ms": 21.522, "ok": true, "stage": "embed", "start_ms": 1797087279157.624, "trace_id": "o4-ttft-k8s-073"}
+{"config_id": "o4-ttft", "dur_ms": 2.318, "ok": true, "stage": "search", "start_ms": 1797087279179.197, "trace_id": "o4-ttft-k8s-073"}
+{"config_id": "o4-ttft", "dur_ms": 1076.316, "ok": true, "stage": "rerank", "start_ms": 1797087279181.549, "trace_id": "o4-ttft-k8s-073"}
+{"config_id": "o4-ttft", "dur_ms": 1994.533, "ok": true, "stage": "llm", "start_ms": 1797087280257.993, "trace_id": "o4-ttft-k8s-073", "ttft_ms": 814.685}
+{"config_id": "o4-ttft", "dur_ms": 0.943, "ok": true, "stage": "cite", "start_ms": 1797087282252.551, "trace_id": "o4-ttft-k8s-073"}
+{"config_id": "o4-ttft", "dur_ms": 343.959, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087282253.561, "trace_id": "o4-ttft-k8s-073", "ttfa_ms": 343.898}
+{"config_id": "o4-ttft", "dur_ms": 151.623, "ok": true, "stage": "asr", "start_ms": 1797087282600.315, "trace_id": "o4-ttft-k8s-074"}
+{"config_id": "o4-ttft", "dur_ms": 21.042, "ok": true, "stage": "embed", "start_ms": 1797087282751.968, "trace_id": "o4-ttft-k8s-074"}
+{"config_id": "o4-ttft", "dur_ms": 2.568, "ok": true, "stage": "search", "start_ms": 1797087282773.027, "trace_id": "o4-ttft-k8s-074"}
+{"config_id": "o4-ttft", "dur_ms": 1032.694, "ok": true, "stage": "rerank", "start_ms": 1797087282775.637, "trace_id": "o4-ttft-k8s-074"}
+{"config_id": "o4-ttft", "dur_ms": 3560.075, "ok": true, "stage": "llm", "start_ms": 1797087283808.491, "trace_id": "o4-ttft-k8s-074", "ttft_ms": 463.039}
+{"config_id": "o4-ttft", "dur_ms": 0.864, "ok": true, "stage": "cite", "start_ms": 1797087287368.593, "trace_id": "o4-ttft-k8s-074"}
+{"config_id": "o4-ttft", "dur_ms": 978.244, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087287369.531, "trace_id": "o4-ttft-k8s-074", "ttfa_ms": 611.628}
+{"config_id": "o4-ttft", "dur_ms": 129.975, "ok": true, "stage": "asr", "start_ms": 1797087288353.1, "trace_id": "o4-ttft-k8s-075"}
+{"config_id": "o4-ttft", "dur_ms": 20.52, "ok": true, "stage": "embed", "start_ms": 1797087288483.102, "trace_id": "o4-ttft-k8s-075"}
+{"config_id": "o4-ttft", "dur_ms": 2.437, "ok": true, "stage": "search", "start_ms": 1797087288503.638, "trace_id": "o4-ttft-k8s-075"}
+{"config_id": "o4-ttft", "dur_ms": 1472.38, "ok": true, "stage": "rerank", "start_ms": 1797087288506.109, "trace_id": "o4-ttft-k8s-075"}
+{"config_id": "o4-ttft", "dur_ms": 2054.87, "ok": true, "stage": "llm", "start_ms": 1797087289978.656, "trace_id": "o4-ttft-k8s-075", "ttft_ms": 798.472}
+{"config_id": "o4-ttft", "dur_ms": 0.933, "ok": true, "stage": "cite", "start_ms": 1797087292033.553, "trace_id": "o4-ttft-k8s-075"}
+{"config_id": "o4-ttft", "dur_ms": 351.405, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087292034.548, "trace_id": "o4-ttft-k8s-075", "ttfa_ms": 351.348}
+{"config_id": "o4-ttft", "dur_ms": 118.347, "ok": true, "stage": "asr", "start_ms": 1797087292389.722, "trace_id": "o4-ttft-k8s-076"}
+{"config_id": "o4-ttft", "dur_ms": 24.1, "ok": true, "stage": "embed", "start_ms": 1797087292508.099, "trace_id": "o4-ttft-k8s-076"}
+{"config_id": "o4-ttft", "dur_ms": 2.641, "ok": true, "stage": "search", "start_ms": 1797087292532.219, "trace_id": "o4-ttft-k8s-076"}
+{"config_id": "o4-ttft", "dur_ms": 1073.091, "ok": true, "stage": "rerank", "start_ms": 1797087292534.896, "trace_id": "o4-ttft-k8s-076"}
+{"config_id": "o4-ttft", "dur_ms": 3961.416, "ok": true, "stage": "llm", "start_ms": 1797087293608.14, "trace_id": "o4-ttft-k8s-076", "ttft_ms": 1094.724}
+{"config_id": "o4-ttft", "dur_ms": 1.162, "ok": true, "stage": "cite", "start_ms": 1797087297569.581, "trace_id": "o4-ttft-k8s-076"}
+{"config_id": "o4-ttft", "dur_ms": 918.768, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087297570.812, "trace_id": "o4-ttft-k8s-076", "ttfa_ms": 296.35}
+{"config_id": "o4-ttft", "dur_ms": 153.276, "ok": true, "stage": "asr", "start_ms": 1797087298494.767, "trace_id": "o4-ttft-k8s-077"}
+{"config_id": "o4-ttft", "dur_ms": 22.882, "ok": true, "stage": "embed", "start_ms": 1797087298648.073, "trace_id": "o4-ttft-k8s-077"}
+{"config_id": "o4-ttft", "dur_ms": 2.319, "ok": true, "stage": "search", "start_ms": 1797087298670.975, "trace_id": "o4-ttft-k8s-077"}
+{"config_id": "o4-ttft", "dur_ms": 1079.972, "ok": true, "stage": "rerank", "start_ms": 1797087298673.344, "trace_id": "o4-ttft-k8s-077"}
+{"config_id": "o4-ttft", "dur_ms": 5010.144, "ok": true, "stage": "llm", "start_ms": 1797087299753.45, "trace_id": "o4-ttft-k8s-077", "ttft_ms": 973.098}
+{"config_id": "o4-ttft", "dur_ms": 1.522, "ok": true, "stage": "cite", "start_ms": 1797087304763.622, "trace_id": "o4-ttft-k8s-077"}
+{"config_id": "o4-ttft", "dur_ms": 1131.743, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087304765.239, "trace_id": "o4-ttft-k8s-077", "ttfa_ms": 391.46}
+{"config_id": "o4-ttft", "dur_ms": 127.532, "ok": true, "stage": "asr", "start_ms": 1797087305903.707, "trace_id": "o4-ttft-k8s-078"}
+{"config_id": "o4-ttft", "dur_ms": 19.905, "ok": true, "stage": "embed", "start_ms": 1797087306031.271, "trace_id": "o4-ttft-k8s-078"}
+{"config_id": "o4-ttft", "dur_ms": 2.342, "ok": true, "stage": "search", "start_ms": 1797087306051.195, "trace_id": "o4-ttft-k8s-078"}
+{"config_id": "o4-ttft", "dur_ms": 917.184, "ok": true, "stage": "rerank", "start_ms": 1797087306053.57, "trace_id": "o4-ttft-k8s-078"}
+{"config_id": "o4-ttft", "dur_ms": 1975.157, "ok": true, "stage": "llm", "start_ms": 1797087306970.897, "trace_id": "o4-ttft-k8s-078", "ttft_ms": 986.027}
+{"config_id": "o4-ttft", "dur_ms": 0.701, "ok": true, "stage": "cite", "start_ms": 1797087308946.079, "trace_id": "o4-ttft-k8s-078"}
+{"config_id": "o4-ttft", "dur_ms": 285.526, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087308946.833, "trace_id": "o4-ttft-k8s-078", "ttfa_ms": 285.442}
+{"config_id": "o4-ttft", "dur_ms": 117.846, "ok": true, "stage": "asr", "start_ms": 1797087309235.069, "trace_id": "o4-ttft-k8s-079"}
+{"config_id": "o4-ttft", "dur_ms": 21.815, "ok": true, "stage": "embed", "start_ms": 1797087309352.946, "trace_id": "o4-ttft-k8s-079"}
+{"config_id": "o4-ttft", "dur_ms": 2.375, "ok": true, "stage": "search", "start_ms": 1797087309374.781, "trace_id": "o4-ttft-k8s-079"}
+{"config_id": "o4-ttft", "dur_ms": 814.401, "ok": true, "stage": "rerank", "start_ms": 1797087309377.193, "trace_id": "o4-ttft-k8s-079"}
+{"config_id": "o4-ttft", "dur_ms": 2785.856, "ok": true, "stage": "llm", "start_ms": 1797087310191.73, "trace_id": "o4-ttft-k8s-079", "ttft_ms": 418.019}
+{"config_id": "o4-ttft", "dur_ms": 0.869, "ok": true, "stage": "cite", "start_ms": 1797087312977.615, "trace_id": "o4-ttft-k8s-079"}
+{"config_id": "o4-ttft", "dur_ms": 572.402, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087312978.559, "trace_id": "o4-ttft-k8s-079", "ttfa_ms": 254.312}
+{"config_id": "o4-ttft", "dur_ms": 124.061, "ok": true, "stage": "asr", "start_ms": 1797087313554.246, "trace_id": "o4-ttft-k8s-080"}
+{"config_id": "o4-ttft", "dur_ms": 21.688, "ok": true, "stage": "embed", "start_ms": 1797087313678.365, "trace_id": "o4-ttft-k8s-080"}
+{"config_id": "o4-ttft", "dur_ms": 2.506, "ok": true, "stage": "search", "start_ms": 1797087313700.071, "trace_id": "o4-ttft-k8s-080"}
+{"config_id": "o4-ttft", "dur_ms": 1017.461, "ok": true, "stage": "rerank", "start_ms": 1797087313702.61, "trace_id": "o4-ttft-k8s-080"}
+{"config_id": "o4-ttft", "dur_ms": 5294.31, "ok": true, "stage": "llm", "start_ms": 1797087314720.202, "trace_id": "o4-ttft-k8s-080", "ttft_ms": 511.259}
+{"config_id": "o4-ttft", "dur_ms": 0.921, "ok": true, "stage": "cite", "start_ms": 1797087320014.538, "trace_id": "o4-ttft-k8s-080"}
+{"config_id": "o4-ttft", "dur_ms": 1279.969, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087320015.533, "trace_id": "o4-ttft-k8s-080", "ttfa_ms": 453.778}
+{"config_id": "o4-ttft", "dur_ms": 111.82, "ok": true, "stage": "asr", "start_ms": 1797087321302.956, "trace_id": "o4-ttft-k8s-081"}
+{"config_id": "o4-ttft", "dur_ms": 19.731, "ok": true, "stage": "embed", "start_ms": 1797087321414.805, "trace_id": "o4-ttft-k8s-081"}
+{"config_id": "o4-ttft", "dur_ms": 2.506, "ok": true, "stage": "search", "start_ms": 1797087321434.552, "trace_id": "o4-ttft-k8s-081"}
+{"config_id": "o4-ttft", "dur_ms": 771.191, "ok": true, "stage": "rerank", "start_ms": 1797087321437.093, "trace_id": "o4-ttft-k8s-081"}
+{"config_id": "o4-ttft", "dur_ms": 1752.23, "ok": true, "stage": "llm", "start_ms": 1797087322208.455, "trace_id": "o4-ttft-k8s-081", "ttft_ms": 301.295}
+{"config_id": "o4-ttft", "dur_ms": 0.647, "ok": true, "stage": "cite", "start_ms": 1797087323960.719, "trace_id": "o4-ttft-k8s-081"}
+{"config_id": "o4-ttft", "dur_ms": 352.276, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087323961.453, "trace_id": "o4-ttft-k8s-081", "ttfa_ms": 352.211}
+{"config_id": "o4-ttft", "dur_ms": 121.502, "ok": true, "stage": "asr", "start_ms": 1797087324316.781, "trace_id": "o4-ttft-k8s-082"}
+{"config_id": "o4-ttft", "dur_ms": 21.227, "ok": true, "stage": "embed", "start_ms": 1797087324438.313, "trace_id": "o4-ttft-k8s-082"}
+{"config_id": "o4-ttft", "dur_ms": 2.483, "ok": true, "stage": "search", "start_ms": 1797087324459.566, "trace_id": "o4-ttft-k8s-082"}
+{"config_id": "o4-ttft", "dur_ms": 1232.765, "ok": true, "stage": "rerank", "start_ms": 1797087324462.087, "trace_id": "o4-ttft-k8s-082"}
+{"config_id": "o4-ttft", "dur_ms": 1890.037, "ok": true, "stage": "llm", "start_ms": 1797087325694.988, "trace_id": "o4-ttft-k8s-082", "ttft_ms": 909.617}
+{"config_id": "o4-ttft", "dur_ms": 0.897, "ok": true, "stage": "cite", "start_ms": 1797087327585.054, "trace_id": "o4-ttft-k8s-082"}
+{"config_id": "o4-ttft", "dur_ms": 283.836, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087327586.017, "trace_id": "o4-ttft-k8s-082", "ttfa_ms": 283.773}
+{"config_id": "o4-ttft", "dur_ms": 155.858, "ok": true, "stage": "asr", "start_ms": 1797087327873.653, "trace_id": "o4-ttft-k8s-083"}
+{"config_id": "o4-ttft", "dur_ms": 24.011, "ok": true, "stage": "embed", "start_ms": 1797087328029.542, "trace_id": "o4-ttft-k8s-083"}
+{"config_id": "o4-ttft", "dur_ms": 2.484, "ok": true, "stage": "search", "start_ms": 1797087328053.572, "trace_id": "o4-ttft-k8s-083"}
+{"config_id": "o4-ttft", "dur_ms": 1095.214, "ok": true, "stage": "rerank", "start_ms": 1797087328056.093, "trace_id": "o4-ttft-k8s-083"}
+{"config_id": "o4-ttft", "dur_ms": 1715.786, "ok": true, "stage": "llm", "start_ms": 1797087329151.46, "trace_id": "o4-ttft-k8s-083", "ttft_ms": 614.18}
+{"config_id": "o4-ttft", "dur_ms": 0.91, "ok": true, "stage": "cite", "start_ms": 1797087330867.275, "trace_id": "o4-ttft-k8s-083"}
+{"config_id": "o4-ttft", "dur_ms": 292.272, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087330868.257, "trace_id": "o4-ttft-k8s-083", "ttfa_ms": 292.22}
+{"config_id": "o4-ttft", "dur_ms": 135.628, "ok": true, "stage": "asr", "start_ms": 1797087331163.771, "trace_id": "o4-ttft-k8s-084"}
+{"config_id": "o4-ttft", "dur_ms": 20.676, "ok": true, "stage": "embed", "start_ms": 1797087331299.427, "trace_id": "o4-ttft-k8s-084"}
+{"config_id": "o4-ttft", "dur_ms": 2.415, "ok": true, "stage": "search", "start_ms": 1797087331320.12, "trace_id": "o4-ttft-k8s-084"}
+{"config_id": "o4-ttft", "dur_ms": 1170.5, "ok": true, "stage": "rerank", "start_ms": 1797087331322.569, "trace_id": "o4-ttft-k8s-084"}
+{"config_id": "o4-ttft", "dur_ms": 2275.522, "ok": true, "stage": "llm", "start_ms": 1797087332493.198, "trace_id": "o4-ttft-k8s-084", "ttft_ms": 634.235}
+{"config_id": "o4-ttft", "dur_ms": 0.654, "ok": true, "stage": "cite", "start_ms": 1797087334768.744, "trace_id": "o4-ttft-k8s-084"}
+{"config_id": "o4-ttft", "dur_ms": 474.79, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087334769.474, "trace_id": "o4-ttft-k8s-084", "ttfa_ms": 474.707}
+{"config_id": "o4-ttft", "dur_ms": 140.905, "ok": true, "stage": "asr", "start_ms": 1797087335250.068, "trace_id": "o4-ttft-k8s-085"}
+{"config_id": "o4-ttft", "dur_ms": 21.589, "ok": true, "stage": "embed", "start_ms": 1797087335391.006, "trace_id": "o4-ttft-k8s-085"}
+{"config_id": "o4-ttft", "dur_ms": 2.399, "ok": true, "stage": "search", "start_ms": 1797087335412.614, "trace_id": "o4-ttft-k8s-085"}
+{"config_id": "o4-ttft", "dur_ms": 1290.744, "ok": true, "stage": "rerank", "start_ms": 1797087335415.06, "trace_id": "o4-ttft-k8s-085"}
+{"config_id": "o4-ttft", "dur_ms": 5238.268, "ok": true, "stage": "llm", "start_ms": 1797087336705.944, "trace_id": "o4-ttft-k8s-085", "ttft_ms": 832.174}
+{"config_id": "o4-ttft", "dur_ms": 1.609, "ok": true, "stage": "cite", "start_ms": 1797087341944.236, "trace_id": "o4-ttft-k8s-085"}
+{"config_id": "o4-ttft", "dur_ms": 1213.358, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087341945.934, "trace_id": "o4-ttft-k8s-085", "ttfa_ms": 565.188}
+{"config_id": "o4-ttft", "dur_ms": 122.729, "ok": true, "stage": "asr", "start_ms": 1797087343165.955, "trace_id": "o4-ttft-k8s-086"}
+{"config_id": "o4-ttft", "dur_ms": 21.426, "ok": true, "stage": "embed", "start_ms": 1797087343288.713, "trace_id": "o4-ttft-k8s-086"}
+{"config_id": "o4-ttft", "dur_ms": 2.557, "ok": true, "stage": "search", "start_ms": 1797087343310.156, "trace_id": "o4-ttft-k8s-086"}
+{"config_id": "o4-ttft", "dur_ms": 979.637, "ok": true, "stage": "rerank", "start_ms": 1797087343312.748, "trace_id": "o4-ttft-k8s-086"}
+{"config_id": "o4-ttft", "dur_ms": 1533.017, "ok": true, "stage": "llm", "start_ms": 1797087344292.511, "trace_id": "o4-ttft-k8s-086", "ttft_ms": 314.999}
+{"config_id": "o4-ttft", "dur_ms": 0.355, "ok": true, "stage": "cite", "start_ms": 1797087345825.552, "trace_id": "o4-ttft-k8s-086"}
+{"config_id": "o4-ttft", "dur_ms": 290.32, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087345825.957, "trace_id": "o4-ttft-k8s-086", "ttfa_ms": 290.27}
+{"config_id": "o4-ttft", "dur_ms": 131.667, "ok": true, "stage": "asr", "start_ms": 1797087346118.908, "trace_id": "o4-ttft-k8s-087"}
+{"config_id": "o4-ttft", "dur_ms": 20.709, "ok": true, "stage": "embed", "start_ms": 1797087346250.603, "trace_id": "o4-ttft-k8s-087"}
+{"config_id": "o4-ttft", "dur_ms": 2.522, "ok": true, "stage": "search", "start_ms": 1797087346271.346, "trace_id": "o4-ttft-k8s-087"}
+{"config_id": "o4-ttft", "dur_ms": 1122.201, "ok": true, "stage": "rerank", "start_ms": 1797087346273.902, "trace_id": "o4-ttft-k8s-087"}
+{"config_id": "o4-ttft", "dur_ms": 2002.888, "ok": true, "stage": "llm", "start_ms": 1797087347396.229, "trace_id": "o4-ttft-k8s-087", "ttft_ms": 315.811}
+{"config_id": "o4-ttft", "dur_ms": 0.307, "ok": true, "stage": "cite", "start_ms": 1797087349399.145, "trace_id": "o4-ttft-k8s-087"}
+{"config_id": "o4-ttft", "dur_ms": 511.486, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087349399.512, "trace_id": "o4-ttft-k8s-087", "ttfa_ms": 511.396}
+{"config_id": "o4-ttft", "dur_ms": 119.927, "ok": true, "stage": "asr", "start_ms": 1797087349914.368, "trace_id": "o4-ttft-k8s-088"}
+{"config_id": "o4-ttft", "dur_ms": 20.514, "ok": true, "stage": "embed", "start_ms": 1797087350034.342, "trace_id": "o4-ttft-k8s-088"}
+{"config_id": "o4-ttft", "dur_ms": 2.366, "ok": true, "stage": "search", "start_ms": 1797087350054.874, "trace_id": "o4-ttft-k8s-088"}
+{"config_id": "o4-ttft", "dur_ms": 976.589, "ok": true, "stage": "rerank", "start_ms": 1797087350057.276, "trace_id": "o4-ttft-k8s-088"}
+{"config_id": "o4-ttft", "dur_ms": 1828.626, "ok": true, "stage": "llm", "start_ms": 1797087351033.993, "trace_id": "o4-ttft-k8s-088", "ttft_ms": 698.108}
+{"config_id": "o4-ttft", "dur_ms": 0.581, "ok": true, "stage": "cite", "start_ms": 1797087352862.644, "trace_id": "o4-ttft-k8s-088"}
+{"config_id": "o4-ttft", "dur_ms": 277.821, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087352863.272, "trace_id": "o4-ttft-k8s-088", "ttfa_ms": 277.774}
+{"config_id": "o4-ttft", "dur_ms": 143.555, "ok": true, "stage": "asr", "start_ms": 1797087353143.943, "trace_id": "o4-ttft-k8s-089"}
+{"config_id": "o4-ttft", "dur_ms": 22.313, "ok": true, "stage": "embed", "start_ms": 1797087353287.527, "trace_id": "o4-ttft-k8s-089"}
+{"config_id": "o4-ttft", "dur_ms": 2.367, "ok": true, "stage": "search", "start_ms": 1797087353309.858, "trace_id": "o4-ttft-k8s-089"}
+{"config_id": "o4-ttft", "dur_ms": 1005.03, "ok": true, "stage": "rerank", "start_ms": 1797087353312.264, "trace_id": "o4-ttft-k8s-089"}
+{"config_id": "o4-ttft", "dur_ms": 5519.697, "ok": true, "stage": "llm", "start_ms": 1797087354317.434, "trace_id": "o4-ttft-k8s-089", "ttft_ms": 699.385}
+{"config_id": "o4-ttft", "dur_ms": 1.53, "ok": true, "stage": "cite", "start_ms": 1797087359837.163, "trace_id": "o4-ttft-k8s-089"}
+{"config_id": "o4-ttft", "dur_ms": 1280.439, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087359838.783, "trace_id": "o4-ttft-k8s-089", "ttfa_ms": 426.445}
+{"config_id": "o4-ttft", "dur_ms": 124.032, "ok": true, "stage": "asr", "start_ms": 1797087361126.088, "trace_id": "o4-ttft-k8s-090"}
+{"config_id": "o4-ttft", "dur_ms": 23.024, "ok": true, "stage": "embed", "start_ms": 1797087361250.151, "trace_id": "o4-ttft-k8s-090"}
+{"config_id": "o4-ttft", "dur_ms": 2.411, "ok": true, "stage": "search", "start_ms": 1797087361273.196, "trace_id": "o4-ttft-k8s-090"}
+{"config_id": "o4-ttft", "dur_ms": 1069.823, "ok": true, "stage": "rerank", "start_ms": 1797087361275.644, "trace_id": "o4-ttft-k8s-090"}
+{"config_id": "o4-ttft", "dur_ms": 1523.531, "ok": true, "stage": "llm", "start_ms": 1797087362345.611, "trace_id": "o4-ttft-k8s-090", "ttft_ms": 676.993}
+{"config_id": "o4-ttft", "dur_ms": 0.728, "ok": true, "stage": "cite", "start_ms": 1797087363869.174, "trace_id": "o4-ttft-k8s-090"}
+{"config_id": "o4-ttft", "dur_ms": 196.708, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087363869.96, "trace_id": "o4-ttft-k8s-090", "ttfa_ms": 196.661}
+{"config_id": "o4-ttft", "dur_ms": 135.664, "ok": true, "stage": "asr", "start_ms": 1797087364068.771, "trace_id": "o4-ttft-k8s-091"}
+{"config_id": "o4-ttft", "dur_ms": 22.672, "ok": true, "stage": "embed", "start_ms": 1797087364204.464, "trace_id": "o4-ttft-k8s-091"}
+{"config_id": "o4-ttft", "dur_ms": 2.397, "ok": true, "stage": "search", "start_ms": 1797087364227.153, "trace_id": "o4-ttft-k8s-091"}
+{"config_id": "o4-ttft", "dur_ms": 966.49, "ok": true, "stage": "rerank", "start_ms": 1797087364229.582, "trace_id": "o4-ttft-k8s-091"}
+{"config_id": "o4-ttft", "dur_ms": 1718.591, "ok": true, "stage": "llm", "start_ms": 1797087365196.202, "trace_id": "o4-ttft-k8s-091", "ttft_ms": 595.2}
+{"config_id": "o4-ttft", "dur_ms": 0.486, "ok": true, "stage": "cite", "start_ms": 1797087366914.818, "trace_id": "o4-ttft-k8s-091"}
+{"config_id": "o4-ttft", "dur_ms": 354.467, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087366915.384, "trace_id": "o4-ttft-k8s-091", "ttfa_ms": 354.405}
+{"config_id": "o4-ttft", "dur_ms": 121.708, "ok": true, "stage": "asr", "start_ms": 1797087367273.649, "trace_id": "o4-ttft-k8s-092"}
+{"config_id": "o4-ttft", "dur_ms": 20.737, "ok": true, "stage": "embed", "start_ms": 1797087367395.386, "trace_id": "o4-ttft-k8s-092"}
+{"config_id": "o4-ttft", "dur_ms": 2.436, "ok": true, "stage": "search", "start_ms": 1797087367416.14, "trace_id": "o4-ttft-k8s-092"}
+{"config_id": "o4-ttft", "dur_ms": 1185.06, "ok": true, "stage": "rerank", "start_ms": 1797087367418.61, "trace_id": "o4-ttft-k8s-092"}
+{"config_id": "o4-ttft", "dur_ms": 2002.365, "ok": true, "stage": "llm", "start_ms": 1797087368603.798, "trace_id": "o4-ttft-k8s-092", "ttft_ms": 528.691}
+{"config_id": "o4-ttft", "dur_ms": 0.798, "ok": true, "stage": "cite", "start_ms": 1797087370606.195, "trace_id": "o4-ttft-k8s-092"}
+{"config_id": "o4-ttft", "dur_ms": 345.008, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087370607.05, "trace_id": "o4-ttft-k8s-092", "ttfa_ms": 344.948}
+{"config_id": "o4-ttft", "dur_ms": 107.553, "ok": true, "stage": "asr", "start_ms": 1797087370955.14, "trace_id": "o4-ttft-k8s-093"}
+{"config_id": "o4-ttft", "dur_ms": 20.974, "ok": true, "stage": "embed", "start_ms": 1797087371062.719, "trace_id": "o4-ttft-k8s-093"}
+{"config_id": "o4-ttft", "dur_ms": 2.542, "ok": true, "stage": "search", "start_ms": 1797087371083.71, "trace_id": "o4-ttft-k8s-093"}
+{"config_id": "o4-ttft", "dur_ms": 750.265, "ok": true, "stage": "rerank", "start_ms": 1797087371086.287, "trace_id": "o4-ttft-k8s-093"}
+{"config_id": "o4-ttft", "dur_ms": 2240.955, "ok": true, "stage": "llm", "start_ms": 1797087371836.725, "trace_id": "o4-ttft-k8s-093", "ttft_ms": 619.156}
+{"config_id": "o4-ttft", "dur_ms": 0.239, "ok": true, "stage": "cite", "start_ms": 1797087374077.706, "trace_id": "o4-ttft-k8s-093"}
+{"config_id": "o4-ttft", "dur_ms": 515.838, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087374077.995, "trace_id": "o4-ttft-k8s-093", "ttfa_ms": 515.764}
+{"config_id": "o4-ttft", "dur_ms": 139.211, "ok": true, "stage": "asr", "start_ms": 1797087374597.156, "trace_id": "o4-ttft-k8s-094"}
+{"config_id": "o4-ttft", "dur_ms": 20.905, "ok": true, "stage": "embed", "start_ms": 1797087374736.396, "trace_id": "o4-ttft-k8s-094"}
+{"config_id": "o4-ttft", "dur_ms": 2.358, "ok": true, "stage": "search", "start_ms": 1797087374757.318, "trace_id": "o4-ttft-k8s-094"}
+{"config_id": "o4-ttft", "dur_ms": 864.143, "ok": true, "stage": "rerank", "start_ms": 1797087374759.712, "trace_id": "o4-ttft-k8s-094"}
+{"config_id": "o4-ttft", "dur_ms": 2453.96, "ok": true, "stage": "llm", "start_ms": 1797087375623.988, "trace_id": "o4-ttft-k8s-094", "ttft_ms": 630.746}
+{"config_id": "o4-ttft", "dur_ms": 1.159, "ok": true, "stage": "cite", "start_ms": 1797087378077.974, "trace_id": "o4-ttft-k8s-094"}
+{"config_id": "o4-ttft", "dur_ms": 438.855, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087378079.204, "trace_id": "o4-ttft-k8s-094", "ttfa_ms": 294.553}
+{"config_id": "o4-ttft", "dur_ms": 136.241, "ok": true, "stage": "asr", "start_ms": 1797087378522.965, "trace_id": "o4-ttft-k8s-095"}
+{"config_id": "o4-ttft", "dur_ms": 20.446, "ok": true, "stage": "embed", "start_ms": 1797087378659.236, "trace_id": "o4-ttft-k8s-095"}
+{"config_id": "o4-ttft", "dur_ms": 2.379, "ok": true, "stage": "search", "start_ms": 1797087378679.7, "trace_id": "o4-ttft-k8s-095"}
+{"config_id": "o4-ttft", "dur_ms": 1394.653, "ok": true, "stage": "rerank", "start_ms": 1797087378682.113, "trace_id": "o4-ttft-k8s-095"}
+{"config_id": "o4-ttft", "dur_ms": 2735.659, "ok": true, "stage": "llm", "start_ms": 1797087380076.906, "trace_id": "o4-ttft-k8s-095", "ttft_ms": 527.029}
+{"config_id": "o4-ttft", "dur_ms": 0.828, "ok": true, "stage": "cite", "start_ms": 1797087382812.601, "trace_id": "o4-ttft-k8s-095"}
+{"config_id": "o4-ttft", "dur_ms": 653.172, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087382813.496, "trace_id": "o4-ttft-k8s-095", "ttfa_ms": 244.008}
+{"config_id": "o4-ttft", "dur_ms": 145.543, "ok": true, "stage": "asr", "start_ms": 1797087383470.776, "trace_id": "o4-ttft-k8s-096"}
+{"config_id": "o4-ttft", "dur_ms": 20.359, "ok": true, "stage": "embed", "start_ms": 1797087383616.364, "trace_id": "o4-ttft-k8s-096"}
+{"config_id": "o4-ttft", "dur_ms": 2.532, "ok": true, "stage": "search", "start_ms": 1797087383636.741, "trace_id": "o4-ttft-k8s-096"}
+{"config_id": "o4-ttft", "dur_ms": 1197.997, "ok": true, "stage": "rerank", "start_ms": 1797087383639.309, "trace_id": "o4-ttft-k8s-096"}
+{"config_id": "o4-ttft", "dur_ms": 4810.609, "ok": true, "stage": "llm", "start_ms": 1797087384837.51, "trace_id": "o4-ttft-k8s-096", "ttft_ms": 1410.515}
+{"config_id": "o4-ttft", "dur_ms": 1.325, "ok": true, "stage": "cite", "start_ms": 1797087389648.147, "trace_id": "o4-ttft-k8s-096"}
+{"config_id": "o4-ttft", "dur_ms": 1028.964, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087389649.555, "trace_id": "o4-ttft-k8s-096", "ttfa_ms": 433.136}
+{"config_id": "o4-ttft", "dur_ms": 131.753, "ok": true, "stage": "asr", "start_ms": 1797087390685.218, "trace_id": "o4-ttft-k8s-097"}
+{"config_id": "o4-ttft", "dur_ms": 22.561, "ok": true, "stage": "embed", "start_ms": 1797087390817.022, "trace_id": "o4-ttft-k8s-097"}
+{"config_id": "o4-ttft", "dur_ms": 2.48, "ok": true, "stage": "search", "start_ms": 1797087390839.602, "trace_id": "o4-ttft-k8s-097"}
+{"config_id": "o4-ttft", "dur_ms": 1591.046, "ok": true, "stage": "rerank", "start_ms": 1797087390842.121, "trace_id": "o4-ttft-k8s-097"}
+{"config_id": "o4-ttft", "dur_ms": 4968.59, "ok": true, "stage": "llm", "start_ms": 1797087392433.3, "trace_id": "o4-ttft-k8s-097", "ttft_ms": 1222.821}
+{"config_id": "o4-ttft", "dur_ms": 1.345, "ok": true, "stage": "cite", "start_ms": 1797087397401.918, "trace_id": "o4-ttft-k8s-097"}
+{"config_id": "o4-ttft", "dur_ms": 1108.653, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087397403.414, "trace_id": "o4-ttft-k8s-097", "ttfa_ms": 489.513}
+{"config_id": "o4-ttft", "dur_ms": 116.303, "ok": true, "stage": "asr", "start_ms": 1797087398518.985, "trace_id": "o4-ttft-k8s-098"}
+{"config_id": "o4-ttft", "dur_ms": 20.996, "ok": true, "stage": "embed", "start_ms": 1797087398635.316, "trace_id": "o4-ttft-k8s-098"}
+{"config_id": "o4-ttft", "dur_ms": 2.405, "ok": true, "stage": "search", "start_ms": 1797087398656.348, "trace_id": "o4-ttft-k8s-098"}
+{"config_id": "o4-ttft", "dur_ms": 1853.384, "ok": true, "stage": "rerank", "start_ms": 1797087398658.791, "trace_id": "o4-ttft-k8s-098"}
+{"config_id": "o4-ttft", "dur_ms": 3265.751, "ok": true, "stage": "llm", "start_ms": 1797087400512.306, "trace_id": "o4-ttft-k8s-098", "ttft_ms": 429.658}
+{"config_id": "o4-ttft", "dur_ms": 1.082, "ok": true, "stage": "cite", "start_ms": 1797087403778.081, "trace_id": "o4-ttft-k8s-098"}
+{"config_id": "o4-ttft", "dur_ms": 835.795, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087403779.241, "trace_id": "o4-ttft-k8s-098", "ttfa_ms": 278.848}
+{"config_id": "o4-ttft", "dur_ms": 132.881, "ok": true, "stage": "asr", "start_ms": 1797087404619.696, "trace_id": "o4-ttft-k8s-099"}
+{"config_id": "o4-ttft", "dur_ms": 20.337, "ok": true, "stage": "embed", "start_ms": 1797087404752.608, "trace_id": "o4-ttft-k8s-099"}
+{"config_id": "o4-ttft", "dur_ms": 2.492, "ok": true, "stage": "search", "start_ms": 1797087404772.962, "trace_id": "o4-ttft-k8s-099"}
+{"config_id": "o4-ttft", "dur_ms": 1143.987, "ok": true, "stage": "rerank", "start_ms": 1797087404775.49, "trace_id": "o4-ttft-k8s-099"}
+{"config_id": "o4-ttft", "dur_ms": 1949.283, "ok": true, "stage": "llm", "start_ms": 1797087405919.657, "trace_id": "o4-ttft-k8s-099", "ttft_ms": 342.96}
+{"config_id": "o4-ttft", "dur_ms": 0.707, "ok": true, "stage": "cite", "start_ms": 1797087407868.968, "trace_id": "o4-ttft-k8s-099"}
+{"config_id": "o4-ttft", "dur_ms": 560.027, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087407869.754, "trace_id": "o4-ttft-k8s-099", "ttfa_ms": 342.067}
+{"config_id": "o4-ttft", "dur_ms": 126.416, "ok": true, "stage": "asr", "start_ms": 1797087408434.008, "trace_id": "o4-ttft-k8s-100"}
+{"config_id": "o4-ttft", "dur_ms": 21.401, "ok": true, "stage": "embed", "start_ms": 1797087408560.452, "trace_id": "o4-ttft-k8s-100"}
+{"config_id": "o4-ttft", "dur_ms": 2.456, "ok": true, "stage": "search", "start_ms": 1797087408581.87, "trace_id": "o4-ttft-k8s-100"}
+{"config_id": "o4-ttft", "dur_ms": 1161.597, "ok": true, "stage": "rerank", "start_ms": 1797087408584.38, "trace_id": "o4-ttft-k8s-100"}
+{"config_id": "o4-ttft", "dur_ms": 3527.629, "ok": true, "stage": "llm", "start_ms": 1797087409746.119, "trace_id": "o4-ttft-k8s-100", "ttft_ms": 661.581}
+{"config_id": "o4-ttft", "dur_ms": 1.019, "ok": true, "stage": "cite", "start_ms": 1797087413273.795, "trace_id": "o4-ttft-k8s-100"}
+{"config_id": "o4-ttft", "dur_ms": 798.095, "fallback": false, "ok": true, "stage": "tts", "start_ms": 1797087413274.934, "trace_id": "o4-ttft-k8s-100", "ttfa_ms": 316.405}

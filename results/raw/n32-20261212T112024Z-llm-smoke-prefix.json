@@ -1,0 +1,46 @@
+{
+ "label": "open weights, self-run",
+ "llm_base_url": "http://127.0.0.1:8000/v1",
+ "llm_model": "Qwen/Qwen3-4B-Instruct-2507",
+ "llm_revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+ "max_tokens": 512,
+ "n": 3,
+ "ok": true,
+ "problems": [],
+ "results": [
+  {
+   "answer": "The kube-scheduler picks a node for each newly created Pod that has none yet [P2].",
+   "error": null,
+   "finish_reason": "stop",
+   "min_logprob": -8.106198947643861e-06,
+   "n_logprobs": 21,
+   "problems": [],
+   "question_id": "k8s-001"
+  },
+  {
+   "answer": "The etcd backing store holds everything the Kubernetes API persists [P2].",
+   "error": null,
+   "finish_reason": "stop",
+   "min_logprob": -0.18495483696460724,
+   "n_logprobs": 16,
+   "problems": [],
+   "question_id": "k8s-002"
+  },
+  {
+   "answer": "The Pod gets the default restart behavior, which is Always [P2].",
+   "error": null,
+   "finish_reason": "stop",
+   "min_logprob": -0.6481409072875977,
+   "n_logprobs": 16,
+   "problems": [],
+   "question_id": "k8s-003"
+  }
+ ],
+ "sampling": {
+  "repetition_penalty": 1.0,
+  "seed": 0,
+  "temperature": 0.0,
+  "top_k": -1,
+  "top_p": 1.0
+ }
+}

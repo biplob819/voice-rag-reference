@@ -1,6 +1,66 @@
 # N3.2 run state
 
-**Now:** the pre-run review (L-9) said READY and asked for findings 1 and 2 before the tag; findings 1 to 7 are done, tests first (below). Ready for the tag `n32-measured-v1` on the reviewed commit; not cut by the builder. The owner answered the OD list "Accept all 10 (Recommended)" (D-36, 2026-12-12); the readings are set and the dated N3.2 amendment is in docs/prereg.md. The run is built, tests first: the seeded question audio, the seed check inside the run, every turn's question-audio checksum, the verdict on the in-session baseline, the landing check, the compare tool and the notebook `notebooks/kaggle/n32_optimisations_same_audio.ipynb` (worst case 511 min, 8.5 h; expected about 4.2 h; sha256 fb8d3555f2d8a7ca160780f95565ed4d9a7f46cd777276e0af1cead8669aa597). No GPU run, no tag (`n32-measured-v1` is named, not created), no push and no Kaggle session by the builder.
+**Now:** the measured run n32-20261212T112024Z (Kaggle, 2 x T4, tag n32-measured-v1 at f67ac21, 4.218 session hours, $0, every step passed) is landed complete and **published as PASS**: the combined configuration's voice-to-voice p50 is 2,312.150 ms, under 2,500 ms; on the same audio, no configuration's guarded counts fell below the in-session baseline's; and the combined repeat agreed exactly. N3.1's FAIL stands, unchanged, beside it (OD-10). No push and no tag by the builder. VR-08 is `building`; only a fresh verifier flips it green.
+
+## Results: run n32-20261212T112024Z (published as PASS)
+**Run.**
+- Kaggle kernel biplob819/voice-rag-reference-n32-optimisations-same-audio, cloning tag n32-measured-v1 (commit f67ac2168392adf17b1e09424efd4da5505f3a0b).
+- 2 x Tesla T4, driver 580.178.04 (CUDA 13.0), vllm 0.34.0 (cuda13-pypi).
+- Finished 2026-12-12T15:33:28Z: 4.218 session hours, $0. Every step passed (`failed_step` null, `group_failed` empty).
+
+**Kernel versions** (as relayed by the orchestrating session):
+- The kernel's version 1 was pushed at 10:45Z and stayed QUEUED with the quota flat. It never ran and measured nothing.
+- The same notebook (sha256 fb8d3555…) was re-pushed as version 2 at 11:20Z. It was RUNNING within 30 s.
+- This run is version 2's, and it is the only N3.2 landing.
+
+**Saved kernel output:** n32_results.zip, readings.json, venv-versions.json, venv_check.py and the four vLLM logs. That is the expected set (L-18); the kernel's run log was fetched separately.
+
+**Landing.** `python -m vrag.land_opt2 --tag n32-measured-v1 <zip>` checked first, then landed: complete, 120 files landed (zip sha256 47d96cc84eeef12a9af2afdf0ec504f11850b9df4b46ea78147056ce20af90a1).
+- The landing tool recomputed every summary, and the verdict, from the turns, the audio manifest and the readings.
+- The session's prereg sha256 is the file at the tag: 78399ef686ce524a350e497f412f71ee1f4859a22f63849c881a581f5504fd01.
+- `tools/n32_compare.py` (independent, no vrag import) agrees with every p50, guard drop, rerun and the overall pass (tests/test_n32_results.py).
+
+**Step times (min):**
+- Setup is 8.02 (gpu-check through verify-questions), of which install 1.75, seed-check 0.31, question audio 3.46 and seed-match 0.0.
+- The four vLLM starts took 3.27, 2.67, 1.57 and 1.23.
+- The 21 repeats took 7.94 to 12.66 each.
+
+**The seed check and the seed match (OD-2):**
+- The `seed-check` step loaded Piper twice with seed 0. Both loads said the first 3 questions (k8s-001 to k8s-003) to the same bytes: `ok` true, no problems, onnxruntime 1.32.0.
+- The `seed-match` step found the audio manifest's first 3 rows (ids and sha256) equal to the seed check's.
+- The manifest records seed 0. Its `repeat_identical` is false: the first question said a second time in the same process (after the 100) differs. That is Piper's noise state moving on within one load, not a second load. The per-turn proof below is what shows every repeat heard the same files.
+
+**The same-audio proof (OD-8):** every one of the 2,100 turns (7 configurations x 3 repeats x 100 questions) records the sha256 of the question audio it heard. All 2,100 turns equal the session's manifest, with 0 problems and no configuration left unjudged.
+
+**The verdict** (the owner's readings, D-36): each configuration's v0 counts against the in-session baseline's v0. The drop is shown in brackets; a negative drop is a gain. At most 2 is allowed.
+
+| configuration | voice-to-voice p50 (ms) | correct (drop) | grounded-correct (drop) | citation-check passes (drop) | guard | repeat |
+| --- | --- | --- | --- | --- | --- | --- |
+| baseline | 4,913.4 | 68 (0) | 60 (0) | 86 (0) | pass | pass |
+| combined | 2,312.2 | 71 (-3) | 65 (-5) | 89 (-3) | pass | pass |
+| o1-short | 4,441.2 | 69 (-1) | 61 (-1) | 87 (-1) | pass | pass |
+| o2-specdec | 4,435.8 | 68 (0) | 61 (-1) | 86 (0) | pass | pass |
+| o3-rerank | 4,194.3 | 69 (-1) | 63 (-3) | 89 (-3) | pass | pass |
+| o4-ttft | 4,032.8 | 71 (-3) | 65 (-5) | 90 (-4) | pass | pass |
+| o5-sentence | 4,120.3 | 68 (0) | 60 (0) | 86 (0) | pass | pass |
+
+- **Latency:** the combined voice-to-voice p50 2,312.150 ms, pooled over v0 to v2 (nearest rank), under 2,500 ms: **pass**.
+- **Quality guard on combined,** against the same-session baseline on the same audio: correct 71 against 68, grounded-correct 65 against 60, citation-check passes 89 against 86. No fall: **pass**.
+- **Seeded rerun on combined** (v1 against v0): 0 apart on correct and grounded-correct: **pass**. Every other configuration's repeat also agreed exactly (reported).
+- **N3.2 overall: PASS** (published either way, as preregistered).
+- **Each change alone, before -> after** against the in-session baseline of 4,913.373 ms:
+  - shorter answers: 4,441.161 ms (472.2 ms faster);
+  - speculative decoding: 4,435.756 ms (477.6 ms faster);
+  - fewer reranked: 4,194.329 ms (719.0 ms faster);
+  - 3 passages with prefix caching: 4,032.808 ms (880.6 ms faster);
+  - per-sentence speaking: 4,120.261 ms (793.1 ms faster).
+- **N2.1's numbers, reported only and never judged:** the reference p50 of 4,878.058 ms and the counts 73, 66 and 85 sit in the verdict's `reference` beside the in-session baseline.
+
+### What the results show
+- **On the same audio, the changes cost no quality.** Every configuration kept or improved on the same-session baseline. Fewer passages with prefix caching, and the combined configuration, gained 3 correct and 5 grounded-correct.
+- **The speed result holds.** It was 2,236.842 ms in N3.1 and is 2,312.150 ms here, both under the 2,500 ms target.
+- **N3.1's FAIL stands.** Its guard compared against N2.1's counts on other audio (L-22), and N3.1 is not re-read after its result (D-35, OD-10). The two results are published side by side.
+- **This run's baseline differs from N2.1's.** It scored 68, 60 and 86, against N2.1's 73, 66 and 85, on another take of the same 100 questions. That is the drift L-22 named, which is why the guard here is judged in-session.
 
 **For the pre-run review:**
 - The seed's reproducibility was shown on the laptop only (macOS arm64, onnxruntime 1.32.0). On Kaggle it is checked inside the run: the `seed-check` step loads Piper twice with seed 0 and says the first 3 questions. If the two loads differ, the run stops there, before any measured step, and lands as partial. Right after the question audio (made in another process), the `seed-match` step compares the seed check's n, question ids and hashes with the manifest's first 3 and stops the run there if they differ; the landing check compares them again.

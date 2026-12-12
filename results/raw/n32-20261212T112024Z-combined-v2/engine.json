@@ -1,0 +1,10 @@
+{
+ "counters": {
+  "vllm:prefix_cache_hits": 12672.0,
+  "vllm:prefix_cache_queries": 84551.0,
+  "vllm:spec_decode_num_accepted_tokens": 1373.0,
+  "vllm:spec_decode_num_draft_tokens": 9424.0,
+  "vllm:spec_decode_num_drafts": 2356.0
+ },
+ "why": null
+}
