@@ -46,7 +46,7 @@ Voice-to-voice time runs from the end of the question to the first audio of the 
 
 Five speed changes were each measured alone against a baseline in the same session, then all together, twice: in the first run (n31-20261212T000812Z) and in a re-run on identical audio (n32-20261212T112024Z). Median voice-to-voice over three repeats:
 
-| Change | First run (ms) | Faster by (ms) | Re-run on identical audio (ms) | Faster by (ms) |
+| Change | First run (ms) | First run, faster by (ms) | Re-run on identical audio (ms) | Re-run, faster by (ms) |
 | --- | --- | --- | --- | --- |
 | None: the in-session baseline | 4,820 | | 4,913 | |
 | Shorter answers | 4,422 | 398 | 4,441 | 472 |

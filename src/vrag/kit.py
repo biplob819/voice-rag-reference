@@ -56,24 +56,31 @@ _NOT_NUMBERS = [
 _NUMBER = re.compile(r"(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?(?![\w]|[.,]\d)")
 
 
-def numbers_in(line: str) -> list[str]:
-    """The numbers quoted in one line, as written ('4,878', '5.54%', '-995'), after removing ids, dates and versions.
+def number_spans(line: str) -> list[tuple[int, str]]:
+    """(position, number) for each number quoted in one line, as written ('4,878', '5.54%', '-995'), after blanking
+    URLs, link targets, dates and times (with spaces of the same length, so positions are the line's own).
 
     A minus sign counts when it stands alone before the number (' -995'); a number joined to a word by a hyphen
     ('top-10') is part of a name and is not read.
     """
+    blank = line
     for pat in _NOT_NUMBERS:
-        line = pat.sub(" ", line)
+        blank = pat.sub(lambda m: " " * len(m.group()), blank)
     out = []
-    for m in _NUMBER.finditer(line):
-        before = line[: m.start()]
-        if before.endswith(("-", "−")):
+    for m in _NUMBER.finditer(blank):
+        before = blank[: m.start()]
+        if before.endswith(("-", "\u2212")):
             if len(before) >= 2 and (before[-2].isalnum() or before[-2] == "_"):
                 continue
-            out.append("-" + m.group())
+            out.append((m.start() - 1, "-" + m.group()))
         else:
-            out.append(m.group())
+            out.append((m.start(), m.group()))
     return out
+
+
+def numbers_in(line: str) -> list[str]:
+    """The numbers quoted in one line, as written (see number_spans)."""
+    return [tok for _, tok in number_spans(line)]
 
 
 def _value(token: str) -> Decimal:
@@ -117,6 +124,35 @@ def _hosted(obj) -> bool:
     return isinstance(obj, dict) and "hosted" in str(obj.get("label", "")).lower()
 
 
+def run_hosted_problem(raw: Path, run: str) -> str | None:
+    """Why a run cannot be quoted under D-2 (None when it can): any of its summaries or configs labelled hosted, or no
+    record at all that it was self-run (a labelled summary, or a session that served the LLM itself). A prereg or
+    verdict file carries no label of its own, so the run is judged, not only the file a fact reads (verifier, N5.1)."""
+    labels = []
+    for p in sorted(raw.glob(f"{run}-*/summary.json")) + sorted(raw.glob(f"{run}-*/config.json")):
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except ValueError:
+            continue
+        if isinstance(d, dict) and d.get("label"):
+            labels.append(str(d["label"]).lower())
+    hosted = f"{run}: labelled hosted; a hosted endpoint's output is never published (D-2)"
+    if any("hosted" in label for label in labels):
+        return hosted
+    if labels:
+        return None
+    try:
+        session = json.loads((raw / f"{run}-session.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        session = None
+    if isinstance(session, dict):
+        if _hosted(session) or session.get("backend") == "hosted":
+            return hosted
+        if session.get("llm_serve_args") or session.get("serve_args"):
+            return None
+    return f"{run}: no labelled summary or self-served engine record shows it was self-run (D-2)"
+
+
 def fact_problems(fact: dict, raw: Path) -> list[str]:
     """Why one registry fact does not trace to the committed results (empty when it does)."""
     fid = fact.get("id") or "<no id>"
@@ -128,6 +164,15 @@ def fact_problems(fact: dict, raw: Path) -> list[str]:
         return out
     if isinstance(fact["value"], bool) or not isinstance(fact["value"], (int, float)):
         return [f"{fid}: value must be a number, not {fact['value']!r}"]
+    cols = fact.get("columns")
+    if cols is not None and (not isinstance(cols, list) or not all(isinstance(c, str) and c for c in cols)):
+        out.append(f"{fid}: columns must be a list of column headings")
+    for key in ("before", "after"):
+        if key in fact and not (isinstance(fact[key], str) and fact[key]):
+            out.append(f"{fid}: {key} must be text")
+    spans = number_spans(str(fact["shown"]))
+    if spans and spans[0][0] != 0:
+        out.append(f"{fid}: shown {fact['shown']!r} must start with its number")
     run = fact["run"]
     if not RUN_RE.match(run):
         return [f"{fid}: {run!r} is not a run id"]
@@ -139,9 +184,12 @@ def fact_problems(fact: dict, raw: Path) -> list[str]:
         return [f"{fid}: {run} has no landing record ({exc})"]
     status = landing.get("status")
     if status not in LANDED_STATUSES:
-        out.append(f"{fid}: {run} landed as {status!r}")
-    elif status != "complete" and fact.get("landing") != status:
+        return out + [f"{fid}: {run} landed as {status!r}"]
+    if status != "complete" and fact.get("landing") != status:
         out.append(f"{fid}: {run} landed {status}; say so with \"landing\": \"{status}\"")
+    hosted_run = run_hosted_problem(raw, run)
+    if hosted_run:
+        return out + [f"{fid}: {hosted_run}"]
     derive = fact.get("derive")
     files = fact.get("files") if derive else [fact.get("file")]
     if not files or not all(isinstance(f, str) and f for f in files):
@@ -198,32 +246,79 @@ def registry_problems(reg: dict, raw: Path) -> list[str]:
     return out
 
 
-def number_problems(files: dict[str, str], reg: dict) -> list[str]:
-    """Every number in every kit file is a fact or a declared non-measured number, on a line with its context.
+_TABLE_RULE = re.compile(r"^\|\s*:?-{3,}")
 
-    `files` maps a repo-relative path to its text. Facts never quoted and non-measured entries that match nothing
-    are problems too, so the registry cannot drift from the kit.
+
+def _cells(line: str) -> list[str]:
+    return [c.strip().strip("*").strip() for c in line.strip().strip("|").split("|")]
+
+
+def _matches(line: str, low: str, pos: int, tok: str, shown: str, entry: dict, column: str | None,
+             crowded: bool) -> bool:
+    """Whether a registry entry (a fact, or a declared non-measured number) traces the number `tok` at `pos`: its
+    shown form sits exactly there, its context is on the line, and in a table its column is the cell's column and, when
+    the cell holds several numbers, its neighbouring text (`before` or `after`) is the one next to it."""
+    if numbers_in(shown)[:1] != [tok] or line[pos:pos + len(shown)] != shown:
+        return False
+    if str(entry.get("context", "")).lower() not in low:
+        return False
+    if column is not None and column not in (entry.get("columns") or []):
+        return False
+    before, after = entry.get("before"), entry.get("after")
+    if crowded and not (before or after):
+        return False
+    if before and not line[:pos].endswith(before):
+        return False
+    return not (after and not line[pos + len(shown):].startswith(after))
+
+
+def number_problems(files: dict[str, str], reg: dict) -> list[str]:
+    """Every number in every kit file is a fact or a declared non-measured number, traced where it stands.
+
+    In prose, the entry's shown form must sit at the number and its context be on the line. In a table, the entry
+    must also name the cell's column (`columns`), and when a cell holds several numbers it must name the text next to
+    it (`before` or `after`), so a number moved to another column or swapped within a cell traces to nothing
+    (verifier, N5.1). `files` maps a repo-relative path to its text. Facts never quoted and non-measured entries that
+    match nothing are problems too, so the registry cannot drift from the kit.
     """
     out = []
     used_facts: set[int] = set()
     used_allow: set[int] = set()
     for name, text in files.items():
-        for n, line in enumerate(text.splitlines(), start=1):
+        lines = text.splitlines()
+        header: list[str] | None = None
+        for n, line in enumerate(lines, start=1):
+            stripped = line.strip()
+            if _TABLE_RULE.match(stripped):
+                header = _cells(lines[n - 2]) if n >= 2 else None
+                continue
+            if not stripped.startswith("|"):
+                header = None
+            in_table = header is not None
             low = line.lower()
-            for tok in numbers_in(line):
+            spans = number_spans(line)
+            for pos, tok in spans:
+                column, crowded = None, False
+                if in_table:
+                    idx = line[:pos].count("|") - 1
+                    column = header[idx] if 0 <= idx < len(header) else ""
+                    lo, hi = line.rfind("|", 0, pos), line.find("|", pos)
+                    hi = len(line) if hi < 0 else hi
+                    crowded = sum(1 for p, _ in spans if lo < p < hi) > 1
                 hit = False
                 for i, f in enumerate(reg["facts"]):
-                    if (numbers_in(str(f.get("shown", ""))) == [tok] and f["shown"] in line
-                            and str(f.get("context", "")).lower() in low):
+                    if _matches(line, low, pos, tok, str(f.get("shown", "")), f, column, crowded):
                         used_facts.add(i)
                         hit = True
                 for i, a in enumerate(reg["not_measured"]):
-                    if (a.get("file") == name and str(a.get("token")) == tok
-                            and str(a.get("context", "")).lower() in low):
+                    if a.get("file") == name and _matches(line, low, pos, tok, str(a.get("token", "")), a, column,
+                                                          crowded):
                         used_allow.add(i)
                         hit = True
                 if not hit:
-                    out.append(f"{name}:{n}: {tok} traces to no fact in {FACTS} and is not declared non-measured")
+                    where = f" (table column {column!r})" if in_table else ""
+                    out.append(f"{name}:{n}: {tok}{where} traces to no fact in {FACTS} and is not declared "
+                               f"non-measured")
     for i, f in enumerate(reg["facts"]):
         if i not in used_facts:
             out.append(f"fact {f.get('id')} is never quoted in the kit")

@@ -229,6 +229,93 @@ def test_a_fact_never_quoted_and_a_stale_declaration_fail():
     assert any("matches nothing" in p for p in probs)
 
 
+# ---------- numbers in tables: by column, and by neighbour when a cell holds several ----------
+
+CELL_REG = {"facts": [
+    {"id": "a-first", "run": N21, "file": f"{N21}-v0/summary.json", "path": ["latency_ms", "asr", "p50"],
+     "value": 141.103, "shown": "141", "context": "asr", "columns": ["First (ms)"]},
+    {"id": "a-second", "run": N21, "file": f"{N21}-v0/summary.json", "path": ["latency_ms", "asr", "p95"],
+     "value": 178.407, "shown": "178", "context": "asr", "columns": ["Second (ms)"]},
+    {"id": "c-correct", "run": N21, "file": f"{N21}-v0/summary.json", "path": ["counts", "correct"],
+     "value": 73, "shown": "73", "context": "voice", "columns": ["Measured"], "after": " correct"},
+    {"id": "c-grounded", "run": N21, "file": f"{N21}-v0/summary.json", "path": ["counts", "grounded_correct"],
+     "value": 66, "shown": "66", "context": "voice", "columns": ["Measured"], "after": " grounded-correct"},
+], "not_measured": []}
+TABLE = "| Stage | First (ms) | Second (ms) |\n| --- | --- | --- |\n| ASR | {a} | {b} |\n"
+COUNTS = "| What | Measured |\n| --- | --- |\n| voice | {c} |\n"
+
+
+def test_table_numbers_trace_in_their_own_column_and_by_neighbour():
+    files = {"docs/x.md": TABLE.format(a="141", b="178") + "\n" + COUNTS.format(c="73 correct, 66 grounded-correct")}
+    assert kit.number_problems(files, CELL_REG) == []
+
+
+@pytest.mark.parametrize("text", [
+    TABLE.format(a="178", b="141") + "\n" + COUNTS.format(c="73 correct, 66 grounded-correct"),  # columns swapped
+    TABLE.format(a="141", b="178") + "\n" + COUNTS.format(c="66 correct, 73 grounded-correct"),  # counts swapped in a cell
+])
+def test_a_number_moved_to_another_column_or_neighbour_fails(text):
+    assert kit.number_problems({"docs/x.md": text}, CELL_REG)
+
+
+def test_a_fact_without_a_column_does_not_trace_a_table_number():
+    reg = {"facts": [dict(f) for f in CELL_REG["facts"][:2]], "not_measured": []}
+    for f in reg["facts"]:
+        f.pop("columns")
+    assert kit.number_problems({"docs/x.md": TABLE.format(a="141", b="178")}, reg)
+    assert kit.number_problems({"docs/x.md": TABLE.format(a="141", b="178")}, {"facts": CELL_REG["facts"][:2],
+                                                                                "not_measured": []}) == []
+
+
+def test_a_cell_with_several_numbers_needs_each_fact_to_name_its_neighbour():
+    reg = {"facts": [dict(f) for f in CELL_REG["facts"][2:]], "not_measured": []}
+    for f in reg["facts"]:
+        f.pop("after", None)
+    assert kit.number_problems({"docs/x.md": COUNTS.format(c="73 correct, 66 grounded-correct")}, reg)
+    assert kit.number_problems({"docs/x.md": COUNTS.format(c="73 correct, 66 grounded-correct")},
+                               {"facts": CELL_REG["facts"][2:], "not_measured": []}) == []
+
+
+def test_prose_numbers_need_no_column():
+    reg = {"facts": [CELL_REG["facts"][0]], "not_measured": []}
+    assert kit.number_problems({"docs/x.md": "The ASR median was 141 ms.\n"}, reg) == []
+
+
+@pytest.mark.parametrize("change,needle", [
+    ({"columns": "Median"}, "columns must be a list"),
+    ({"shown": "ms 141"}, "must start with its number"),
+    ({"after": 3}, "after must be text"),
+])
+def test_a_malformed_table_fact_is_refused(change, needle):
+    assert any(needle in p for p in kit.fact_problems(dict(CELL_REG["facts"][0], **change), RAW))
+
+
+# ---------- the hosted guard reads the run, not only the fact's file (D-2) ----------
+
+def test_a_fact_from_a_run_whose_summaries_are_hosted_is_refused_whatever_file_it_reads(tmp_path):
+    run = "n11-20991231T000000Z"
+    raw = _raw(tmp_path, run, files={f"{run}-prereg.json": {"thresholds": {"n": 90}},
+                                     f"{run}-r0/summary.json": {"label": "hosted, network included"}})
+    f = _fact(run=run, file=f"{run}-prereg.json", path=["thresholds", "n"], value=90, scale=1, shown="90",
+              context="x")
+    assert any("hosted" in p for p in kit.fact_problems(f, raw))
+
+
+def test_a_fact_from_a_run_that_cannot_show_it_was_self_run_is_refused(tmp_path):
+    run = "n11-20991231T000000Z"
+    raw = _raw(tmp_path, run, files={f"{run}-prereg.json": {"thresholds": {"n": 90}},
+                                     f"{run}-session.json": {"provider": "kaggle"}})
+    f = _fact(run=run, file=f"{run}-prereg.json", path=["thresholds", "n"], value=90, scale=1, shown="90",
+              context="x")
+    assert any("self-run" in p for p in kit.fact_problems(f, raw))
+
+
+def test_every_landed_run_the_kit_quotes_shows_it_was_self_run():
+    reg = kit.load_registry(ROOT / kit.FACTS)
+    for run in sorted({f["run"] for f in reg["facts"]}):
+        assert kit.run_hosted_problem(RAW, run) is None, run
+
+
 # ---------- links ----------
 
 def _md_repo(tmp_path, body, extra=None):

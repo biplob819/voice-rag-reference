@@ -11,7 +11,10 @@
       ],
       "value": 141.103,
       "shown": "141",
-      "context": "asr"
+      "context": "asr",
+      "columns": [
+        "Median (ms)"
+      ]
     },
     {
       "id": "n21-v0-asr-p95",
@@ -24,7 +27,10 @@
       ],
       "value": 178.407,
       "shown": "178",
-      "context": "asr"
+      "context": "asr",
+      "columns": [
+        "95th percentile (ms)"
+      ]
     },
     {
       "id": "n21-v0-embed-p50",
@@ -37,7 +43,10 @@
       ],
       "value": 22.57,
       "shown": "23",
-      "context": "embed"
+      "context": "embed",
+      "columns": [
+        "Median (ms)"
+      ]
     },
     {
       "id": "n21-v0-embed-p95",
@@ -50,7 +59,10 @@
       ],
       "value": 24.887,
       "shown": "25",
-      "context": "embed"
+      "context": "embed",
+      "columns": [
+        "95th percentile (ms)"
+      ]
     },
     {
       "id": "n21-v0-search-p50",
@@ -63,7 +75,10 @@
       ],
       "value": 2.6,
       "shown": "2.6",
-      "context": "search"
+      "context": "search",
+      "columns": [
+        "Median (ms)"
+      ]
     },
     {
       "id": "n21-v0-search-p95",
@@ -76,7 +91,10 @@
       ],
       "value": 2.712,
       "shown": "2.7",
-      "context": "search"
+      "context": "search",
+      "columns": [
+        "95th percentile (ms)"
+      ]
     },
     {
       "id": "n21-v0-rerank-p50",
@@ -89,7 +107,10 @@
       ],
       "value": 810.267,
       "shown": "810",
-      "context": "rerank"
+      "context": "rerank",
+      "columns": [
+        "Median (ms)"
+      ]
     },
     {
       "id": "n21-v0-rerank-p95",
@@ -102,7 +123,10 @@
       ],
       "value": 1074.798,
       "shown": "1,075",
-      "context": "rerank"
+      "context": "rerank",
+      "columns": [
+        "95th percentile (ms)"
+      ]
     },
     {
       "id": "n21-v0-ttft-p50",
@@ -115,7 +139,10 @@
       ],
       "value": 1194.214,
       "shown": "1,194",
-      "context": "first token"
+      "context": "first token",
+      "columns": [
+        "Median (ms)"
+      ]
     },
     {
       "id": "n21-v0-ttft-p95",
@@ -128,7 +155,10 @@
       ],
       "value": 2221.366,
       "shown": "2,221",
-      "context": "first token"
+      "context": "first token",
+      "columns": [
+        "95th percentile (ms)"
+      ]
     },
     {
       "id": "n21-v0-llm-p50",
@@ -141,7 +171,10 @@
       ],
       "value": 3462.063,
       "shown": "3,462",
-      "context": "whole answer"
+      "context": "whole answer",
+      "columns": [
+        "Median (ms)"
+      ]
     },
     {
       "id": "n21-v0-llm-p95",
@@ -154,7 +187,10 @@
       ],
       "value": 6320.41,
       "shown": "6,320",
-      "context": "whole answer"
+      "context": "whole answer",
+      "columns": [
+        "95th percentile (ms)"
+      ]
     },
     {
       "id": "n21-v0-cite-p50",
@@ -167,7 +203,10 @@
       ],
       "value": 0.999,
       "shown": "1.0",
-      "context": "citation check"
+      "context": "citation check",
+      "columns": [
+        "Median (ms)"
+      ]
     },
     {
       "id": "n21-v0-cite-p95",
@@ -180,7 +219,10 @@
       ],
       "value": 1.94,
       "shown": "1.9",
-      "context": "citation check"
+      "context": "citation check",
+      "columns": [
+        "95th percentile (ms)"
+      ]
     },
     {
       "id": "n21-v0-ttfa-p50",
@@ -193,7 +235,10 @@
       ],
       "value": 339.61,
       "shown": "340",
-      "context": "first audio"
+      "context": "first audio",
+      "columns": [
+        "Median (ms)"
+      ]
     },
     {
       "id": "n21-v0-ttfa-p95",
@@ -206,7 +251,10 @@
       ],
       "value": 617.888,
       "shown": "618",
-      "context": "first audio"
+      "context": "first audio",
+      "columns": [
+        "95th percentile (ms)"
+      ]
     },
     {
       "id": "n21-v0-n-questions",
@@ -241,7 +289,10 @@
       ],
       "value": 4878.058,
       "shown": "4,878",
-      "context": "voice-to-voice"
+      "context": "voice-to-voice",
+      "columns": [
+        "Measured"
+      ]
     },
     {
       "id": "n21-v2v-target",
@@ -253,7 +304,10 @@
       ],
       "value": 2500,
       "shown": "2,500",
-      "context": "voice-to-voice"
+      "context": "voice-to-voice",
+      "columns": [
+        "Target"
+      ]
     },
     {
       "id": "n21-wer-heysquad",
@@ -265,7 +319,10 @@
       ],
       "value": 5.5410569484574514,
       "shown": "5.54%",
-      "context": "word error rate"
+      "context": "word error rate",
+      "columns": [
+        "Measured"
+      ]
     },
     {
       "id": "n21-wer-target",
@@ -277,7 +334,10 @@
       ],
       "value": 8,
       "shown": "8%",
-      "context": "word error rate"
+      "context": "word error rate",
+      "columns": [
+        "Target"
+      ]
     },
     {
       "id": "n11-correct-target",
@@ -289,7 +349,11 @@
       ],
       "value": 80,
       "shown": "80",
-      "context": "answer correctness"
+      "context": "answer correctness",
+      "columns": [
+        "Target"
+      ],
+      "after": " of 100"
     },
     {
       "id": "n11-correct",
@@ -303,7 +367,11 @@
       ],
       "value": 88,
       "shown": "88",
-      "context": "answer correctness"
+      "context": "answer correctness",
+      "columns": [
+        "Measured"
+      ],
+      "after": " of 100"
     },
     {
       "id": "n11-grounded-target",
@@ -315,7 +383,11 @@
       ],
       "value": 90,
       "shown": "90",
-      "context": "grounded-correct, text"
+      "context": "grounded-correct, text",
+      "columns": [
+        "Target"
+      ],
+      "after": " of 100"
     },
     {
       "id": "n11-grounded",
@@ -329,7 +401,11 @@
       ],
       "value": 68,
       "shown": "68",
-      "context": "grounded-correct, text"
+      "context": "grounded-correct, text",
+      "columns": [
+        "Measured"
+      ],
+      "after": " of 100"
     },
     {
       "id": "n11-n-questions",
@@ -341,7 +417,12 @@
       ],
       "value": 100,
       "shown": "100",
-      "context": ", text"
+      "context": ", text",
+      "columns": [
+        "Target",
+        "Measured"
+      ],
+      "before": "of "
     },
     {
       "id": "n31-baseline-p50",
@@ -354,7 +435,10 @@
       ],
       "value": 4820.023,
       "shown": "4,820",
-      "context": "in-session baseline"
+      "context": "in-session baseline",
+      "columns": [
+        "First run (ms)"
+      ]
     },
     {
       "id": "n31-short-answer-p50",
@@ -367,7 +451,10 @@
       ],
       "value": 4422.292,
       "shown": "4,422",
-      "context": "shorter answers"
+      "context": "shorter answers",
+      "columns": [
+        "First run (ms)"
+      ]
     },
     {
       "id": "n31-short-answer-faster",
@@ -381,7 +468,10 @@
       "value": -397.73099999999977,
       "shown": "398",
       "context": "shorter answers",
-      "scale": -1
+      "scale": -1,
+      "columns": [
+        "First run, faster by (ms)"
+      ]
     },
     {
       "id": "n31-spec-decode-p50",
@@ -394,7 +484,10 @@
       ],
       "value": 4263.054,
       "shown": "4,263",
-      "context": "speculative"
+      "context": "speculative",
+      "columns": [
+        "First run (ms)"
+      ]
     },
     {
       "id": "n31-spec-decode-faster",
@@ -408,7 +501,10 @@
       "value": -556.969,
       "shown": "557",
       "context": "speculative",
-      "scale": -1
+      "scale": -1,
+      "columns": [
+        "First run, faster by (ms)"
+      ]
     },
     {
       "id": "n31-rerank-fewer-p50",
@@ -421,7 +517,10 @@
       ],
       "value": 4173.245,
       "shown": "4,173",
-      "context": "rerank fewer"
+      "context": "rerank fewer",
+      "columns": [
+        "First run (ms)"
+      ]
     },
     {
       "id": "n31-rerank-fewer-faster",
@@ -435,7 +534,10 @@
       "value": -646.7780000000002,
       "shown": "647",
       "context": "rerank fewer",
-      "scale": -1
+      "scale": -1,
+      "columns": [
+        "First run, faster by (ms)"
+      ]
     },
     {
       "id": "n31-ttft-p50",
@@ -448,7 +550,10 @@
       ],
       "value": 3752.165,
       "shown": "3,752",
-      "context": "prefix caching"
+      "context": "prefix caching",
+      "columns": [
+        "First run (ms)"
+      ]
     },
     {
       "id": "n31-ttft-faster",
@@ -462,7 +567,10 @@
       "value": -1067.8580000000002,
       "shown": "1,068",
       "context": "prefix caching",
-      "scale": -1
+      "scale": -1,
+      "columns": [
+        "First run, faster by (ms)"
+      ]
     },
     {
       "id": "n31-per-sentence-p50",
@@ -475,7 +583,10 @@
       ],
       "value": 3824.677,
       "shown": "3,825",
-      "context": "each sentence"
+      "context": "each sentence",
+      "columns": [
+        "First run (ms)"
+      ]
     },
     {
       "id": "n31-per-sentence-faster",
@@ -489,7 +600,10 @@
       "value": -995.346,
       "shown": "995",
       "context": "each sentence",
-      "scale": -1
+      "scale": -1,
+      "columns": [
+        "First run, faster by (ms)"
+      ]
     },
     {
       "id": "n31-combined-p50",
@@ -501,7 +615,26 @@
       ],
       "value": 2236.842,
       "shown": "2,237",
-      "context": "all five together"
+      "context": "all five together",
+      "columns": [
+        "First run (ms)"
+      ]
+    },
+    {
+      "id": "n31-combined-p50-row",
+      "run": "n31-20261212T000812Z",
+      "file": "n31-20261212T000812Z-verdict.json",
+      "path": [
+        "overall",
+        "p50_ms"
+      ],
+      "value": 2236.842,
+      "shown": "2,237",
+      "context": "all five together",
+      "columns": [
+        "Measured"
+      ],
+      "after": " ms;"
     },
     {
       "id": "n31-combined-target",
@@ -513,7 +646,11 @@
       ],
       "value": 2500,
       "shown": "2,500",
-      "context": "all five together"
+      "context": "all five together",
+      "columns": [
+        "Target"
+      ],
+      "after": " ms, and"
     },
     {
       "id": "n31-guard-max-drop",
@@ -527,7 +664,11 @@
       ],
       "value": 2,
       "shown": "2",
-      "context": "all five together"
+      "context": "all five together",
+      "columns": [
+        "Target"
+      ],
+      "after": " below"
     },
     {
       "id": "n31-guard-correct-reference",
@@ -543,7 +684,11 @@
       ],
       "value": 73,
       "shown": "73",
-      "context": "all five together"
+      "context": "all five together",
+      "columns": [
+        "Target"
+      ],
+      "after": " correct"
     },
     {
       "id": "n31-guard-correct-count",
@@ -559,7 +704,11 @@
       ],
       "value": 70,
       "shown": "70",
-      "context": "all five together"
+      "context": "all five together",
+      "columns": [
+        "Measured"
+      ],
+      "after": " correct"
     },
     {
       "id": "n31-guard-grounded-reference",
@@ -575,7 +724,11 @@
       ],
       "value": 66,
       "shown": "66",
-      "context": "all five together"
+      "context": "all five together",
+      "columns": [
+        "Target"
+      ],
+      "after": " grounded-correct"
     },
     {
       "id": "n31-guard-grounded-count",
@@ -591,7 +744,11 @@
       ],
       "value": 62,
       "shown": "62",
-      "context": "all five together"
+      "context": "all five together",
+      "columns": [
+        "Measured"
+      ],
+      "after": " grounded-correct"
     },
     {
       "id": "n31-guard-citation-reference",
@@ -607,7 +764,11 @@
       ],
       "value": 85,
       "shown": "85",
-      "context": "all five together"
+      "context": "all five together",
+      "columns": [
+        "Target"
+      ],
+      "after": " citation"
     },
     {
       "id": "n31-guard-citation-count",
@@ -623,7 +784,11 @@
       ],
       "value": 89,
       "shown": "89",
-      "context": "all five together"
+      "context": "all five together",
+      "columns": [
+        "Measured"
+      ],
+      "after": " citation"
     },
     {
       "id": "n41-max-drop",
@@ -635,7 +800,10 @@
       ],
       "value": 2,
       "shown": "2",
-      "context": "first design"
+      "context": "first design",
+      "columns": [
+        "Target"
+      ]
     },
     {
       "id": "n41-grounded-without",
@@ -649,7 +817,11 @@
       ],
       "value": 68,
       "shown": "68",
-      "context": "first design"
+      "context": "first design",
+      "columns": [
+        "Measured"
+      ],
+      "before": "grounded-correct "
     },
     {
       "id": "n41-grounded-with",
@@ -663,7 +835,11 @@
       ],
       "value": 63,
       "shown": "63",
-      "context": "first design"
+      "context": "first design",
+      "columns": [
+        "Measured"
+      ],
+      "before": "68 to "
     },
     {
       "id": "n41-citation-without",
@@ -677,7 +853,11 @@
       ],
       "value": 81,
       "shown": "81",
-      "context": "first design"
+      "context": "first design",
+      "columns": [
+        "Measured"
+      ],
+      "before": "citation check "
     },
     {
       "id": "n41-citation-with",
@@ -691,7 +871,11 @@
       ],
       "value": 77,
       "shown": "77",
-      "context": "first design"
+      "context": "first design",
+      "columns": [
+        "Measured"
+      ],
+      "before": "81 to "
     },
     {
       "id": "n42-max-drop",
@@ -703,7 +887,10 @@
       ],
       "value": 2,
       "shown": "2",
-      "context": "redesign"
+      "context": "redesign",
+      "columns": [
+        "Target"
+      ]
     },
     {
       "id": "n42-correct-with",
@@ -717,7 +904,11 @@
       ],
       "value": 88,
       "shown": "88",
-      "context": "redesign"
+      "context": "redesign",
+      "columns": [
+        "Measured"
+      ],
+      "after": " correct"
     },
     {
       "id": "n42-grounded-with",
@@ -731,7 +922,11 @@
       ],
       "value": 68,
       "shown": "68",
-      "context": "redesign"
+      "context": "redesign",
+      "columns": [
+        "Measured"
+      ],
+      "after": " grounded-correct"
     },
     {
       "id": "n42-citation-with",
@@ -745,7 +940,11 @@
       ],
       "value": 81,
       "shown": "81",
-      "context": "redesign"
+      "context": "redesign",
+      "columns": [
+        "Measured"
+      ],
+      "after": " citation"
     },
     {
       "id": "n42-correct-drop",
@@ -759,7 +958,11 @@
       ],
       "value": 0,
       "shown": "0",
-      "context": "redesign"
+      "context": "redesign",
+      "columns": [
+        "Measured"
+      ],
+      "before": "drop of "
     },
     {
       "id": "n32-baseline-p50",
@@ -772,7 +975,10 @@
       ],
       "value": 4913.373,
       "shown": "4,913",
-      "context": "in-session baseline"
+      "context": "in-session baseline",
+      "columns": [
+        "Re-run on identical audio (ms)"
+      ]
     },
     {
       "id": "n32-short-answer-p50",
@@ -785,7 +991,10 @@
       ],
       "value": 4441.161,
       "shown": "4,441",
-      "context": "shorter answers"
+      "context": "shorter answers",
+      "columns": [
+        "Re-run on identical audio (ms)"
+      ]
     },
     {
       "id": "n32-short-answer-faster",
@@ -799,7 +1008,10 @@
       "value": -472.21199999999953,
       "shown": "472",
       "context": "shorter answers",
-      "scale": -1
+      "scale": -1,
+      "columns": [
+        "Re-run, faster by (ms)"
+      ]
     },
     {
       "id": "n32-spec-decode-p50",
@@ -812,7 +1024,10 @@
       ],
       "value": 4435.756,
       "shown": "4,436",
-      "context": "speculative"
+      "context": "speculative",
+      "columns": [
+        "Re-run on identical audio (ms)"
+      ]
     },
     {
       "id": "n32-spec-decode-faster",
@@ -826,7 +1041,10 @@
       "value": -477.6169999999993,
       "shown": "478",
       "context": "speculative",
-      "scale": -1
+      "scale": -1,
+      "columns": [
+        "Re-run, faster by (ms)"
+      ]
     },
     {
       "id": "n32-rerank-fewer-p50",
@@ -839,7 +1057,10 @@
       ],
       "value": 4194.329,
       "shown": "4,194",
-      "context": "rerank fewer"
+      "context": "rerank fewer",
+      "columns": [
+        "Re-run on identical audio (ms)"
+      ]
     },
     {
       "id": "n32-rerank-fewer-faster",
@@ -853,7 +1074,10 @@
       "value": -719.0439999999999,
       "shown": "719",
       "context": "rerank fewer",
-      "scale": -1
+      "scale": -1,
+      "columns": [
+        "Re-run, faster by (ms)"
+      ]
     },
     {
       "id": "n32-ttft-p50",
@@ -866,7 +1090,10 @@
       ],
       "value": 4032.808,
       "shown": "4,033",
-      "context": "prefix caching"
+      "context": "prefix caching",
+      "columns": [
+        "Re-run on identical audio (ms)"
+      ]
     },
     {
       "id": "n32-ttft-faster",
@@ -880,7 +1107,10 @@
       "value": -880.5649999999996,
       "shown": "881",
       "context": "prefix caching",
-      "scale": -1
+      "scale": -1,
+      "columns": [
+        "Re-run, faster by (ms)"
+      ]
     },
     {
       "id": "n32-per-sentence-p50",
@@ -893,7 +1123,10 @@
       ],
       "value": 4120.261,
       "shown": "4,120",
-      "context": "each sentence"
+      "context": "each sentence",
+      "columns": [
+        "Re-run on identical audio (ms)"
+      ]
     },
     {
       "id": "n32-per-sentence-faster",
@@ -907,7 +1140,10 @@
       "value": -793.1119999999992,
       "shown": "793",
       "context": "each sentence",
-      "scale": -1
+      "scale": -1,
+      "columns": [
+        "Re-run, faster by (ms)"
+      ]
     },
     {
       "id": "n32-combined-p50",
@@ -919,10 +1155,29 @@
       ],
       "value": 2312.15,
       "shown": "2,312",
-      "context": "all five together"
+      "context": "all five together",
+      "columns": [
+        "Re-run on identical audio (ms)"
+      ]
     },
     {
       "id": "n32-combined-p50-row",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "overall",
+        "p50_ms"
+      ],
+      "value": 2312.15,
+      "shown": "2,312",
+      "context": "identical audio",
+      "columns": [
+        "Measured"
+      ],
+      "after": " ms;"
+    },
+    {
+      "id": "n32-combined-p50-prose",
       "run": "n32-20261212T112024Z",
       "file": "n32-20261212T112024Z-verdict.json",
       "path": [
@@ -943,7 +1198,11 @@
       ],
       "value": 2500,
       "shown": "2,500",
-      "context": "identical audio"
+      "context": "identical audio",
+      "columns": [
+        "Target"
+      ],
+      "after": " ms, and"
     },
     {
       "id": "n32-guard-max-drop",
@@ -957,7 +1216,11 @@
       ],
       "value": 2,
       "shown": "2",
-      "context": "identical audio"
+      "context": "identical audio",
+      "columns": [
+        "Target"
+      ],
+      "after": " below"
     },
     {
       "id": "n32-guard-0-count",
@@ -973,7 +1236,11 @@
       ],
       "value": 71,
       "shown": "71",
-      "context": "identical audio"
+      "context": "identical audio",
+      "columns": [
+        "Measured"
+      ],
+      "after": " correct"
     },
     {
       "id": "n32-guard-0-reference",
@@ -989,7 +1256,11 @@
       ],
       "value": 68,
       "shown": "68",
-      "context": "identical audio"
+      "context": "identical audio",
+      "columns": [
+        "Measured"
+      ],
+      "before": "baseline's "
     },
     {
       "id": "n32-guard-1-count",
@@ -1005,7 +1276,11 @@
       ],
       "value": 65,
       "shown": "65",
-      "context": "identical audio"
+      "context": "identical audio",
+      "columns": [
+        "Measured"
+      ],
+      "after": " grounded-correct"
     },
     {
       "id": "n32-guard-1-reference",
@@ -1021,7 +1296,12 @@
       ],
       "value": 60,
       "shown": "60",
-      "context": "identical audio"
+      "context": "identical audio",
+      "columns": [
+        "Measured"
+      ],
+      "before": ", ",
+      "after": " and"
     },
     {
       "id": "n32-guard-2-count",
@@ -1037,7 +1317,11 @@
       ],
       "value": 89,
       "shown": "89",
-      "context": "identical audio"
+      "context": "identical audio",
+      "columns": [
+        "Measured"
+      ],
+      "after": " citation"
     },
     {
       "id": "n32-guard-2-reference",
@@ -1053,7 +1337,11 @@
       ],
       "value": 86,
       "shown": "86",
-      "context": "identical audio"
+      "context": "identical audio",
+      "columns": [
+        "Measured"
+      ],
+      "before": "and "
     }
   ],
   "not_measured": [
@@ -1061,6 +1349,9 @@
       "file": "docs/reference-architecture.md",
       "token": "3.2",
       "context": "Llama 3.2 Community Licence",
+      "columns": [
+        "Licence"
+      ],
       "why": "part of a licence's name, copied from the data card; not a measurement"
     },
     {
@@ -1072,43 +1363,43 @@
     {
       "file": "docs/workshop/README.md",
       "token": "60",
-      "context": "minutes",
+      "context": "minute",
       "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
     },
     {
       "file": "docs/workshop/README.md",
       "token": "25",
-      "context": "minutes",
+      "context": "minute",
       "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
     },
     {
       "file": "docs/workshop/README.md",
       "token": "30",
-      "context": "minutes",
+      "context": "minute",
       "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
     },
     {
       "file": "docs/workshop/README.md",
       "token": "5",
-      "context": "minutes",
+      "context": "minute",
       "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
     },
     {
       "file": "docs/workshop/deck.md",
       "token": "25",
-      "context": "minutes",
+      "context": "minute",
       "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
     },
     {
       "file": "docs/workshop/deck.md",
       "token": "30",
-      "context": "minutes",
+      "context": "minute",
       "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
     },
     {
       "file": "docs/workshop/deck.md",
       "token": "5",
-      "context": "minutes",
+      "context": "minute",
       "why": "the workshop's length (the PRD's 60 minutes) and its agenda (the owner's answer, D-37)"
     },
     {
