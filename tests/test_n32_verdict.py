@@ -112,3 +112,16 @@ def test_a_repeat_with_a_summary_but_no_turns_has_no_audio_proof_and_is_not_judg
         assert v["overall"]["pass"] is None, "the N3.2 pass is on the same audio as its baseline"
     else:
         assert v["overall"]["pass"] is True and v["configs"]["combined"]["judged"]
+
+
+# ---------- finding 7: N2.1's numbers in verdict.json are reported only ----------
+
+
+def test_n21s_reference_and_before_ms_are_reported_only():
+    """Every configuration far below N2.1's published counts (73, 66, 85) but level with the in-session baseline:
+    N3.2 still passes, so verdict.json's `reference` and `n21_before_ms` judge nothing (OD-1, in-session)."""
+    low = {"correct": 50, "grounded_correct": 40, "citation_check_ok": 60}
+    v = _verdict(_summaries(**{f"{n}-{r}": low for n in P50 for r in REPEATS}))
+    assert v["overall"]["pass"] is True and all(d["pass"] is True for d in v["changes"].values())
+    assert v["reference"] == optim.N21_REFERENCE
+    assert {d["n21_before_ms"] for d in v["changes"].values()} == {optim.N21_REFERENCE["v2v_p50_ms"]}
