@@ -1,0 +1,82 @@
+# N5.1 run state
+
+**Now:** planning. The spec, criteria and tasks are written, and the checks the kit must pass are built tests first (`vrag.kit`, `tests/test_n51_kit.py`). The kit files are skeletons holding only their outlines, the fact registry is empty, and the compose file is a one-service placeholder. The kit's content waits for the owner's answers to OD-1 to OD-9 below; none is assumed. N3.2 (the same-audio re-run) is pending its run, and the kit assumes no outcome for it. No push, no tag, no GPU session.
+
+## The OD list, as it is put to the owner
+The reference kit packages this project for a customer's technical team. It has three parts: a one-page reference architecture, a deployment guide built on docker compose, and a workshop deck with exercises. The requirements already fix three things:
+- the deck runs 60 minutes and includes exercises;
+- the guide must let a clean machine start the system with one docker compose command;
+- every number in the kit must come from the published runs.
+
+Two earlier answers also stand: nothing produced by NVIDIA's hosted endpoints is published, and no benchmark of NVIDIA's packaged containers is run or quoted. The published results so far:
+- The text baseline failed its grounded-answer target (68 of 100 against 90).
+- The voice loop failed the 2.5-second target (4,878 ms median) and passed on word error rate (5.54% against 8%).
+- The speed changes together met the 2.5-second target (2,237 ms) but failed their quality check, because the spoken test questions differed between sessions.
+- The first agent step failed, and its redesign passed.
+- A re-run of the speed changes on identical audio is in progress, and its result is not known yet.
+
+Each choice below is yours; the first option is recommended.
+
+**OD-1. What the one-command deployment runs, and on what machine.**
+- **A (recommended): two profiles in one compose file: a laptop profile that runs on any CPU with stand-in models and is labelled simulated everywhere, and a GPU profile that runs the same open models and versions as the published runs.** Every workshop attendee can start something, and the GPU profile is the exact stack the numbers describe. Trade-off: two paths to keep working, and the laptop profile shows the plumbing (push-to-talk, retrieval, the citation check, the timing of each stage), not real speech recognition or real answers.
+- **B: the GPU profile only.** Trade-off: the guide matches the published stack exactly, but it needs an NVIDIA GPU machine comparable to the runs' two 16 GB cards, so most attendees could only watch.
+- **C: the app and speech on the laptop's CPU, with the language model (and optionally retrieval) called on NVIDIA's hosted endpoints with each user's own API key.** This is closest to the original requirements' wording and gives real answers on a laptop. Trade-off: those hosted answers can never appear in the slides, exercises or recordings; its speed differs from the published stack; every attendee needs a key; and speech recognition on a CPU is slow.
+- **D: the laptop profile only, simulated.** Trade-off: the simplest option and fully offline, but no real model runs anywhere in the kit's deployment.
+
+**OD-2. How the deployment guide is proven to work.** The requirements ask that a clean machine starts the system from the guide. The free GPU notebooks every run has used so far (Kaggle and Colab) cannot run Docker. This choice is written for the recommended two profiles. If you choose the GPU profile only, option A proves nothing that starts.
+- **A (recommended): the laptop profile is started from scratch on a clean machine as part of the review. The GPU profile is checked for valid, pinned configuration and is labelled "not yet run on a GPU" in the guide until it has run.** It costs nothing, and the guide says exactly what was proven. Trade-off: the GPU path ships unproven.
+- **B: as A, plus one short run of the GPU profile on a rented cloud GPU, paid from the $5 reserve shared across the four projects, with your go at the time and a quote first.** Trade-off: the GPU path is proven end to end, but it costs real money and needs a cloud account set up.
+- **C: configuration checks only, for both profiles.** Trade-off: nothing is ever started, so the clean-machine requirement is not met, and the guide has to say so.
+
+**OD-3. Who the workshop is for and how the hour is spent.** The requirements fix 60 minutes with exercises, for a customer's technical team.
+- **A (recommended): engineers with their own laptops: about 25 minutes of slides, then three hands-on exercises on the laptop profile.** The exercises are: follow one question through every stage and read its timings; break a citation and watch the check catch it; read the published before-and-after table and predict which speed change matters most. It teaches by doing, and no GPUs are needed. Trade-off: laptop setup can eat the hour unless attendees install Docker beforehand, so it needs a pre-work note.
+- **B: a presenter-led session of about 45 minutes of slides and a live demo, with the exercises as take-home work.** Trade-off: no setup risk, but attendees don't touch the system during the hour.
+- **C: architects and technical decision makers: design trade-offs and the published results, with paper exercises (for example, where would you spend the latency budget).** Trade-off: no install at all, but less for engineers to take away.
+
+**OD-4. The deck's format.**
+- **A (recommended): Markdown slides kept in the repository (Marp), with a PDF exported for presenting.** The same automatic checks run on the slides themselves: every number traces to a published result and every link works. Every change can also be reviewed line by line. Trade-off: plainer visuals than a designed deck, and exporting needs the Marp tool at a fixed version.
+- **B: a PowerPoint or Google Slides deck.** Trade-off: more polished and familiar to present, but the automatic checks cannot read it, so every figure has to be checked by hand, and edits are not reviewable in the repository.
+- **C: an HTML slide deck (reveal.js) published with the project's dashboard site.** Trade-off: it opens in any browser and can be checked as text, but it adds JavaScript and ties the deck to the dashboard work that comes after this kit.
+
+**OD-5. Which software versions the guide pins.**
+- **A (recommended): exactly the versions the published runs used (the same vLLM release, model snapshots and Python packages), with each container image pinned by both its version tag and its content digest.** The deployed system is then byte for byte the one the numbers describe. Trade-off: those versions age, and newer releases' fixes and speed-ups stay out until a new measured run.
+- **B: the same versions, pinned by version tag only.** Trade-off: easier to read and update, but a publisher can re-push a tag, so an image could change underneath the guide.
+- **C: the newest stable releases at the time the kit is written.** Trade-off: fresher software, but nothing in the kit was measured on it, so the guide and the numbers would describe different systems.
+
+**OD-6. Whether the kit has a cost section.** Every measured run used free GPUs at no cost. The runs did not record token counts, so a cost per 1,000 questions at hosted prices cannot be computed from the published results. The companion benchmark project's price table is not finished yet.
+- **A (recommended): no price figures. The kit states that every measured run used free GPUs, and gives the GPUs used and the measured time per question, so readers can price it on their own hardware.** Everything quoted traces to the published runs. Trade-off: customers usually ask about cost, and the kit leaves the arithmetic to them.
+- **B: wait for the companion project's price table and quote it, with its date and source.** Trade-off: a real cost line, but this kit waits on another project, and that table measures a different workload (text serving), so it needs careful labelling.
+- **C: a worked example at a dated public cloud GPU price, with the price snapshot saved next to the results.** Trade-off: a concrete number now, but the price is not something this project measured, and it goes stale.
+
+**OD-7. How the published results are shown, including the failures and the re-run in progress.**
+- **A (recommended): one results table on the architecture page and on a slide, showing each target with its measured value and pass or fail as published, plus a line marked "re-run in progress, result not yet known" for the same-audio re-run. The kit gets that result, pass or fail, when it lands.** It is honest, and the kit does not wait. Trade-off: the kit needs a follow-up change after the re-run.
+- **B: finish the kit only after the re-run lands, then show both runs together.** Trade-off: one complete story, but the kit and the portfolio page after it wait on a run that could slip to the next free-quota week.
+- **C: leave measured numbers out of the slides and link to the dashboard for them.** Trade-off: the deck cannot go stale, but the workshop loses its strongest material: the before and after, and what the failures taught.
+
+**OD-8. Licence notes, and whether ready-built images are published.** The licences, as already recorded for the project: the speech recognition model is CC-BY-4.0; the language model and the speech output model are Apache-2.0; the retrieval models are under NVIDIA's open model licences together with the Llama community terms; the documents are CC-BY-4.0. The speech output software loads components under the GPL.
+- **A (recommended): one licence table in the kit, copied from the project's data card with a link to each source, and linked from the guide and the deck. Images are built on the user's own machine from the pinned files, and the project publishes no image.** Nothing is redistributed, so no model weights and no GPL code leave their original sources. Trade-off: the first start is slower, because each user builds the images and downloads the models.
+- **B: as A, plus ready-built images published to a public registry for a fast start.** Trade-off: much faster workshops, but publishing images redistributes what is inside them. Model weights must stay out, because the project never redistributes weights, and the GPL components bring source-offer duties that need a licence review before the first publish.
+- **C: no licence table in the kit, only a link to the data card.** Trade-off: lighter, but someone reading only the deck or the guide does not see the terms.
+
+**OD-9. How the kit treats NVIDIA's packaged model services.** Earlier answers keep NVIDIA's packaged containers out of every measurement and every quoted number, while allowing the architecture to name them as the production packaging.
+- **A (recommended): one mapping table that puts each open model in the kit next to the NVIDIA packaged service it corresponds to, with a line saying these were not measured and no numbers are given for them.** It shows the production path without breaking the licence terms. Trade-off: readers may ask for numbers the kit cannot give.
+- **B: leave them out entirely.** Trade-off: the simplest and safest option, but it loses the production story the project was framed around.
+- **C: an optional compose profile that runs the packaged containers for users who accept NVIDIA's terms with their own account; the kit quotes no numbers from it.** Trade-off: the closest to a production deployment, but this project cannot include it in its own checks or show results from it, and each user needs an NVIDIA account and key.
+
+## What is built (tests first)
+- `tests/test_n51_kit.py` was committed first, failing (no `vrag.kit`, no kit files). `vrag.kit` and the skeletons followed.
+- **The number trace:** the registry `docs/kit-facts.json`, its fact rules, and the line-and-context match.
+  - The voice loop's published 4,878 ms is reproduced from its three repeats' stored values (nearest rank), and agrees with the optimisation run's recorded reference (4878.058).
+  - Example facts from N1.1, N2.1 and N3.1 resolve.
+  - One break is tested for each refusal: changed value, wrong rounding, pending run, no landing, not landed, partial unflagged, another run's file, outside `results/raw`, hosted label, each missing key, and the malformed cases.
+- **The link check:** good and broken cases, every never-committed folder, and untracked files.
+- **The compose check:** good and bad cases, every moving tag, every secret-shaped name, and the Dockerfile FROM lines.
+- **The plain-words check**, and the OD list's form checked on this file.
+- **Skeletons:** `docs/reference-architecture.md`, `docs/deployment-guide.md`, `docs/workshop/README.md`, an empty registry, and `docker-compose.yml` naming only `vllm/vllm-openai:v0.34.0` (the measured runs' vLLM, D-15; its tag exists on Docker Hub, checked 2026-12-12) with the model at its pinned commit. The compose skeleton is a placeholder for the checks, not a design choice; OD-1 and OD-5 decide its services and pinning.
+- **PyYAML** was added to the dev group (6.0.4, already in the lock), so the compose check parses real YAML.
+
+## Next
+1. The owner answers OD-1 to OD-9, and the answers are recorded word for word.
+2. The content is written, tests first for each claim (tasks.md 8 to 12).
+3. The clean-machine check is run as OD-2 sets.
+4. Converge, then a fresh verifier.
