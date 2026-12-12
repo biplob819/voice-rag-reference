@@ -233,6 +233,14 @@ def test_the_guide_gives_both_starts_and_says_what_was_proven():
     assert "](../.env.example)" in g
 
 
+def test_the_guide_records_the_laptop_profiles_clean_start():
+    """OD-2: the laptop profile was started from scratch on a clean machine in review (2026-12-12), and the guide says so."""
+    proof = _section(GUIDE, "What has and has not been proven")
+    assert "started from scratch on 2026-12-12" in proof and "20d7d61" in proof
+    assert "has not been started from this guide" not in proof
+    assert "not yet run on a GPU" in proof
+
+
 # ---------- the workshop (OD-3, OD-4) ----------
 
 def test_the_deck_is_marp_markdown_with_three_exercises_and_a_pre_work_note():

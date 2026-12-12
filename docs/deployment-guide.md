@@ -53,7 +53,12 @@ The JSON reply carries `answer`, `citations`, `citation_check_ok`, `spans` (one 
 
 ## What has and has not been proven
 
-- **The laptop profile** is started from scratch on a clean machine in the kit's review. Until that is recorded here, it has not been started from this guide.
+- **The laptop profile was started from scratch on 2026-12-12**, at commit 20d7d61, on a clean machine: a new colima VM with no images, from a fresh clone, following this guide.
+  - `docker compose --profile laptop build --no-cache`, then `up -d`: built and started.
+  - The curl turn in [Check it works](#check-it-works) returned `citation_check_ok` true, one span for each of the seven stages (ASR, embed, search, rerank, LLM, citation check, TTS), and `"simulated": true`.
+  - The page loaded.
+  - The second workshop exercise's command printed the three results the exercises give.
+  - That machine was an Apple Silicon Mac (arm64); the image is not yet tried on x86-64.
 - **The GPU profile is not yet run on a GPU.** Its configuration is checked automatically on every change:
   - every image is pinned by tag and digest;
   - the LLM's serve arguments are word for word those of the measured run;

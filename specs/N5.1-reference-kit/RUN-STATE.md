@@ -3,7 +3,7 @@
 **Now:** the kit is built to the owner's answers. The owner chose "Accept all 9 (Recommended)" (D-37), so OD-1 to OD-9 take option A.
 - **What it holds:** the reference architecture, the deployment guide, the compose file with the laptop and GPU profiles, the Dockerfile, the Marp deck with three exercises and pre-work, and 78 facts read from landed results. Every number traces.
 - **N3.2:** it landed PASS (run n32-20261212T112024Z) and now shows as published in the results table, the speed table, the deck and the exercises. N3.1's FAIL stands beside it.
-- **Not done yet:** the laptop profile's start from scratch on a clean machine (OD-2; Next, below). The revised mutation pass is done: 75 of 75 caught after one fix.
+- **Done in review:** the laptop profile's start from scratch on a clean machine (OD-2) passed on 2026-12-12 (below), and the revised mutation pass caught 75 of 75 after one fix. What remains is a fresh verifier.
 - No push, no tag, no GPU session. VR-05 is `building`.
 
 ## The OD list, as it is put to the owner
@@ -121,16 +121,35 @@ Each choice below is yours; the first option is recommended.
     - Three breaks were added: tagless digest, compose digest dropped, and the Dockerfile base on `latest`.
   - **Rerun:** 75 of 75 caught.
 
+## The laptop profile's clean start (OD-2): PASS, 2026-12-12
+This was done with the orchestrator's go, on a new colima profile, `vrag`. The default colima profile and `colima-gcs` were not touched; both were still running afterwards.
+
+**Setup.**
+- `colima start -p vrag --cpu 2 --memory 4 --disk 20` created the context `colima-vrag`. `docker --context colima-vrag images -q` listed 0 images before the build.
+- `git clone` of this repo into the scratchpad, then `git checkout 20d7d61`, then `cp .env.example .env`. 20d7d61 is 4643f27 plus the mutation fix; neither the Dockerfile nor the compose file changed between them.
+
+**Build and start.**
+- `docker --context colima-vrag compose --profile laptop build --no-cache` ended with "Successfully tagged vrag-app:0.0.1-laptop". This was the classic builder; buildx is not installed.
+- `docker --context colima-vrag compose --profile laptop up -d` showed `voice-rag-reference-app-laptop-1 ... Up 4 seconds ... 127.0.0.1:8765->8765/tcp`.
+
+**Checks.**
+- The guide's curl turn, `curl -s http://127.0.0.1:8765/api/turn-text -H 'Content-Type: application/json' -d '{"text": "What port range does a NodePort Service use?"}'`, returned:
+  - `citation_check_ok` True;
+  - `simulated` True, label "fake (simulated)";
+  - 7 spans: asr, embed, search, rerank, llm, cite, tts;
+  - the answer "For a NodePort Service, the fixture control plane picks a port from the range 31000-31999 unless you set one [P1].", with citation P1;
+  - no errors.
+- `curl http://127.0.0.1:8765/` returned HTTP 200, 6826 bytes, with the title "voice-rag-reference: voice demo".
+- Exercise two, run as `docker --context colima-vrag compose --profile laptop run --rm -T app-laptop python -` with the exercise's code, printed `True []`, `False ['NUMBER_MISSING']` and `False ['UNKNOWN_ID']`, as the exercises say.
+
+**Teardown.**
+- `docker --context colima-vrag compose --profile laptop down` removed the container and the network.
+- `colima delete -p vrag -f` reported "Deleted `colima-vrag`".
+- `colima start` had made `colima-vrag` the CLI's current context. It was set back with `docker context use colima`, which changes only the CLI setting; the default VM was not touched.
+
+**Limits.**
+- The clean machine was an Apple Silicon Mac (arm64). The image is not tried on x86-64.
+- The GPU profile is still not run on a GPU, as the guide says.
+
 ## Next
-1. **The clean start of the laptop profile (OD-2).** It waits for the orchestrator's go, and never touches the default colima profile. The proposal:
-   - Use a new colima profile, `vrag`, as the clean machine: no cached images, nothing else running. Start it with `colima start -p vrag --cpu 2 --memory 4 --disk 20`; its Docker context is `colima-vrag`.
-   - The other choice is the `colima-gcs` context. It is already running, but it is shared with gpu-cluster-scheduler's kind cluster and has its own images, so the start would not be from scratch.
-   - In a fresh clone at the commit under review, in the scratchpad:
-     - `docker --context colima-vrag compose --profile laptop build --no-cache`;
-     - `docker --context colima-vrag compose --profile laptop up -d`;
-     - the guide's curl turn, checking `citation_check_ok` true, seven spans and `"simulated": true`, and that the page loads;
-     - `docker --context colima-vrag compose --profile laptop down`.
-   - Then `colima delete -p vrag`.
-   - The result is recorded here and in the guide's "What has and has not been proven".
-2. **The mutation pass:** done (75 of 75, above).
-3. **Converge,** then a fresh verifier.
+1. Converge, then a fresh verifier.
