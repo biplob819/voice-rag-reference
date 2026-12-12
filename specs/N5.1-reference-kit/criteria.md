@@ -4,7 +4,7 @@
 
 - VR-05: Reference architecture and workshop kit: a one-page reference architecture, a deployment guide with docker compose, and a 60-minute workshop deck with exercises, grounded only in the published runs.
   - **Numbers trace (logical).** Every number in a kit file is a fact in `docs/kit-facts.json` or a declared non-measured number on a line with its context. A fact resolves to its exact value in a committed `results/raw/` file of its own landed run (a partial run says so), and its shown form is that value rounded. Unused facts and stale declarations fail. `tests/test_n51_kit.py`.
-  - **Pending and hosted results refused (safety).** No fact from the pending same-audio re-run, and no n32 run id in kit text, until that run lands (the test changes with the kit's text in the same commit). No fact from output labelled hosted (D-2). No NIM numbers (D-3).
+  - **Pending and hosted results refused (safety).** No fact from a run marked pending, and no such run id in kit text; the same-audio re-run was pending until it landed, and a run that has landed may not stay marked (the test changed with the kit's text in the same commit). No fact from output labelled hosted (D-2). No NIM numbers (D-3).
   - **Links (contract).** Relative links point at tracked files and real heading anchors. External links are https. Nothing links into folders that are never committed.
   - **Compose (contract).** `docker-compose.yml` is valid YAML with at least one service. Every image, and every FROM of a Dockerfile a service builds, is pinned to a version tag or a digest, never a moving tag. Secrets come only from the environment.
   - **Plain words.** No internal decision, lesson, OD, node or capability ids in kit text, and no employer or job context.
@@ -12,7 +12,7 @@
   - **Results (logical, L-10).**
     - The results table's verdict on every row equals the published verdict, read from the run's own prereg or verdict file.
     - Every row with a run id is checked.
-    - While the same-audio re-run has not landed, the architecture page and the deck mark it "in progress".
+    - The same-audio re-run was marked "in progress" until it landed; once landed, its row shows its published result and nothing about it says "in progress".
   - **Compose (contract, OD-1, OD-5).**
     - The profiles are exactly `laptop` and `gpu`, and each service is in one of them.
     - Every image, and every Dockerfile FROM, is pinned by tag and digest.

@@ -44,19 +44,19 @@ The voice loop as built, per stage, over the first repeat of 100 questions (run 
 
 Voice-to-voice time runs from the end of the question to the first audio of the answer. Its median over all three repeats was 4,878 ms, against the voice-to-voice target of under 2,500 ms. Most of it is the LLM's whole answer, because the answer is checked before it is spoken. The reranker comes next.
 
-Five speed changes were each measured alone against a baseline in the same session, then all together (run n31-20261212T000812Z; median voice-to-voice over three repeats):
+Five speed changes were each measured alone against a baseline in the same session, then all together, twice: in the first run (n31-20261212T000812Z) and in a re-run on identical audio (n32-20261212T112024Z). Median voice-to-voice over three repeats:
 
-| Change | Median (ms) | Faster by (ms) |
-| --- | --- | --- |
-| None: the in-session baseline | 4,820 | |
-| Shorter answers | 4,422 | 398 |
-| Speculative decoding (n-gram) | 4,263 | 557 |
-| Rerank fewer candidates, in one batch | 4,173 | 647 |
-| Fewer passages, with prefix caching | 3,752 | 1,068 |
-| Speak each sentence once its citation passes | 3,825 | 995 |
-| All five together | 2,237 | |
+| Change | First run (ms) | Faster by (ms) | Re-run on identical audio (ms) | Faster by (ms) |
+| --- | --- | --- | --- | --- |
+| None: the in-session baseline | 4,820 | | 4,913 | |
+| Shorter answers | 4,422 | 398 | 4,441 | 472 |
+| Speculative decoding (n-gram) | 4,263 | 557 | 4,436 | 478 |
+| Rerank fewer candidates, in one batch | 4,173 | 647 | 4,194 | 719 |
+| Fewer passages, with prefix caching | 3,752 | 1,068 | 4,033 | 881 |
+| Speak each sentence once its citation passes | 3,825 | 995 | 4,120 | 793 |
+| All five together | 2,237 | | 2,312 | |
 
-All five together met the speed target. That run still failed, on its quality check: see the next section.
+All five together met the speed target both times. The first run failed its quality check and the re-run passed: see the next section.
 
 ## What was measured, pass and fail
 
@@ -71,14 +71,14 @@ Each target was written down before its run, and every run is published as it ca
 | Speed changes, all five together | under 2,500 ms, and at most 2 below the voice loop's 73 correct, 66 grounded-correct and 85 citation check passes | 2,237 ms; 70 correct, 62 grounded-correct, 89 citation check passes | FAIL | n31-20261212T000812Z |
 | Agent step, first design | at most 2 below the same questions without it | grounded-correct 68 to 63, citation check 81 to 77 | FAIL | n41-20261211T090649Z |
 | Agent step, redesign | at most 2 below the same questions without it | 88 correct, 68 grounded-correct and 81 citation check passes with it, a drop of 0 | PASS | n42-20261211T154853Z |
-| Speed changes re-run on identical audio | the same targets, against a baseline in the same session | in progress, result not yet known | in progress | |
+| Speed changes re-run on identical audio | under 2,500 ms, and at most 2 below a baseline measured in the same session on the same audio | 2,312 ms; 71 correct, 65 grounded-correct, 89 citation check passes, against the baseline's 68, 60 and 86 | PASS | n32-20261212T112024Z |
 
 Grounded-correct means correct and citing a passage that holds the gold evidence. Word error rate is judged on HeySQuAD, a public set of human-spoken questions.
 
 What the failures teach:
 - **The text baseline** answers most questions correctly but cites the gold evidence less often than the target asks.
 - **The voice loop is slow** because the whole answer is checked before any of it is spoken. Speaking each sentence once its citation passes, and giving the model fewer passages, cut the most time.
-- **The speed run's quality check** compared against scores measured on different audio. The spoken questions were synthesised afresh each session, so even the unchanged baseline failed it. A re-run on identical audio is in progress.
+- **The speed run's quality check** compared against scores measured on different audio. The spoken questions were synthesised afresh each session, so even the unchanged baseline failed it. The re-run on identical audio, judged against a baseline in the same session, passed with no loss of quality: the comparison had failed, not the changes.
 - **The first agent step never acted.** The model ignored the option, and the longer prompt alone cost answers. A separate, forced decision fixed that. Lookup fired once, so it is still unproven.
 
 ## Production packaging

@@ -18,12 +18,12 @@ Everything the kit says about the system's behaviour has to come from the runs a
   - a fact from another run's file;
   - a fact from a file outside `results/raw/`;
   - a fact from output labelled hosted (D-2);
-  - a fact from the pending same-audio re-run (below);
+  - a fact from a run marked pending (the same-audio re-run was, until it landed);
   - a shown value that is not the stored value rounded;
   - an unused fact, or a stale declaration.
 - **Links resolve.** Relative links must point at tracked files, and anchors at real headings (GitHub's slugs). External links must be https only. Nothing may link into folders that are never committed (`cache/hosted`, `results/cache`, `data/corpus`, `.env`).
 - **The compose file is valid YAML naming pinned images.** It needs at least one service. Every `image:`, and every `FROM` in a Dockerfile that a service builds, must be on a version tag with a digit or on a `sha256` digest. `latest` and other moving tags, missing tags and variable image refs are refused. A variable shaped like a secret takes its value only from `${VAR}`.
-- **Plain words.** Kit text holds no decision, lesson, OD, node or capability ids, no run id of the pending re-run, and no employer or job context (CLAUDE.md, Public repo). The no-ids rule is the builder's editorial call, following the owner's readability rule for portfolio pages. Run ids stay allowed, because CLAUDE.md asks for numbers "with the run IDs behind them".
+- **Plain words.** Kit text holds no decision, lesson, OD, node or capability ids, no run id of a run marked pending, and no employer or job context (CLAUDE.md, Public repo). The no-ids rule is the builder's editorial call, following the owner's readability rule for portfolio pages. Run ids stay allowed, because CLAUDE.md asks for numbers "with the run IDs behind them".
 - **The OD list is put in plain words.** A test reads the OD list in RUN-STATE.md. It requires 2 to 4 options per OD, the first recommended, and a trade-off on every option. It refuses D-/L- ids, backticks, file paths and module names.
 
 **Written after the owner's answers (D-37):** the kit's content, its facts, the compose services and Dockerfile(s), `.env.example`, the deck, and the clean-machine check (OD-2).
@@ -46,7 +46,7 @@ Only these runs, as published, may be quoted. Each value below is the committed 
 | N3.1 optimisations | n31-20261212T000812Z | **FAIL** | Combined p50 2,236.842 ms, under 2,500 (passes). Its quality guard fails against N2.1's 73, 66 and 85: correct 70, grounded-correct 62. Seeded rerun passes. Every configuration's guard fails, the in-session baseline (68, 62, 86) included, because the question audio differed (L-22). Each change alone against the in-session baseline's 4,820.023 ms: short answers 4,422.292, speculative decoding 4,263.054, fewer reranked 4,173.245, 3 passages with prefix caching 3,752.165, per-sentence speaking 3,824.677. | `n31-…-verdict.json` (`overall`, `changes`, `configs`) |
 | N4.1 agent step | n41-20261211T090649Z | **FAIL** | On N1.1's 100: grounded-correct 68 to 63 and citation-check passes 81 to 77, against at most 2 (fails). Correct 88 to 86 and the rerun pass. The model took no action on any question (L-21). | `n41-…-verdict.json` (`guard`, `actions`) |
 | N4.2 agent step v2 | n42-20261211T154853Z | **PASS** | Correct 88, grounded-correct 68 and citation-check passes 81, with and without the step (drop 0). Rerun 0 apart. The gain is from clarification on the trigger set (reported). Lookup fired once, so the lookup path is unproven. The router call costs time on every turn. | `n42-…-verdict.json` |
-| N3.2 same-audio re-run | — | **pending its run** | Nothing. The kit says only that a re-run of the speed changes on identical audio is under way, with its result not yet known. It assumes no outcome. The checks refuse any n32 fact or run id until N3.2 lands; that test changes in the same commit as the kit's text (L-10). | — |
+| N3.2 same-audio re-run | n32-20261212T112024Z | **PASS** (landed 2026-12-12, after this spec was first written) | Combined p50 2,312.150 ms, under 2,500 (passes). Every configuration's guard against the same-session baseline holds: combined has 71 correct, 65 grounded-correct and 89 citation-check passes, against the baseline's 68, 60 and 86. Seeded rerun 0 apart. Each change alone against the in-session baseline's 4,913.373 ms: 4,441.161, 4,435.756, 4,194.329, 4,032.808 and 4,120.261. Shown beside N3.1's FAIL, which stands. Until it landed, the kit marked it "in progress" and the checks refused any n32 fact or run id. | `n32-…-verdict.json` (`overall`, `changes`, `configs`) |
 
 Limits the kit must state, from the same records:
 - Scale is a single node with 2 x T4 on Kaggle's free tier, synthetic load, and $0 of compute (docs/compute-log.md; CLAUDE.md, Honest scale).
@@ -71,7 +71,7 @@ OD-1 to OD-9 were put in plain words (RUN-STATE.md). The owner answered "Accept 
 - **OD-4. The deck.** Marp Markdown (`docs/workshop/deck.md`), which the number and link checks read. The PDF is made by `make deck-pdf` (Marp CLI 4.5.1 through npx, with a local Chrome, Edge or Firefox). It is not committed (gitignored).
 - **OD-5. Pinning.** Exactly the measured versions; every image is pinned by tag and digest.
 - **OD-6. No price figures.** The kit names the GPUs used and gives the measured time per question (stored values only).
-- **OD-7. One results table,** pass or fail as published, on the architecture page and on a slide. The same-audio re-run is marked "in progress" until it lands.
+- **OD-7. One results table,** pass or fail as published, on the architecture page and on a slide. The same-audio re-run was marked "in progress" until it landed; it now shows its published PASS.
 - **OD-8. One licence table,** copied from the data card's cells. Users build the images; nothing is redistributed.
 - **OD-9. A mapping table** to NVIDIA's packaged services, "Not measured" on every row, with no numbers.
 

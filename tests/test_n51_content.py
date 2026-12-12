@@ -73,6 +73,8 @@ def _published():
          _load("n31-20261212T000812Z-verdict.json")["overall"]["pass"]),
         ("Agent step, first design", "n41-20261211T090649Z", _load("n41-20261211T090649Z-verdict.json")["pass"]),
         ("Agent step, redesign", "n42-20261211T154853Z", _load("n42-20261211T154853Z-verdict.json")["pass"]),
+        ("Speed changes re-run on identical audio", "n32-20261212T112024Z",
+         _load("n32-20261212T112024Z-verdict.json")["overall"]["pass"]),
     ]
 
 
@@ -93,11 +95,12 @@ def test_every_result_row_shows_the_published_verdict(path):
 
 
 @pytest.mark.parametrize("path", [ARCH, DECK], ids=["architecture", "deck"])
-def test_the_same_audio_rerun_is_marked_in_progress_until_it_lands(path):
-    if any(RAW.glob("n32-*-landing.json")):
-        pytest.skip("the same-audio re-run has landed: add its result as published (tasks.md 13)")
+def test_the_same_audio_rerun_shows_its_published_result_once_landed(path):
+    """Until it landed the kit marked it in progress (OD-7); once landed, nothing about it may still say so."""
+    landed = any(RAW.glob("n32-*-landing.json"))
     lines = [ln for ln in path.read_text().splitlines() if "identical audio" in ln]
-    assert any("in progress" in ln.lower() for ln in lines)
+    assert lines
+    assert any("in progress" in ln.lower() for ln in lines) is not landed
 
 
 def test_every_runs_seeded_repeat_agreed_as_the_kit_says():
@@ -105,6 +108,8 @@ def test_every_runs_seeded_repeat_agreed_as_the_kit_says():
     assert all(v["diff"] == 0 for v in _load("n11-20261209T131404Z-prereg.json")["rerun"].values())
     assert all(v["diff"] == 0 for v in _load(f"{N21}-prereg.json")["rerun"].values())
     assert all(d == 0 for d in _load("n31-20261212T000812Z-verdict.json")["configs"]["combined"]["rerun"]["diffs"]
+               .values())
+    assert all(d == 0 for d in _load("n32-20261212T112024Z-verdict.json")["configs"]["combined"]["rerun"]["diffs"]
                .values())
     for run in ("n41-20261211T090649Z", "n42-20261211T154853Z"):
         assert all(m["diff"] == 0 for m in _load(f"{run}-verdict.json")["rerun"]["metrics"].values())

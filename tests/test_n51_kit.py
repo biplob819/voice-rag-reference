@@ -108,7 +108,8 @@ def test_a_shown_number_that_is_not_the_value_rounded_is_refused(shown):
     assert shown_problem, shown
 
 
-def test_a_fact_from_the_pending_same_audio_rerun_is_refused_even_when_landed(tmp_path):
+def test_a_fact_from_a_run_marked_pending_is_refused_even_when_landed(tmp_path, monkeypatch):
+    monkeypatch.setattr(kit, "PENDING_RUN_PREFIXES", ("n32-",))
     run = "n32-20261213T000000Z"
     raw = _raw(tmp_path, run, files={f"{run}-verdict.json": {"overall": {"p50_ms": 2000.0}}})
     f = _fact(id="n32", run=run, file=f"{run}-verdict.json", path=["overall", "p50_ms"], value=2000.0, scale=1,
@@ -358,11 +359,18 @@ def test_every_secret_shaped_variable_must_come_from_the_environment(tmp_path, k
 # ---------- plain words ----------
 
 @pytest.mark.parametrize("line", ["as D-3 says", "lesson L-21", "OD-4 chose", "row VR-05", "node N3.1", "W0.1",
-                                  "HAR-01", "run n32-20261213T000000Z", "an interview question", "my employer",
+                                  "HAR-01", "an interview question", "my employer",
                                   "a recruiter", "the hiring manager", "this job application",
                                   "my job hunt"])
 def test_internal_ids_the_pending_rerun_and_job_context_are_refused(line):
     assert kit.wording_problems("docs/x.md", line)
+
+
+def test_a_run_marked_pending_is_refused_in_kit_text(monkeypatch):
+    monkeypatch.setattr(kit, "PENDING_RUN_PREFIXES", ("n32-",))
+    assert kit.wording_problems("docs/x.md", "run n32-20261213T000000Z")
+    monkeypatch.setattr(kit, "PENDING_RUN_PREFIXES", ())
+    assert kit.wording_problems("docs/x.md", "run n32-20261213T000000Z") == []
 
 
 def test_plain_words_pass():
@@ -394,11 +402,18 @@ def test_the_compose_file_is_valid_yaml_naming_pinned_image_tags():
     assert kit.compose_problems(ROOT / kit.COMPOSE) == []
 
 
-def test_the_kit_quotes_nothing_from_the_pending_same_audio_rerun():
+def test_the_kit_quotes_nothing_from_a_run_marked_pending():
     reg = kit.load_registry(ROOT / kit.FACTS)
-    assert not [f for f in reg["facts"] if str(f.get("run", "")).startswith(kit.PENDING_RUN_PREFIXES)]
+    assert not [f for f in reg["facts"] if str(f.get("run", "")).startswith(kit.PENDING_RUN_PREFIXES or ("\0",))]
     for f in kit.kit_files(ROOT):
-        assert not re.search(r"\bn32-\d{8}T", f.read_text()), f
+        for p in kit.PENDING_RUN_PREFIXES:
+            assert not re.search(rf"\b{p}\d{{8}}T", f.read_text()), f
+
+
+def test_no_run_stays_marked_pending_once_it_has_landed():
+    """The same-audio re-run was pending until run n32-20261212T112024Z landed; a landed run is never pending."""
+    for p in kit.PENDING_RUN_PREFIXES:
+        assert not list(RAW.glob(f"{p}*-landing.json")), p
 
 
 # ---------- the OD list as it is put to the owner ----------

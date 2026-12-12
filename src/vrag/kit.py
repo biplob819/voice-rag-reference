@@ -34,9 +34,10 @@ COMPOSE = Path("docker-compose.yml")
 KIT_DOCS = (Path("docs") / "reference-architecture.md", Path("docs") / "deployment-guide.md")
 KIT_DIRS = (Path("docs") / "workshop",)
 
-# N3.2 (the same-audio re-run) is pending its run: the kit must not assume its outcome, so no fact may come from it
-# and no kit text may name one of its runs. When it lands, this changes in the same commit as the kit's text (L-10).
-PENDING_RUN_PREFIXES = ("n32-",)
+# Runs still pending: the kit must not assume their outcome, so no fact may come from one and no kit text may name one.
+# N3.2 (the same-audio re-run, "n32-") was pending until run n32-20261212T112024Z landed on 2026-12-12; it was taken
+# off in the same commit as the kit's text (L-10). A test fails if a prefix stays here once its run has landed.
+PENDING_RUN_PREFIXES: tuple[str, ...] = ()
 RUN_RE = re.compile(r"^n\d{2}-\d{8}T\d{6}Z$")
 LANDED_STATUSES = ("complete", "partial")
 MIN_REASON = 10
@@ -398,8 +399,9 @@ def wording_problems(name: str, text: str) -> list[str]:
     for n, line in enumerate(text.splitlines(), start=1):
         for m in INTERNAL_ID.finditer(line):
             out.append(f"{name}:{n}: {m.group()} is an internal id; say it in plain words")
-        for m in re.finditer(r"\bn32-\d{8}T", line):
-            out.append(f"{name}:{n}: {m.group()}: the same-audio re-run is pending its run")
+        for p in PENDING_RUN_PREFIXES:
+            for m in re.finditer(rf"\b{re.escape(p)}\d{{8}}T", line):
+                out.append(f"{name}:{n}: {m.group()}: that run is pending; the kit must not assume its outcome")
         for m in NOT_IN_A_PUBLIC_REPO.finditer(line):
             out.append(f"{name}:{n}: {m.group()!r}: no employer or job context in this repo")
     return out

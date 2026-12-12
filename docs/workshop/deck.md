@@ -66,17 +66,17 @@ Voice-to-voice median: 4,878 ms, against a voice-to-voice target of under 2,500 
 
 ## Five speed changes, each alone, then together
 
-| Change | Median (ms) |
-| --- | --- |
-| None: the in-session baseline | 4,820 |
-| Shorter answers | 4,422 |
-| Speculative decoding (n-gram) | 4,263 |
-| Rerank fewer candidates, in one batch | 4,173 |
-| Fewer passages, with prefix caching | 3,752 |
-| Speak each sentence once its citation passes | 3,825 |
-| All five together | 2,237 |
+| Change | First run (ms) | Re-run on identical audio (ms) |
+| --- | --- | --- |
+| None: the in-session baseline | 4,820 | 4,913 |
+| Shorter answers | 4,422 | 4,441 |
+| Speculative decoding (n-gram) | 4,263 | 4,436 |
+| Rerank fewer candidates, in one batch | 4,173 | 4,194 |
+| Fewer passages, with prefix caching | 3,752 | 4,033 |
+| Speak each sentence once its citation passes | 3,825 | 4,120 |
+| All five together | 2,237 | 2,312 |
 
-Run n31-20261212T000812Z: the target was met, yet the run failed. Why? See the next two slides.
+Runs n31-20261212T000812Z and n32-20261212T112024Z: the target was met both times, yet the first run failed and the re-run passed. Why? See the next two slides.
 
 ---
 
@@ -93,17 +93,17 @@ Run n31-20261212T000812Z: the target was met, yet the run failed. Why? See the n
 | Speed changes, all five together | under 2,500 ms, and at most 2 below the voice loop's 73 correct, 66 grounded-correct and 85 citation check passes | 2,237 ms; 70 correct, 62 grounded-correct, 89 citation check passes | FAIL | n31-20261212T000812Z |
 | Agent step, first design | at most 2 below the same questions without it | grounded-correct 68 to 63, citation check 81 to 77 | FAIL | n41-20261211T090649Z |
 | Agent step, redesign | at most 2 below the same questions without it | 88 correct, 68 grounded-correct and 81 citation check passes with it, a drop of 0 | PASS | n42-20261211T154853Z |
-| Speed changes re-run on identical audio | the same targets, against a baseline in the same session | in progress, result not yet known | in progress | |
+| Speed changes re-run on identical audio | under 2,500 ms, and at most 2 below a baseline measured in the same session on the same audio | 2,312 ms; 71 correct, 65 grounded-correct, 89 citation check passes, against the baseline's 68, 60 and 86 | PASS | n32-20261212T112024Z |
 
 ---
 
-## Why the speed run failed its quality check
+## Why the first speed run failed its quality check
 
 - Its quality reference was a set of scores measured in an earlier session.
 - The spoken test questions are synthesised afresh each session, so the audio differed.
 - Even the unchanged baseline failed the check. The comparison was not like with like.
 - The lesson: judge a change against a baseline on the same input, in the same session.
-- A re-run on identical audio is in progress. Its result is not yet known.
+- The re-run on identical audio, against a baseline in the same session: 2,312 ms and no loss of quality, so it passed.
 
 ---
 
@@ -165,7 +165,7 @@ Predict which pass before you run it. What does the caller hear when an answer f
 
 Rank the five speed changes from most to least time saved, then compare with the measured table.
 
-All five together met the target. Why is that run published as a failure?
+All five together met the target in the first run. Why is that run published as a failure, when the re-run passed?
 
 ---
 

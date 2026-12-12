@@ -51,6 +51,6 @@ The voice loop as built missed its voice-to-voice target. Five changes were each
 
 1. **Question:** rank them from most to least time saved, before you look.
 2. Compare your ranking with the [measured table](../reference-architecture.md#where-the-time-goes).
-3. **Question:** all five together met the target, yet that run is published as a failure. Read [what was measured](../reference-architecture.md#what-was-measured-pass-and-fail) and explain why.
+3. **Question:** all five together met the target in the first run, yet that run is published as a failure, while the re-run passed. Read [what was measured](../reference-architecture.md#what-was-measured-pass-and-fail) and explain why.
 
-**Answer:** fewer passages with prefix caching saved the most (1,068 ms faster), then speaking each sentence once its citation passes (995 ms faster). All five together reached 2,237 ms. The run failed its quality check because the spoken test questions were synthesised afresh each session. The scores it was compared with were measured on different audio, so even the unchanged baseline failed. A re-run on identical audio is in progress.
+**Answer:** fewer passages with prefix caching saved the most (1,068 ms faster), then speaking each sentence once its citation passes (995 ms faster). All five together reached 2,237 ms. The run failed its quality check because the spoken test questions were synthesised afresh each session. The scores it was compared with were measured on different audio, so even the unchanged baseline failed. The re-run on identical audio, judged against a baseline in the same session, passed at 2,312 ms with no loss of quality.

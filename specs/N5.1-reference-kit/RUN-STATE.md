@@ -1,6 +1,10 @@
 # N5.1 run state
 
-**Now:** planning. The spec, criteria and tasks are written, and the checks the kit must pass are built tests first (`vrag.kit`, `tests/test_n51_kit.py`). The kit files are skeletons holding only their outlines, the fact registry is empty, and the compose file is a one-service placeholder. The kit's content waits for the owner's answers to OD-1 to OD-9 below; none is assumed. N3.2 (the same-audio re-run) is pending its run, and the kit assumes no outcome for it. No push, no tag, no GPU session.
+**Now:** the kit is built to the owner's answers. The owner chose "Accept all 9 (Recommended)" (D-37), so OD-1 to OD-9 take option A.
+- **What it holds:** the reference architecture, the deployment guide, the compose file with the laptop and GPU profiles, the Dockerfile, the Marp deck with three exercises and pre-work, and 78 facts read from landed results. Every number traces.
+- **N3.2:** it landed PASS (run n32-20261212T112024Z) and now shows as published in the results table, the speed table, the deck and the exercises. N3.1's FAIL stands beside it.
+- **Not done yet:** the laptop profile's start from scratch on a clean machine (OD-2), which needs Docker on this laptop and waits for the orchestrator's go (Next, below); and a rerun of the mutation pass on the revised list, which also waits for a go.
+- No push, no tag, no GPU session. VR-05 is `building`.
 
 ## The OD list, as it is put to the owner
 The reference kit packages this project for a customer's technical team. It has three parts: a one-page reference architecture, a deployment guide built on docker compose, and a workshop deck with exercises. The requirements already fix three things:
@@ -82,8 +86,43 @@ Each choice below is yours; the first option is recommended.
   - a separate list of moving tags (a tag without a digit is already refused);
   - the run-id, version and commit patterns (a number joined to a letter, hyphen or dot is never read).
 
+## Built after the owner's answers (D-37)
+- **Tests first** (`tests/test_n51_content.py`, committed with D-37 in 997f187; 18 of 22 failing before the content):
+  - the results table's verdict on every row equals each run's own prereg or verdict file;
+  - the compose profiles, the tag-and-digest pins, the serve arguments and the lock, all read from run n21-20261210T190959Z's records (L-17);
+  - GPU placement, loopback ports, and the cache volume for weights;
+  - the guide's proof labels, the deck's form, the pinned Marp CLI and the uncommitted PDF;
+  - no prices, the licence cells against the data card, the NVIDIA mapping not measured, and the one-page bound.
+- **The one-page measure was corrected before the content passed it.** The first draft counted every whitespace-separated token, table pipes included (1,579). The test now counts words, without pipes or link targets: 1,263 when first written, against a bound of 1,500.
+- **The content** (f67d679):
+  - `docs/reference-architecture.md`, `docs/deployment-guide.md`;
+  - `docker-compose.yml`, `Dockerfile`, `.dockerignore`, `.env.example`;
+  - `docs/workshop/` (README, deck, exercises, pre-work);
+  - `make deck-pdf` and `make kit-check`;
+  - `docs/kit-facts.json`.
+- **N3.2's result in the kit** (this commit), after the landing in e06edfd:
+  - The tests changed first: the results test reads N3.2's verdict, and the pending test became "in progress until landed, never after". Both failed (4) before the text changed.
+  - `PENDING_RUN_PREFIXES` is now empty. A test fails if a prefix stays there once its run has landed.
+  - The pending refusal is still tested, with a pending prefix monkeypatched in.
+  - The VR-05 safety proof is now `test_a_hosted_endpoints_output_is_refused` (D-2), since nothing is pending.
+- **The deck renders** with the pinned Marp CLI 4.5.1 (PDF and PNG, made in the scratchpad, never committed). The results slide overflowed at the default size, so it and the speed slide use a denser class.
+- **The mutation tool.** `tools/n51_mutations.py` as committed in d601bcf held a stray copy of its draft inside a string literal at the top. Python ignored it and the real code ran (71 of 71 caught), but its docstring was lost. It is rebuilt here with its docstring. Its list changes:
+  - the n32 mutation is dropped;
+  - "wrong fact" now changes a real registry value;
+  - mutations are added for the pending-wording guard and the list-marker pattern.
+
+  The revised list has not been run: it needs a quiet tree and the orchestrator's go.
+
 ## Next
-1. The owner answers OD-1 to OD-9, and the answers are recorded word for word.
-2. The content is written, tests first for each claim (tasks.md 8 to 12).
-3. The clean-machine check is run as OD-2 sets.
-4. Converge, then a fresh verifier.
+1. **The clean start of the laptop profile (OD-2).** It waits for the orchestrator's go, and never touches the default colima profile. The proposal:
+   - Use a new colima profile, `vrag`, as the clean machine: no cached images, nothing else running. Start it with `colima start -p vrag --cpu 2 --memory 4 --disk 20`; its Docker context is `colima-vrag`.
+   - The other choice is the `colima-gcs` context. It is already running, but it is shared with gpu-cluster-scheduler's kind cluster and has its own images, so the start would not be from scratch.
+   - In a fresh clone at the commit under review, in the scratchpad:
+     - `docker --context colima-vrag compose --profile laptop build --no-cache`;
+     - `docker --context colima-vrag compose --profile laptop up -d`;
+     - the guide's curl turn, checking `citation_check_ok` true, seven spans and `"simulated": true`, and that the page loads;
+     - `docker --context colima-vrag compose --profile laptop down`.
+   - Then `colima delete -p vrag`.
+   - The result is recorded here and in the guide's "What has and has not been proven".
+2. **The mutation pass** on the revised list, with the orchestrator's go.
+3. **Converge,** then a fresh verifier.

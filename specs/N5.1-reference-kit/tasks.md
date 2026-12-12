@@ -33,4 +33,4 @@
 12. `python3 harness/node_converge.py N5.1` until it passes; hand off to a fresh verifier.
 
 ## When N3.2 lands
-13. Add its result as published, pass or fail, in the form OD-7 sets. The pending-run test and the kit's text change in the same commit.
+13. Add its result as published, pass or fail, in the form OD-7 sets. The pending-run test and the kit's text change in the same commit. **Done 2026-12-12:** run n32-20261212T112024Z, PASS, in the results table, the speed table, the deck and the exercises.

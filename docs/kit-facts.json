@@ -760,6 +760,300 @@
       "value": 0,
       "shown": "0",
       "context": "redesign"
+    },
+    {
+      "id": "n32-baseline-p50",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "configs",
+        "baseline",
+        "p50_ms"
+      ],
+      "value": 4913.373,
+      "shown": "4,913",
+      "context": "in-session baseline"
+    },
+    {
+      "id": "n32-short-answer-p50",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "changes",
+        "short-answer",
+        "after_ms"
+      ],
+      "value": 4441.161,
+      "shown": "4,441",
+      "context": "shorter answers"
+    },
+    {
+      "id": "n32-short-answer-faster",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "changes",
+        "short-answer",
+        "delta_ms"
+      ],
+      "value": -472.21199999999953,
+      "shown": "472",
+      "context": "shorter answers",
+      "scale": -1
+    },
+    {
+      "id": "n32-spec-decode-p50",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "changes",
+        "spec-decode",
+        "after_ms"
+      ],
+      "value": 4435.756,
+      "shown": "4,436",
+      "context": "speculative"
+    },
+    {
+      "id": "n32-spec-decode-faster",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "changes",
+        "spec-decode",
+        "delta_ms"
+      ],
+      "value": -477.6169999999993,
+      "shown": "478",
+      "context": "speculative",
+      "scale": -1
+    },
+    {
+      "id": "n32-rerank-fewer-p50",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "changes",
+        "rerank-fewer",
+        "after_ms"
+      ],
+      "value": 4194.329,
+      "shown": "4,194",
+      "context": "rerank fewer"
+    },
+    {
+      "id": "n32-rerank-fewer-faster",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "changes",
+        "rerank-fewer",
+        "delta_ms"
+      ],
+      "value": -719.0439999999999,
+      "shown": "719",
+      "context": "rerank fewer",
+      "scale": -1
+    },
+    {
+      "id": "n32-ttft-p50",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "changes",
+        "ttft",
+        "after_ms"
+      ],
+      "value": 4032.808,
+      "shown": "4,033",
+      "context": "prefix caching"
+    },
+    {
+      "id": "n32-ttft-faster",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "changes",
+        "ttft",
+        "delta_ms"
+      ],
+      "value": -880.5649999999996,
+      "shown": "881",
+      "context": "prefix caching",
+      "scale": -1
+    },
+    {
+      "id": "n32-per-sentence-p50",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "changes",
+        "per-sentence",
+        "after_ms"
+      ],
+      "value": 4120.261,
+      "shown": "4,120",
+      "context": "each sentence"
+    },
+    {
+      "id": "n32-per-sentence-faster",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "changes",
+        "per-sentence",
+        "delta_ms"
+      ],
+      "value": -793.1119999999992,
+      "shown": "793",
+      "context": "each sentence",
+      "scale": -1
+    },
+    {
+      "id": "n32-combined-p50",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "overall",
+        "p50_ms"
+      ],
+      "value": 2312.15,
+      "shown": "2,312",
+      "context": "all five together"
+    },
+    {
+      "id": "n32-combined-p50-row",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "overall",
+        "p50_ms"
+      ],
+      "value": 2312.15,
+      "shown": "2,312",
+      "context": "identical audio"
+    },
+    {
+      "id": "n32-combined-target",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "overall",
+        "max_ms"
+      ],
+      "value": 2500,
+      "shown": "2,500",
+      "context": "identical audio"
+    },
+    {
+      "id": "n32-guard-max-drop",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "max_drop"
+      ],
+      "value": 2,
+      "shown": "2",
+      "context": "identical audio"
+    },
+    {
+      "id": "n32-guard-0-count",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        0,
+        "count"
+      ],
+      "value": 71,
+      "shown": "71",
+      "context": "identical audio"
+    },
+    {
+      "id": "n32-guard-0-reference",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        0,
+        "reference_count"
+      ],
+      "value": 68,
+      "shown": "68",
+      "context": "identical audio"
+    },
+    {
+      "id": "n32-guard-1-count",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        1,
+        "count"
+      ],
+      "value": 65,
+      "shown": "65",
+      "context": "identical audio"
+    },
+    {
+      "id": "n32-guard-1-reference",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        1,
+        "reference_count"
+      ],
+      "value": 60,
+      "shown": "60",
+      "context": "identical audio"
+    },
+    {
+      "id": "n32-guard-2-count",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        2,
+        "count"
+      ],
+      "value": 89,
+      "shown": "89",
+      "context": "identical audio"
+    },
+    {
+      "id": "n32-guard-2-reference",
+      "run": "n32-20261212T112024Z",
+      "file": "n32-20261212T112024Z-verdict.json",
+      "path": [
+        "configs",
+        "combined",
+        "guard",
+        "lines",
+        2,
+        "reference_count"
+      ],
+      "value": 86,
+      "shown": "86",
+      "context": "identical audio"
     }
   ],
   "not_measured": [
