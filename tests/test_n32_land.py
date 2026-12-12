@@ -163,3 +163,6 @@ def test_the_verdict_marks_a_configuration_with_other_audio_not_judged(good, rem
     v = n32.verdict(summaries, rid, N32_READINGS, manifest, turns)
     assert v["same_audio"]["not_judged"] == ["o3-rerank"] and not v["configs"]["o3-rerank"]["judged"]
     assert v["configs"]["combined"]["judged"]
+    rerank = [d for d in v["changes"].values() if d["config"] == "o3-rerank"]
+    assert len(rerank) == 1 and rerank[0]["after_ms"] is None and rerank[0]["pass"] is None
+    assert v["configs"]["o3-rerank"]["guard"]["judged"] is False
