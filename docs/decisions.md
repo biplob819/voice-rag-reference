@@ -636,3 +636,11 @@ The owner writes these entries in the owner's own words, once the evidence exist
 - OD-10 `smoke_min_actions` = `1`.
 **Recorded as** (builder, the mapping only): `vrag.agent2_prereg.READINGS` holds the ten values; the prereg's N4.2 amendment names them in place of OWNER TO SET. Each is the recommendation spec.md put first.
 **Reopen if:** the owner changes the answer, before the measured N4.2 run.
+
+## D-35: N3.1's FAIL stands; its changes are re-measured as N3.2, with the guard judged on the same audio (owner, 2026-12-12)
+
+**Date:** 2026-12-12, after run n31-20261212T000812Z was published as FAIL and VR-03 turned green · **Decided by:** owner, in the orchestrator's question widget (relayed by the orchestrating session; recorded by the builder).
+**Context:** N3.1's combined configuration met the 2.5 s target (2,236.842 ms), but every configuration failed the quality guard, the in-session baseline included, because the guard's reference (N2.1's published counts) was measured on question audio that Piper synthesises afresh each session (L-22).
+**Owner's answer, word for word:** "Redesign and re-run (Recommended)". The option read: "New node N3.2 with a fresh prereg: the guard is judged on the same audio, either against an in-session baseline or with the earlier audio regenerated identically. One free Kaggle session (about 4 h, worst case 8.4 h), fitted around the inference-bench SGLang sweep sessions; may slip to the 19 Dec quota reset. The page then shows both runs."
+**As relayed with the answer (the orchestrator's instructions, not the owner's words):** a new node N3.2 depending on N3.1, set up as N4.2 was; the open choices put to the owner as an OD list with recommendations; no prereg values drafted by the builder; tests first for what can be built before the prereg is filled.
+**Reopen if:** the owner changes the answer.
