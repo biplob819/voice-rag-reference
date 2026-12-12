@@ -4,6 +4,7 @@ nothing from vrag and reaches nothing by name. Run on the notebook's own output 
 import ast
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 
 import pytest
@@ -75,3 +76,22 @@ def test_the_tool_checks_the_same_audio_as_vrag_does(run, tmp_path):
     turns["o4-ttft-v2"][7]["question_audio_sha256"] = "e" * 64
     mine = _tool().same_audio_problems(man, turns)
     assert mine == same_audio.problems(man, turns) and len(mine) == 1 and mine[0].startswith("o4-ttft-v2: ")
+
+
+@pytest.mark.parametrize("fall, passes", [(2, True), (3, False)])
+def test_the_guard_allows_a_fall_of_2_and_not_3(run, tmp_path, fall, passes):
+    """The owner's OD-3 bound at its edge: the in-session baseline's v0 gains `fall` correct answers, so the
+    combined configuration falls `fall` below it (the stand-ins answer none correctly)."""
+    rid = run.ns["RUN"]
+    raw = tmp_path / "raw"
+    shutil.copytree(run.raw, raw)
+    path = raw / f"{rid}-baseline-v0" / "turns.jsonl"
+    turns = [json.loads(x) for x in path.read_text().splitlines()]
+    hit = [t for t in turns if not t["correct"]][:fall]
+    assert len(hit) == fall
+    for t in hit:
+        t["correct"] = True
+    path.write_text("".join(json.dumps(t, sort_keys=True) + "\n" for t in turns))
+    c = _tool().compare_n32(raw, rid)
+    g = c["guard_in_session"]["combined"]["correct"]
+    assert g["drop"] == fall and g["pass"] is passes and c["overall"]["guard_pass"] is passes

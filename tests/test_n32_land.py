@@ -166,3 +166,16 @@ def test_the_verdict_marks_a_configuration_with_other_audio_not_judged(good, rem
     rerank = [d for d in v["changes"].values() if d["config"] == "o3-rerank"]
     assert len(rerank) == 1 and rerank[0]["after_ms"] is None and rerank[0]["pass"] is None
     assert v["configs"]["o3-rerank"]["guard"]["judged"] is False
+    lines = v["configs"]["combined"]["guard"]["lines"]
+    assert lines and {ln["reference"] for ln in lines} == {"in-session-baseline"} and {ln["repeat"] for ln in lines} == {"v0"}
+    assert {ln["metric"] for ln in lines} == {"correct", "grounded_correct", "citation_check_ok"}
+
+
+@pytest.mark.parametrize("key, value", [("configs", "baseline+combined"), ("guard_reference", "in-session+n21-reported"),
+                                        ("same_audio_proof", "manifest"), ("max_drop", "5")])
+def test_the_verdict_refuses_a_reading_that_is_not_built(key, value):
+    from vrag import n32
+    from vrag.optim import VerdictError
+
+    with pytest.raises(VerdictError, match="not built"):
+        n32.verdict({}, "n32-x", N32_READINGS | {key: value}, [], {})
