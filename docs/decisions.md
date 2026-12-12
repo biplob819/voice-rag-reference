@@ -704,3 +704,24 @@ The owner writes these entries in the owner's own words, once the evidence exist
   - the per-question voice-to-voice median.
 
 **Reopen if:** the owner changes the answer.
+
+## D-38: GitHub Pages is on, deployed by a free Actions workflow (owner, 2026-12-12)
+
+**Date:** 2026-12-12 · **Decided by:** owner, in the orchestrator's question widget (relayed by the orchestrating session; recorded by the builder at N6.1).
+**Owner's answer, word for word:** "Enable, Actions workflow (Recommended)". Actions and Pages are free on a public repo.
+**Decision:** Pages is on for biplob819/voice-rag-reference with build type workflow; the site is https://biplob819.github.io/voice-rag-reference/. `.github/workflows/pages.yml` deploys the committed `site/` folder on push to main and builds nothing. Turning Pages on was a repo setting the orchestrating session made; this repo holds only the workflow.
+**Reopen if:** the owner withdraws the answer.
+
+## D-39: N6.1 design: a dashboard that traces every number, derived numbers as sourced display strings, mean-based latency budget, multi-label error browser (builder, 2026-12-13)
+
+**Date:** 2026-12-13 · **Decided by:** builder (N6.1), engineering call. The page rules, the headline and the pattern are the owner's or the orchestrator's (spec.md) and are not decided here.
+**Context:** VR-06 asks for a dashboard, README, GIF, diagrams and portfolio.yml, and CLAUDE.md says every number traces to `results/`. CLAUDE.md also says dashboard components come from ibench by a pinned tag, but ibench's newest tag (v0.6.0) has no site or diagram module, and tagging inference-bench is outside this node (train-to-serve met the same gap in its D-24).
+**Decision:**
+- **Builder written here** (`vrag.site`, `vrag.docs`, `vrag.diagrams`, `vrag.summary`), after inference-bench's finished N6.1, not copied and not added to ibench; when ibench tags dashboard components, these move to them with a pin bump.
+- **Every number names its source.** On the page, each sits in an element with `data-src` (a git-tracked file under `results/`), `data-ptr` (a JSON pointer; a `.jsonl` file reads as a list of rows), `data-fmt` and `data-scale`; tests/test_n61_site.py resolves each with its own reader and fails on any other digit. The README, case study and portfolio.yml quote only display strings in `results/n61-site/summary.json`, each naming its source file and pointer, and must equal a fresh render.
+- **Latency budget as means.** Per-stage medians do not add up to the voice-to-voice median, so a stack of medians would draw a total that was never measured. Each turn's voice-to-voice time is split exactly into ASR, embed, search, rerank, LLM until speaking starts, citation check, TTS to first audio and the gaps between them (voice-to-voice = TTS start - ASR start + time to first audio, true of every committed turn); the bar stacks the means over the three repeats, which add up to the mean voice-to-voice time, and the judged median is marked on the same bar. Each stage's median and 95th percentile are in a table beside it.
+- **Error browser: every stage that went wrong, in pipeline order.** For the headline configuration's first repeat (the repeat its quality guard is judged on), each question not grounded-correct is listed with the labels that apply: misheard (the transcript has at least one word wrong), wrong passage (the gold evidence was not among the passages the model saw), wrong answer (a key fact missing, an abstention or the fallback line), bad citation (correct, but the citation check failed or no cited passage holds the gold evidence). A word error is not proven to be the cause, so the page says so, and a question may carry several labels. Answer text is the open-weight model's, self-run (D-2).
+- **Cost:** no price is quoted (D-37 OD-6); the GPU spend and hours are summed from the compute log.
+**Strongest argument against:** the PRD names Plotly and a stack of per-stage p50s.
+**Why it loses:** plain SVG keeps one small page with no outside request and every point checkable by a test (the owner chose this for inference-bench); a stack of means is the only stack whose total was measured, and the medians are still shown.
+**Reopen if:** a verifier finds a number on the page the trace check misses, or ibench publishes dashboard components.

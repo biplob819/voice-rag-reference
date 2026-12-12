@@ -144,3 +144,7 @@
 - 2026-12-12: the laptop profile's clean start (OD-2) passed on a new colima profile (vrag, deleted afterwards; the default profile untouched): no-cache build, up, the guide's curl turn (citation check passed, seven spans, simulated), the page, and exercise two's command; recorded in the guide and RUN-STATE, the test first.
 - 2026-12-12: the fresh verifier's findings fixed, tests first: numbers traced by cell (column, and neighbour when a cell holds several); verdict prose pinned to the verdict files; the laptop profile always simulated in prose; the D-2 guard reads each fact's run; the wording and nits; the N3.1 breakdown test made deterministic; mutation pass 83 of 83.
 - 2026-12-12: VR-05 green after the fresh verifier's PASS; converge passes in a fresh clone.
+
+## [N6.1] Dashboard and docs
+
+- 2026-12-13: spec, criteria, tasks and RUN-STATE; Pages on by the owner's answer (D-38); the design (D-39); `node_start.py N6.1 --mark-building` said GO.
