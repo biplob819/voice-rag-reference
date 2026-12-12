@@ -1,6 +1,7 @@
-# Commands for the N1.1 measured run. The GPU work itself runs on Kaggle (notebooks/kaggle/n11_text_rag_baseline.ipynb).
+# Commands for this repo. The GPU runs happen in the Kaggle notebooks (notebooks/kaggle/), one session at a time;
+# everything readers see rebuilds here from the committed results, on CPU, with no network.
 TEST = PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 uv run pytest -q -c pyproject.toml -o addopts=
-.PHONY: test lint land deck-pdf kit-check
+.PHONY: test lint land deck-pdf kit-check site docs diagrams all-local check walkthrough screenshots
 test:
 	$(TEST)
 lint:
@@ -14,3 +15,26 @@ deck-pdf:  ## the workshop deck as a PDF (not committed): Marp CLI 4.5.1 through
 
 kit-check:  ## the reference kit's checks: numbers trace to results/, links, pinned compose images, plain words
 	uv run python -m vrag.kit check
+
+site:  ## the dashboard (site/index.html) and its derived numbers, from committed results
+	uv run python -m vrag.site build
+
+docs:  ## README.md, docs/case-study.md and portfolio.yml, rendered from the derived numbers
+	uv run python -m vrag.docs build
+
+diagrams:  ## docs/assets/system-design.svg, architecture.svg and dataflow.svg
+	uv run python -m vrag.diagrams build
+
+all-local: site docs diagrams
+
+check:  ## every generated file equals a fresh build from the committed results (CI runs this)
+	uv run python -m vrag.site check
+	uv run python -m vrag.docs check
+	uv run python -m vrag.diagrams check
+	uv run python -m vrag.kit check
+
+walkthrough:  ## docs/assets/walkthrough.gif, recorded on the laptop with Pillow pinned (no GPU, no paid call)
+	uv run --no-project --with pillow==13.0.0 python scripts/walkthrough.py
+
+screenshots:  ## the portfolio screenshots, cut from the built dashboard with headless Chrome and Pillow pinned
+	uv run --no-project --with pillow==13.0.0 python scripts/screenshots.py

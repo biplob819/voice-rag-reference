@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="Data flow: from a spoken question to the published page">
+<title>Data flow: from a spoken question to the published page</title><style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:13px;fill:#191919}
+.t{font-weight:600}.small{font-size:11px;fill:#555555}.gt{font-weight:700;font-size:14px}
+.box{stroke-width:1.5}.built{fill:#eef5fd;stroke:#257de0}.gpu{fill:#fff1e8;stroke:#f47230}
+.data{fill:#e8f8f3;stroke:#00a888}.out{fill:#f4f4f4;stroke:#666666}
+.notbuilt{fill:#ffffff;stroke:#888888;stroke-dasharray:6 4}
+.grp{fill:none;stroke-width:1.2;stroke-dasharray:6 4;stroke:#9aa3b5}
+.arrow{stroke:#444444;stroke-width:1.5;fill:none;marker-end:url(#head)}
+</style>
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#444444"/></marker></defs>
+<rect x="0" y="0" width="1200" height="380" fill="#ffffff"/>
+<text class="gt" x="16" y="24">Data flow: from a spoken question to the published page</text>
+<text class="small" x="16" y="42">Every step after the landed results runs on CPU from committed files.</text>
+<path class="arrow" d="M240,115.5 H255.0 V115.5 H268"/>
+<path class="arrow" d="M470,115.5 H485.0 V115.5 H498"/>
+<path class="arrow" d="M700,115.5 H715.0 V115.5 H728"/>
+<path class="arrow" d="M930,115.5 H945.0 V115.5 H958"/>
+<path class="arrow" d="M1060.0,151 V195.5 H370.0 V238"/>
+<path class="arrow" d="M470,275.5 H485.0 V275.5 H498"/>
+<path class="arrow" d="M700,275.5 H715.0 V275.5 H728"/>
+<path class="arrow" d="M930,275.5 H945.0 V275.5 H958"/>
+<rect class="box data" x="40" y="80" width="200" height="71" rx="6"/>
+<text class="t" x="50" y="103">Question set</text>
+<text x="50" y="120">questions with gold</text>
+<text x="50" y="137">pages and key facts</text>
+<rect class="box data" x="270" y="80" width="200" height="71" rx="6"/>
+<text class="t" x="280" y="103">Question audio</text>
+<text x="280" y="120">synthesised by seed;</text>
+<text x="280" y="137">checksum per turn</text>
+<rect class="box built" x="500" y="80" width="200" height="71" rx="6"/>
+<text class="t" x="510" y="103">One turn</text>
+<text x="510" y="120">hear, retrieve, answer,</text>
+<text x="510" y="137">check, speak</text>
+<rect class="box data" x="730" y="80" width="200" height="71" rx="6"/>
+<text class="t" x="740" y="103">Spans and turns</text>
+<text x="740" y="120">timings per stage;</text>
+<text x="740" y="137">the scored answer</text>
+<rect class="box data" x="960" y="80" width="200" height="71" rx="6"/>
+<text class="t" x="970" y="103">Landed results</text>
+<text x="970" y="120">checked zip in the</text>
+<text x="970" y="137">repo, pass or fail</text>
+<rect class="box built" x="270" y="240" width="200" height="71" rx="6"/>
+<text class="t" x="280" y="263">Verdict</text>
+<text x="280" y="280">against the targets</text>
+<text x="280" y="297">written before the run</text>
+<rect class="box data" x="500" y="240" width="200" height="71" rx="6"/>
+<text class="t" x="510" y="263">Derived numbers</text>
+<text x="510" y="280">latency budget, error</text>
+<text x="510" y="297">browser, GPU totals</text>
+<rect class="box out" x="730" y="240" width="200" height="71" rx="6"/>
+<text class="t" x="740" y="263">Dashboard</text>
+<text x="740" y="280">every number names</text>
+<text x="740" y="297">its file and place</text>
+<rect class="box out" x="960" y="240" width="200" height="71" rx="6"/>
+<text class="t" x="970" y="263">README and pages</text>
+<text x="970" y="280">rendered from the</text>
+<text x="970" y="297">same sourced numbers</text>
+<rect class="box data" x="16" y="354" width="14" height="14" rx="3"/>
+<text class="small" x="36" y="365">data</text>
+<rect class="box built" x="74.0" y="354" width="14" height="14" rx="3"/>
+<text class="small" x="94.0" y="365">step</text>
+<rect class="box out" x="132.0" y="354" width="14" height="14" rx="3"/>
+<text class="small" x="152.0" y="365">published</text>
+</svg>

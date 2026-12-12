@@ -1,0 +1,222 @@
+# portfolio.yml: this project's card and page on the portfolio site. Rendered by `make docs` from the display
+# strings in results/n61-site/summary.json, each of which names its source file and pointer; do not edit by hand.
+# The load is synthetic and the GPUs are Kaggle's free T4s: the tagline and overview say so once, plainly.
+
+slug: voice-rag-reference
+title: Voice RAG Reference
+tagline: "A voice assistant over a team's own documents, its citations checked before it speaks, measured stage by stage on free T4 GPUs with synthetic speech."
+kind: case-study
+status: shipped
+role: Product and build
+year: 2026
+featured: false
+order: 20
+tags: [voice, rag, speech, latency, evaluation, vllm]
+harness: true
+license: Apache-2.0
+
+headline:
+  value: "2,312 ms"
+  label: "median voice-to-voice time with all five speed changes, re-run on the same audio, against a pre-registered target of under 2,500 ms, with quality held (pass)"
+  note: "65 grounded-correct of 100 against 60 for the same session's baseline on the same audio, on Kaggle's free T4s."
+
+metrics:
+  - { value: "4,878 ms", label: "voice-to-voice median before the speed changes, against under 2,500 ms (fail)" }
+  - { value: "68 of 100", label: "text answers grounded in the gold evidence, against a target of 90 (fail)" }
+  - { value: "5.54%", label: "word error rate on human speech, against under 8% (pass)" }
+  - { value: "$0", label: "GPU spend: all 7 sessions on Kaggle's free tier" }
+
+links:
+  repo: https://github.com/biplob819/voice-rag-reference
+  site: https://biplob819.github.io/voice-rag-reference/
+  prd: https://github.com/biplob819/voice-rag-reference/blob/main/Voice%20RAG%20Reference%20PRD.md
+  techspec: https://github.com/biplob819/voice-rag-reference/blob/main/Voice%20RAG%20Reference%20Tech%20Spec.md
+  architecture: https://github.com/biplob819/voice-rag-reference/blob/main/docs/assets/system-design.svg
+  dataflow: https://github.com/biplob819/voice-rag-reference/blob/main/docs/assets/dataflow.svg
+  methodology: https://github.com/biplob819/voice-rag-reference/blob/main/docs/prereg.md
+  howBuilt: https://github.com/biplob819/voice-rag-reference/blob/main/docs/how-i-built-it.md
+
+stack: [Python, Parakeet, NeMo Retriever, Qwen3-4B-Instruct, vLLM, Kokoro, Piper, docker compose, Kaggle notebooks, GitHub Actions]
+cost: "$0 GPU spend (Kaggle free tier, 12.2 hours); no price quoted"
+
+images:
+  - { src: "docs/assets/system-design.svg", alt: "System design, the decision view: who the assistant serves, what goes wrong, the levers measured and the evidence behind each, with what was not built dashed", kind: system, caption: "The decision view, for a PM or AI architect: each column follows a problem to the lever that answers it and the evidence. Dashed boxes are not built." }
+  - { src: "docs/assets/architecture.svg", alt: "How it is built: the voice loop's stages on the Kaggle session's two GPUs, and the CPU steps that turn committed results into the dashboard", kind: architecture, caption: "The build view, for engineers: components, boundaries and pinned models." }
+  - { src: "docs/assets/dataflow.svg", alt: "Data flow from a spoken question to the published page", kind: dataflow }
+  - { src: "docs/assets/dashboard.png", alt: "The top of the live dashboard: the headline, the failures and what to do", kind: screenshot, caption: "The live dashboard leads with the same-audio re-run's pass, then every failure as published." }
+  - { src: "docs/assets/result-budget.png", alt: "Where the voice-to-voice time goes, stacked by stage for each configuration, with the median and the target", kind: result, caption: "Means per stage over three repeats; the dark tick is the judged median and the red line the 2,500 ms target. Only all five changes together cross it (2,312 ms)." }
+  - { src: "docs/assets/result-runs.png", alt: "Median voice-to-voice time before and after each change, in both speed runs, with every failed check flagged", kind: result, caption: "Every configuration of the first run is flagged FAIL: its quality guard compared against other audio. The re-run on the same audio passed (2,312 ms)." }
+  - { src: "docs/assets/walkthrough.gif", alt: "Walkthrough: a simulated turn on the laptop, then the dashboard and docs rebuilt from committed results", kind: walkthrough }
+
+datasets:
+  - name: "Kubernetes documentation (kubernetes/website)"
+    url: https://github.com/kubernetes/website
+    note: "CC-BY-4.0, by The Kubernetes Authors. The retrieval corpus: concepts, tasks and tutorials at a pinned commit; fetched, not committed."
+  - name: "Kubernetes question set v1"
+    url: https://github.com/biplob819/voice-rag-reference/blob/main/data/questions/k8s_text_v1.jsonl
+    note: "Apache-2.0 and CC-BY-4.0 (this repo, with short verbatim excerpts from the docs). 100 questions written for this repo, each grounded in one page; spoken for the voice loop by a speech synthesiser."
+  - name: "HeySQuAD_human, validation split"
+    url: https://huggingface.co/datasets/yijingwu/HeySQuAD_human
+    note: "CC-BY-4.0, question text from SQuAD 2.0 under CC-BY-SA-4.0. 4,158 questions read aloud by people; the judged word error rate. Not redistributed."
+  - name: "LibriSpeech ASR corpus, test-clean"
+    url: https://huggingface.co/datasets/openslr/librispeech_asr
+    note: "CC-BY-4.0. A reported check that the speech recogniser matches its published error rate. Not redistributed."
+
+proof:
+  - { label: "Same-audio re-run: verdict (JSON)", url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n32-20261212T112024Z-verdict.json }
+  - { label: "First speed run: verdict, fail (JSON)", url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n31-20261212T000812Z-verdict.json }
+  - { label: "Voice loop: verdict and word error rates (JSON)", url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n21-20261210T190959Z-prereg.json }
+  - { label: "Text baseline: verdict (JSON)", url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n11-20261209T131404Z-prereg.json }
+  - { label: "Agent step, first design and redesign: verdicts (JSON)", url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n42-20261211T154853Z-verdict.json }
+  - { label: "Compute log", url: https://github.com/biplob819/voice-rag-reference/blob/main/docs/compute-log.md }
+  - { label: "Pre-registered thresholds", url: https://github.com/biplob819/voice-rag-reference/blob/main/docs/prereg.md }
+  - { label: "Live dashboard", url: https://biplob819.github.io/voice-rag-reference/ }
+
+story:
+  overview: >-
+    A voice assistant that answers questions about the Kubernetes documentation out loud, measured stage by stage on
+    two of Kaggle's free T4 GPUs: single node, synthetic load, with the spoken questions synthesised rather than
+    recorded. Open models run directly: Parakeet for speech in, NeMo Retriever embed and rerank, Qwen3-4B-Instruct on
+    vLLM, and Kokoro for speech out. Every answer's citations are checked before it is spoken. Five speed changes were
+    measured alone and together, an agent step was built twice, and a reference architecture, a docker compose
+    deployment and a workshop package the result. Thresholds were committed before every run, and every result is
+    published pass or fail.
+  impact:
+    - "Headline: the re-run on the same audio met the 2.5 s voice-to-voice target with quality held: a median of 2,312 ms from the end of a spoken question to the first audio of its answer (target under 2,500 ms), with 71 correct, 65 grounded-correct and 89 citation-check passes of 100, against 68, 60 and 86 for the unchanged pipeline measured in the same session on the same audio (PASS)."
+    - "Cut the wait before the first word. The largest single savings came from sending fewer passages with prefix caching (881 ms faster) and speaking each sentence once its citation passes (793 ms), off a 4,913 ms baseline; all five changes together reached 2,312 ms."
+    - "Check grounding, not only correctness. The text baseline answered 88 of 100 questions correctly, but only 68 cited a passage holding the gold evidence."
+    - "Judge a quality guard on the same input. The first speed run compared its answers with scores measured on audio synthesised in another session, so even its unchanged baseline failed; a baseline in the same session, on the same audio, made the comparison fair."
+    - "Make an agent's choice a separate, forced call. Offered inside the answer prompt, the model never acted and lost answers; a separate router call acted, lost none, and cost 2,295 ms per turn at the median."
+    - "A static dashboard and these pages, built only from committed results, with a test that traces each number."
+  pain:
+    who: "A support or field team that wants to ask its own documents a question out loud, and the architect who has to deploy it"
+    problem: >-
+      Every stage of a voice assistant adds time and its own errors: speech recognition, retrieval, reranking,
+      generation and speech synthesis. Teams rarely see the latency budget and the error rate per stage, so they
+      cannot tell which stage to fix first, or whether a fast answer is still a grounded one.
+    evidence:
+      - text: "Before any speed change, the median time from the end of a question to the first audio of the answer was 4,878 ms."
+        source: "Voice loop verdict"
+        url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n21-20261210T190959Z-prereg.json
+      - text: "The text baseline answered 88 of 100 correctly but grounded only 68 in the gold evidence."
+        source: "Text baseline verdict"
+        url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n11-20261209T131404Z-prereg.json
+  bet: >-
+    If every stage is timed and every answer's citations are checked before it is spoken, under thresholds fixed in
+    advance, a team can see which stage to fix first and make the assistant fast enough to feel like a conversation
+    without letting its answers drift from the documents.
+  priorities:
+    - item: "Text retrieval and answering with a fixed citation check and a versioned scorer"
+      call: built
+      why: "Grounding is what makes a spoken answer trustworthy, so it was measured before any speech was added."
+      source: "D-4; D-5; D-9"
+    - item: "The voice loop on open models, with a span per stage and the word error rate judged on human speech"
+      call: built
+      why: "The latency budget per stage is the core deliverable; human speech keeps the error rate honest."
+      source: "D-17; D-22"
+    - item: "Five speed changes measured alone and together, re-run on the same audio after the first guard failed"
+      call: built
+      why: "A speed change is only worth having if the answers stay as good."
+      source: "D-27; D-35"
+    - item: "An agent step: one clarifying question or one page lookup, by a separate router call"
+      call: built
+      why: "The first design never acted; a forced decision did, without costing answers."
+      source: "D-30; D-32; D-33"
+    - item: "Benchmarking NVIDIA's packaged containers (NIM, Riva)"
+      call: cut
+      why: "Their licence forbids publishing benchmark results without permission; the same models ran directly."
+      source: "D-3"
+    - item: "Production telephony and real customer data"
+      call: cut
+      why: "Out of scope for a reference; open documents only."
+      source: "Voice RAG Reference PRD.md"
+    - item: "Hindi and one more Indian language for speech in and out"
+      call: later
+      why: "English only was measured; other languages need their own question sets and error rates."
+      source: "Voice RAG Reference PRD.md"
+    - item: "The GPU deployment profile run on a real GPU"
+      call: later
+      why: "The laptop profile was started from scratch; the GPU profile is configuration-checked only."
+      source: "D-37"
+  evals:
+    - name: "Speed changes re-run on the same audio"
+      data: "100 questions, seven configurations, three repeats each, the same audio checked per turn"
+      method: "All five together under 2,500 ms at the median; each quality count at most 2 below the same session's baseline"
+      result: "2,312 ms; 71, 65 and 89 against 68, 60 and 86"
+      status: pass
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n32-20261212T112024Z-verdict.json
+    - name: "Speed changes, first run"
+      data: "The same changes, with question audio synthesised afresh in that session"
+      method: "The same speed target; quality against the voice loop's published counts"
+      result: "2,237 ms; 70 correct and 62 grounded-correct against 73 and 66"
+      status: fail
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n31-20261212T000812Z-verdict.json
+    - name: "Voice loop"
+      data: "100 questions spoken by a synthesiser, three repeats; 4,158 human-read questions for the error rate"
+      method: "Voice-to-voice median under 2,500 ms; word error rate under 8%"
+      result: "4,878 ms (fail); 5.54% (pass)"
+      status: fail
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n21-20261210T190959Z-prereg.json
+    - name: "Text baseline"
+      data: "100 questions over the Kubernetes documentation"
+      method: "At least 80 correct and 90 grounded-correct"
+      result: "88 correct (pass); 68 grounded-correct (fail)"
+      status: fail
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n11-20261209T131404Z-prereg.json
+    - name: "Agent step, first design"
+      data: "100 questions plus 24 written to need an action; a scripted user"
+      method: "Each quality count at most 2 below the same questions without the step"
+      result: "grounded-correct 68 to 63; citation-check passes 81 to 77; no action taken"
+      status: fail
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n41-20261211T090649Z-verdict.json
+    - name: "Agent step, redesign"
+      data: "The same questions and the same user script"
+      method: "The same guard"
+      result: "no loss (68 grounded-correct with and without); on the second set grounded-correct 8 to 15"
+      status: pass
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n42-20261211T154853Z-verdict.json
+  improvements:
+    - metric: "Voice-to-voice median, the re-run on the same audio"
+      before: "4,913 ms"
+      after: "2,312 ms"
+      change: "All five speed changes together, quality held"
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n32-20261212T112024Z-verdict.json
+    - metric: "Voice-to-voice median, one change alone"
+      before: "4,913 ms"
+      after: "4,033 ms"
+      change: "Fewer passages, with prefix caching"
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n32-20261212T112024Z-verdict.json
+    - metric: "Grounded-correct on the questions written to need an action"
+      before: "8 of 24"
+      after: "15 of 24"
+      change: "The agent step's router call"
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/results/raw/n42-20261211T154853Z-verdict.json
+  monitoring:
+    - metric: "Voice-to-voice median, from the end of a question to the first answer audio"
+      kind: north-star
+      target: "under 2,500 ms"
+      current: "2,312 ms"
+      how: "A timing span per stage of every turn, pooled over repeats"
+    - metric: "Grounded-correct answers"
+      kind: quality
+      how: "The versioned scorer per question: correct and citing a passage that holds the gold evidence"
+    - metric: "Answers that failed the citation check and were never spoken"
+      kind: guardrail
+      how: "The fixed citation check before speech; the fallback line is counted"
+    - metric: "GPU spend"
+      kind: cost
+      how: "Every session in the compute log"
+  learnings:
+    - lesson: "A quality guard compared with scores from different input fails even when nothing changed."
+      now: "The baseline runs in the same session on the same audio, proven by a checksum per turn."
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/docs/lessons.md
+    - lesson: "A step the model may take is not proven until it fires on the real engine."
+      now: "A short action check on the real engine runs before any measured run."
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/docs/lessons.md
+    - lesson: "Reviewing a run before spending GPU hours catches what a dry run on the laptop cannot."
+      now: "Every measured run had a fresh pre-run review; the out-of-memory attempt was fixed and re-run."
+      url: https://github.com/biplob819/voice-rag-reference/blob/main/docs/lessons.md
+  next:
+    - "Run the GPU deployment profile on a real GPU and record its clean start."
+    - "Prove the lookup path: the redesign's lookup fired only once."
+    - "Add a second language for speech in and out, with its own question set and error rate."

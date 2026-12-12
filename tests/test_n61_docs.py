@@ -159,7 +159,7 @@ def display_numbers() -> set[str]:
 
 def test_the_number_check_catches_an_invented_number():
     known = {"2312", "5.54"}
-    pick = lambda t: [n for n in numbers_in(t) if canonical(n.strip("$%")) not in known | SMALL]  # noqa: E731
+    pick = lambda t: [n for n in numbers_in(t) if canonical(n.strip("$%")) not in known | SMALL]
     assert pick("a median of 2,312 ms and 5.54%") == []
     assert pick("a median of 2,313 ms") == ["2,313"]
     assert pick("within 5.5% here") == ["5.5%"]
