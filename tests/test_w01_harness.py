@@ -71,6 +71,7 @@ ALLOWED_CI_STEPS = [
     f"- run: {TEST_CMD}",
     ("- run: python3 harness/node_start.py --self-test && python3 harness/node_converge.py --self-test && "
      "python3 harness/secret_scan.py --self-test"),
+    "- run: make check",  # N6.1: every generated page, doc and diagram equals a fresh build from committed results
 ]
 
 
