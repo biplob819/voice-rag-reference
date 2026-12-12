@@ -65,6 +65,9 @@ def _raw(tmp_path, run, status="complete", files=None):
     ("top-10 of 20", ["20"]),
     ("see [the results](../results/raw/n21-x-v0/summary.json) and https://example.org/a/123", []),
     ("see [part two](parts/2/a.md)", []),
+    ("1. Open the page", []),
+    ("   12. a nested step with 3 parts", ["3"]),
+    ("1.5 s", ["1.5"]),
     ("image @sha256:" + "a1" * 32, []),
 ])
 def test_numbers_in_reads_quoted_numbers_and_skips_ids_dates_versions_and_commits(line, expected):

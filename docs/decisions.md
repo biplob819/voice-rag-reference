@@ -667,3 +667,40 @@ The owner writes these entries in the owner's own words, once the evidence exist
 - **The seed check's size:** n = 3 questions (two fresh loads each say the first 3), `vrag.tts_questions.SEED_CHECK_N`, is the builder's call, as the seed value 0 is. The landing check and the notebook's `seed-match` step require exactly this n; a check of 0 questions fails.
 - **OD-8's wording against the build:** OD-8 as put to the owner says "The result is refused unless every repeat of every configuration heard the same 100 files as the session's audio list". As the builder's reading, "refused" was built as "not judged, never PASS": a configuration any of whose repeats did not hear the session's audio (or has no turns to prove it) is marked not judged with why, the N3.2 pass is unjudged when that is combined or the baseline, and the run still lands and is published. Both fail closed: neither can publish a PASS on other audio.
 **Reopen if:** the owner changes the answer, before the measured N3.2 run.
+
+## D-37: N5.1 readings: the owner accepts every recommendation for OD-1 to OD-9 (owner, 2026-12-12)
+
+**Date:** 2026-12-12, before the kit's content was written · **Decided by:** owner, in the orchestrator's question widget (relayed by the orchestrating session; recorded by the builder).
+**Owner's answer, word for word:** "Accept all 9 (Recommended)".
+**The preview the owner saw, as relayed:**
+1. two compose profiles: a laptop CPU profile (stand-in models, labelled simulated) and a GPU profile (the same models and versions as the published runs);
+2. the laptop profile started from scratch in review; the GPU profile config-checked and labelled "not yet run on a GPU"; $0;
+3. engineers on laptops: about 25 minutes of slides and 3 hands-on exercises, with Docker installed as pre-work;
+4. Markdown slides in the repo (Marp) with a PDF export, numbers and links auto-checked;
+5. exactly the measured versions, images pinned by tag and content digest;
+6. no price figures: the runs used free GPUs, and the kit gives the GPUs used and the measured time per question;
+7. one results table, pass or fail as published, with the re-run marked "in progress" until it lands;
+8. one licence table from the data card; users build the images and nothing is redistributed;
+9. a mapping table to NVIDIA's packaged services, "not measured, no numbers".
+
+**The orchestrator's reading (not the owner's words):** every OD takes option A, as put in specs/N5.1-reference-kit/RUN-STATE.md.
+**Recorded as** (builder, the mapping only):
+- `docker-compose.yml` has the profiles `laptop` and `gpu`. The laptop app is the demo's fake mode (`python -m vrag.demo --fake`), labelled simulated. The GPU profile runs `vllm/vllm-openai:v0.34.0` with the measured serve arguments (`llm_serve_args` of run n21-20261210T190959Z) and an app on the measured lock (`notebooks/kaggle/venv-n21-cuda13.txt`, which equals that run's pip freeze). Every image is pinned by tag and digest.
+- The deployment guide says "not yet run on a GPU" for the GPU profile, and that the laptop profile's clean start is done in review.
+- The deck is Marp Markdown in `docs/workshop/deck.md`, with three exercises and a pre-work note.
+- The PDF comes from `make deck-pdf` (Marp CLI 4.5.1 through npx). It is not committed.
+- The results table is on the architecture page and on a slide.
+- The licence table copies the data card's cells.
+- The NVIDIA mapping table says "Not measured" on every row.
+- No price figures appear anywhere in the kit.
+
+**The builder's calls inside the answers (flagged):**
+- **The base image** is `python:3.11.18-slim-bookworm`. The measured venv was uv's Python 3.11 (`uv venv --python 3.11`), with the patch release not recorded. The lock was compiled for Python 3.11.
+- **The official vLLM image** bundles its own PyTorch and CUDA build. This has not been compared with the measured install (vllm 0.34.0 from PyPI with torch 2.14.0+cu130). The guide says so.
+- **GPU placement** is as in the runs: the LLM on GPU 1, the app (ASR, TTS, embed, rerank) on GPU 0.
+- **The corpus** is fetched at image build, at the pinned commit (D-6). Git comes from Debian's packages, unpinned, as build tooling.
+- **"The measured time per question"** is given as stored values only, with no division done:
+  - one repeat's session time for 100 questions;
+  - the per-question voice-to-voice median.
+
+**Reopen if:** the owner changes the answer.

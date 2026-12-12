@@ -50,6 +50,7 @@ _NOT_NUMBERS = [
     re.compile(r"\]\([^)]*\)"),                                           # markdown link targets
     re.compile(r"\b\d{4}-\d{2}-\d{2}(?:T\d{2}:\d{2}(?::\d{2})?Z?)?"),    # dates
     re.compile(r"\b\d{1,2}:\d{2}(?::\d{2})?Z\b"),                         # UTC times
+    re.compile(r"^\s*\d+\.(?=\s)"),                                       # ordered-list markers
 ]
 _NUMBER = re.compile(r"(?<![\w.])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?%?(?![\w]|[.,]\d)")
 

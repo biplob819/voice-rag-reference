@@ -8,10 +8,33 @@
   - **Links (contract).** Relative links point at tracked files and real heading anchors. External links are https. Nothing links into folders that are never committed.
   - **Compose (contract).** `docker-compose.yml` is valid YAML with at least one service. Every image, and every FROM of a Dockerfile a service builds, is pinned to a version tag or a digest, never a moving tag. Secrets come only from the environment.
   - **Plain words.** No internal decision, lesson, OD, node or capability ids in kit text, and no employer or job context.
-  - **The owner's choices.** OD-1 to OD-9 are answered by the owner before the kit's content is written. The kit follows the answers as recorded; the builder picks none of them.
-  - **Content (after the answers).**
-    - The reference architecture is one page.
-    - The guide's stack starts from the guide on a clean machine, to the extent OD-2 sets, and says exactly what was and was not proven.
-    - The deck runs 60 minutes with exercises.
-    - Every published result the kit shows is shown as published, pass or fail. The same-audio re-run is shown as pending until it lands.
+  - **The owner's choices (D-37).** The owner answered "Accept all 9 (Recommended)": OD-1 to OD-9 take option A, and the kit follows them.
+  - **Results (logical, L-10).**
+    - The results table's verdict on every row equals the published verdict, read from the run's own prereg or verdict file.
+    - Every row with a run id is checked.
+    - While the same-audio re-run has not landed, the architecture page and the deck mark it "in progress".
+  - **Compose (contract, OD-1, OD-5).**
+    - The profiles are exactly `laptop` and `gpu`, and each service is in one of them.
+    - Every image, and every Dockerfile FROM, is pinned by tag and digest.
+    - The LLM runs `vllm/vllm-openai:v0.34.0` with the measured run's serve arguments word for word (L-17: read from the run record).
+    - The app installs with the measured lock as constraints, and that lock equals the run's pip freeze.
+    - The model revisions equal the run's.
+    - GPU devices are reserved only in the GPU profile.
+    - Ports are bound to 127.0.0.1.
+    - Weights live in a cache volume, never in an image.
+  - **Guide (OD-2).**
+    - It gives both start commands.
+    - It labels the GPU profile "not yet run on a GPU".
+    - It says the laptop profile is simulated.
+    - It points to `.env.example`, which holds names with empty values only.
+  - **Deck (OD-3, OD-4).**
+    - The deck is Marp Markdown with front matter `marp: true`.
+    - There are exactly three exercises.
+    - A pre-work note covers installing Docker.
+    - The Marp CLI version in the Makefile is the one the workshop page names.
+    - The PDF is gitignored.
+  - **No price figures (OD-6).**
+  - **Licences (OD-8).** Every licence cell in the kit's table equals the data card's cell for that component.
+  - **NVIDIA mapping (OD-9).** Every row says "Not measured", and the section holds no number.
+  - **Size.** The reference architecture is one page: at most 1,500 words.
   - **Verifier.** A fresh verifier tries to refute every number, link and claim in the kit before VR-05 turns green.

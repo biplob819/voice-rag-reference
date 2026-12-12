@@ -8,8 +8,8 @@ Everything the kit says about the system's behaviour has to come from the runs a
 ## Scope
 **Deliverables (from the graph row, the PRD and the Tech Spec):**
 - **Reference architecture**, `docs/reference-architecture.md`, one page. It covers the stages (ASR, embed, search, rerank, LLM, citation check, TTS), the latency budget per stage as measured, the citation check, the agent step, and where NIM fits as the production packaging, with no NIM numbers (D-3).
-- **Deployment guide**, `docs/deployment-guide.md`, with `docker-compose.yml` and `.env.example`. Any key comes from the user's environment and is never committed (CLAUDE.md, Secrets). What the stack runs, and on what machine, is OD-1. How the guide is proven to work is OD-2.
-- **Workshop deck with exercises**, under `docs/workshop/`. The PRD fixes 60 minutes. The audience and shape are OD-3, the format is OD-4.
+- **Deployment guide**, `docs/deployment-guide.md`, with `docker-compose.yml` and `.env.example`. Any key comes from the user's environment and is never committed (CLAUDE.md, Secrets). The stack is the two profiles of OD-1 (D-37); how the guide is proven is OD-2's option A.
+- **Workshop deck with exercises**, under `docs/workshop/`. The PRD fixes 60 minutes. The audience and shape (OD-3) and the format (OD-4) are set by D-37.
 
 **Built now, before the owner's answers (tests first):** the checks the kit must pass (`vrag.kit`, `tests/test_n51_kit.py`), the empty fact registry `docs/kit-facts.json`, and a skeleton of each kit file holding only its outline:
 - **Numbers trace to `results/`.** Every number in a kit file is either a fact in the registry or a declared non-measured number. A fact names the committed results file, the JSON path and the exact value; a non-measured number (a port, a duration) carries its reason. Each number must sit on a line with its fact's context phrase, so it cannot borrow another fact's trace. The following are refused:
@@ -26,7 +26,7 @@ Everything the kit says about the system's behaviour has to come from the runs a
 - **Plain words.** Kit text holds no decision, lesson, OD, node or capability ids, no run id of the pending re-run, and no employer or job context (CLAUDE.md, Public repo). The no-ids rule is the builder's editorial call, following the owner's readability rule for portfolio pages. Run ids stay allowed, because CLAUDE.md asks for numbers "with the run IDs behind them".
 - **The OD list is put in plain words.** A test reads the OD list in RUN-STATE.md. It requires 2 to 4 options per OD, the first recommended, and a trade-off on every option. It refuses D-/L- ids, backticks, file paths and module names.
 
-**Written after the owner's answers:** the kit's content, its facts, the compose services and Dockerfile(s), `.env.example`, the deck, and the clean-machine check (OD-2).
+**Written after the owner's answers (D-37):** the kit's content, its facts, the compose services and Dockerfile(s), `.env.example`, the deck, and the clean-machine check (OD-2).
 
 **Does not deliver:**
 - the dashboard, README, walkthrough GIF, diagrams and portfolio.yml (N6.1);
@@ -61,8 +61,21 @@ Limits the kit must state, from the same records:
 - **CLAUDE.md:** every number traces to `results/` with its run ID; publish pass or fail; honest scale; licences recorded; no secrets; no employer, job-application or interview context; never commit weights.
 - **DATA_CARD:** "Packaging [the GPL and LGPL packages] into an image others download (N5.1) would distribute them, so their licences need a look before that" (OD-8).
 
-## Open owner decisions
-OD-1 to OD-9 are in RUN-STATE.md, "The OD list, as it is put to the owner". They are in plain words, each with the builder's recommendation first. No answer is assumed. The kit's content waits for them.
+## The owner's answers (D-37)
+OD-1 to OD-9 were put in plain words (RUN-STATE.md). The owner answered "Accept all 9 (Recommended)", so every OD takes option A. What that builds:
+- **OD-1. Two compose profiles.**
+  - `laptop`: the demo's fake mode on any CPU, labelled simulated.
+  - `gpu`: `vllm/vllm-openai:v0.34.0` with run n21-20261210T190959Z's serve arguments, and an app on the measured lock (`notebooks/kaggle/venv-n21-cuda13.txt`, equal to that run's pip freeze). The LLM is on GPU 1 and the app on GPU 0, as in the runs.
+- **OD-2. How the guide is proven.** The laptop profile is started from scratch on a clean machine in review. The GPU profile is configuration-checked only and labelled "not yet run on a GPU". No spend.
+- **OD-3. The workshop.** For engineers on their own laptops: about 25 minutes of slides and three hands-on exercises, with Docker installed as pre-work.
+- **OD-4. The deck.** Marp Markdown (`docs/workshop/deck.md`), which the number and link checks read. The PDF is made by `make deck-pdf` (Marp CLI 4.5.1 through npx, with a local Chrome, Edge or Firefox). It is not committed (gitignored).
+- **OD-5. Pinning.** Exactly the measured versions; every image is pinned by tag and digest.
+- **OD-6. No price figures.** The kit names the GPUs used and gives the measured time per question (stored values only).
+- **OD-7. One results table,** pass or fail as published, on the architecture page and on a slide. The same-audio re-run is marked "in progress" until it lands.
+- **OD-8. One licence table,** copied from the data card's cells. Users build the images; nothing is redistributed.
+- **OD-9. A mapping table** to NVIDIA's packaged services, "Not measured" on every row, with no numbers.
+
+The builder's calls inside these answers are flagged in D-37: the Python base image, the vLLM image's own PyTorch build, GPU placement, the corpus fetched at build, and how the time per question is given.
 
 ## Metrics on errors, timeouts and retries
 N5.1 computes no new metric. Every number it shows is a stored value or a nearest-rank p50 recomputed from stored values (`derive: pooled_p50`, the runs' own rule, D-18). Those values carry the error, timeout and retry handling of the node that measured them.
