@@ -212,3 +212,12 @@ It also found:
 **Control:**
 - Any later step whose measured claim depends on the model choosing to act runs an action smoke on the real engine before the measured runs: a handful of trigger rows through the step, recording the actions taken, and a run whose smoke shows no action stops there, as a failed setup step, before the hours are spent. It is part of the pre-run review's checklist (L-9) for such a step, and the review runs it on the real stack.
 - N4.1 is not changed after its result: the step as built is published as measured. The smoke is built with any redesign, which is later work with its own prereg (the owner's call).
+
+## L-22: A guard against a published reference was run on different input, so the reference could not be met
+
+**What happened:** N3.1's quality guard (the owner's D-27 and D-29) compared every configuration's v0 counts with N2.1's published counts (73 correct, 66 grounded-correct, 85 citation-check passes, run n21-20261210T190959Z). Those counts were measured on question audio that Piper synthesises afresh in each session, with noise; D-23 had already said that two takes differ. In run n31-20261212T000812Z none of the 100 audio files matched N2.1's, 61 of 100 transcripts differed, and the in-session baseline, N2.1's configuration exactly, scored 68, 62 and 86. So the baseline itself failed the guard, and every change failed it, whatever the change did (N3.1 published as FAIL; specs/N3.1-optimisations/RUN-STATE.md).
+**Why:** The reference was chosen as published numbers, while the input those numbers depend on was regenerated each run. Nothing compared the reference's input with the run's before the guard was set.
+**Control:**
+- A guard against a published reference runs on the same input the reference was measured on (here: the same audio files, checked by sha256 against the reference run's manifest), or it judges against an in-session baseline measured in the same session on the same input.
+- When a guard is proposed, its OD says which input the reference was measured on and whether the run will have the same input; the pre-run review checks it.
+- N3.1 is not re-read after the result: its guard stays as preregistered and its FAIL stands. A later node that re-measures these changes uses one of the two forms above, with its own prereg.
