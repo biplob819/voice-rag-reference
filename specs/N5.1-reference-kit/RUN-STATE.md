@@ -151,5 +151,32 @@ This was done with the orchestrator's go, on a new colima profile, `vrag`. The d
 - The clean machine was an Apple Silicon Mac (arm64). The image is not tried on x86-64.
 - The GPU profile is still not run on a GPU, as the guide says.
 
+## The fresh verifier (2026-12-12, at 77e3c4f)
+The verifier judged the kit correct by hand on every criterion:
+- about 40 facts traced;
+- the results table exactly as published;
+- live Docker Hub digests matching, and the serve arguments and lock equal to the run's;
+- the licence and NVIDIA rules holding;
+- readability clean;
+- the deck rendering at 16 slides;
+- the clean-start record honest;
+- the mutation pass at 75 of 75.
+
+Its one blocker was the lint gate from a fresh clone, fixed in c690e40, with the gate made cache-free in 1536c1e (L-23). Its other findings, each fixed tests first:
+- **Medium: numbers traced by line, not by cell.** Two breaks survived: the first-run and re-run columns swapped in a row, and two counts swapped inside a cell. Now, in a table, a number must match a fact that names the cell's column. When a cell holds several numbers, each fact must also name the text next to it. Both breaks are caught (0009605).
+- **Low: unguarded prose.** "runs the measured stack on any CPU" and "Both runs passed" survived. Now:
+  - every sentence that gives a run, a step or a baseline a verdict must hold a pinned claim checked against that run's verdict file;
+  - every sentence about the laptop profile must claim nothing of the measured stack, and must say stand-in or simulated when it says what the profile runs.
+
+  Both breaks are caught (ccea4af).
+- **Low: a flaky N3.1 test.** It bounded wall-clock gaps between stages at 5 ms. It now checks exact arithmetic instead: on the notebook run the parts account for each turn exactly, and on constructed spans the tool reports the known gap exactly (43b59ed).
+- **Low: the D-2 guard read only a file's own label.** Prereg and verdict files carry none. A fact's run must now show it was self-run, through labelled summaries or a self-served session, and none of it may be labelled hosted (0009605). Two tests for the session and file paths were added in ab2a584.
+- **Low: wording** (ccea4af):
+  - the Dockerfile now says the GPU image holds en_core_web_sm;
+  - the guide's licence claim is narrowed, and en-core-web-sm is added to the licence table;
+  - "including two warm-up turns and model loading".
+- **Nits** (ccea4af): "A 60-minute workshop"; exercise two needs a POSIX shell; a bare `docker compose up` starts nothing.
+- **Mutation pass:** 83 of 83 caught (ab2a584).
+
 ## Next
 1. Converge, then a fresh verifier.
