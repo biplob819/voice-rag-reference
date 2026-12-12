@@ -170,3 +170,19 @@ def test_no_value_in_the_summary_is_not_a_number():
             for v in o:
                 check(v)
     check(committed())
+
+
+def test_each_later_runs_seeded_repeat_bar_is_read_from_its_own_amendment():
+    """The verdict files of the speed and agent runs hold no seeded-repeat bar; each comes from that run's own
+    amendment paragraph in docs/prereg.md, on the line that sets its rerun_scope."""
+    lines = (ROOT / "docs" / "prereg.md").read_text().splitlines()
+    want = {"n31-20261212T000812Z": "N3.1 amendment", N32: "N3.2 amendment", "n41-20261211T090649Z": "N4.1 amendment",
+            "n42-20261211T154853Z": "N4.2 amendment"}
+    bars = committed()["rerun_bars"]
+    assert set(bars) == set(want)
+    for run, head in want.items():
+        start = next(i for i, ln in enumerate(lines) if ln.startswith(head + ","))
+        end = next((i for i in range(start + 1, len(lines)) if not lines[i].strip()), len(lines))
+        hit = [i for i in range(start, end) if "rerun_scope" in lines[i] and "within 2 of" in lines[i]]
+        assert hit, run
+        assert bars[run] == {"max_diff": 2, "line": hit[0] + 1}, run

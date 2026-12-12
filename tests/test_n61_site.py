@@ -274,11 +274,32 @@ def test_the_dashboard_follows_the_readability_rule():
     from test_n61_docs import readability_problems  # pytest puts tests/ on the path
 
     text = " ".join(parse(TEXT).visible)
-    assert readability_problems(text, allow_code_paths=False) == []
+    assert readability_problems(text, allow_code_paths=False, allow_commands=False) == []
     top = text[:text.index("The re-run on the same audio")]
     assert "synthetic load" in top and "single" in top
-    assert len(re.findall(r"\bsynthetic\b", text, re.IGNORECASE)) == 1, "said once, at the top"
+    from test_n61_docs import CAVEAT
+    assert len(CAVEAT.findall(text)) == 1, ("said once, at the top", CAVEAT.findall(text))
     assert len(re.findall(r"\bscripted\b", text)) == 1 and "simulated" in section("agent")
+    assert 'id="scale"' in TEXT[:TEXT.index('<section id="headline">')] and 'href="#scale"' in section("limits")
+
+
+def test_each_runs_seeded_repeat_bar_comes_from_its_own_amendment_or_verdict():
+    """N1.1's and N2.1's bars are in their own verdict files; the later runs' verdict files hold none, so each bar is
+    read from that run's own amendment in docs/prereg.md (via the summary) and links to that line."""
+    sec = section("prereg")
+    s = read_source(ROOT, SUM)
+    for run in ("n31-20261212T000812Z", N32, "n41-20261211T090649Z", "n42-20261211T154853Z"):
+        bar = s["rerun_bars"][run]
+        head = sec.index(f"<code>{run}</code>")
+        row = sec[sec.index("Seeded repeat", head):]
+        row = row[:row.index("</tr>")]
+        assert f'data-src="{SUM}" data-ptr="/rerun_bars/{run}/max_diff"' in row, run
+        assert f'href="{site.REPO}/blob/main/docs/prereg.md#L{bar["line"]}"' in row, run
+    for run, src in (("n11-20261209T131404Z", "prereg"), ("n21-20261210T190959Z", "prereg")):
+        head = sec.index(f"<code>{run}</code>")
+        row = sec[sec.index("Seeded repeat", head):]
+        row = row[:row.index("</tr>")]
+        assert f'data-src="results/raw/{run}-{src}.json" data-ptr="/thresholds/rerun_max_diff_count"' in row, run
 
 
 # ---------------------------------------------------------------- charts

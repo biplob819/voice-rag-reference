@@ -44,6 +44,12 @@ SESSIONS = re.compile(r"\bsessions? s\d\b|\bn\d{2}-s\d\b", re.IGNORECASE)
 CAPS = re.compile(r"\bSIMULATED\b|\bSYNTHETIC\b")
 PATHS = re.compile(r"(?<![\w/.:-])(?:results|src|docs|configs|specs|tests|harness|tools|notebooks|data)/[\w./-]+")
 MODULES = re.compile(r"\bvrag\.\w+")
+# The repo's make targets: commands live in how-i-built-it and the README's "How to run it", never in the page, the
+# case study or portfolio.yml (the owner's rule: no internal make targets in rendered text). Plain "make" is a word.
+MAKE = re.compile(r"\bmake (?:-s )?(?:test|lint|land|deck-pdf|kit-check|site|docs|diagrams|all-local|check|"
+                  r"walkthrough|screenshots)\b")
+# The scale-and-speech caveat: said once per document, at the top; later places link back to it.
+CAVEAT = re.compile(r"\bsynthetic\b|\bsynthesi[sz]ed (?:speech|for the loop)\b", re.IGNORECASE)
 HIRING = ("hiring manager", "recruiter", "job application", "interview", "employer", "résumé")
 
 
@@ -56,7 +62,7 @@ def strip_code(text: str) -> str:
     return re.sub(r"`[^`\n]*`", " ", re.sub(r"```.*?```", " ", text, flags=re.DOTALL))
 
 
-def readability_problems(text: str, *, allow_code_paths: bool = True) -> list[str]:
+def readability_problems(text: str, *, allow_code_paths: bool = True, allow_commands: bool = True) -> list[str]:
     body = strip_links(text)
     probs = [f"id {m}" for m in IDS.findall(body)] + [f"node {m}" for m in NODES.findall(body)]
     probs += [f"capability {m}" for m in CAPS_IDS.findall(body)] + [f"session {m}" for m in SESSIONS.findall(body)]
@@ -66,6 +72,8 @@ def readability_problems(text: str, *, allow_code_paths: bool = True) -> list[st
     code_free = strip_code(body) if allow_code_paths else body
     probs += [f"path {m.rstrip('.')}" for m in PATHS.findall(code_free)]
     probs += [f"module {m}" for m in MODULES.findall(code_free)]
+    if not allow_commands:
+        probs += [f"command {m}" for m in MAKE.findall(body)]
     return probs
 
 
@@ -84,17 +92,22 @@ def test_the_readability_check_catches_each_breach():
     assert readability_problems("built by vrag.site") == ["module vrag.site"]
     assert readability_problems("`results/raw/x.json`", allow_code_paths=False) != []
     assert readability_problems("run n32-20261212T112024Z passed") == []        # run ids are allowed
+    assert readability_problems("rebuild with `make all-local`", allow_commands=False) == ["command make all-local"]
+    assert readability_problems("then make -s check", allow_commands=False) == ["command make -s check"]
+    assert readability_problems("rebuild with `make all-local`") == []          # allowed where commands may live
+    assert readability_problems("to make upgrades safer", allow_commands=False) == []   # plain make is a word
 
 
 @pytest.mark.parametrize("rel", READER_MD)
 def test_reader_facing_docs_follow_the_readability_rule(rel):
-    assert readability_problems(read(rel), allow_code_paths=rel not in PLAIN) == []
+    assert readability_problems(read(rel), allow_code_paths=rel not in PLAIN,
+                                allow_commands=rel != "docs/case-study.md") == []
 
 
 def test_portfolio_and_diagrams_follow_the_readability_rule():
     body = "\n".join(re.sub(r'src: "[^"]*"', "", ln) for ln in read("portfolio.yml").splitlines()  # paths are fields
                      if not ln.lstrip().startswith(("#", "source:", "url:")))
-    assert readability_problems(body, allow_code_paths=False) == []
+    assert readability_problems(body, allow_code_paths=False, allow_commands=False) == []
     for name in diagrams.BUILDERS:
         texts = " ".join(t.text or "" for t in ET.fromstring(read(f"docs/assets/{name}")).iter(f"{SVG_NS}text"))
         assert readability_problems(texts, allow_code_paths=False) == [], name
@@ -118,6 +131,30 @@ def test_the_scripted_user_is_said_once_and_plainly_where_the_agent_step_is_repo
     assert readme.count("scripted") == 1 and "the agent step's user is scripted" in readme
     p = read("portfolio.yml").lower()
     assert p.count("scripted") == 1 and "a scripted user" in p
+    case = read("docs/case-study.md").lower()
+    assert case.count("scripted") == 1 and "clarifying questions is scripted" in case
+
+
+@pytest.mark.parametrize("rel", ["README.md", "docs/case-study.md", "portfolio.yml"])
+def test_the_scale_and_speech_caveat_is_said_exactly_once_per_document(rel):
+    text = read(rel)
+    if rel == "portfolio.yml":
+        text = "\n".join(ln for ln in text.splitlines() if not ln.lstrip().startswith("#"))
+    assert len(CAVEAT.findall(text)) == 1, (rel, CAVEAT.findall(text))
+
+
+def test_the_caveat_check_catches_a_second_mention():
+    once = "Measured under synthetic load. Later: results."
+    assert len(CAVEAT.findall(once)) == 1
+    assert len(CAVEAT.findall(once + " Limits: synthetic load.")) == 2
+    assert len(CAVEAT.findall(once + " The loop heard synthesised speech.")) == 2
+    assert len(CAVEAT.findall(once + " Audio synthesised in another session.")) == 1    # a different point
+
+
+def test_readme_limits_link_back_to_the_caveat_at_the_top():
+    readme = read("README.md")
+    limits = readme[readme.index("## Limits"):readme.index("Read [the case study]")]
+    assert "](#voice-rag-reference)" in limits and not CAVEAT.search(limits)
 
 
 def test_portfolio_yaml_labels_are_quoted():
