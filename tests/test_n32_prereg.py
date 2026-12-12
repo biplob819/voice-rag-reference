@@ -19,9 +19,41 @@ RECOMMENDED = {"guard_reference": "in-session", "seeded_audio": "seed", "max_dro
 # ---------- the readings ----------
 
 
-def test_every_reading_is_owner_to_set_in_the_tree():
-    assert n32_prereg.READINGS == dict.fromkeys(n32_prereg.CHOICES, OWNER_TO_SET)
+OWNER_ANSWER = "Accept all 10 (Recommended)"  # D-36: the owner's answer to N3.2's OD-1 to OD-10, 2026-12-12
+
+
+def test_the_readings_are_the_owners_answer_d36():
+    assert n32_prereg.READINGS == RECOMMENDED and n32_prereg.readings_problems() == []
+
+
+def test_while_any_reading_is_unset_it_is_named(monkeypatch):
+    monkeypatch.setattr(n32_prereg, "READINGS", dict.fromkeys(n32_prereg.CHOICES, OWNER_TO_SET))
     assert n32_prereg.readings_problems() == [f"{k}: {OWNER_TO_SET}" for k in n32_prereg.CHOICES]
+
+
+def test_d36_holds_the_owners_words_and_marks_the_expansion_as_the_orchestrators_reading():
+    text = (ROOT / "docs" / "decisions.md").read_text(encoding="utf-8")
+    d36 = text[text.index("## D-36:"):]
+    assert "Decided by:** owner" in d36 and f'"{OWNER_ANSWER}"' in d36 and "the expansion is the orchestrator's" in d36
+    for k, v in RECOMMENDED.items():
+        assert f"`{k}` = `{v}`" in d36, k
+
+
+def test_the_prereg_ends_with_the_dated_n32_amendment_holding_the_owners_words():
+    import re
+
+    text = (ROOT / "docs" / "prereg.md").read_text(encoding="utf-8")
+    start = text.index("N3.2 amendment, 2026-12-12")
+    amend = text[start:]
+    heads = re.findall(r"^(N\d\.\d amendment(?: \d)?), (\d{4}-\d{2}-\d{2})", text, re.MULTILINE)
+    assert heads[-1][0] == "N3.2 amendment" and [d for _, d in heads] == sorted(d for _, d in heads)
+    assert OWNER_TO_SET not in amend and f'"{OWNER_ANSWER}"' in amend
+    for needle in ("D-35", "D-36", "before any measured N3.2 run", "No threshold above is changed", "under 2.5 seconds",
+                   "at most 2 of 100", "sha256", "seed", "N3.1", "FAIL"):
+        assert needle in amend, needle
+    for n, (k, v) in enumerate(RECOMMENDED.items(), start=1):
+        assert f"OD-{n}, `{k}` `{v}`" in amend, k
+    assert n32_prereg.prereg_problems(text) == [] and n32_prereg.run_problems() == []
 
 
 def test_the_choices_are_the_spec_ods_with_the_recommendation_first():
@@ -64,10 +96,10 @@ def test_a_full_set_of_readings_has_no_problem():
 # ---------- the refusal while the prereg is unfilled ----------
 
 
-def test_the_measured_run_refuses_while_anything_is_unfilled():
-    problems = n32_prereg.run_problems()
-    assert any(p.startswith("readings:") for p in problems)
-    assert any("no N3.2 amendment" in p for p in problems), "the tree's prereg has none yet"
+def test_the_measured_run_refuses_while_anything_is_unfilled(monkeypatch):
+    monkeypatch.setattr(n32_prereg, "READINGS", dict.fromkeys(n32_prereg.CHOICES, OWNER_TO_SET))
+    problems = n32_prereg.run_problems("# Pre-registration\n")
+    assert any(p.startswith("readings:") for p in problems) and any("no N3.2 amendment" in p for p in problems)
 
 
 @pytest.mark.parametrize("text, needle", [

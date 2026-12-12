@@ -1,7 +1,12 @@
 """Stand-in for piper_tts (piper-tts 1.9.0) in tests: PiperVoice.load records the voice files it was given, and
 synthesize() yields one chunk per sentence of vrag's simulated text audio at the voice's 22,050 Hz, so a fake ASR can
-hear what Piper "said". FAKE_PIPER_FAIL=load fails the load; FAKE_PIPER_SILENT=1 yields silence."""
+hear what Piper "said". FAKE_PIPER_FAIL=load fails the load; FAKE_PIPER_SILENT=1 yields silence.
+
+N3.2: FAKE_PIPER_NOISE=1 adds 0 to 40 samples of trailing silence to each chunk, drawn from onnxruntime's seed when one
+was set before the voice loaded (the real voice's noise comes from seeded random operators), else from os.urandom, so
+unseeded takes differ and seeded fresh loads repeat; FAKE_PIPER_NOISE=unseedable ignores the seed."""
 import os
+import random
 import re
 from dataclasses import dataclass
 
@@ -25,6 +30,12 @@ class _Config:
 class PiperVoice:
     def __init__(self):
         self.config = _Config()
+        import onnxruntime
+
+        mode, seed = os.environ.get("FAKE_PIPER_NOISE", ""), getattr(onnxruntime, "_SEED", None)
+        self._rng = None
+        if mode:
+            self._rng = random.Random(seed if (seed is not None and mode != "unseedable") else os.urandom(8))
 
     @staticmethod
     def load(model_path, config_path=None, use_cuda=False, **kwargs):
@@ -43,4 +54,6 @@ class PiperVoice:
             samples = encode_text_audio(s, self.config.sample_rate).floats()
             if os.environ.get("FAKE_PIPER_SILENT") == "1":
                 samples = [0.0] * len(samples)
+            if self._rng is not None:
+                samples = list(samples) + [0.0] * self._rng.randint(0, 40)
             yield AudioChunk(self.config.sample_rate, 2, 1, samples)
