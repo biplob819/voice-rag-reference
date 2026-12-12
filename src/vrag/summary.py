@@ -16,6 +16,7 @@ refused (D-2), with the reference kit's check.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 from vrag.kit import run_hosted_problem
@@ -23,6 +24,7 @@ from vrag.kit import run_hosted_problem
 SUMMARY = "results/n61-site/summary.json"
 RAW = "results/raw"
 COMPUTE_LOG = "docs/compute-log.md"
+PREREG = "docs/prereg.md"
 
 N11 = "n11-20261209T131404Z"      # text baseline
 N21A = "n21-20261210T160806Z"     # voice loop, first attempt: landed partial (out of memory), no verdict
@@ -170,6 +172,27 @@ def compute(root: Path) -> dict:
             "usd": round(sum(float(c[4]) for c in cells), 2)}
 
 
+AMENDMENT = {N31: "N3.1 amendment", N32: "N3.2 amendment", N41: "N4.1 amendment", N42: "N4.2 amendment"}
+
+
+def rerun_bars(root: Path) -> dict:
+    """The seeded-repeat bar of each run whose verdict file holds none: read from that run's own amendment paragraph
+    in docs/prereg.md, on the line that sets its rerun_scope ("... within 2 of ..."), with the line's number."""
+    lines = (root / PREREG).read_text(encoding="utf-8").splitlines()
+    out = {}
+    for run, head in AMENDMENT.items():
+        start = next(i for i, ln in enumerate(lines) if ln.startswith(head + ","))
+        end = next((i for i in range(start + 1, len(lines)) if not lines[i].strip()), len(lines))
+        for i in range(start, end):
+            m = re.search(r"within (\d+) of", lines[i])
+            if "rerun_scope" in lines[i] and m:
+                out[run] = {"max_diff": int(m.group(1)), "line": i + 1}
+                break
+        else:
+            raise SummaryError(f"{PREREG}: no seeded-repeat bar in the {head}")
+    return out
+
+
 def verdicts(docs: dict) -> list[dict]:
     """Every pre-registered verdict, as its file publishes it (PASS only when the file says true)."""
     def word(src: str, ptr: str) -> str:
@@ -198,7 +221,7 @@ def build(root: Path) -> dict:
     if hosted:
         raise SummaryError("; ".join(hosted))
     s = {"note": "derived numbers for the dashboard and the rendered docs; see vrag.summary", "runs": dict(RUNS),
-         "budget": budget(root), "errors": errors(root), "compute": compute(root)}
+         "budget": budget(root), "errors": errors(root), "compute": compute(root), "rerun_bars": rerun_bars(root)}
     files = [verdict_src(r) for r in (N11, N21, N31, N32, N41, N42)] + [
         raw(f"{N21A}-landing.json"), raw(f"{N21A}-session.json"), raw(f"{N11}-r0/summary.json"),
         raw(f"{N21}-v0/summary.json"), raw(f"{N21}-session.json"), raw(f"{N42}-step-r0/summary.json"),

@@ -308,6 +308,12 @@ def section_prereg(pg: Page) -> str:
     of = pg.n(V11, "/thresholds/n_questions", "d")
     drop41, drop42 = pg.n(V41, "/guard/max_drop", "d"), pg.n(V42, "/guard/max_drop", "d")
 
+    def bar(run: str) -> str:
+        """A later run's seeded-repeat bar: its own amendment sets it (its verdict file holds none)."""
+        line = pg.v(SUM, f"/rerun_bars/{run}/line")
+        return (f"within {pg.n(SUM, f'/rerun_bars/{run}/max_diff', 'd')}, as "
+                f'<a href="{REPO}/blob/main/docs/prereg.md#L{line}">its amendment</a> sets')
+
     def head(name: str, run: str, chip: str) -> str:
         return f'<tr class="run"><th colspan="3">{name} {code(run)}</th><th>{chip}</th></tr>'
 
@@ -345,7 +351,7 @@ def section_prereg(pg: Page) -> str:
                       f"grounded-correct, {pg.n(v, f'{ref}/citation_check_ok', 'd')} citation-check passes",
                       f"{pg.n(v, f'{c}/correct', 'd')}, {pg.n(v, f'{c}/grounded_correct', 'd')} and "
                       f"{pg.n(v, f'{c}/citation_check_ok', 'd')}", pg.ok(v, "/overall/guard_pass")),
-                 _row("Seeded repeat", f"within {pg.n(V21, '/thresholds/rerun_max_diff_count', 'd')}",
+                 _row("Seeded repeat", bar(run),
                       f"{pg.n(v, '/configs/combined/rerun/diffs/grounded_correct', 'd')} apart",
                       pg.ok(v, "/overall/rerun_pass"))]
     rows.append(_row("Same audio in every configuration", "every turn heard the session's audio",
@@ -360,7 +366,7 @@ def section_prereg(pg: Page) -> str:
                       "; ".join(f"{nm} {pg.n(v, f'{g}/{i}/without', 'd')} to {pg.n(v, f'{g}/{i}/with', 'd')}"
                                 for i, nm in enumerate(("correct", "grounded-correct", "citation-check passes"))),
                       pg.ok(v, "/guard/pass")),
-                 _row("Seeded repeat", f"within {pg.n(V11, '/thresholds/rerun_max_diff_count', 'd')}",
+                 _row("Seeded repeat", bar(run),
                       f"{pg.n(v, '/rerun/metrics/grounded_correct/diff', 'd')} apart", pg.ok(v, "/rerun/pass"))]
     smoke = raw(f"{N42}-action-smoke.json")
     rows.append(_row("Action check on the real engine, before the run",
@@ -544,7 +550,8 @@ def section_data() -> str:
 <p>Every number on this page is read from one of the committed results files when the page is built, and a test checks
 each one against its file. Each run's folder also holds every turn and every stage's timing.</p>
 <ul>{items}</ul>
-<p>Rebuild the page from the committed results with {code('make site')}; the code is at
+<p>The page is rebuilt from the committed results by one command, given in
+<a href="{REPO}/blob/main/docs/how-i-built-it.md">how it was built</a>; the code is at
 <a href="{REPO}">{code('biplob819/voice-rag-reference')}</a>.</p></section>"""
 
 
@@ -552,10 +559,8 @@ def section_limits() -> str:
     return """
 <section id="limits"><h2>Limits</h2>
 <ul>
-<li>One node with two <span class="id">T4</span> GPUs on Kaggle's free tier. Nothing here speaks to production
-scale.</li>
-<li>The voice loop heard the Kubernetes questions as synthesised speech, not callers; the word error rate is judged on
-human speech from a public dataset.</li>
+<li>Scale and speech: see <a href="#scale">the note at the top</a>. Nothing here speaks to production scale, and
+the word error rate is judged on human speech from a public dataset.</li>
 <li>NVIDIA's packaged services were not measured; their licence forbids publishing benchmark results without NVIDIA's
 permission. No hosted endpoint's output appears here.</li>
 <li>The laptop deployment in the reference kit runs stand-in models and is simulated.</li>
@@ -589,7 +594,7 @@ def build(root: Path) -> str:
 <title>Voice RAG Reference: a voice assistant with checked citations, measured stage by stage</title>
 <style>{CSS}</style></head><body>
 <h1>Voice RAG Reference</h1>
-<p class="lead">A voice assistant that answers questions about the Kubernetes documentation out loud, and checks every
+<p class="lead" id="scale">A voice assistant that answers questions about the Kubernetes documentation out loud, and checks every
 answer's citations before it speaks. Open-weight models ran directly on two of Kaggle's free {ident("T4")} GPUs: a single
 node under synthetic load, where the spoken questions were synthesised by a speech model rather than recorded from
 callers. Every number below is read from a committed results file.</p>

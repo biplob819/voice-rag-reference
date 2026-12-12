@@ -1,10 +1,10 @@
 # portfolio.yml: this project's card and page on the portfolio site. Rendered by `make docs` from the display
 # strings in results/n61-site/summary.json, each of which names its source file and pointer; do not edit by hand.
-# The load is synthetic and the GPUs are Kaggle's free T4s: the tagline and overview say so once, plainly.
+# The load and speech are synthetic and the GPUs are Kaggle's free T4s: the tagline says so once, plainly.
 
 slug: voice-rag-reference
 title: Voice RAG Reference
-tagline: "A voice assistant over a team's own documents, its citations checked before it speaks, measured stage by stage on free T4 GPUs with synthetic speech."
+tagline: "A voice assistant over a team's own documents, its citations checked before it speaks, measured stage by stage on free T4 GPUs under synthetic load and speech."
 kind: case-study
 status: shipped
 role: Product and build
@@ -75,8 +75,7 @@ proof:
 story:
   overview: >-
     A voice assistant that answers questions about the Kubernetes documentation out loud, measured stage by stage on
-    two of Kaggle's free T4 GPUs: single node, synthetic load, with the spoken questions synthesised rather than
-    recorded. Open models run directly: Parakeet for speech in, NeMo Retriever embed and rerank, Qwen3-4B-Instruct on
+    two of Kaggle's free T4 GPUs on a single node. Open models run directly: Parakeet for speech in, NeMo Retriever embed and rerank, Qwen3-4B-Instruct on
     vLLM, and Kokoro for speech out. Every answer's citations are checked before it is spoken. Five speed changes were
     measured alone and together, an agent step was built twice, and a reference architecture, a docker compose
     deployment and a workshop package the result. Thresholds were committed before every run, and every result is

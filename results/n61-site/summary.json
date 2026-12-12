@@ -1136,6 +1136,24 @@
   "src": "results/raw/n32-20261212T112024Z-combined-v0/turns.jsonl"
  },
  "note": "derived numbers for the dashboard and the rendered docs; see vrag.summary",
+ "rerun_bars": {
+  "n31-20261212T000812Z": {
+   "line": 33,
+   "max_diff": 2
+  },
+  "n32-20261212T112024Z": {
+   "line": 66,
+   "max_diff": 2
+  },
+  "n41-20261211T090649Z": {
+   "line": 41,
+   "max_diff": 2
+  },
+  "n42-20261211T154853Z": {
+   "line": 53,
+   "max_diff": 2
+  }
+ },
  "runs": {
   "agent_first": "n41-20261211T090649Z",
   "agent_redesign": "n42-20261211T154853Z",

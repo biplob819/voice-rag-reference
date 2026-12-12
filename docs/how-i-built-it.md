@@ -32,6 +32,17 @@ verifier tried to refute it.
 - A lint cache can hide errors. A stale cache passed locally while the clean checks failed; every lint gate now runs
   without it.
 
+## Rebuild it
+
+Everything a reader sees rebuilds on a laptop from the committed results, with no GPU and no network:
+
+```bash
+uv sync
+make all-local      # the dashboard, the README, the case study, portfolio.yml and the diagrams
+make check          # every generated file equals a fresh build, and the reference kit's numbers trace
+make test           # the full test suite
+```
+
 ## Tools
 
 Python with uv, pytest and ruff; vLLM, transformers and the speech models on Kaggle notebooks; plain SVG for the charts

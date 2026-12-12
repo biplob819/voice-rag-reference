@@ -67,7 +67,7 @@ The [walkthrough](docs/walkthrough.md) says how the GIF was recorded.
 
 ## Limits
 
-- One node with two T4 GPUs on Kaggle's free tier, under synthetic load. Nothing here speaks to production scale.
+- One node with two T4 GPUs on Kaggle's free tier; see [the note at the top](#voice-rag-reference) on load and speech. Nothing here speaks to production scale.
 - GPU spend: $0. All 7 sessions ran on Kaggle's free tier (12.2 hours), so no price is quoted.
 - NVIDIA's packaged services (NIM, Riva) were not measured; their licence forbids publishing benchmark results without NVIDIA's permission. No hosted endpoint's output is published.
 - The agent step's user is scripted.

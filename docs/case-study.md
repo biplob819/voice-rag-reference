@@ -13,14 +13,14 @@ What the results show a platform owner should do:
 
 ## What I built
 
-A voice loop on open models: Parakeet for speech in, NeMo Retriever embed and rerank over the Kubernetes documentation, Qwen3-4B-Instruct served by vLLM answering from labelled passages with citations, a fixed citation check, and Kokoro for speech out. An answer is spoken only once its citations pass; otherwise the caller hears one fixed line. Every stage writes a timing span, and every question is scored for correctness, grounding and citations. Five speed changes were measured alone and together, an agent step was built twice, and a reference architecture, a docker compose deployment and a workshop package the result. A static dashboard is built only from the committed results.
+A voice loop on open models: Parakeet for speech in, NeMo Retriever embed and rerank over the Kubernetes documentation, Qwen3-4B-Instruct served by vLLM answering from labelled passages with citations, a fixed citation check, and Kokoro for speech out. An answer is spoken only once its citations pass; otherwise the caller hears one fixed line. Every stage writes a timing span, and every question is scored for correctness, grounding and citations. Five speed changes were measured alone and together, an agent step was built twice (the user who answers its clarifying questions is scripted), and a reference architecture, a docker compose deployment and a workshop package the result. A static dashboard is built only from the committed results.
 
 ## Decisions and trade-offs
 
 - **Thresholds before runs** (the [pre-registration](https://github.com/biplob819/voice-rag-reference/blob/main/docs/prereg.md)): a voice-to-voice median under 2,500 ms, a word error rate under 8%, 90 of 100 answers grounded-correct, and every change at most 2 below its baseline on each quality count. Results are published pass or fail.
 - **Open weights, run directly.** NVIDIA's packaged containers forbid publishing benchmark results without permission, so the same kinds of models ran directly; the reference architecture maps each stage onto the packaged service without numbers.
 - **Check before speaking.** Speaking only checked answers made the loop slow (4,878 ms); speaking each sentence once its own citation passes kept the check and cut 793 ms.
-- **Human speech for the error rate.** The word error rate is judged on 4,158 questions read by people (HeySQuAD), while the Kubernetes questions were synthesised for the loop; their error rate, 6.76%, is reported beside it.
+- **Human speech for the error rate.** The word error rate is judged on 4,158 questions read by people (HeySQuAD), while the error rate of the loop's own Kubernetes questions, 6.76%, is reported beside it.
 - **A guard on the same audio.** After the first speed run failed its guard on audio synthesised afresh, the re-run fixed the audio by seed and judged against a baseline in the same session; 2,100 turns were checked to have heard the same audio.
 
 ## What failed
@@ -32,4 +32,4 @@ A voice loop on open models: Parakeet for speech in, NeMo Retriever embed and re
 
 ## Cost and how to reproduce
 
-GPU spend: $0. All 7 sessions ran on Kaggle's free tier, 12.2 hours in all, and are in the [compute log](https://github.com/biplob819/voice-rag-reference/blob/main/docs/compute-log.md); no price is quoted. Everything a reader sees rebuilds on a laptop from the committed results with `make all-local`, and `make check` confirms each generated file is a fresh build.
+GPU spend: $0. All 7 sessions ran on Kaggle's free tier, 12.2 hours in all, and are in the [compute log](https://github.com/biplob819/voice-rag-reference/blob/main/docs/compute-log.md); no price is quoted. Everything a reader sees rebuilds on a laptop from the committed results, and a check confirms each generated file is a fresh build; [how it was built](https://github.com/biplob819/voice-rag-reference/blob/main/docs/how-i-built-it.md) gives the commands.

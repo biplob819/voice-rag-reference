@@ -28,3 +28,19 @@
     first).
   - No owner decision was needed. Open for the orchestrator, not the owner: when ibench tags its dashboard components,
     these modules move to them with a pin bump (D-39).
+- 2026-12-13: a fresh verifier PASSED VR-06 and the CI fix at e3c0192:
+  - 411 traced page elements, 0 mismatches;
+  - every derived number recomputed;
+  - every verdict as published;
+  - 7 of its own mutations caught;
+  - 2473 tests passed;
+  - converge with VR-06 green passed in a copy.
+
+  Its minors were fixed tests first (e2f55d7 failing on the old text, then the fix):
+  - no make targets in the page, the case study or portfolio.yml; how-i-built-it gives the commands;
+  - the scale-and-speech caveat once per document, the second place linking back;
+  - the scripted user said once in the case study;
+  - the later runs' seeded-repeat bars read from each run's own amendment in docs/prereg.md, linked to its line.
+
+  The dashboard screenshot was re-cut (the results table's target column changed width). The GIF's scenes did not
+  change and were not re-recorded.

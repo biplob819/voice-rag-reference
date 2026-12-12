@@ -169,7 +169,7 @@ The [walkthrough](docs/walkthrough.md) says how the GIF was recorded.
 
 ## Limits
 
-- One node with two T4 GPUs on Kaggle's free tier, under synthetic load. Nothing here speaks to production scale.
+- One node with two T4 GPUs on Kaggle's free tier; see [the note at the top](#voice-rag-reference) on load and speech. Nothing here speaks to production scale.
 - GPU spend: ${q['gpu_usd']}. All {q['gpu_sessions']} sessions ran on Kaggle's free tier ({q['gpu_hours']} hours), so no price is quoted.
 - NVIDIA's packaged services (NIM, Riva) were not measured; their licence forbids publishing benchmark results without NVIDIA's permission. No hosted endpoint's output is published.
 - The agent step's user is scripted.
@@ -202,14 +202,14 @@ What the results show a platform owner should do:
 
 ## What I built
 
-A voice loop on open models: Parakeet for speech in, NeMo Retriever embed and rerank over the Kubernetes documentation, Qwen3-4B-Instruct served by vLLM answering from labelled passages with citations, a fixed citation check, and Kokoro for speech out. An answer is spoken only once its citations pass; otherwise the caller hears one fixed line. Every stage writes a timing span, and every question is scored for correctness, grounding and citations. Five speed changes were measured alone and together, an agent step was built twice, and a reference architecture, a docker compose deployment and a workshop package the result. A static dashboard is built only from the committed results.
+A voice loop on open models: Parakeet for speech in, NeMo Retriever embed and rerank over the Kubernetes documentation, Qwen3-4B-Instruct served by vLLM answering from labelled passages with citations, a fixed citation check, and Kokoro for speech out. An answer is spoken only once its citations pass; otherwise the caller hears one fixed line. Every stage writes a timing span, and every question is scored for correctness, grounding and citations. Five speed changes were measured alone and together, an agent step was built twice (the user who answers its clarifying questions is scripted), and a reference architecture, a docker compose deployment and a workshop package the result. A static dashboard is built only from the committed results.
 
 ## Decisions and trade-offs
 
 - **Thresholds before runs** (the [pre-registration]({BLOB}/docs/prereg.md)): a voice-to-voice median under {q['target_ms']} ms, a word error rate under {q['n21_wer_max']}%, {q['n11_grounded_min']} of {q['n_questions']} answers grounded-correct, and every change at most {q['max_drop']} below its baseline on each quality count. Results are published pass or fail.
 - **Open weights, run directly.** NVIDIA's packaged containers forbid publishing benchmark results without permission, so the same kinds of models ran directly; the reference architecture maps each stage onto the packaged service without numbers.
 - **Check before speaking.** Speaking only checked answers made the loop slow ({q['n21_p50']} ms); speaking each sentence once its own citation passes kept the check and cut {q['n32_o5-sentence_faster']} ms.
-- **Human speech for the error rate.** The word error rate is judged on {q['n21_wer_rows']} questions read by people (HeySQuAD), while the Kubernetes questions were synthesised for the loop; their error rate, {q['n21_k8s_wer']}%, is reported beside it.
+- **Human speech for the error rate.** The word error rate is judged on {q['n21_wer_rows']} questions read by people (HeySQuAD), while the error rate of the loop's own Kubernetes questions, {q['n21_k8s_wer']}%, is reported beside it.
 - **A guard on the same audio.** After the first speed run failed its guard on audio synthesised afresh, the re-run fixed the audio by seed and judged against a baseline in the same session; {q['n32_turns_checked']} turns were checked to have heard the same audio.
 
 ## What failed
@@ -218,7 +218,7 @@ A voice loop on open models: Parakeet for speech in, NeMo Retriever embed and re
 
 ## Cost and how to reproduce
 
-GPU spend: ${q['gpu_usd']}. All {q['gpu_sessions']} sessions ran on Kaggle's free tier, {q['gpu_hours']} hours in all, and are in the [compute log]({BLOB}/docs/compute-log.md); no price is quoted. Everything a reader sees rebuilds on a laptop from the committed results with `make all-local`, and `make check` confirms each generated file is a fresh build.
+GPU spend: ${q['gpu_usd']}. All {q['gpu_sessions']} sessions ran on Kaggle's free tier, {q['gpu_hours']} hours in all, and are in the [compute log]({BLOB}/docs/compute-log.md); no price is quoted. Everything a reader sees rebuilds on a laptop from the committed results, and a check confirms each generated file is a fresh build; [how it was built]({BLOB}/docs/how-i-built-it.md) gives the commands.
 """
 
 
@@ -268,11 +268,11 @@ def portfolio(s: dict) -> str:
     impact = "\n".join(f"    - {_y(_strip(x))}" for x in owner_lessons(q))
     return f"""# portfolio.yml: this project's card and page on the portfolio site. Rendered by `make docs` from the display
 # strings in results/n61-site/summary.json, each of which names its source file and pointer; do not edit by hand.
-# The load is synthetic and the GPUs are Kaggle's free T4s: the tagline and overview say so once, plainly.
+# The load and speech are synthetic and the GPUs are Kaggle's free T4s: the tagline says so once, plainly.
 
 slug: voice-rag-reference
 title: Voice RAG Reference
-tagline: {_y("A voice assistant over a team's own documents, its citations checked before it speaks, measured stage by stage on free T4 GPUs with synthetic speech.")}
+tagline: {_y("A voice assistant over a team's own documents, its citations checked before it speaks, measured stage by stage on free T4 GPUs under synthetic load and speech.")}
 kind: case-study
 status: shipped
 role: Product and build
@@ -336,8 +336,7 @@ proof:
 story:
   overview: >-
     A voice assistant that answers questions about the Kubernetes documentation out loud, measured stage by stage on
-    two of Kaggle's free T4 GPUs: single node, synthetic load, with the spoken questions synthesised rather than
-    recorded. Open models run directly: Parakeet for speech in, NeMo Retriever embed and rerank, Qwen3-4B-Instruct on
+    two of Kaggle's free T4 GPUs on a single node. Open models run directly: Parakeet for speech in, NeMo Retriever embed and rerank, Qwen3-4B-Instruct on
     vLLM, and Kokoro for speech out. Every answer's citations are checked before it is spoken. Five speed changes were
     measured alone and together, an agent step was built twice, and a reference architecture, a docker compose
     deployment and a workshop package the result. Thresholds were committed before every run, and every result is
