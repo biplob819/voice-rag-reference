@@ -1,6 +1,6 @@
 # N3.2 run state
 
-**Now:** the measured run n32-20261212T112024Z (Kaggle, 2 x T4, tag n32-measured-v1 at f67ac21, 4.218 session hours, $0, every step passed) is landed complete and **published as PASS**: the combined configuration's voice-to-voice p50 is 2,312.150 ms, under 2,500 ms; on the same audio, no configuration's guarded counts fell below the in-session baseline's; and the combined repeat agreed exactly. N3.1's FAIL stands, unchanged, beside it (OD-10). No push and no tag by the builder. VR-08 is `building`; only a fresh verifier flips it green.
+**Now:** the measured run n32-20261212T112024Z (Kaggle, 2 x T4, tag n32-measured-v1 at f67ac21, 4.218 session hours, $0, every step passed) is landed complete and **published as PASS**: the combined configuration's voice-to-voice p50 is 2,312.150 ms, under 2,500 ms; on the same audio, no configuration's guarded counts fell below the in-session baseline's; and the combined repeat agreed exactly. N3.1's FAIL stands, unchanged, beside it (OD-10). No push and no tag by the builder. VR-08 is `green` after the fresh verifier's PASS on 2026-12-12 (on e06edfd, every criterion recomputed independently from the raw turns); its two low findings are fixed (the per-config hosted check proven on its own; the wording below).
 
 ## Results: run n32-20261212T112024Z (published as PASS)
 **Run.**
