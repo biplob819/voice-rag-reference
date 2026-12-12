@@ -94,10 +94,9 @@ IDS = [f"k8s-{n:03d}" for n in range(1, 6)]
 MANIFEST = [{"id": q, "sha256": f"{n:064x}"} for n, q in enumerate(IDS, start=1)]
 
 
-def _turns(sha=None, ids=IDS):
+def _turns(ids=IDS):
     shas = {r["id"]: r["sha256"] for r in MANIFEST}
-    return [{"question_id": q, "question_audio_sha256": (sha or shas)[q] if isinstance(sha or shas, dict) else sha}
-            for q in ids]
+    return [{"question_id": q, "question_audio_sha256": shas[q]} for q in ids]
 
 
 def test_every_repeat_that_heard_the_manifest_passes():
