@@ -1,0 +1,44 @@
+{
+ "asr_model": "nvidia/parakeet-tdt-0.6b-v3",
+ "asr_ms": 16543.818,
+ "asr_precision": "float32",
+ "asr_revision": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b",
+ "audio_s": 6.65,
+ "backends": {
+  "dtype": "float16",
+  "embed_device": "cuda:0",
+  "embed_dim": 2048,
+  "embed_model": "nvidia/llama-nemotron-embed-1b-v2",
+  "embed_precision": "float16",
+  "embed_revision": "113abe4acafa848e77ead9c0623205e511932348",
+  "rerank_device": "cuda:0",
+  "rerank_model": "nvidia/llama-nemotron-rerank-1b-v2",
+  "rerank_precision": "float16",
+  "rerank_revision": "828765652b05bd439c9789d2a6d093db1caa1443",
+  "rerank_scores": [
+   22.0,
+   -10.390625,
+   -11.921875,
+   -13.265625
+  ]
+ },
+ "error": null,
+ "gpu_memory": {
+  "device": 0,
+  "headroom_mib": 1024.0,
+  "max_allocated_mib": 12172.7,
+  "name": "Tesla T4",
+  "total_mib": 14911.7
+ },
+ "max_wer": 0.5,
+ "ok": true,
+ "problems": [],
+ "text": "Which port does the API server listen on? It serves on port 6443 by default.",
+ "transcript": "Which port does the API server listen on? It serves on port 6443, by default.",
+ "ttfa_ms": 2415.161,
+ "tts_model": "hexgrad/Kokoro-82M",
+ "tts_ms": 2606.188,
+ "tts_revision": "f3ff3571791e39611d31c381e3a41a3af07b4987",
+ "tts_voice": "af_heart",
+ "wer": 0.0
+}

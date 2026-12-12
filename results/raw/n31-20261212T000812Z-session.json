@@ -1,0 +1,223 @@
+{
+  "provider": "kaggle",
+  "repo_tag": "n31-measured-v1",
+  "commit": "d86b78c8f9844c652ed120730127e3db4ad82355",
+  "run": "n31-20261212T000812Z",
+  "llm_model": "Qwen/Qwen3-4B-Instruct-2507",
+  "serve_args": {
+    "base": "--revision cdbee75f17c01a7cc42f958dc650907174af0554 --tokenizer-revision cdbee75f17c01a7cc42f958dc650907174af0554 --dtype half --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --generation-config vllm --attention-backend TRITON_ATTN --seed 0",
+    "spec": "--revision cdbee75f17c01a7cc42f958dc650907174af0554 --tokenizer-revision cdbee75f17c01a7cc42f958dc650907174af0554 --dtype half --max-model-len 8192 --gpu-memory-utilization 0.85 --no-enable-prefix-caching --generation-config vllm --attention-backend TRITON_ATTN --seed 0 --speculative-config '{\"method\": \"ngram\", \"num_speculative_tokens\": 4, \"prompt_lookup_max\": 4, \"prompt_lookup_min\": 2}'",
+    "prefix": "--revision cdbee75f17c01a7cc42f958dc650907174af0554 --tokenizer-revision cdbee75f17c01a7cc42f958dc650907174af0554 --dtype half --max-model-len 8192 --gpu-memory-utilization 0.85 --enable-prefix-caching --generation-config vllm --attention-backend TRITON_ATTN --seed 0",
+    "both": "--revision cdbee75f17c01a7cc42f958dc650907174af0554 --tokenizer-revision cdbee75f17c01a7cc42f958dc650907174af0554 --dtype half --max-model-len 8192 --gpu-memory-utilization 0.85 --enable-prefix-caching --generation-config vllm --attention-backend TRITON_ATTN --seed 0 --speculative-config '{\"method\": \"ngram\", \"num_speculative_tokens\": 4, \"prompt_lookup_max\": 4, \"prompt_lookup_min\": 2}'"
+  },
+  "serve_env": {
+    "base": {},
+    "spec": {},
+    "prefix": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    },
+    "both": {
+      "VLLM_SERVER_DEV_MODE": "1"
+    }
+  },
+  "engine_groups": {
+    "base": [
+      "baseline",
+      "o1-short",
+      "o3-rerank",
+      "o5-sentence"
+    ],
+    "spec": [
+      "o2-specdec"
+    ],
+    "prefix": [
+      "o4-ttft"
+    ],
+    "both": [
+      "combined"
+    ]
+  },
+  "vllm_spec": "vllm==0.34.0",
+  "vllm_extra": "-c notebooks/kaggle/venv-n21-cuda13.txt",
+  "install_branch": "cuda13-pypi",
+  "driver_cuda": 13.0,
+  "cuda_device_order": "PCI_BUS_ID",
+  "hf_token_set": false,
+  "gpus": [
+    "Tesla T4, 580.178.04, 15360 MiB",
+    "Tesla T4, 580.178.04, 15360 MiB"
+  ],
+  "kernel_python": "3.13.16",
+  "vllm": "0.34.0",
+  "torch": "2.14.0+cu130",
+  "torch_cuda": "13.0",
+  "transformers": "5.22.2",
+  "sentence_transformers": "6.3.0",
+  "kokoro": "0.9.4",
+  "misaki": "0.9.4",
+  "librosa": "0.11.0",
+  "spacy": "3.8.18",
+  "en_core_web_sm": "3.8.0",
+  "piper_tts": "1.9.0",
+  "pyarrow": "26.0.1",
+  "onnxruntime": "1.32.0",
+  "asr_model": "nvidia/parakeet-tdt-0.6b-v3",
+  "tts_model": "hexgrad/Kokoro-82M",
+  "tts_voice": "af_heart",
+  "speech_packages": [
+    "librosa>=0.10",
+    "soundfile>=0.12",
+    "kokoro==0.9.4",
+    "misaki[en]==0.9.4",
+    "en-core-web-sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+    "piper-tts==1.9.0",
+    "pyarrow>=15"
+  ],
+  "model_revisions": {
+    "Qwen/Qwen3-4B-Instruct-2507": "cdbee75f17c01a7cc42f958dc650907174af0554",
+    "nvidia/llama-nemotron-embed-1b-v2": "113abe4acafa848e77ead9c0623205e511932348",
+    "nvidia/llama-nemotron-rerank-1b-v2": "828765652b05bd439c9789d2a6d093db1caa1443",
+    "nvidia/parakeet-tdt-0.6b-v3": "541d1f99c6b0c3cd0b11a95167540bb8edefd82b",
+    "hexgrad/Kokoro-82M": "f3ff3571791e39611d31c381e3a41a3af07b4987"
+  },
+  "model_licences": {
+    "Qwen/Qwen3-4B-Instruct-2507": "Apache-2.0",
+    "nvidia/llama-nemotron-embed-1b-v2": "NVIDIA Open Model License + Llama 3.2 Community Licence",
+    "nvidia/llama-nemotron-rerank-1b-v2": "OpenMDW-1.1 + \"Built with Llama\"",
+    "nvidia/parakeet-tdt-0.6b-v3": "CC-BY-4.0",
+    "hexgrad/Kokoro-82M": "Apache-2.0"
+  },
+  "readings": {
+    "n31": {
+      "guard_metrics": "correct+grounded+citation-check",
+      "guard_reference": "n21-published",
+      "guard_repeats": "v0",
+      "overall_guard": "required",
+      "rerun_scope": "combined"
+    },
+    "voice": {
+      "latency_pooling": "pooled",
+      "loop_audio": "piper-ljspeech-high",
+      "speak_mode": "after-check-pass",
+      "speech_models": "confirmed",
+      "voice_quality": "report",
+      "wer_aggregate": "corpus",
+      "wer_check": "librispeech-test-clean",
+      "wer_check_bound": "none",
+      "wer_set": "heysquad-human-validation",
+      "wer_suspect_rows": "report"
+    }
+  },
+  "question_tts": {
+    "package": "piper-tts==1.9.0",
+    "licence": "GPL-3.0-or-later",
+    "voices_repo": "rhasspy/piper-voices",
+    "revision": "3aa81dc90fa03bbac332095ba85e1f705d495d13",
+    "voice": "en_US-ljspeech-high",
+    "files": {
+      "en/en_US/ljspeech/high/en_US-ljspeech-high.onnx": "5d4f08ba6a2a48c44592eed3ce56bf85e9de3dd4e20df90541ae68a8310c029a",
+      "en/en_US/ljspeech/high/en_US-ljspeech-high.onnx.json": "7e1f4634af596d83cca997fb7a931ba80b70f8a316a2655ee69c55365e0ace14",
+      "en/en_US/ljspeech/high/MODEL_CARD": "289f7421072d689a3d91f6c632f486af46f9b8b04417536104a4ea667b8a394b"
+    }
+  },
+  "repeats": [
+    "v0",
+    "v1",
+    "v2"
+  ],
+  "warmup": 2,
+  "prereg_sha256": "69a471cb50d74f00e152e4dd5b456665e852dce18b9c119ee45401579f571efd",
+  "steps_min": {
+    "gpu-check": 0.01,
+    "clone": 0.01,
+    "owner-set": 0.0,
+    "install": 1.66,
+    "venv-check": 0.38,
+    "backend-smoke": 0.95,
+    "speech-smoke": 1.17,
+    "prereg": 0.0,
+    "question-audio": 3.52,
+    "snapshot": 0.03,
+    "verify-questions": 0.01,
+    "vllm-start-base": 3.17,
+    "llm-smoke-base": 0.06,
+    "eval-baseline-v0": 12.38,
+    "eval-baseline-v1": 12.56,
+    "eval-baseline-v2": 12.63,
+    "eval-o1-short-v0": 11.42,
+    "eval-o1-short-v1": 11.39,
+    "eval-o1-short-v2": 11.3,
+    "eval-o3-rerank-v0": 11.42,
+    "eval-o3-rerank-v1": 11.4,
+    "eval-o3-rerank-v2": 11.37,
+    "eval-o5-sentence-v0": 11.86,
+    "eval-o5-sentence-v1": 11.88,
+    "eval-o5-sentence-v2": 11.88,
+    "vllm-start-spec": 2.53,
+    "llm-smoke-spec": 0.06,
+    "eval-o2-specdec-v0": 11.52,
+    "eval-o2-specdec-v1": 11.63,
+    "eval-o2-specdec-v2": 11.62,
+    "vllm-start-prefix": 1.1,
+    "llm-smoke-prefix": 0.05,
+    "eval-o4-ttft-v0": 10.93,
+    "eval-o4-ttft-v1": 10.98,
+    "eval-o4-ttft-v2": 10.97,
+    "vllm-start-both": 1.97,
+    "llm-smoke-both": 0.05,
+    "eval-combined-v0": 7.95,
+    "eval-combined-v1": 8.07,
+    "eval-combined-v2": 8.07,
+    "verdict": 0.0
+  },
+  "budget_min": {
+    "gpu-check": 2,
+    "clone": 5,
+    "owner-set": 1,
+    "install": 20,
+    "venv-check": 5,
+    "backend-smoke": 10,
+    "speech-smoke": 10,
+    "prereg": 1,
+    "question-audio": 10,
+    "snapshot": 10,
+    "verify-questions": 5,
+    "vllm-start-base": 20,
+    "llm-smoke-base": 5,
+    "eval-baseline-v0": 16,
+    "eval-baseline-v1": 16,
+    "eval-baseline-v2": 16,
+    "eval-o1-short-v0": 16,
+    "eval-o1-short-v1": 16,
+    "eval-o1-short-v2": 16,
+    "eval-o3-rerank-v0": 16,
+    "eval-o3-rerank-v1": 16,
+    "eval-o3-rerank-v2": 16,
+    "eval-o5-sentence-v0": 16,
+    "eval-o5-sentence-v1": 16,
+    "eval-o5-sentence-v2": 16,
+    "vllm-start-spec": 15,
+    "llm-smoke-spec": 5,
+    "eval-o2-specdec-v0": 16,
+    "eval-o2-specdec-v1": 16,
+    "eval-o2-specdec-v2": 16,
+    "vllm-start-prefix": 15,
+    "llm-smoke-prefix": 5,
+    "eval-o4-ttft-v0": 16,
+    "eval-o4-ttft-v1": 16,
+    "eval-o4-ttft-v2": 16,
+    "vllm-start-both": 15,
+    "llm-smoke-both": 5,
+    "eval-combined-v0": 16,
+    "eval-combined-v1": 16,
+    "eval-combined-v2": 16,
+    "verdict": 5
+  },
+  "deadline_h": 9.0,
+  "failed_step": null,
+  "error": null,
+  "group_failed": {},
+  "error_tail": null,
+  "session_hours": 4.167,
+  "finished_at": "2026-12-12T04:18:14Z"
+}

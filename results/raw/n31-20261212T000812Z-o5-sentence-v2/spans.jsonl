@@ -1,0 +1,700 @@
+{"config_id": "o5-sentence", "dur_ms": 131.622, "ok": true, "stage": "asr", "start_ms": 1797042744929.549, "trace_id": "o5-sentence-k8s-001"}
+{"config_id": "o5-sentence", "dur_ms": 20.444, "ok": true, "stage": "embed", "start_ms": 1797042745061.211, "trace_id": "o5-sentence-k8s-001"}
+{"config_id": "o5-sentence", "dur_ms": 2.315, "ok": true, "stage": "search", "start_ms": 1797042745081.672, "trace_id": "o5-sentence-k8s-001"}
+{"config_id": "o5-sentence", "dur_ms": 835.158, "ok": true, "stage": "rerank", "start_ms": 1797042745084.021, "trace_id": "o5-sentence-k8s-001"}
+{"config_id": "o5-sentence", "dur_ms": 2138.581, "inline_tts_ms": 1.467, "ok": true, "stage": "llm", "start_ms": 1797042745919.347, "trace_id": "o5-sentence-k8s-001", "ttft_ms": 1080.445}
+{"config_id": "o5-sentence", "dur_ms": 0.627, "ok": true, "stage": "cite", "start_ms": 1797042748057.949, "trace_id": "o5-sentence-k8s-001"}
+{"config_id": "o5-sentence", "dur_ms": 285.421, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3129.642, "stage": "tts", "start_ms": 1797042748059.182, "trace_id": "o5-sentence-k8s-001", "ttfa_ms": 285.369}
+{"config_id": "o5-sentence", "dur_ms": 106.726, "ok": true, "stage": "asr", "start_ms": 1797042748347.201, "trace_id": "o5-sentence-k8s-002"}
+{"config_id": "o5-sentence", "dur_ms": 19.593, "ok": true, "stage": "embed", "start_ms": 1797042748453.96, "trace_id": "o5-sentence-k8s-002"}
+{"config_id": "o5-sentence", "dur_ms": 2.395, "ok": true, "stage": "search", "start_ms": 1797042748473.568, "trace_id": "o5-sentence-k8s-002"}
+{"config_id": "o5-sentence", "dur_ms": 974.883, "ok": true, "stage": "rerank", "start_ms": 1797042748475.997, "trace_id": "o5-sentence-k8s-002"}
+{"config_id": "o5-sentence", "dur_ms": 1750.308, "inline_tts_ms": 0.852, "ok": true, "stage": "llm", "start_ms": 1797042749451.041, "trace_id": "o5-sentence-k8s-002", "ttft_ms": 953.751}
+{"config_id": "o5-sentence", "dur_ms": 0.596, "ok": true, "stage": "cite", "start_ms": 1797042751201.369, "trace_id": "o5-sentence-k8s-002"}
+{"config_id": "o5-sentence", "dur_ms": 234.376, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 2855.286, "stage": "tts", "start_ms": 1797042751202.482, "trace_id": "o5-sentence-k8s-002", "ttfa_ms": 234.337}
+{"config_id": "o5-sentence", "dur_ms": 116.045, "ok": true, "stage": "asr", "start_ms": 1797042751439.428, "trace_id": "o5-sentence-k8s-003"}
+{"config_id": "o5-sentence", "dur_ms": 20.488, "ok": true, "stage": "embed", "start_ms": 1797042751555.51, "trace_id": "o5-sentence-k8s-003"}
+{"config_id": "o5-sentence", "dur_ms": 2.484, "ok": true, "stage": "search", "start_ms": 1797042751576.014, "trace_id": "o5-sentence-k8s-003"}
+{"config_id": "o5-sentence", "dur_ms": 1108.676, "ok": true, "stage": "rerank", "start_ms": 1797042751578.534, "trace_id": "o5-sentence-k8s-003"}
+{"config_id": "o5-sentence", "dur_ms": 4844.822, "inline_tts_ms": 773.425, "ok": true, "stage": "llm", "start_ms": 1797042752687.397, "trace_id": "o5-sentence-k8s-003", "ttft_ms": 1574.636}
+{"config_id": "o5-sentence", "dur_ms": 0.917, "ok": true, "stage": "cite", "start_ms": 1797042757532.241, "trace_id": "o5-sentence-k8s-003"}
+{"config_id": "o5-sentence", "dur_ms": 1071.077, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 4279.182, "stage": "tts", "start_ms": 1797042755718.589, "trace_id": "o5-sentence-k8s-003", "ttfa_ms": 474.781}
+{"config_id": "o5-sentence", "dur_ms": 133.987, "ok": true, "stage": "asr", "start_ms": 1797042757843.101, "trace_id": "o5-sentence-k8s-004"}
+{"config_id": "o5-sentence", "dur_ms": 19.344, "ok": true, "stage": "embed", "start_ms": 1797042757977.124, "trace_id": "o5-sentence-k8s-004"}
+{"config_id": "o5-sentence", "dur_ms": 2.389, "ok": true, "stage": "search", "start_ms": 1797042757996.483, "trace_id": "o5-sentence-k8s-004"}
+{"config_id": "o5-sentence", "dur_ms": 942.897, "ok": true, "stage": "rerank", "start_ms": 1797042757998.906, "trace_id": "o5-sentence-k8s-004"}
+{"config_id": "o5-sentence", "dur_ms": 2472.693, "inline_tts_ms": 1.357, "ok": true, "stage": "llm", "start_ms": 1797042758941.975, "trace_id": "o5-sentence-k8s-004", "ttft_ms": 1348.626}
+{"config_id": "o5-sentence", "dur_ms": 0.751, "ok": true, "stage": "cite", "start_ms": 1797042761414.689, "trace_id": "o5-sentence-k8s-004"}
+{"config_id": "o5-sentence", "dur_ms": 196.141, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3573.036, "stage": "tts", "start_ms": 1797042761416.128, "trace_id": "o5-sentence-k8s-004", "ttfa_ms": 196.107}
+{"config_id": "o5-sentence", "dur_ms": 159.554, "ok": true, "stage": "asr", "start_ms": 1797042761615.455, "trace_id": "o5-sentence-k8s-005"}
+{"config_id": "o5-sentence", "dur_ms": 20.762, "ok": true, "stage": "embed", "start_ms": 1797042761775.044, "trace_id": "o5-sentence-k8s-005"}
+{"config_id": "o5-sentence", "dur_ms": 2.378, "ok": true, "stage": "search", "start_ms": 1797042761795.825, "trace_id": "o5-sentence-k8s-005"}
+{"config_id": "o5-sentence", "dur_ms": 1052.953, "ok": true, "stage": "rerank", "start_ms": 1797042761798.236, "trace_id": "o5-sentence-k8s-005"}
+{"config_id": "o5-sentence", "dur_ms": 2790.213, "inline_tts_ms": 1.452, "ok": true, "stage": "llm", "start_ms": 1797042762851.369, "trace_id": "o5-sentence-k8s-005", "ttft_ms": 1448.508}
+{"config_id": "o5-sentence", "dur_ms": 0.838, "ok": true, "stage": "cite", "start_ms": 1797042765641.602, "trace_id": "o5-sentence-k8s-005"}
+{"config_id": "o5-sentence", "dur_ms": 192.101, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 4027.782, "stage": "tts", "start_ms": 1797042765643.23, "trace_id": "o5-sentence-k8s-005", "ttfa_ms": 192.057}
+{"config_id": "o5-sentence", "dur_ms": 139.005, "ok": true, "stage": "asr", "start_ms": 1797042765837.732, "trace_id": "o5-sentence-k8s-006"}
+{"config_id": "o5-sentence", "dur_ms": 19.454, "ok": true, "stage": "embed", "start_ms": 1797042765976.782, "trace_id": "o5-sentence-k8s-006"}
+{"config_id": "o5-sentence", "dur_ms": 2.527, "ok": true, "stage": "search", "start_ms": 1797042765996.253, "trace_id": "o5-sentence-k8s-006"}
+{"config_id": "o5-sentence", "dur_ms": 1005.805, "ok": true, "stage": "rerank", "start_ms": 1797042765998.819, "trace_id": "o5-sentence-k8s-006"}
+{"config_id": "o5-sentence", "dur_ms": 6041.21, "inline_tts_ms": 1175.62, "ok": true, "stage": "llm", "start_ms": 1797042767004.808, "trace_id": "o5-sentence-k8s-006", "ttft_ms": 973.231}
+{"config_id": "o5-sentence", "dur_ms": 1.201, "ok": true, "stage": "cite", "start_ms": 1797042773046.04, "trace_id": "o5-sentence-k8s-006"}
+{"config_id": "o5-sentence", "dur_ms": 1541.497, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3919.494, "stage": "tts", "start_ms": 1797042769757.22, "trace_id": "o5-sentence-k8s-006", "ttfa_ms": 544.574}
+{"config_id": "o5-sentence", "dur_ms": 94.928, "ok": true, "stage": "asr", "start_ms": 1797042773429.871, "trace_id": "o5-sentence-k8s-007"}
+{"config_id": "o5-sentence", "dur_ms": 21.007, "ok": true, "stage": "embed", "start_ms": 1797042773524.831, "trace_id": "o5-sentence-k8s-007"}
+{"config_id": "o5-sentence", "dur_ms": 2.422, "ok": true, "stage": "search", "start_ms": 1797042773545.854, "trace_id": "o5-sentence-k8s-007"}
+{"config_id": "o5-sentence", "dur_ms": 1111.443, "ok": true, "stage": "rerank", "start_ms": 1797042773548.309, "trace_id": "o5-sentence-k8s-007"}
+{"config_id": "o5-sentence", "dur_ms": 2045.478, "inline_tts_ms": 0.824, "ok": true, "stage": "llm", "start_ms": 1797042774659.91, "trace_id": "o5-sentence-k8s-007", "ttft_ms": 1300.165}
+{"config_id": "o5-sentence", "dur_ms": 0.494, "ok": true, "stage": "cite", "start_ms": 1797042776705.412, "trace_id": "o5-sentence-k8s-007"}
+{"config_id": "o5-sentence", "dur_ms": 215.97, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3276.347, "stage": "tts", "start_ms": 1797042776706.208, "trace_id": "o5-sentence-k8s-007", "ttfa_ms": 215.937}
+{"config_id": "o5-sentence", "dur_ms": 113.748, "ok": true, "stage": "asr", "start_ms": 1797042776924.109, "trace_id": "o5-sentence-k8s-008"}
+{"config_id": "o5-sentence", "dur_ms": 20.767, "ok": true, "stage": "embed", "start_ms": 1797042777037.888, "trace_id": "o5-sentence-k8s-008"}
+{"config_id": "o5-sentence", "dur_ms": 2.51, "ok": true, "stage": "search", "start_ms": 1797042777058.672, "trace_id": "o5-sentence-k8s-008"}
+{"config_id": "o5-sentence", "dur_ms": 1532.264, "ok": true, "stage": "rerank", "start_ms": 1797042777061.215, "trace_id": "o5-sentence-k8s-008"}
+{"config_id": "o5-sentence", "dur_ms": 4196.649, "inline_tts_ms": 195.422, "ok": true, "stage": "llm", "start_ms": 1797042778593.646, "trace_id": "o5-sentence-k8s-008", "ttft_ms": 1100.345}
+{"config_id": "o5-sentence", "dur_ms": 1.309, "ok": true, "stage": "cite", "start_ms": 1797042782790.316, "trace_id": "o5-sentence-k8s-008"}
+{"config_id": "o5-sentence", "dur_ms": 193.167, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3759.29, "stage": "tts", "start_ms": 1797042780683.394, "trace_id": "o5-sentence-k8s-008", "ttfa_ms": 193.132}
+{"config_id": "o5-sentence", "dur_ms": 175.97, "ok": true, "stage": "asr", "start_ms": 1797042782794.463, "trace_id": "o5-sentence-k8s-009"}
+{"config_id": "o5-sentence", "dur_ms": 19.95, "ok": true, "stage": "embed", "start_ms": 1797042782970.465, "trace_id": "o5-sentence-k8s-009"}
+{"config_id": "o5-sentence", "dur_ms": 2.473, "ok": true, "stage": "search", "start_ms": 1797042782990.431, "trace_id": "o5-sentence-k8s-009"}
+{"config_id": "o5-sentence", "dur_ms": 1162.317, "ok": true, "stage": "rerank", "start_ms": 1797042782992.937, "trace_id": "o5-sentence-k8s-009"}
+{"config_id": "o5-sentence", "dur_ms": 2484.059, "inline_tts_ms": 1.473, "ok": true, "stage": "llm", "start_ms": 1797042784155.532, "trace_id": "o5-sentence-k8s-009", "ttft_ms": 1351.399}
+{"config_id": "o5-sentence", "dur_ms": 0.698, "ok": true, "stage": "cite", "start_ms": 1797042786639.622, "trace_id": "o5-sentence-k8s-009"}
+{"config_id": "o5-sentence", "dur_ms": 351.489, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3846.399, "stage": "tts", "start_ms": 1797042786640.857, "trace_id": "o5-sentence-k8s-009", "ttfa_ms": 351.439}
+{"config_id": "o5-sentence", "dur_ms": 125.905, "ok": true, "stage": "asr", "start_ms": 1797042786995.156, "trace_id": "o5-sentence-k8s-010"}
+{"config_id": "o5-sentence", "dur_ms": 19.809, "ok": true, "stage": "embed", "start_ms": 1797042787121.094, "trace_id": "o5-sentence-k8s-010"}
+{"config_id": "o5-sentence", "dur_ms": 2.275, "ok": true, "stage": "search", "start_ms": 1797042787140.919, "trace_id": "o5-sentence-k8s-010"}
+{"config_id": "o5-sentence", "dur_ms": 865.287, "ok": true, "stage": "rerank", "start_ms": 1797042787143.228, "trace_id": "o5-sentence-k8s-010"}
+{"config_id": "o5-sentence", "dur_ms": 4553.535, "inline_tts_ms": 777.748, "ok": true, "stage": "llm", "start_ms": 1797042788008.733, "trace_id": "o5-sentence-k8s-010", "ttft_ms": 1102.201}
+{"config_id": "o5-sentence", "dur_ms": 1.774, "ok": true, "stage": "cite", "start_ms": 1797042792562.291, "trace_id": "o5-sentence-k8s-010"}
+{"config_id": "o5-sentence", "dur_ms": 1098.095, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3028.136, "stage": "tts", "start_ms": 1797042790023.284, "trace_id": "o5-sentence-k8s-010", "ttfa_ms": 338.683}
+{"config_id": "o5-sentence", "dur_ms": 109.784, "ok": true, "stage": "asr", "start_ms": 1797042792901.661, "trace_id": "o5-sentence-k8s-011"}
+{"config_id": "o5-sentence", "dur_ms": 20.53, "ok": true, "stage": "embed", "start_ms": 1797042793011.478, "trace_id": "o5-sentence-k8s-011"}
+{"config_id": "o5-sentence", "dur_ms": 2.298, "ok": true, "stage": "search", "start_ms": 1797042793032.024, "trace_id": "o5-sentence-k8s-011"}
+{"config_id": "o5-sentence", "dur_ms": 1125.713, "ok": true, "stage": "rerank", "start_ms": 1797042793034.352, "trace_id": "o5-sentence-k8s-011"}
+{"config_id": "o5-sentence", "dur_ms": 2075.905, "inline_tts_ms": 1.074, "ok": true, "stage": "llm", "start_ms": 1797042794160.263, "trace_id": "o5-sentence-k8s-011", "ttft_ms": 1285.071}
+{"config_id": "o5-sentence", "dur_ms": 0.451, "ok": true, "stage": "cite", "start_ms": 1797042796236.189, "trace_id": "o5-sentence-k8s-011"}
+{"config_id": "o5-sentence", "dur_ms": 258.866, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3335.454, "stage": "tts", "start_ms": 1797042796237.107, "trace_id": "o5-sentence-k8s-011", "ttfa_ms": 258.828}
+{"config_id": "o5-sentence", "dur_ms": 118.322, "ok": true, "stage": "asr", "start_ms": 1797042796498.231, "trace_id": "o5-sentence-k8s-012"}
+{"config_id": "o5-sentence", "dur_ms": 21.031, "ok": true, "stage": "embed", "start_ms": 1797042796616.585, "trace_id": "o5-sentence-k8s-012"}
+{"config_id": "o5-sentence", "dur_ms": 2.306, "ok": true, "stage": "search", "start_ms": 1797042796637.633, "trace_id": "o5-sentence-k8s-012"}
+{"config_id": "o5-sentence", "dur_ms": 940.928, "ok": true, "stage": "rerank", "start_ms": 1797042796639.971, "trace_id": "o5-sentence-k8s-012"}
+{"config_id": "o5-sentence", "dur_ms": 1930.711, "inline_tts_ms": 1.539, "ok": true, "stage": "llm", "start_ms": 1797042797581.076, "trace_id": "o5-sentence-k8s-012", "ttft_ms": 736.871}
+{"config_id": "o5-sentence", "dur_ms": 0.458, "ok": true, "stage": "cite", "start_ms": 1797042799511.807, "trace_id": "o5-sentence-k8s-012"}
+{"config_id": "o5-sentence", "dur_ms": 311.942, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3014.444, "stage": "tts", "start_ms": 1797042799512.668, "trace_id": "o5-sentence-k8s-012", "ttfa_ms": 311.902}
+{"config_id": "o5-sentence", "dur_ms": 153.762, "ok": true, "stage": "asr", "start_ms": 1797042799826.918, "trace_id": "o5-sentence-k8s-013"}
+{"config_id": "o5-sentence", "dur_ms": 19.993, "ok": true, "stage": "embed", "start_ms": 1797042799980.729, "trace_id": "o5-sentence-k8s-013"}
+{"config_id": "o5-sentence", "dur_ms": 2.382, "ok": true, "stage": "search", "start_ms": 1797042800000.739, "trace_id": "o5-sentence-k8s-013"}
+{"config_id": "o5-sentence", "dur_ms": 1164.199, "ok": true, "stage": "rerank", "start_ms": 1797042800003.153, "trace_id": "o5-sentence-k8s-013"}
+{"config_id": "o5-sentence", "dur_ms": 3270.935, "inline_tts_ms": 1.133, "ok": true, "stage": "llm", "start_ms": 1797042801167.519, "trace_id": "o5-sentence-k8s-013", "ttft_ms": 2200.944}
+{"config_id": "o5-sentence", "dur_ms": 0.878, "ok": true, "stage": "cite", "start_ms": 1797042804438.477, "trace_id": "o5-sentence-k8s-013"}
+{"config_id": "o5-sentence", "dur_ms": 333.056, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 4613.154, "stage": "tts", "start_ms": 1797042804440.065, "trace_id": "o5-sentence-k8s-013", "ttfa_ms": 333.017}
+{"config_id": "o5-sentence", "dur_ms": 144.88, "ok": true, "stage": "asr", "start_ms": 1797042804776.403, "trace_id": "o5-sentence-k8s-014"}
+{"config_id": "o5-sentence", "dur_ms": 20.496, "ok": true, "stage": "embed", "start_ms": 1797042804921.315, "trace_id": "o5-sentence-k8s-014"}
+{"config_id": "o5-sentence", "dur_ms": 2.314, "ok": true, "stage": "search", "start_ms": 1797042804941.828, "trace_id": "o5-sentence-k8s-014"}
+{"config_id": "o5-sentence", "dur_ms": 979.486, "ok": true, "stage": "rerank", "start_ms": 1797042804944.175, "trace_id": "o5-sentence-k8s-014"}
+{"config_id": "o5-sentence", "dur_ms": 4953.457, "inline_tts_ms": 622.945, "ok": true, "stage": "llm", "start_ms": 1797042805923.862, "trace_id": "o5-sentence-k8s-014", "ttft_ms": 920.817}
+{"config_id": "o5-sentence", "dur_ms": 1.133, "ok": true, "stage": "cite", "start_ms": 1797042810877.352, "trace_id": "o5-sentence-k8s-014"}
+{"config_id": "o5-sentence", "dur_ms": 993.04, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3541.194, "stage": "tts", "start_ms": 1797042808317.591, "trace_id": "o5-sentence-k8s-014", "ttfa_ms": 345.113}
+{"config_id": "o5-sentence", "dur_ms": 109.303, "ok": true, "stage": "asr", "start_ms": 1797042811260.974, "trace_id": "o5-sentence-k8s-015"}
+{"config_id": "o5-sentence", "dur_ms": 22.704, "ok": true, "stage": "embed", "start_ms": 1797042811370.31, "trace_id": "o5-sentence-k8s-015"}
+{"config_id": "o5-sentence", "dur_ms": 2.469, "ok": true, "stage": "search", "start_ms": 1797042811393.031, "trace_id": "o5-sentence-k8s-015"}
+{"config_id": "o5-sentence", "dur_ms": 1305.279, "ok": true, "stage": "rerank", "start_ms": 1797042811395.534, "trace_id": "o5-sentence-k8s-015"}
+{"config_id": "o5-sentence", "dur_ms": 4351.199, "inline_tts_ms": 707.341, "ok": true, "stage": "llm", "start_ms": 1797042812700.978, "trace_id": "o5-sentence-k8s-015", "ttft_ms": 1198.774}
+{"config_id": "o5-sentence", "dur_ms": 1.237, "ok": true, "stage": "cite", "start_ms": 1797042817052.201, "trace_id": "o5-sentence-k8s-015"}
+{"config_id": "o5-sentence", "dur_ms": 977.823, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3518.271, "stage": "tts", "start_ms": 1797042814779.237, "trace_id": "o5-sentence-k8s-015", "ttfa_ms": 285.551}
+{"config_id": "o5-sentence", "dur_ms": 118.366, "ok": true, "stage": "asr", "start_ms": 1797042817336.375, "trace_id": "o5-sentence-k8s-016"}
+{"config_id": "o5-sentence", "dur_ms": 20.878, "ok": true, "stage": "embed", "start_ms": 1797042817454.773, "trace_id": "o5-sentence-k8s-016"}
+{"config_id": "o5-sentence", "dur_ms": 2.421, "ok": true, "stage": "search", "start_ms": 1797042817475.668, "trace_id": "o5-sentence-k8s-016"}
+{"config_id": "o5-sentence", "dur_ms": 739.808, "ok": true, "stage": "rerank", "start_ms": 1797042817478.119, "trace_id": "o5-sentence-k8s-016"}
+{"config_id": "o5-sentence", "dur_ms": 4661.282, "inline_tts_ms": 1041.884, "ok": true, "stage": "llm", "start_ms": 1797042818218.09, "trace_id": "o5-sentence-k8s-016", "ttft_ms": 594.304}
+{"config_id": "o5-sentence", "dur_ms": 0.919, "ok": true, "stage": "cite", "start_ms": 1797042822879.393, "trace_id": "o5-sentence-k8s-016"}
+{"config_id": "o5-sentence", "dur_ms": 1424.761, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3207.699, "stage": "tts", "start_ms": 1797042820544.065, "trace_id": "o5-sentence-k8s-016", "ttfa_ms": 610.083}
+{"config_id": "o5-sentence", "dur_ms": 145.237, "ok": true, "stage": "asr", "start_ms": 1797042823280.647, "trace_id": "o5-sentence-k8s-017"}
+{"config_id": "o5-sentence", "dur_ms": 21.589, "ok": true, "stage": "embed", "start_ms": 1797042823425.92, "trace_id": "o5-sentence-k8s-017"}
+{"config_id": "o5-sentence", "dur_ms": 2.409, "ok": true, "stage": "search", "start_ms": 1797042823447.526, "trace_id": "o5-sentence-k8s-017"}
+{"config_id": "o5-sentence", "dur_ms": 1059.789, "ok": true, "stage": "rerank", "start_ms": 1797042823449.969, "trace_id": "o5-sentence-k8s-017"}
+{"config_id": "o5-sentence", "dur_ms": 2846.887, "inline_tts_ms": 1.008, "ok": true, "stage": "llm", "start_ms": 1797042824509.932, "trace_id": "o5-sentence-k8s-017", "ttft_ms": 1914.712}
+{"config_id": "o5-sentence", "dur_ms": 0.565, "ok": true, "stage": "cite", "start_ms": 1797042827356.842, "trace_id": "o5-sentence-k8s-017"}
+{"config_id": "o5-sentence", "dur_ms": 354.56, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 4077.22, "stage": "tts", "start_ms": 1797042827357.847, "trace_id": "o5-sentence-k8s-017", "ttfa_ms": 354.515}
+{"config_id": "o5-sentence", "dur_ms": 142.402, "ok": true, "stage": "asr", "start_ms": 1797042827715.26, "trace_id": "o5-sentence-k8s-018"}
+{"config_id": "o5-sentence", "dur_ms": 20.816, "ok": true, "stage": "embed", "start_ms": 1797042827857.692, "trace_id": "o5-sentence-k8s-018"}
+{"config_id": "o5-sentence", "dur_ms": 2.421, "ok": true, "stage": "search", "start_ms": 1797042827878.526, "trace_id": "o5-sentence-k8s-018"}
+{"config_id": "o5-sentence", "dur_ms": 1139.558, "ok": true, "stage": "rerank", "start_ms": 1797042827880.98, "trace_id": "o5-sentence-k8s-018"}
+{"config_id": "o5-sentence", "dur_ms": 4791.47, "inline_tts_ms": 872.238, "ok": true, "stage": "llm", "start_ms": 1797042829020.734, "trace_id": "o5-sentence-k8s-018", "ttft_ms": 826.515}
+{"config_id": "o5-sentence", "dur_ms": 1.033, "ok": true, "stage": "cite", "start_ms": 1797042833812.23, "trace_id": "o5-sentence-k8s-018"}
+{"config_id": "o5-sentence", "dur_ms": 1216.048, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3782.061, "stage": "tts", "start_ms": 1797042831497.313, "trace_id": "o5-sentence-k8s-018", "ttfa_ms": 503.796}
+{"config_id": "o5-sentence", "dur_ms": 100.051, "ok": true, "stage": "asr", "start_ms": 1797042834171.873, "trace_id": "o5-sentence-k8s-019"}
+{"config_id": "o5-sentence", "dur_ms": 19.376, "ok": true, "stage": "embed", "start_ms": 1797042834271.956, "trace_id": "o5-sentence-k8s-019"}
+{"config_id": "o5-sentence", "dur_ms": 2.495, "ok": true, "stage": "search", "start_ms": 1797042834291.348, "trace_id": "o5-sentence-k8s-019"}
+{"config_id": "o5-sentence", "dur_ms": 1165.628, "ok": true, "stage": "rerank", "start_ms": 1797042834293.876, "trace_id": "o5-sentence-k8s-019"}
+{"config_id": "o5-sentence", "dur_ms": 6363.967, "inline_tts_ms": 900.586, "ok": true, "stage": "llm", "start_ms": 1797042835459.685, "trace_id": "o5-sentence-k8s-019", "ttft_ms": 2181.49}
+{"config_id": "o5-sentence", "dur_ms": 0.851, "ok": true, "stage": "cite", "start_ms": 1797042841823.671, "trace_id": "o5-sentence-k8s-019"}
+{"config_id": "o5-sentence", "dur_ms": 1195.516, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 5643.015, "stage": "tts", "start_ms": 1797042839814.878, "trace_id": "o5-sentence-k8s-019", "ttfa_ms": 621.676}
+{"config_id": "o5-sentence", "dur_ms": 140.491, "ok": true, "stage": "asr", "start_ms": 1797042842132.179, "trace_id": "o5-sentence-k8s-020"}
+{"config_id": "o5-sentence", "dur_ms": 19.264, "ok": true, "stage": "embed", "start_ms": 1797042842272.735, "trace_id": "o5-sentence-k8s-020"}
+{"config_id": "o5-sentence", "dur_ms": 2.371, "ok": true, "stage": "search", "start_ms": 1797042842292.018, "trace_id": "o5-sentence-k8s-020"}
+{"config_id": "o5-sentence", "dur_ms": 1056.011, "ok": true, "stage": "rerank", "start_ms": 1797042842294.419, "trace_id": "o5-sentence-k8s-020"}
+{"config_id": "o5-sentence", "dur_ms": 2032.33, "inline_tts_ms": 0.759, "ok": true, "stage": "llm", "start_ms": 1797042843350.63, "trace_id": "o5-sentence-k8s-020", "ttft_ms": 1472.303}
+{"config_id": "o5-sentence", "dur_ms": 0.355, "ok": true, "stage": "cite", "start_ms": 1797042845382.98, "trace_id": "o5-sentence-k8s-020"}
+{"config_id": "o5-sentence", "dur_ms": 241.996, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3251.46, "stage": "tts", "start_ms": 1797042845383.63, "trace_id": "o5-sentence-k8s-020", "ttfa_ms": 241.962}
+{"config_id": "o5-sentence", "dur_ms": 117.741, "ok": true, "stage": "asr", "start_ms": 1797042845628.599, "trace_id": "o5-sentence-k8s-021"}
+{"config_id": "o5-sentence", "dur_ms": 19.505, "ok": true, "stage": "embed", "start_ms": 1797042845746.37, "trace_id": "o5-sentence-k8s-021"}
+{"config_id": "o5-sentence", "dur_ms": 2.281, "ok": true, "stage": "search", "start_ms": 1797042845765.891, "trace_id": "o5-sentence-k8s-021"}
+{"config_id": "o5-sentence", "dur_ms": 1369.765, "ok": true, "stage": "rerank", "start_ms": 1797042845768.206, "trace_id": "o5-sentence-k8s-021"}
+{"config_id": "o5-sentence", "dur_ms": 5061.968, "inline_tts_ms": 575.132, "ok": true, "stage": "llm", "start_ms": 1797042847138.146, "trace_id": "o5-sentence-k8s-021", "ttft_ms": 1508.289}
+{"config_id": "o5-sentence", "dur_ms": 1.448, "ok": true, "stage": "cite", "start_ms": 1797042852200.133, "trace_id": "o5-sentence-k8s-021"}
+{"config_id": "o5-sentence", "dur_ms": 875.873, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 4463.578, "stage": "tts", "start_ms": 1797042850092.17, "trace_id": "o5-sentence-k8s-021", "ttfa_ms": 356.185}
+{"config_id": "o5-sentence", "dur_ms": 130.666, "ok": true, "stage": "asr", "start_ms": 1797042852514.34, "trace_id": "o5-sentence-k8s-022"}
+{"config_id": "o5-sentence", "dur_ms": 20.176, "ok": true, "stage": "embed", "start_ms": 1797042852645.038, "trace_id": "o5-sentence-k8s-022"}
+{"config_id": "o5-sentence", "dur_ms": 2.481, "ok": true, "stage": "search", "start_ms": 1797042852665.233, "trace_id": "o5-sentence-k8s-022"}
+{"config_id": "o5-sentence", "dur_ms": 946.036, "ok": true, "stage": "rerank", "start_ms": 1797042852667.748, "trace_id": "o5-sentence-k8s-022"}
+{"config_id": "o5-sentence", "dur_ms": 4157.834, "inline_tts_ms": 818.93, "ok": true, "stage": "llm", "start_ms": 1797042853613.979, "trace_id": "o5-sentence-k8s-022", "ttft_ms": 736.673}
+{"config_id": "o5-sentence", "dur_ms": 1.311, "ok": true, "stage": "cite", "start_ms": 1797042857771.841, "trace_id": "o5-sentence-k8s-022"}
+{"config_id": "o5-sentence", "dur_ms": 1018.965, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3310.745, "stage": "tts", "start_ms": 1797042855825.077, "trace_id": "o5-sentence-k8s-022", "ttfa_ms": 476.919}
+{"config_id": "o5-sentence", "dur_ms": 109.289, "ok": true, "stage": "asr", "start_ms": 1797042857985.579, "trace_id": "o5-sentence-k8s-023"}
+{"config_id": "o5-sentence", "dur_ms": 20.19, "ok": true, "stage": "embed", "start_ms": 1797042858094.902, "trace_id": "o5-sentence-k8s-023"}
+{"config_id": "o5-sentence", "dur_ms": 2.421, "ok": true, "stage": "search", "start_ms": 1797042858115.12, "trace_id": "o5-sentence-k8s-023"}
+{"config_id": "o5-sentence", "dur_ms": 1052.677, "ok": true, "stage": "rerank", "start_ms": 1797042858117.576, "trace_id": "o5-sentence-k8s-023"}
+{"config_id": "o5-sentence", "dur_ms": 1919.528, "inline_tts_ms": 1.404, "ok": true, "stage": "llm", "start_ms": 1797042859170.424, "trace_id": "o5-sentence-k8s-023", "ttft_ms": 670.083}
+{"config_id": "o5-sentence", "dur_ms": 0.412, "ok": true, "stage": "cite", "start_ms": 1797042861089.975, "trace_id": "o5-sentence-k8s-023"}
+{"config_id": "o5-sentence", "dur_ms": 476.616, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3105.093, "stage": "tts", "start_ms": 1797042861090.657, "trace_id": "o5-sentence-k8s-023", "ttfa_ms": 476.57}
+{"config_id": "o5-sentence", "dur_ms": 103.251, "ok": true, "stage": "asr", "start_ms": 1797042861570.272, "trace_id": "o5-sentence-k8s-024"}
+{"config_id": "o5-sentence", "dur_ms": 20.224, "ok": true, "stage": "embed", "start_ms": 1797042861673.554, "trace_id": "o5-sentence-k8s-024"}
+{"config_id": "o5-sentence", "dur_ms": 2.386, "ok": true, "stage": "search", "start_ms": 1797042861693.793, "trace_id": "o5-sentence-k8s-024"}
+{"config_id": "o5-sentence", "dur_ms": 874.166, "ok": true, "stage": "rerank", "start_ms": 1797042861696.209, "trace_id": "o5-sentence-k8s-024"}
+{"config_id": "o5-sentence", "dur_ms": 2183.719, "inline_tts_ms": 212.187, "ok": true, "stage": "llm", "start_ms": 1797042862570.591, "trace_id": "o5-sentence-k8s-024", "ttft_ms": 359.698}
+{"config_id": "o5-sentence", "dur_ms": 0.601, "ok": true, "stage": "cite", "start_ms": 1797042864754.331, "trace_id": "o5-sentence-k8s-024"}
+{"config_id": "o5-sentence", "dur_ms": 531.418, "fallback": false, "n_spoken": 2, "ok": true, "partial": false, "speak_at_ms": 2133.428, "stage": "tts", "start_ms": 1797042863703.692, "trace_id": "o5-sentence-k8s-024", "ttfa_ms": 208.688}
+{"config_id": "o5-sentence", "dur_ms": 94.933, "ok": true, "stage": "asr", "start_ms": 1797042865081.028, "trace_id": "o5-sentence-k8s-025"}
+{"config_id": "o5-sentence", "dur_ms": 18.89, "ok": true, "stage": "embed", "start_ms": 1797042865175.992, "trace_id": "o5-sentence-k8s-025"}
+{"config_id": "o5-sentence", "dur_ms": 2.548, "ok": true, "stage": "search", "start_ms": 1797042865194.899, "trace_id": "o5-sentence-k8s-025"}
+{"config_id": "o5-sentence", "dur_ms": 995.925, "ok": true, "stage": "rerank", "start_ms": 1797042865197.485, "trace_id": "o5-sentence-k8s-025"}
+{"config_id": "o5-sentence", "dur_ms": 1963.291, "inline_tts_ms": 1.224, "ok": true, "stage": "llm", "start_ms": 1797042866193.594, "trace_id": "o5-sentence-k8s-025", "ttft_ms": 1082.319}
+{"config_id": "o5-sentence", "dur_ms": 0.64, "ok": true, "stage": "cite", "start_ms": 1797042868156.906, "trace_id": "o5-sentence-k8s-025"}
+{"config_id": "o5-sentence", "dur_ms": 233.433, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3077.175, "stage": "tts", "start_ms": 1797042868158.193, "trace_id": "o5-sentence-k8s-025", "ttfa_ms": 233.4}
+{"config_id": "o5-sentence", "dur_ms": 163.743, "ok": true, "stage": "asr", "start_ms": 1797042868393.581, "trace_id": "o5-sentence-k8s-026"}
+{"config_id": "o5-sentence", "dur_ms": 21.855, "ok": true, "stage": "embed", "start_ms": 1797042868557.357, "trace_id": "o5-sentence-k8s-026"}
+{"config_id": "o5-sentence", "dur_ms": 2.515, "ok": true, "stage": "search", "start_ms": 1797042868579.229, "trace_id": "o5-sentence-k8s-026"}
+{"config_id": "o5-sentence", "dur_ms": 1184.843, "ok": true, "stage": "rerank", "start_ms": 1797042868581.783, "trace_id": "o5-sentence-k8s-026"}
+{"config_id": "o5-sentence", "dur_ms": 1827.668, "inline_tts_ms": 0.391, "ok": true, "stage": "llm", "start_ms": 1797042869766.81, "trace_id": "o5-sentence-k8s-026", "ttft_ms": 1444.618}
+{"config_id": "o5-sentence", "dur_ms": 0.04, "ok": true, "stage": "cite", "start_ms": 1797042871594.502, "trace_id": "o5-sentence-k8s-026"}
+{"config_id": "o5-sentence", "dur_ms": 210.381, "fallback": false, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3201.014, "stage": "tts", "start_ms": 1797042871594.587, "trace_id": "o5-sentence-k8s-026", "ttfa_ms": 210.348}
+{"config_id": "o5-sentence", "dur_ms": 165.009, "ok": true, "stage": "asr", "start_ms": 1797042871807.923, "trace_id": "o5-sentence-k8s-027"}
+{"config_id": "o5-sentence", "dur_ms": 21.487, "ok": true, "stage": "embed", "start_ms": 1797042871972.963, "trace_id": "o5-sentence-k8s-027"}
+{"config_id": "o5-sentence", "dur_ms": 2.399, "ok": true, "stage": "search", "start_ms": 1797042871994.469, "trace_id": "o5-sentence-k8s-027"}
+{"config_id": "o5-sentence", "dur_ms": 1082.824, "ok": true, "stage": "rerank", "start_ms": 1797042871996.903, "trace_id": "o5-sentence-k8s-027"}
+{"config_id": "o5-sentence", "dur_ms": 2619.292, "inline_tts_ms": 0.419, "ok": true, "stage": "llm", "start_ms": 1797042873079.909, "trace_id": "o5-sentence-k8s-027", "ttft_ms": 2217.541}
+{"config_id": "o5-sentence", "dur_ms": 0.029, "ok": true, "stage": "cite", "start_ms": 1797042875699.221, "trace_id": "o5-sentence-k8s-027"}
+{"config_id": "o5-sentence", "dur_ms": 212.403, "fallback": false, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3891.377, "stage": "tts", "start_ms": 1797042875699.293, "trace_id": "o5-sentence-k8s-027", "ttfa_ms": 212.361}
+{"config_id": "o5-sentence", "dur_ms": 116.516, "ok": true, "stage": "asr", "start_ms": 1797042875913.871, "trace_id": "o5-sentence-k8s-028"}
+{"config_id": "o5-sentence", "dur_ms": 20.997, "ok": true, "stage": "embed", "start_ms": 1797042876030.419, "trace_id": "o5-sentence-k8s-028"}
+{"config_id": "o5-sentence", "dur_ms": 2.424, "ok": true, "stage": "search", "start_ms": 1797042876051.435, "trace_id": "o5-sentence-k8s-028"}
+{"config_id": "o5-sentence", "dur_ms": 988.191, "ok": true, "stage": "rerank", "start_ms": 1797042876053.893, "trace_id": "o5-sentence-k8s-028"}
+{"config_id": "o5-sentence", "dur_ms": 4345.544, "inline_tts_ms": 758.613, "ok": true, "stage": "llm", "start_ms": 1797042877042.245, "trace_id": "o5-sentence-k8s-028", "ttft_ms": 972.539}
+{"config_id": "o5-sentence", "dur_ms": 1.346, "ok": true, "stage": "cite", "start_ms": 1797042881387.809, "trace_id": "o5-sentence-k8s-028"}
+{"config_id": "o5-sentence", "dur_ms": 1067.176, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3216.983, "stage": "tts", "start_ms": 1797042879130.847, "trace_id": "o5-sentence-k8s-028", "ttfa_ms": 424.247}
+{"config_id": "o5-sentence", "dur_ms": 129.69, "ok": true, "stage": "asr", "start_ms": 1797042881712.218, "trace_id": "o5-sentence-k8s-029"}
+{"config_id": "o5-sentence", "dur_ms": 19.015, "ok": true, "stage": "embed", "start_ms": 1797042881841.94, "trace_id": "o5-sentence-k8s-029"}
+{"config_id": "o5-sentence", "dur_ms": 2.335, "ok": true, "stage": "search", "start_ms": 1797042881860.972, "trace_id": "o5-sentence-k8s-029"}
+{"config_id": "o5-sentence", "dur_ms": 862.54, "ok": true, "stage": "rerank", "start_ms": 1797042881863.356, "trace_id": "o5-sentence-k8s-029"}
+{"config_id": "o5-sentence", "dur_ms": 4885.267, "inline_tts_ms": 779.234, "ok": true, "stage": "llm", "start_ms": 1797042882726.065, "trace_id": "o5-sentence-k8s-029", "ttft_ms": 1223.555}
+{"config_id": "o5-sentence", "dur_ms": 1.52, "ok": true, "stage": "cite", "start_ms": 1797042887611.356, "trace_id": "o5-sentence-k8s-029"}
+{"config_id": "o5-sentence", "dur_ms": 1036.483, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3894.752, "stage": "tts", "start_ms": 1797042885606.962, "trace_id": "o5-sentence-k8s-029", "ttfa_ms": 394.895}
+{"config_id": "o5-sentence", "dur_ms": 123.482, "ok": true, "stage": "asr", "start_ms": 1797042887884.394, "trace_id": "o5-sentence-k8s-030"}
+{"config_id": "o5-sentence", "dur_ms": 20.315, "ok": true, "stage": "embed", "start_ms": 1797042888007.908, "trace_id": "o5-sentence-k8s-030"}
+{"config_id": "o5-sentence", "dur_ms": 2.35, "ok": true, "stage": "search", "start_ms": 1797042888028.239, "trace_id": "o5-sentence-k8s-030"}
+{"config_id": "o5-sentence", "dur_ms": 1172.648, "ok": true, "stage": "rerank", "start_ms": 1797042888030.624, "trace_id": "o5-sentence-k8s-030"}
+{"config_id": "o5-sentence", "dur_ms": 3769.584, "inline_tts_ms": 262.686, "ok": true, "stage": "llm", "start_ms": 1797042889203.444, "trace_id": "o5-sentence-k8s-030", "ttft_ms": 1832.529}
+{"config_id": "o5-sentence", "dur_ms": 0.856, "ok": true, "stage": "cite", "start_ms": 1797042892973.048, "trace_id": "o5-sentence-k8s-030"}
+{"config_id": "o5-sentence", "dur_ms": 667.029, "fallback": false, "n_spoken": 2, "ok": true, "partial": false, "speak_at_ms": 3896.096, "stage": "tts", "start_ms": 1797042891780.483, "trace_id": "o5-sentence-k8s-030", "ttfa_ms": 258.939}
+{"config_id": "o5-sentence", "dur_ms": 150.488, "ok": true, "stage": "asr", "start_ms": 1797042893387.616, "trace_id": "o5-sentence-k8s-031"}
+{"config_id": "o5-sentence", "dur_ms": 21.142, "ok": true, "stage": "embed", "start_ms": 1797042893538.143, "trace_id": "o5-sentence-k8s-031"}
+{"config_id": "o5-sentence", "dur_ms": 2.364, "ok": true, "stage": "search", "start_ms": 1797042893559.316, "trace_id": "o5-sentence-k8s-031"}
+{"config_id": "o5-sentence", "dur_ms": 1246.55, "ok": true, "stage": "rerank", "start_ms": 1797042893561.73, "trace_id": "o5-sentence-k8s-031"}
+{"config_id": "o5-sentence", "dur_ms": 2537.595, "inline_tts_ms": 1.057, "ok": true, "stage": "llm", "start_ms": 1797042894808.455, "trace_id": "o5-sentence-k8s-031", "ttft_ms": 1498.017}
+{"config_id": "o5-sentence", "dur_ms": 0.524, "ok": true, "stage": "cite", "start_ms": 1797042897346.069, "trace_id": "o5-sentence-k8s-031"}
+{"config_id": "o5-sentence", "dur_ms": 373.184, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3959.457, "stage": "tts", "start_ms": 1797042897347.06, "trace_id": "o5-sentence-k8s-031", "ttfa_ms": 373.133}
+{"config_id": "o5-sentence", "dur_ms": 136.79, "ok": true, "stage": "asr", "start_ms": 1797042897723.044, "trace_id": "o5-sentence-k8s-032"}
+{"config_id": "o5-sentence", "dur_ms": 19.287, "ok": true, "stage": "embed", "start_ms": 1797042897859.866, "trace_id": "o5-sentence-k8s-032"}
+{"config_id": "o5-sentence", "dur_ms": 2.296, "ok": true, "stage": "search", "start_ms": 1797042897879.169, "trace_id": "o5-sentence-k8s-032"}
+{"config_id": "o5-sentence", "dur_ms": 1407.745, "ok": true, "stage": "rerank", "start_ms": 1797042897881.499, "trace_id": "o5-sentence-k8s-032"}
+{"config_id": "o5-sentence", "dur_ms": 6381.097, "inline_tts_ms": 631.784, "ok": true, "stage": "llm", "start_ms": 1797042899289.458, "trace_id": "o5-sentence-k8s-032", "ttft_ms": 3138.922}
+{"config_id": "o5-sentence", "dur_ms": 1.727, "ok": true, "stage": "cite", "start_ms": 1797042905670.575, "trace_id": "o5-sentence-k8s-032"}
+{"config_id": "o5-sentence", "dur_ms": 834.222, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 5721.978, "stage": "tts", "start_ms": 1797042903445.014, "trace_id": "o5-sentence-k8s-032", "ttfa_ms": 287.321}
+{"config_id": "o5-sentence", "dur_ms": 130.544, "ok": true, "stage": "asr", "start_ms": 1797042905886.188, "trace_id": "o5-sentence-k8s-033"}
+{"config_id": "o5-sentence", "dur_ms": 21.06, "ok": true, "stage": "embed", "start_ms": 1797042906016.775, "trace_id": "o5-sentence-k8s-033"}
+{"config_id": "o5-sentence", "dur_ms": 2.37, "ok": true, "stage": "search", "start_ms": 1797042906037.853, "trace_id": "o5-sentence-k8s-033"}
+{"config_id": "o5-sentence", "dur_ms": 961.031, "ok": true, "stage": "rerank", "start_ms": 1797042906040.257, "trace_id": "o5-sentence-k8s-033"}
+{"config_id": "o5-sentence", "dur_ms": 5080.148, "inline_tts_ms": 871.051, "ok": true, "stage": "llm", "start_ms": 1797042907001.5, "trace_id": "o5-sentence-k8s-033", "ttft_ms": 985.295}
+{"config_id": "o5-sentence", "dur_ms": 1.502, "ok": true, "stage": "cite", "start_ms": 1797042912081.671, "trace_id": "o5-sentence-k8s-033"}
+{"config_id": "o5-sentence", "dur_ms": 1230.812, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 4051.816, "stage": "tts", "start_ms": 1797042909937.998, "trace_id": "o5-sentence-k8s-033", "ttfa_ms": 595.395}
+{"config_id": "o5-sentence", "dur_ms": 105.526, "ok": true, "stage": "asr", "start_ms": 1797042912458.117, "trace_id": "o5-sentence-k8s-034"}
+{"config_id": "o5-sentence", "dur_ms": 21.643, "ok": true, "stage": "embed", "start_ms": 1797042912563.673, "trace_id": "o5-sentence-k8s-034"}
+{"config_id": "o5-sentence", "dur_ms": 2.413, "ok": true, "stage": "search", "start_ms": 1797042912585.333, "trace_id": "o5-sentence-k8s-034"}
+{"config_id": "o5-sentence", "dur_ms": 1171.358, "ok": true, "stage": "rerank", "start_ms": 1797042912587.779, "trace_id": "o5-sentence-k8s-034"}
+{"config_id": "o5-sentence", "dur_ms": 2524.984, "inline_tts_ms": 1.134, "ok": true, "stage": "llm", "start_ms": 1797042913759.315, "trace_id": "o5-sentence-k8s-034", "ttft_ms": 1457.237}
+{"config_id": "o5-sentence", "dur_ms": 0.776, "ok": true, "stage": "cite", "start_ms": 1797042916284.318, "trace_id": "o5-sentence-k8s-034"}
+{"config_id": "o5-sentence", "dur_ms": 186.772, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3827.694, "stage": "tts", "start_ms": 1797042916285.803, "trace_id": "o5-sentence-k8s-034", "ttfa_ms": 186.743}
+{"config_id": "o5-sentence", "dur_ms": 127.902, "ok": true, "stage": "asr", "start_ms": 1797042916474.532, "trace_id": "o5-sentence-k8s-035"}
+{"config_id": "o5-sentence", "dur_ms": 19.703, "ok": true, "stage": "embed", "start_ms": 1797042916602.466, "trace_id": "o5-sentence-k8s-035"}
+{"config_id": "o5-sentence", "dur_ms": 2.341, "ok": true, "stage": "search", "start_ms": 1797042916622.186, "trace_id": "o5-sentence-k8s-035"}
+{"config_id": "o5-sentence", "dur_ms": 939.459, "ok": true, "stage": "rerank", "start_ms": 1797042916624.562, "trace_id": "o5-sentence-k8s-035"}
+{"config_id": "o5-sentence", "dur_ms": 1854.726, "inline_tts_ms": 0.439, "ok": true, "stage": "llm", "start_ms": 1797042917564.194, "trace_id": "o5-sentence-k8s-035", "ttft_ms": 1467.901}
+{"config_id": "o5-sentence", "dur_ms": 0.026, "ok": true, "stage": "cite", "start_ms": 1797042919418.94, "trace_id": "o5-sentence-k8s-035"}
+{"config_id": "o5-sentence", "dur_ms": 202.992, "fallback": false, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 2944.469, "stage": "tts", "start_ms": 1797042919418.995, "trace_id": "o5-sentence-k8s-035", "ttfa_ms": 202.961}
+{"config_id": "o5-sentence", "dur_ms": 111.13, "ok": true, "stage": "asr", "start_ms": 1797042919624.53, "trace_id": "o5-sentence-k8s-036"}
+{"config_id": "o5-sentence", "dur_ms": 19.512, "ok": true, "stage": "embed", "start_ms": 1797042919735.688, "trace_id": "o5-sentence-k8s-036"}
+{"config_id": "o5-sentence", "dur_ms": 2.258, "ok": true, "stage": "search", "start_ms": 1797042919755.216, "trace_id": "o5-sentence-k8s-036"}
+{"config_id": "o5-sentence", "dur_ms": 1017.409, "ok": true, "stage": "rerank", "start_ms": 1797042919757.503, "trace_id": "o5-sentence-k8s-036"}
+{"config_id": "o5-sentence", "dur_ms": 5605.568, "inline_tts_ms": 1131.15, "ok": true, "stage": "llm", "start_ms": 1797042920775.094, "trace_id": "o5-sentence-k8s-036", "ttft_ms": 729.919}
+{"config_id": "o5-sentence", "dur_ms": 0.882, "ok": true, "stage": "cite", "start_ms": 1797042926380.687, "trace_id": "o5-sentence-k8s-036"}
+{"config_id": "o5-sentence", "dur_ms": 1534.872, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 4104.525, "stage": "tts", "start_ms": 1797042923729.049, "trace_id": "o5-sentence-k8s-036", "ttfa_ms": 705.427}
+{"config_id": "o5-sentence", "dur_ms": 140.324, "ok": true, "stage": "asr", "start_ms": 1797042926802.575, "trace_id": "o5-sentence-k8s-037"}
+{"config_id": "o5-sentence", "dur_ms": 20.389, "ok": true, "stage": "embed", "start_ms": 1797042926942.93, "trace_id": "o5-sentence-k8s-037"}
+{"config_id": "o5-sentence", "dur_ms": 2.585, "ok": true, "stage": "search", "start_ms": 1797042926963.334, "trace_id": "o5-sentence-k8s-037"}
+{"config_id": "o5-sentence", "dur_ms": 960.994, "ok": true, "stage": "rerank", "start_ms": 1797042926965.973, "trace_id": "o5-sentence-k8s-037"}
+{"config_id": "o5-sentence", "dur_ms": 1272.045, "inline_tts_ms": 0.415, "ok": true, "stage": "llm", "start_ms": 1797042927927.153, "trace_id": "o5-sentence-k8s-037", "ttft_ms": 901.802}
+{"config_id": "o5-sentence", "dur_ms": 0.031, "ok": true, "stage": "cite", "start_ms": 1797042929199.222, "trace_id": "o5-sentence-k8s-037"}
+{"config_id": "o5-sentence", "dur_ms": 169.68, "fallback": false, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 2396.728, "stage": "tts", "start_ms": 1797042929199.295, "trace_id": "o5-sentence-k8s-037", "ttfa_ms": 169.651}
+{"config_id": "o5-sentence", "dur_ms": 152.252, "ok": true, "stage": "asr", "start_ms": 1797042929370.904, "trace_id": "o5-sentence-k8s-038"}
+{"config_id": "o5-sentence", "dur_ms": 22.075, "ok": true, "stage": "embed", "start_ms": 1797042929523.187, "trace_id": "o5-sentence-k8s-038"}
+{"config_id": "o5-sentence", "dur_ms": 2.397, "ok": true, "stage": "search", "start_ms": 1797042929545.28, "trace_id": "o5-sentence-k8s-038"}
+{"config_id": "o5-sentence", "dur_ms": 1064.956, "ok": true, "stage": "rerank", "start_ms": 1797042929547.728, "trace_id": "o5-sentence-k8s-038"}
+{"config_id": "o5-sentence", "dur_ms": 2735.862, "inline_tts_ms": 1.504, "ok": true, "stage": "llm", "start_ms": 1797042930612.902, "trace_id": "o5-sentence-k8s-038", "ttft_ms": 1479.839}
+{"config_id": "o5-sentence", "dur_ms": 1.12, "ok": true, "stage": "cite", "start_ms": 1797042933348.789, "trace_id": "o5-sentence-k8s-038"}
+{"config_id": "o5-sentence", "dur_ms": 395.158, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3979.874, "stage": "tts", "start_ms": 1797042933350.771, "trace_id": "o5-sentence-k8s-038", "ttfa_ms": 395.112}
+{"config_id": "o5-sentence", "dur_ms": 142.053, "ok": true, "stage": "asr", "start_ms": 1797042933749.074, "trace_id": "o5-sentence-k8s-039"}
+{"config_id": "o5-sentence", "dur_ms": 21.976, "ok": true, "stage": "embed", "start_ms": 1797042933891.163, "trace_id": "o5-sentence-k8s-039"}
+{"config_id": "o5-sentence", "dur_ms": 2.491, "ok": true, "stage": "search", "start_ms": 1797042933913.158, "trace_id": "o5-sentence-k8s-039"}
+{"config_id": "o5-sentence", "dur_ms": 687.052, "ok": true, "stage": "rerank", "start_ms": 1797042933915.686, "trace_id": "o5-sentence-k8s-039"}
+{"config_id": "o5-sentence", "dur_ms": 4489.058, "inline_tts_ms": 892.371, "ok": true, "stage": "llm", "start_ms": 1797042934602.918, "trace_id": "o5-sentence-k8s-039", "ttft_ms": 449.647}
+{"config_id": "o5-sentence", "dur_ms": 0.632, "ok": true, "stage": "cite", "start_ms": 1797042939091.995, "trace_id": "o5-sentence-k8s-039"}
+{"config_id": "o5-sentence", "dur_ms": 1029.749, "fallback": true, "n_spoken": 2, "ok": true, "partial": true, "speak_at_ms": 2952.293, "stage": "tts", "start_ms": 1797042936701.36, "trace_id": "o5-sentence-k8s-039", "ttfa_ms": 491.541}
+{"config_id": "o5-sentence", "dur_ms": 130.361, "ok": true, "stage": "asr", "start_ms": 1797042939243.079, "trace_id": "o5-sentence-k8s-040"}
+{"config_id": "o5-sentence", "dur_ms": 19.791, "ok": true, "stage": "embed", "start_ms": 1797042939373.471, "trace_id": "o5-sentence-k8s-040"}
+{"config_id": "o5-sentence", "dur_ms": 2.42, "ok": true, "stage": "search", "start_ms": 1797042939393.278, "trace_id": "o5-sentence-k8s-040"}
+{"config_id": "o5-sentence", "dur_ms": 1110.103, "ok": true, "stage": "rerank", "start_ms": 1797042939395.752, "trace_id": "o5-sentence-k8s-040"}
+{"config_id": "o5-sentence", "dur_ms": 3877.662, "inline_tts_ms": 1.142, "ok": true, "stage": "llm", "start_ms": 1797042940506.029, "trace_id": "o5-sentence-k8s-040", "ttft_ms": 2853.663}
+{"config_id": "o5-sentence", "dur_ms": 0.759, "ok": true, "stage": "cite", "start_ms": 1797042944383.757, "trace_id": "o5-sentence-k8s-040"}
+{"config_id": "o5-sentence", "dur_ms": 249.399, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 5142.176, "stage": "tts", "start_ms": 1797042944385.25, "trace_id": "o5-sentence-k8s-040", "ttfa_ms": 249.364}
+{"config_id": "o5-sentence", "dur_ms": 163.917, "ok": true, "stage": "asr", "start_ms": 1797042944637.616, "trace_id": "o5-sentence-k8s-041"}
+{"config_id": "o5-sentence", "dur_ms": 21.197, "ok": true, "stage": "embed", "start_ms": 1797042944801.567, "trace_id": "o5-sentence-k8s-041"}
+{"config_id": "o5-sentence", "dur_ms": 2.437, "ok": true, "stage": "search", "start_ms": 1797042944822.783, "trace_id": "o5-sentence-k8s-041"}
+{"config_id": "o5-sentence", "dur_ms": 986.229, "ok": true, "stage": "rerank", "start_ms": 1797042944825.258, "trace_id": "o5-sentence-k8s-041"}
+{"config_id": "o5-sentence", "dur_ms": 3202.585, "inline_tts_ms": 457.168, "ok": true, "stage": "llm", "start_ms": 1797042945811.676, "trace_id": "o5-sentence-k8s-041", "ttft_ms": 737.643}
+{"config_id": "o5-sentence", "dur_ms": 0.954, "ok": true, "stage": "cite", "start_ms": 1797042949014.283, "trace_id": "o5-sentence-k8s-041"}
+{"config_id": "o5-sentence", "dur_ms": 706.268, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 2765.646, "stage": "tts", "start_ms": 1797042947403.254, "trace_id": "o5-sentence-k8s-041", "ttfa_ms": 223.504}
+{"config_id": "o5-sentence", "dur_ms": 148.09, "ok": true, "stage": "asr", "start_ms": 1797042949272.597, "trace_id": "o5-sentence-k8s-042"}
+{"config_id": "o5-sentence", "dur_ms": 20.472, "ok": true, "stage": "embed", "start_ms": 1797042949420.736, "trace_id": "o5-sentence-k8s-042"}
+{"config_id": "o5-sentence", "dur_ms": 2.355, "ok": true, "stage": "search", "start_ms": 1797042949441.23, "trace_id": "o5-sentence-k8s-042"}
+{"config_id": "o5-sentence", "dur_ms": 937.619, "ok": true, "stage": "rerank", "start_ms": 1797042949443.619, "trace_id": "o5-sentence-k8s-042"}
+{"config_id": "o5-sentence", "dur_ms": 1914.97, "inline_tts_ms": 1.119, "ok": true, "stage": "llm", "start_ms": 1797042950381.41, "trace_id": "o5-sentence-k8s-042", "ttft_ms": 1041.549}
+{"config_id": "o5-sentence", "dur_ms": 0.782, "ok": true, "stage": "cite", "start_ms": 1797042952296.416, "trace_id": "o5-sentence-k8s-042"}
+{"config_id": "o5-sentence", "dur_ms": 241.795, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3025.305, "stage": "tts", "start_ms": 1797042952297.896, "trace_id": "o5-sentence-k8s-042", "ttfa_ms": 241.764}
+{"config_id": "o5-sentence", "dur_ms": 117.384, "ok": true, "stage": "asr", "start_ms": 1797042952542.002, "trace_id": "o5-sentence-k8s-043"}
+{"config_id": "o5-sentence", "dur_ms": 19.891, "ok": true, "stage": "embed", "start_ms": 1797042952659.429, "trace_id": "o5-sentence-k8s-043"}
+{"config_id": "o5-sentence", "dur_ms": 2.464, "ok": true, "stage": "search", "start_ms": 1797042952679.338, "trace_id": "o5-sentence-k8s-043"}
+{"config_id": "o5-sentence", "dur_ms": 1058.579, "ok": true, "stage": "rerank", "start_ms": 1797042952681.837, "trace_id": "o5-sentence-k8s-043"}
+{"config_id": "o5-sentence", "dur_ms": 5430.609, "inline_tts_ms": 895.313, "ok": true, "stage": "llm", "start_ms": 1797042953740.603, "trace_id": "o5-sentence-k8s-043", "ttft_ms": 1463.655}
+{"config_id": "o5-sentence", "dur_ms": 1.608, "ok": true, "stage": "cite", "start_ms": 1797042959171.232, "trace_id": "o5-sentence-k8s-043"}
+{"config_id": "o5-sentence", "dur_ms": 1188.567, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 4633.041, "stage": "tts", "start_ms": 1797042957175.036, "trace_id": "o5-sentence-k8s-043", "ttfa_ms": 592.247}
+{"config_id": "o5-sentence", "dur_ms": 117.254, "ok": true, "stage": "asr", "start_ms": 1797042959479.924, "trace_id": "o5-sentence-k8s-044"}
+{"config_id": "o5-sentence", "dur_ms": 21.791, "ok": true, "stage": "embed", "start_ms": 1797042959597.211, "trace_id": "o5-sentence-k8s-044"}
+{"config_id": "o5-sentence", "dur_ms": 2.289, "ok": true, "stage": "search", "start_ms": 1797042959619.018, "trace_id": "o5-sentence-k8s-044"}
+{"config_id": "o5-sentence", "dur_ms": 869.06, "ok": true, "stage": "rerank", "start_ms": 1797042959621.342, "trace_id": "o5-sentence-k8s-044"}
+{"config_id": "o5-sentence", "dur_ms": 1258.571, "inline_tts_ms": 0.888, "ok": true, "stage": "llm", "start_ms": 1797042960490.583, "trace_id": "o5-sentence-k8s-044", "ttft_ms": 501.943}
+{"config_id": "o5-sentence", "dur_ms": 0.307, "ok": true, "stage": "cite", "start_ms": 1797042961749.179, "trace_id": "o5-sentence-k8s-044"}
+{"config_id": "o5-sentence", "dur_ms": 229.485, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 2269.863, "stage": "tts", "start_ms": 1797042961749.78, "trace_id": "o5-sentence-k8s-044", "ttfa_ms": 229.453}
+{"config_id": "o5-sentence", "dur_ms": 125.905, "ok": true, "stage": "asr", "start_ms": 1797042961981.09, "trace_id": "o5-sentence-k8s-045"}
+{"config_id": "o5-sentence", "dur_ms": 20.166, "ok": true, "stage": "embed", "start_ms": 1797042962107.027, "trace_id": "o5-sentence-k8s-045"}
+{"config_id": "o5-sentence", "dur_ms": 2.249, "ok": true, "stage": "search", "start_ms": 1797042962127.212, "trace_id": "o5-sentence-k8s-045"}
+{"config_id": "o5-sentence", "dur_ms": 1077.701, "ok": true, "stage": "rerank", "start_ms": 1797042962129.495, "trace_id": "o5-sentence-k8s-045"}
+{"config_id": "o5-sentence", "dur_ms": 2182.197, "inline_tts_ms": 0.587, "ok": true, "stage": "llm", "start_ms": 1797042963207.403, "trace_id": "o5-sentence-k8s-045", "ttft_ms": 1791.402}
+{"config_id": "o5-sentence", "dur_ms": 0.032, "ok": true, "stage": "cite", "start_ms": 1797042965389.622, "trace_id": "o5-sentence-k8s-045"}
+{"config_id": "o5-sentence", "dur_ms": 215.557, "fallback": false, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3408.606, "stage": "tts", "start_ms": 1797042965389.689, "trace_id": "o5-sentence-k8s-045", "ttfa_ms": 215.527}
+{"config_id": "o5-sentence", "dur_ms": 170.469, "ok": true, "stage": "asr", "start_ms": 1797042965607.26, "trace_id": "o5-sentence-k8s-046"}
+{"config_id": "o5-sentence", "dur_ms": 19.215, "ok": true, "stage": "embed", "start_ms": 1797042965777.76, "trace_id": "o5-sentence-k8s-046"}
+{"config_id": "o5-sentence", "dur_ms": 2.321, "ok": true, "stage": "search", "start_ms": 1797042965796.99, "trace_id": "o5-sentence-k8s-046"}
+{"config_id": "o5-sentence", "dur_ms": 929.039, "ok": true, "stage": "rerank", "start_ms": 1797042965799.342, "trace_id": "o5-sentence-k8s-046"}
+{"config_id": "o5-sentence", "dur_ms": 4198.614, "inline_tts_ms": 699.605, "ok": true, "stage": "llm", "start_ms": 1797042966728.583, "trace_id": "o5-sentence-k8s-046", "ttft_ms": 1070.97}
+{"config_id": "o5-sentence", "dur_ms": 0.838, "ok": true, "stage": "cite", "start_ms": 1797042970927.219, "trace_id": "o5-sentence-k8s-046"}
+{"config_id": "o5-sentence", "dur_ms": 1071.741, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3154.733, "stage": "tts", "start_ms": 1797042968761.987, "trace_id": "o5-sentence-k8s-046", "ttfa_ms": 407.538}
+{"config_id": "o5-sentence", "dur_ms": 124.263, "ok": true, "stage": "asr", "start_ms": 1797042971312.52, "trace_id": "o5-sentence-k8s-047"}
+{"config_id": "o5-sentence", "dur_ms": 19.828, "ok": true, "stage": "embed", "start_ms": 1797042971436.815, "trace_id": "o5-sentence-k8s-047"}
+{"config_id": "o5-sentence", "dur_ms": 2.321, "ok": true, "stage": "search", "start_ms": 1797042971456.659, "trace_id": "o5-sentence-k8s-047"}
+{"config_id": "o5-sentence", "dur_ms": 834.979, "ok": true, "stage": "rerank", "start_ms": 1797042971459.009, "trace_id": "o5-sentence-k8s-047"}
+{"config_id": "o5-sentence", "dur_ms": 1697.783, "inline_tts_ms": 0.942, "ok": true, "stage": "llm", "start_ms": 1797042972294.163, "trace_id": "o5-sentence-k8s-047", "ttft_ms": 871.726}
+{"config_id": "o5-sentence", "dur_ms": 0.385, "ok": true, "stage": "cite", "start_ms": 1797042973991.97, "trace_id": "o5-sentence-k8s-047"}
+{"config_id": "o5-sentence", "dur_ms": 142.774, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 2680.091, "stage": "tts", "start_ms": 1797042973992.602, "trace_id": "o5-sentence-k8s-047", "ttfa_ms": 142.736}
+{"config_id": "o5-sentence", "dur_ms": 117.598, "ok": true, "stage": "asr", "start_ms": 1797042974137.319, "trace_id": "o5-sentence-k8s-048"}
+{"config_id": "o5-sentence", "dur_ms": 19.549, "ok": true, "stage": "embed", "start_ms": 1797042974254.953, "trace_id": "o5-sentence-k8s-048"}
+{"config_id": "o5-sentence", "dur_ms": 2.364, "ok": true, "stage": "search", "start_ms": 1797042974274.519, "trace_id": "o5-sentence-k8s-048"}
+{"config_id": "o5-sentence", "dur_ms": 849.861, "ok": true, "stage": "rerank", "start_ms": 1797042974276.917, "trace_id": "o5-sentence-k8s-048"}
+{"config_id": "o5-sentence", "dur_ms": 4204.869, "inline_tts_ms": 187.646, "ok": true, "stage": "llm", "start_ms": 1797042975126.958, "trace_id": "o5-sentence-k8s-048", "ttft_ms": 958.16}
+{"config_id": "o5-sentence", "dur_ms": 0.828, "ok": true, "stage": "cite", "start_ms": 1797042979331.848, "trace_id": "o5-sentence-k8s-048"}
+{"config_id": "o5-sentence", "dur_ms": 186.677, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 2815.844, "stage": "tts", "start_ms": 1797042976953.155, "trace_id": "o5-sentence-k8s-048", "ttfa_ms": 186.642}
+{"config_id": "o5-sentence", "dur_ms": 179.658, "ok": true, "stage": "asr", "start_ms": 1797042979335.359, "trace_id": "o5-sentence-k8s-049"}
+{"config_id": "o5-sentence", "dur_ms": 18.96, "ok": true, "stage": "embed", "start_ms": 1797042979515.047, "trace_id": "o5-sentence-k8s-049"}
+{"config_id": "o5-sentence", "dur_ms": 2.281, "ok": true, "stage": "search", "start_ms": 1797042979534.023, "trace_id": "o5-sentence-k8s-049"}
+{"config_id": "o5-sentence", "dur_ms": 753.25, "ok": true, "stage": "rerank", "start_ms": 1797042979536.336, "trace_id": "o5-sentence-k8s-049"}
+{"config_id": "o5-sentence", "dur_ms": 1931.479, "inline_tts_ms": 1.808, "ok": true, "stage": "llm", "start_ms": 1797042980289.817, "trace_id": "o5-sentence-k8s-049", "ttft_ms": 719.996}
+{"config_id": "o5-sentence", "dur_ms": 0.522, "ok": true, "stage": "cite", "start_ms": 1797042982221.316, "trace_id": "o5-sentence-k8s-049"}
+{"config_id": "o5-sentence", "dur_ms": 369.126, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 2886.923, "stage": "tts", "start_ms": 1797042982222.275, "trace_id": "o5-sentence-k8s-049", "ttfa_ms": 369.066}
+{"config_id": "o5-sentence", "dur_ms": 123.187, "ok": true, "stage": "asr", "start_ms": 1797042982593.941, "trace_id": "o5-sentence-k8s-050"}
+{"config_id": "o5-sentence", "dur_ms": 20.701, "ok": true, "stage": "embed", "start_ms": 1797042982717.186, "trace_id": "o5-sentence-k8s-050"}
+{"config_id": "o5-sentence", "dur_ms": 2.391, "ok": true, "stage": "search", "start_ms": 1797042982737.904, "trace_id": "o5-sentence-k8s-050"}
+{"config_id": "o5-sentence", "dur_ms": 954.407, "ok": true, "stage": "rerank", "start_ms": 1797042982740.329, "trace_id": "o5-sentence-k8s-050"}
+{"config_id": "o5-sentence", "dur_ms": 3391.286, "inline_tts_ms": 1.756, "ok": true, "stage": "llm", "start_ms": 1797042983694.915, "trace_id": "o5-sentence-k8s-050", "ttft_ms": 1837.529}
+{"config_id": "o5-sentence", "dur_ms": 0.423, "ok": true, "stage": "cite", "start_ms": 1797042987086.222, "trace_id": "o5-sentence-k8s-050"}
+{"config_id": "o5-sentence", "dur_ms": 421.653, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 4493.112, "stage": "tts", "start_ms": 1797042987087.044, "trace_id": "o5-sentence-k8s-050", "ttfa_ms": 421.606}
+{"config_id": "o5-sentence", "dur_ms": 148.321, "ok": true, "stage": "asr", "start_ms": 1797042987511.802, "trace_id": "o5-sentence-k8s-051"}
+{"config_id": "o5-sentence", "dur_ms": 21.396, "ok": true, "stage": "embed", "start_ms": 1797042987660.157, "trace_id": "o5-sentence-k8s-051"}
+{"config_id": "o5-sentence", "dur_ms": 2.74, "ok": true, "stage": "search", "start_ms": 1797042987681.571, "trace_id": "o5-sentence-k8s-051"}
+{"config_id": "o5-sentence", "dur_ms": 889.617, "ok": true, "stage": "rerank", "start_ms": 1797042987684.347, "trace_id": "o5-sentence-k8s-051"}
+{"config_id": "o5-sentence", "dur_ms": 3050.293, "inline_tts_ms": 304.349, "ok": true, "stage": "llm", "start_ms": 1797042988574.14, "trace_id": "o5-sentence-k8s-051", "ttft_ms": 1223.908}
+{"config_id": "o5-sentence", "dur_ms": 1.481, "ok": true, "stage": "cite", "start_ms": 1797042991624.455, "trace_id": "o5-sentence-k8s-051"}
+{"config_id": "o5-sentence", "dur_ms": 511.077, "fallback": false, "n_spoken": 2, "ok": true, "partial": false, "speak_at_ms": 3262.406, "stage": "tts", "start_ms": 1797042990774.201, "trace_id": "o5-sentence-k8s-051", "ttfa_ms": 301.426}
+{"config_id": "o5-sentence", "dur_ms": 152.518, "ok": true, "stage": "asr", "start_ms": 1797042991839.865, "trace_id": "o5-sentence-k8s-052"}
+{"config_id": "o5-sentence", "dur_ms": 22.106, "ok": true, "stage": "embed", "start_ms": 1797042991992.416, "trace_id": "o5-sentence-k8s-052"}
+{"config_id": "o5-sentence", "dur_ms": 2.489, "ok": true, "stage": "search", "start_ms": 1797042992014.541, "trace_id": "o5-sentence-k8s-052"}
+{"config_id": "o5-sentence", "dur_ms": 998.989, "ok": true, "stage": "rerank", "start_ms": 1797042992017.064, "trace_id": "o5-sentence-k8s-052"}
+{"config_id": "o5-sentence", "dur_ms": 4643.544, "inline_tts_ms": 709.689, "ok": true, "stage": "llm", "start_ms": 1797042993016.234, "trace_id": "o5-sentence-k8s-052", "ttft_ms": 1446.848}
+{"config_id": "o5-sentence", "dur_ms": 1.147, "ok": true, "stage": "cite", "start_ms": 1797042997659.8, "trace_id": "o5-sentence-k8s-052"}
+{"config_id": "o5-sentence", "dur_ms": 966.276, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3907.872, "stage": "tts", "start_ms": 1797042995747.731, "trace_id": "o5-sentence-k8s-052", "ttfa_ms": 407.001}
+{"config_id": "o5-sentence", "dur_ms": 134.961, "ok": true, "stage": "asr", "start_ms": 1797042997927.877, "trace_id": "o5-sentence-k8s-053"}
+{"config_id": "o5-sentence", "dur_ms": 21.861, "ok": true, "stage": "embed", "start_ms": 1797042998062.871, "trace_id": "o5-sentence-k8s-053"}
+{"config_id": "o5-sentence", "dur_ms": 2.486, "ok": true, "stage": "search", "start_ms": 1797042998084.751, "trace_id": "o5-sentence-k8s-053"}
+{"config_id": "o5-sentence", "dur_ms": 838.98, "ok": true, "stage": "rerank", "start_ms": 1797042998087.271, "trace_id": "o5-sentence-k8s-053"}
+{"config_id": "o5-sentence", "dur_ms": 5707.601, "inline_tts_ms": 1036.522, "ok": true, "stage": "llm", "start_ms": 1797042998926.423, "trace_id": "o5-sentence-k8s-053", "ttft_ms": 1467.023}
+{"config_id": "o5-sentence", "dur_ms": 1.202, "ok": true, "stage": "cite", "start_ms": 1797043004634.043, "trace_id": "o5-sentence-k8s-053"}
+{"config_id": "o5-sentence", "dur_ms": 1547.671, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 4185.197, "stage": "tts", "start_ms": 1797043002113.067, "trace_id": "o5-sentence-k8s-053", "ttfa_ms": 660.227}
+{"config_id": "o5-sentence", "dur_ms": 130.707, "ok": true, "stage": "asr", "start_ms": 1797043005164.207, "trace_id": "o5-sentence-k8s-054"}
+{"config_id": "o5-sentence", "dur_ms": 19.289, "ok": true, "stage": "embed", "start_ms": 1797043005294.945, "trace_id": "o5-sentence-k8s-054"}
+{"config_id": "o5-sentence", "dur_ms": 2.481, "ok": true, "stage": "search", "start_ms": 1797043005314.25, "trace_id": "o5-sentence-k8s-054"}
+{"config_id": "o5-sentence", "dur_ms": 924.376, "ok": true, "stage": "rerank", "start_ms": 1797043005316.763, "trace_id": "o5-sentence-k8s-054"}
+{"config_id": "o5-sentence", "dur_ms": 3082.438, "inline_tts_ms": 2.064, "ok": true, "stage": "llm", "start_ms": 1797043006241.328, "trace_id": "o5-sentence-k8s-054", "ttft_ms": 1452.416}
+{"config_id": "o5-sentence", "dur_ms": 0.579, "ok": true, "stage": "cite", "start_ms": 1797043009323.785, "trace_id": "o5-sentence-k8s-054"}
+{"config_id": "o5-sentence", "dur_ms": 447.46, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 4160.71, "stage": "tts", "start_ms": 1797043009324.908, "trace_id": "o5-sentence-k8s-054", "ttfa_ms": 447.397}
+{"config_id": "o5-sentence", "dur_ms": 122.363, "ok": true, "stage": "asr", "start_ms": 1797043009775.73, "trace_id": "o5-sentence-k8s-055"}
+{"config_id": "o5-sentence", "dur_ms": 20.294, "ok": true, "stage": "embed", "start_ms": 1797043009898.122, "trace_id": "o5-sentence-k8s-055"}
+{"config_id": "o5-sentence", "dur_ms": 2.378, "ok": true, "stage": "search", "start_ms": 1797043009918.432, "trace_id": "o5-sentence-k8s-055"}
+{"config_id": "o5-sentence", "dur_ms": 928.622, "ok": true, "stage": "rerank", "start_ms": 1797043009920.843, "trace_id": "o5-sentence-k8s-055"}
+{"config_id": "o5-sentence", "dur_ms": 1949.58, "inline_tts_ms": 1.392, "ok": true, "stage": "llm", "start_ms": 1797043010849.647, "trace_id": "o5-sentence-k8s-055", "ttft_ms": 734.295}
+{"config_id": "o5-sentence", "dur_ms": 0.314, "ok": true, "stage": "cite", "start_ms": 1797043012799.246, "trace_id": "o5-sentence-k8s-055"}
+{"config_id": "o5-sentence", "dur_ms": 196.504, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3024.182, "stage": "tts", "start_ms": 1797043012799.904, "trace_id": "o5-sentence-k8s-055", "ttfa_ms": 196.472}
+{"config_id": "o5-sentence", "dur_ms": 204.792, "ok": true, "stage": "asr", "start_ms": 1797043012998.284, "trace_id": "o5-sentence-k8s-056"}
+{"config_id": "o5-sentence", "dur_ms": 20.991, "ok": true, "stage": "embed", "start_ms": 1797043013203.109, "trace_id": "o5-sentence-k8s-056"}
+{"config_id": "o5-sentence", "dur_ms": 2.406, "ok": true, "stage": "search", "start_ms": 1797043013224.12, "trace_id": "o5-sentence-k8s-056"}
+{"config_id": "o5-sentence", "dur_ms": 913.241, "ok": true, "stage": "rerank", "start_ms": 1797043013226.568, "trace_id": "o5-sentence-k8s-056"}
+{"config_id": "o5-sentence", "dur_ms": 4058.232, "inline_tts_ms": 522.325, "ok": true, "stage": "llm", "start_ms": 1797043014140.005, "trace_id": "o5-sentence-k8s-056", "ttft_ms": 1171.738}
+{"config_id": "o5-sentence", "dur_ms": 1.079, "ok": true, "stage": "cite", "start_ms": 1797043018198.257, "trace_id": "o5-sentence-k8s-056"}
+{"config_id": "o5-sentence", "dur_ms": 958.045, "fallback": false, "n_spoken": 2, "ok": true, "partial": false, "speak_at_ms": 3882.17, "stage": "tts", "start_ms": 1797043016880.447, "trace_id": "o5-sentence-k8s-056", "ttfa_ms": 517.881}
+{"config_id": "o5-sentence", "dur_ms": 111.245, "ok": true, "stage": "asr", "start_ms": 1797043018647.495, "trace_id": "o5-sentence-k8s-057"}
+{"config_id": "o5-sentence", "dur_ms": 20.005, "ok": true, "stage": "embed", "start_ms": 1797043018758.772, "trace_id": "o5-sentence-k8s-057"}
+{"config_id": "o5-sentence", "dur_ms": 2.398, "ok": true, "stage": "search", "start_ms": 1797043018778.793, "trace_id": "o5-sentence-k8s-057"}
+{"config_id": "o5-sentence", "dur_ms": 856.25, "ok": true, "stage": "rerank", "start_ms": 1797043018781.221, "trace_id": "o5-sentence-k8s-057"}
+{"config_id": "o5-sentence", "dur_ms": 1484.669, "inline_tts_ms": 1.007, "ok": true, "stage": "llm", "start_ms": 1797043019637.654, "trace_id": "o5-sentence-k8s-057", "ttft_ms": 600.759}
+{"config_id": "o5-sentence", "dur_ms": 0.557, "ok": true, "stage": "cite", "start_ms": 1797043021122.346, "trace_id": "o5-sentence-k8s-057"}
+{"config_id": "o5-sentence", "dur_ms": 224.282, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 2475.754, "stage": "tts", "start_ms": 1797043021123.241, "trace_id": "o5-sentence-k8s-057", "ttfa_ms": 224.253}
+{"config_id": "o5-sentence", "dur_ms": 106.066, "ok": true, "stage": "asr", "start_ms": 1797043021349.393, "trace_id": "o5-sentence-k8s-058"}
+{"config_id": "o5-sentence", "dur_ms": 18.929, "ok": true, "stage": "embed", "start_ms": 1797043021455.488, "trace_id": "o5-sentence-k8s-058"}
+{"config_id": "o5-sentence", "dur_ms": 2.464, "ok": true, "stage": "search", "start_ms": 1797043021474.431, "trace_id": "o5-sentence-k8s-058"}
+{"config_id": "o5-sentence", "dur_ms": 804.863, "ok": true, "stage": "rerank", "start_ms": 1797043021476.927, "trace_id": "o5-sentence-k8s-058"}
+{"config_id": "o5-sentence", "dur_ms": 3207.878, "inline_tts_ms": 287.484, "ok": true, "stage": "llm", "start_ms": 1797043022281.949, "trace_id": "o5-sentence-k8s-058", "ttft_ms": 1513.719}
+{"config_id": "o5-sentence", "dur_ms": 0.527, "ok": true, "stage": "cite", "start_ms": 1797043025489.846, "trace_id": "o5-sentence-k8s-058"}
+{"config_id": "o5-sentence", "dur_ms": 579.579, "fallback": false, "n_spoken": 2, "ok": true, "partial": false, "speak_at_ms": 3268.248, "stage": "tts", "start_ms": 1797043024617.635, "trace_id": "o5-sentence-k8s-058", "ttfa_ms": 284.743}
+{"config_id": "o5-sentence", "dur_ms": 113.782, "ok": true, "stage": "asr", "start_ms": 1797043025788.953, "trace_id": "o5-sentence-k8s-059"}
+{"config_id": "o5-sentence", "dur_ms": 19.02, "ok": true, "stage": "embed", "start_ms": 1797043025902.766, "trace_id": "o5-sentence-k8s-059"}
+{"config_id": "o5-sentence", "dur_ms": 2.418, "ok": true, "stage": "search", "start_ms": 1797043025921.802, "trace_id": "o5-sentence-k8s-059"}
+{"config_id": "o5-sentence", "dur_ms": 851.818, "ok": true, "stage": "rerank", "start_ms": 1797043025924.252, "trace_id": "o5-sentence-k8s-059"}
+{"config_id": "o5-sentence", "dur_ms": 4763.92, "inline_tts_ms": 738.082, "ok": true, "stage": "llm", "start_ms": 1797043026776.246, "trace_id": "o5-sentence-k8s-059", "ttft_ms": 744.871}
+{"config_id": "o5-sentence", "dur_ms": 1.311, "ok": true, "stage": "cite", "start_ms": 1797043031540.186, "trace_id": "o5-sentence-k8s-059"}
+{"config_id": "o5-sentence", "dur_ms": 1154.039, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 2842.329, "stage": "tts", "start_ms": 1797043028631.275, "trace_id": "o5-sentence-k8s-059", "ttfa_ms": 327.259}
+{"config_id": "o5-sentence", "dur_ms": 117.002, "ok": true, "stage": "asr", "start_ms": 1797043031972.372, "trace_id": "o5-sentence-k8s-060"}
+{"config_id": "o5-sentence", "dur_ms": 19.663, "ok": true, "stage": "embed", "start_ms": 1797043032089.407, "trace_id": "o5-sentence-k8s-060"}
+{"config_id": "o5-sentence", "dur_ms": 2.365, "ok": true, "stage": "search", "start_ms": 1797043032109.089, "trace_id": "o5-sentence-k8s-060"}
+{"config_id": "o5-sentence", "dur_ms": 884.119, "ok": true, "stage": "rerank", "start_ms": 1797043032111.49, "trace_id": "o5-sentence-k8s-060"}
+{"config_id": "o5-sentence", "dur_ms": 3108.876, "inline_tts_ms": 431.476, "ok": true, "stage": "llm", "start_ms": 1797043032995.802, "trace_id": "o5-sentence-k8s-060", "ttft_ms": 910.814}
+{"config_id": "o5-sentence", "dur_ms": 1.207, "ok": true, "stage": "cite", "start_ms": 1797043036104.699, "trace_id": "o5-sentence-k8s-060"}
+{"config_id": "o5-sentence", "dur_ms": 736.877, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 2554.403, "stage": "tts", "start_ms": 1797043034526.768, "trace_id": "o5-sentence-k8s-060", "ttfa_ms": 208.927}
+{"config_id": "o5-sentence", "dur_ms": 105.107, "ok": true, "stage": "asr", "start_ms": 1797043036421.353, "trace_id": "o5-sentence-k8s-061"}
+{"config_id": "o5-sentence", "dur_ms": 19.098, "ok": true, "stage": "embed", "start_ms": 1797043036526.491, "trace_id": "o5-sentence-k8s-061"}
+{"config_id": "o5-sentence", "dur_ms": 2.344, "ok": true, "stage": "search", "start_ms": 1797043036545.603, "trace_id": "o5-sentence-k8s-061"}
+{"config_id": "o5-sentence", "dur_ms": 894.449, "ok": true, "stage": "rerank", "start_ms": 1797043036547.979, "trace_id": "o5-sentence-k8s-061"}
+{"config_id": "o5-sentence", "dur_ms": 858.751, "inline_tts_ms": 0.373, "ok": true, "stage": "llm", "start_ms": 1797043037442.609, "trace_id": "o5-sentence-k8s-061", "ttft_ms": 502.108}
+{"config_id": "o5-sentence", "dur_ms": 0.032, "ok": true, "stage": "cite", "start_ms": 1797043038301.384, "trace_id": "o5-sentence-k8s-061"}
+{"config_id": "o5-sentence", "dur_ms": 162.68, "fallback": false, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 1880.111, "stage": "tts", "start_ms": 1797043038301.456, "trace_id": "o5-sentence-k8s-061", "ttfa_ms": 162.654}
+{"config_id": "o5-sentence", "dur_ms": 133.603, "ok": true, "stage": "asr", "start_ms": 1797043038465.762, "trace_id": "o5-sentence-k8s-062"}
+{"config_id": "o5-sentence", "dur_ms": 19.155, "ok": true, "stage": "embed", "start_ms": 1797043038599.396, "trace_id": "o5-sentence-k8s-062"}
+{"config_id": "o5-sentence", "dur_ms": 2.42, "ok": true, "stage": "search", "start_ms": 1797043038618.567, "trace_id": "o5-sentence-k8s-062"}
+{"config_id": "o5-sentence", "dur_ms": 903.274, "ok": true, "stage": "rerank", "start_ms": 1797043038621.019, "trace_id": "o5-sentence-k8s-062"}
+{"config_id": "o5-sentence", "dur_ms": 5185.855, "inline_tts_ms": 709.839, "ok": true, "stage": "llm", "start_ms": 1797043039524.468, "trace_id": "o5-sentence-k8s-062", "ttft_ms": 1362.517}
+{"config_id": "o5-sentence", "dur_ms": 1.814, "ok": true, "stage": "cite", "start_ms": 1797043044710.345, "trace_id": "o5-sentence-k8s-062"}
+{"config_id": "o5-sentence", "dur_ms": 960.931, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3912.77, "stage": "tts", "start_ms": 1797043042378.526, "trace_id": "o5-sentence-k8s-062", "ttfa_ms": 420.973}
+{"config_id": "o5-sentence", "dur_ms": 133.601, "ok": true, "stage": "asr", "start_ms": 1797043044977.4, "trace_id": "o5-sentence-k8s-063"}
+{"config_id": "o5-sentence", "dur_ms": 21.638, "ok": true, "stage": "embed", "start_ms": 1797043045111.035, "trace_id": "o5-sentence-k8s-063"}
+{"config_id": "o5-sentence", "dur_ms": 2.46, "ok": true, "stage": "search", "start_ms": 1797043045132.695, "trace_id": "o5-sentence-k8s-063"}
+{"config_id": "o5-sentence", "dur_ms": 919.966, "ok": true, "stage": "rerank", "start_ms": 1797043045135.188, "trace_id": "o5-sentence-k8s-063"}
+{"config_id": "o5-sentence", "dur_ms": 6726.764, "inline_tts_ms": 1038.423, "ok": true, "stage": "llm", "start_ms": 1797043046055.318, "trace_id": "o5-sentence-k8s-063", "ttft_ms": 2203.603}
+{"config_id": "o5-sentence", "dur_ms": 2.478, "ok": true, "stage": "cite", "start_ms": 1797043052782.102, "trace_id": "o5-sentence-k8s-063"}
+{"config_id": "o5-sentence", "dur_ms": 1279.479, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 5525.423, "stage": "tts", "start_ms": 1797043050502.815, "trace_id": "o5-sentence-k8s-063", "ttfa_ms": 645.205}
+{"config_id": "o5-sentence", "dur_ms": 167.659, "ok": true, "stage": "asr", "start_ms": 1797043053045.229, "trace_id": "o5-sentence-k8s-064"}
+{"config_id": "o5-sentence", "dur_ms": 20.061, "ok": true, "stage": "embed", "start_ms": 1797043053212.923, "trace_id": "o5-sentence-k8s-064"}
+{"config_id": "o5-sentence", "dur_ms": 2.433, "ok": true, "stage": "search", "start_ms": 1797043053233.002, "trace_id": "o5-sentence-k8s-064"}
+{"config_id": "o5-sentence", "dur_ms": 914.679, "ok": true, "stage": "rerank", "start_ms": 1797043053235.469, "trace_id": "o5-sentence-k8s-064"}
+{"config_id": "o5-sentence", "dur_ms": 2485.156, "inline_tts_ms": 1.748, "ok": true, "stage": "llm", "start_ms": 1797043054150.333, "trace_id": "o5-sentence-k8s-064", "ttft_ms": 1252.405}
+{"config_id": "o5-sentence", "dur_ms": 0.885, "ok": true, "stage": "cite", "start_ms": 1797043056635.511, "trace_id": "o5-sentence-k8s-064"}
+{"config_id": "o5-sentence", "dur_ms": 184.818, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3591.961, "stage": "tts", "start_ms": 1797043056637.183, "trace_id": "o5-sentence-k8s-064", "ttfa_ms": 184.788}
+{"config_id": "o5-sentence", "dur_ms": 111.938, "ok": true, "stage": "asr", "start_ms": 1797043056824.088, "trace_id": "o5-sentence-k8s-065"}
+{"config_id": "o5-sentence", "dur_ms": 19.037, "ok": true, "stage": "embed", "start_ms": 1797043056936.057, "trace_id": "o5-sentence-k8s-065"}
+{"config_id": "o5-sentence", "dur_ms": 2.299, "ok": true, "stage": "search", "start_ms": 1797043056955.11, "trace_id": "o5-sentence-k8s-065"}
+{"config_id": "o5-sentence", "dur_ms": 789.981, "ok": true, "stage": "rerank", "start_ms": 1797043056957.436, "trace_id": "o5-sentence-k8s-065"}
+{"config_id": "o5-sentence", "dur_ms": 4421.586, "inline_tts_ms": 827.208, "ok": true, "stage": "llm", "start_ms": 1797043057747.597, "trace_id": "o5-sentence-k8s-065", "ttft_ms": 725.717}
+{"config_id": "o5-sentence", "dur_ms": 0.719, "ok": true, "stage": "cite", "start_ms": 1797043062169.203, "trace_id": "o5-sentence-k8s-065"}
+{"config_id": "o5-sentence", "dur_ms": 1219.148, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3032.245, "stage": "tts", "start_ms": 1797043059856.327, "trace_id": "o5-sentence-k8s-065", "ttfa_ms": 471.375}
+{"config_id": "o5-sentence", "dur_ms": 149.106, "ok": true, "stage": "asr", "start_ms": 1797043062574.657, "trace_id": "o5-sentence-k8s-066"}
+{"config_id": "o5-sentence", "dur_ms": 19.191, "ok": true, "stage": "embed", "start_ms": 1797043062723.798, "trace_id": "o5-sentence-k8s-066"}
+{"config_id": "o5-sentence", "dur_ms": 2.31, "ok": true, "stage": "search", "start_ms": 1797043062743.005, "trace_id": "o5-sentence-k8s-066"}
+{"config_id": "o5-sentence", "dur_ms": 925.335, "ok": true, "stage": "rerank", "start_ms": 1797043062745.346, "trace_id": "o5-sentence-k8s-066"}
+{"config_id": "o5-sentence", "dur_ms": 3583.501, "inline_tts_ms": 192.942, "ok": true, "stage": "llm", "start_ms": 1797043063670.861, "trace_id": "o5-sentence-k8s-066", "ttft_ms": 996.387}
+{"config_id": "o5-sentence", "dur_ms": 0.932, "ok": true, "stage": "cite", "start_ms": 1797043067254.386, "trace_id": "o5-sentence-k8s-066"}
+{"config_id": "o5-sentence", "dur_ms": 192.138, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 2794.365, "stage": "tts", "start_ms": 1797043065369.015, "trace_id": "o5-sentence-k8s-066", "ttfa_ms": 192.101}
+{"config_id": "o5-sentence", "dur_ms": 100.283, "ok": true, "stage": "asr", "start_ms": 1797043067258.076, "trace_id": "o5-sentence-k8s-067"}
+{"config_id": "o5-sentence", "dur_ms": 18.647, "ok": true, "stage": "embed", "start_ms": 1797043067358.388, "trace_id": "o5-sentence-k8s-067"}
+{"config_id": "o5-sentence", "dur_ms": 2.443, "ok": true, "stage": "search", "start_ms": 1797043067377.05, "trace_id": "o5-sentence-k8s-067"}
+{"config_id": "o5-sentence", "dur_ms": 877.131, "ok": true, "stage": "rerank", "start_ms": 1797043067379.525, "trace_id": "o5-sentence-k8s-067"}
+{"config_id": "o5-sentence", "dur_ms": 3756.128, "inline_tts_ms": 617.338, "ok": true, "stage": "llm", "start_ms": 1797043068256.838, "trace_id": "o5-sentence-k8s-067", "ttft_ms": 1091.537}
+{"config_id": "o5-sentence", "dur_ms": 0.804, "ok": true, "stage": "cite", "start_ms": 1797043072012.988, "trace_id": "o5-sentence-k8s-067"}
+{"config_id": "o5-sentence", "dur_ms": 866.806, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 2844.144, "stage": "tts", "start_ms": 1797043070102.214, "trace_id": "o5-sentence-k8s-067", "ttfa_ms": 267.245}
+{"config_id": "o5-sentence", "dur_ms": 142.892, "ok": true, "stage": "asr", "start_ms": 1797043072271.475, "trace_id": "o5-sentence-k8s-068"}
+{"config_id": "o5-sentence", "dur_ms": 20.969, "ok": true, "stage": "embed", "start_ms": 1797043072414.397, "trace_id": "o5-sentence-k8s-068"}
+{"config_id": "o5-sentence", "dur_ms": 2.462, "ok": true, "stage": "search", "start_ms": 1797043072435.382, "trace_id": "o5-sentence-k8s-068"}
+{"config_id": "o5-sentence", "dur_ms": 1107.498, "ok": true, "stage": "rerank", "start_ms": 1797043072437.877, "trace_id": "o5-sentence-k8s-068"}
+{"config_id": "o5-sentence", "dur_ms": 3255.331, "inline_tts_ms": 1.072, "ok": true, "stage": "llm", "start_ms": 1797043073545.56, "trace_id": "o5-sentence-k8s-068", "ttft_ms": 2190.531}
+{"config_id": "o5-sentence", "dur_ms": 0.883, "ok": true, "stage": "cite", "start_ms": 1797043076800.914, "trace_id": "o5-sentence-k8s-068"}
+{"config_id": "o5-sentence", "dur_ms": 335.212, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 4530.951, "stage": "tts", "start_ms": 1797043076802.418, "trace_id": "o5-sentence-k8s-068", "ttfa_ms": 335.169}
+{"config_id": "o5-sentence", "dur_ms": 156.286, "ok": true, "stage": "asr", "start_ms": 1797043077140.385, "trace_id": "o5-sentence-k8s-069"}
+{"config_id": "o5-sentence", "dur_ms": 19.202, "ok": true, "stage": "embed", "start_ms": 1797043077296.719, "trace_id": "o5-sentence-k8s-069"}
+{"config_id": "o5-sentence", "dur_ms": 2.366, "ok": true, "stage": "search", "start_ms": 1797043077315.937, "trace_id": "o5-sentence-k8s-069"}
+{"config_id": "o5-sentence", "dur_ms": 1373.607, "ok": true, "stage": "rerank", "start_ms": 1797043077318.337, "trace_id": "o5-sentence-k8s-069"}
+{"config_id": "o5-sentence", "dur_ms": 6642.963, "inline_tts_ms": 1431.9, "ok": true, "stage": "llm", "start_ms": 1797043078692.121, "trace_id": "o5-sentence-k8s-069", "ttft_ms": 1132.328}
+{"config_id": "o5-sentence", "dur_ms": 0.837, "ok": true, "stage": "cite", "start_ms": 1797043085335.149, "trace_id": "o5-sentence-k8s-069"}
+{"config_id": "o5-sentence", "dur_ms": 1701.112, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 5645.308, "stage": "tts", "start_ms": 1797043082785.688, "trace_id": "o5-sentence-k8s-069", "ttfa_ms": 886.389}
+{"config_id": "o5-sentence", "dur_ms": 127.538, "ok": true, "stage": "asr", "start_ms": 1797043085622.651, "trace_id": "o5-sentence-k8s-070"}
+{"config_id": "o5-sentence", "dur_ms": 19.669, "ok": true, "stage": "embed", "start_ms": 1797043085750.223, "trace_id": "o5-sentence-k8s-070"}
+{"config_id": "o5-sentence", "dur_ms": 2.408, "ok": true, "stage": "search", "start_ms": 1797043085769.911, "trace_id": "o5-sentence-k8s-070"}
+{"config_id": "o5-sentence", "dur_ms": 711.499, "ok": true, "stage": "rerank", "start_ms": 1797043085772.351, "trace_id": "o5-sentence-k8s-070"}
+{"config_id": "o5-sentence", "dur_ms": 1809.488, "inline_tts_ms": 1.214, "ok": true, "stage": "llm", "start_ms": 1797043086484.028, "trace_id": "o5-sentence-k8s-070", "ttft_ms": 983.138}
+{"config_id": "o5-sentence", "dur_ms": 0.976, "ok": true, "stage": "cite", "start_ms": 1797043088293.537, "trace_id": "o5-sentence-k8s-070"}
+{"config_id": "o5-sentence", "dur_ms": 299.023, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 2672.699, "stage": "tts", "start_ms": 1797043088295.34, "trace_id": "o5-sentence-k8s-070", "ttfa_ms": 298.99}
+{"config_id": "o5-sentence", "dur_ms": 104.804, "ok": true, "stage": "asr", "start_ms": 1797043088596.876, "trace_id": "o5-sentence-k8s-071"}
+{"config_id": "o5-sentence", "dur_ms": 18.959, "ok": true, "stage": "embed", "start_ms": 1797043088701.729, "trace_id": "o5-sentence-k8s-071"}
+{"config_id": "o5-sentence", "dur_ms": 2.536, "ok": true, "stage": "search", "start_ms": 1797043088720.723, "trace_id": "o5-sentence-k8s-071"}
+{"config_id": "o5-sentence", "dur_ms": 1012.167, "ok": true, "stage": "rerank", "start_ms": 1797043088723.292, "trace_id": "o5-sentence-k8s-071"}
+{"config_id": "o5-sentence", "dur_ms": 5292.654, "inline_tts_ms": 818.892, "ok": true, "stage": "llm", "start_ms": 1797043089735.661, "trace_id": "o5-sentence-k8s-071", "ttft_ms": 1464.6}
+{"config_id": "o5-sentence", "dur_ms": 2.044, "ok": true, "stage": "cite", "start_ms": 1797043095028.338, "trace_id": "o5-sentence-k8s-071"}
+{"config_id": "o5-sentence", "dur_ms": 1058.657, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 4558.582, "stage": "tts", "start_ms": 1797043093155.451, "trace_id": "o5-sentence-k8s-071", "ttfa_ms": 554.137}
+{"config_id": "o5-sentence", "dur_ms": 132.432, "ok": true, "stage": "asr", "start_ms": 1797043095285.744, "trace_id": "o5-sentence-k8s-072"}
+{"config_id": "o5-sentence", "dur_ms": 19.175, "ok": true, "stage": "embed", "start_ms": 1797043095418.207, "trace_id": "o5-sentence-k8s-072"}
+{"config_id": "o5-sentence", "dur_ms": 2.469, "ok": true, "stage": "search", "start_ms": 1797043095437.397, "trace_id": "o5-sentence-k8s-072"}
+{"config_id": "o5-sentence", "dur_ms": 873.223, "ok": true, "stage": "rerank", "start_ms": 1797043095439.9, "trace_id": "o5-sentence-k8s-072"}
+{"config_id": "o5-sentence", "dur_ms": 4674.278, "inline_tts_ms": 788.976, "ok": true, "stage": "llm", "start_ms": 1797043096313.319, "trace_id": "o5-sentence-k8s-072", "ttft_ms": 1224.733}
+{"config_id": "o5-sentence", "dur_ms": 1.516, "ok": true, "stage": "cite", "start_ms": 1797043100987.636, "trace_id": "o5-sentence-k8s-072"}
+{"config_id": "o5-sentence", "dur_ms": 1068.674, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3910.366, "stage": "tts", "start_ms": 1797043099196.103, "trace_id": "o5-sentence-k8s-072", "ttfa_ms": 509.308}
+{"config_id": "o5-sentence", "dur_ms": 125.411, "ok": true, "stage": "asr", "start_ms": 1797043101284.284, "trace_id": "o5-sentence-k8s-073"}
+{"config_id": "o5-sentence", "dur_ms": 19.229, "ok": true, "stage": "embed", "start_ms": 1797043101409.748, "trace_id": "o5-sentence-k8s-073"}
+{"config_id": "o5-sentence", "dur_ms": 2.321, "ok": true, "stage": "search", "start_ms": 1797043101428.995, "trace_id": "o5-sentence-k8s-073"}
+{"config_id": "o5-sentence", "dur_ms": 954.788, "ok": true, "stage": "rerank", "start_ms": 1797043101431.35, "trace_id": "o5-sentence-k8s-073"}
+{"config_id": "o5-sentence", "dur_ms": 2469.0, "inline_tts_ms": 1.38, "ok": true, "stage": "llm", "start_ms": 1797043102386.31, "trace_id": "o5-sentence-k8s-073", "ttft_ms": 1275.977}
+{"config_id": "o5-sentence", "dur_ms": 0.716, "ok": true, "stage": "cite", "start_ms": 1797043104855.333, "trace_id": "o5-sentence-k8s-073"}
+{"config_id": "o5-sentence", "dur_ms": 385.045, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3572.257, "stage": "tts", "start_ms": 1797043104856.533, "trace_id": "o5-sentence-k8s-073", "ttfa_ms": 384.999}
+{"config_id": "o5-sentence", "dur_ms": 141.894, "ok": true, "stage": "asr", "start_ms": 1797043105244.229, "trace_id": "o5-sentence-k8s-074"}
+{"config_id": "o5-sentence", "dur_ms": 19.368, "ok": true, "stage": "embed", "start_ms": 1797043105386.178, "trace_id": "o5-sentence-k8s-074"}
+{"config_id": "o5-sentence", "dur_ms": 2.461, "ok": true, "stage": "search", "start_ms": 1797043105405.565, "trace_id": "o5-sentence-k8s-074"}
+{"config_id": "o5-sentence", "dur_ms": 904.315, "ok": true, "stage": "rerank", "start_ms": 1797043105408.058, "trace_id": "o5-sentence-k8s-074"}
+{"config_id": "o5-sentence", "dur_ms": 4370.471, "inline_tts_ms": 872.886, "ok": true, "stage": "llm", "start_ms": 1797043106312.538, "trace_id": "o5-sentence-k8s-074", "ttft_ms": 673.216}
+{"config_id": "o5-sentence", "dur_ms": 1.484, "ok": true, "stage": "cite", "start_ms": 1797043110683.031, "trace_id": "o5-sentence-k8s-074"}
+{"config_id": "o5-sentence", "dur_ms": 1204.03, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3356.979, "stage": "tts", "start_ms": 1797043108601.201, "trace_id": "o5-sentence-k8s-074", "ttfa_ms": 562.213}
+{"config_id": "o5-sentence", "dur_ms": 124.895, "ok": true, "stage": "asr", "start_ms": 1797043111028.297, "trace_id": "o5-sentence-k8s-075"}
+{"config_id": "o5-sentence", "dur_ms": 19.209, "ok": true, "stage": "embed", "start_ms": 1797043111153.229, "trace_id": "o5-sentence-k8s-075"}
+{"config_id": "o5-sentence", "dur_ms": 2.378, "ok": true, "stage": "search", "start_ms": 1797043111172.455, "trace_id": "o5-sentence-k8s-075"}
+{"config_id": "o5-sentence", "dur_ms": 1297.96, "ok": true, "stage": "rerank", "start_ms": 1797043111174.868, "trace_id": "o5-sentence-k8s-075"}
+{"config_id": "o5-sentence", "dur_ms": 3504.044, "inline_tts_ms": 1.504, "ok": true, "stage": "llm", "start_ms": 1797043112473.021, "trace_id": "o5-sentence-k8s-075", "ttft_ms": 2203.253}
+{"config_id": "o5-sentence", "dur_ms": 1.06, "ok": true, "stage": "cite", "start_ms": 1797043115977.087, "trace_id": "o5-sentence-k8s-075"}
+{"config_id": "o5-sentence", "dur_ms": 337.611, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 4950.709, "stage": "tts", "start_ms": 1797043115978.999, "trace_id": "o5-sentence-k8s-075", "ttfa_ms": 337.568}
+{"config_id": "o5-sentence", "dur_ms": 111.006, "ok": true, "stage": "asr", "start_ms": 1797043116319.838, "trace_id": "o5-sentence-k8s-076"}
+{"config_id": "o5-sentence", "dur_ms": 19.85, "ok": true, "stage": "embed", "start_ms": 1797043116430.873, "trace_id": "o5-sentence-k8s-076"}
+{"config_id": "o5-sentence", "dur_ms": 2.352, "ok": true, "stage": "search", "start_ms": 1797043116450.739, "trace_id": "o5-sentence-k8s-076"}
+{"config_id": "o5-sentence", "dur_ms": 957.394, "ok": true, "stage": "rerank", "start_ms": 1797043116453.125, "trace_id": "o5-sentence-k8s-076"}
+{"config_id": "o5-sentence", "dur_ms": 4651.673, "inline_tts_ms": 676.461, "ok": true, "stage": "llm", "start_ms": 1797043117410.684, "trace_id": "o5-sentence-k8s-076", "ttft_ms": 1753.519}
+{"config_id": "o5-sentence", "dur_ms": 1.197, "ok": true, "stage": "cite", "start_ms": 1797043122062.381, "trace_id": "o5-sentence-k8s-076"}
+{"config_id": "o5-sentence", "dur_ms": 913.004, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3715.805, "stage": "tts", "start_ms": 1797043120035.636, "trace_id": "o5-sentence-k8s-076", "ttfa_ms": 294.443}
+{"config_id": "o5-sentence", "dur_ms": 132.408, "ok": true, "stage": "asr", "start_ms": 1797043122310.621, "trace_id": "o5-sentence-k8s-077"}
+{"config_id": "o5-sentence", "dur_ms": 18.976, "ok": true, "stage": "embed", "start_ms": 1797043122443.061, "trace_id": "o5-sentence-k8s-077"}
+{"config_id": "o5-sentence", "dur_ms": 2.296, "ok": true, "stage": "search", "start_ms": 1797043122462.053, "trace_id": "o5-sentence-k8s-077"}
+{"config_id": "o5-sentence", "dur_ms": 950.25, "ok": true, "stage": "rerank", "start_ms": 1797043122464.383, "trace_id": "o5-sentence-k8s-077"}
+{"config_id": "o5-sentence", "dur_ms": 6143.617, "inline_tts_ms": 870.407, "ok": true, "stage": "llm", "start_ms": 1797043123414.851, "trace_id": "o5-sentence-k8s-077", "ttft_ms": 1958.362}
+{"config_id": "o5-sentence", "dur_ms": 1.702, "ok": true, "stage": "cite", "start_ms": 1797043129558.489, "trace_id": "o5-sentence-k8s-077"}
+{"config_id": "o5-sentence", "dur_ms": 1173.28, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 4573.977, "stage": "tts", "start_ms": 1797043126884.59, "trace_id": "o5-sentence-k8s-077", "ttfa_ms": 475.754}
+{"config_id": "o5-sentence", "dur_ms": 117.702, "ok": true, "stage": "asr", "start_ms": 1797043129878.3, "trace_id": "o5-sentence-k8s-078"}
+{"config_id": "o5-sentence", "dur_ms": 19.63, "ok": true, "stage": "embed", "start_ms": 1797043129996.031, "trace_id": "o5-sentence-k8s-078"}
+{"config_id": "o5-sentence", "dur_ms": 2.385, "ok": true, "stage": "search", "start_ms": 1797043130015.677, "trace_id": "o5-sentence-k8s-078"}
+{"config_id": "o5-sentence", "dur_ms": 815.592, "ok": true, "stage": "rerank", "start_ms": 1797043130018.095, "trace_id": "o5-sentence-k8s-078"}
+{"config_id": "o5-sentence", "dur_ms": 2637.04, "inline_tts_ms": 1.19, "ok": true, "stage": "llm", "start_ms": 1797043130833.885, "trace_id": "o5-sentence-k8s-078", "ttft_ms": 1681.97}
+{"config_id": "o5-sentence", "dur_ms": 0.646, "ok": true, "stage": "cite", "start_ms": 1797043133470.946, "trace_id": "o5-sentence-k8s-078"}
+{"config_id": "o5-sentence", "dur_ms": 268.04, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3593.969, "stage": "tts", "start_ms": 1797043133472.259, "trace_id": "o5-sentence-k8s-078", "ttfa_ms": 268.007}
+{"config_id": "o5-sentence", "dur_ms": 105.097, "ok": true, "stage": "asr", "start_ms": 1797043133742.669, "trace_id": "o5-sentence-k8s-079"}
+{"config_id": "o5-sentence", "dur_ms": 19.01, "ok": true, "stage": "embed", "start_ms": 1797043133847.797, "trace_id": "o5-sentence-k8s-079"}
+{"config_id": "o5-sentence", "dur_ms": 2.381, "ok": true, "stage": "search", "start_ms": 1797043133866.824, "trace_id": "o5-sentence-k8s-079"}
+{"config_id": "o5-sentence", "dur_ms": 731.949, "ok": true, "stage": "rerank", "start_ms": 1797043133869.242, "trace_id": "o5-sentence-k8s-079"}
+{"config_id": "o5-sentence", "dur_ms": 2024.264, "inline_tts_ms": 1.179, "ok": true, "stage": "llm", "start_ms": 1797043134601.37, "trace_id": "o5-sentence-k8s-079", "ttft_ms": 866.418}
+{"config_id": "o5-sentence", "dur_ms": 0.718, "ok": true, "stage": "cite", "start_ms": 1797043136625.668, "trace_id": "o5-sentence-k8s-079"}
+{"config_id": "o5-sentence", "dur_ms": 287.856, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 2884.238, "stage": "tts", "start_ms": 1797043136626.9, "trace_id": "o5-sentence-k8s-079", "ttfa_ms": 287.783}
+{"config_id": "o5-sentence", "dur_ms": 111.596, "ok": true, "stage": "asr", "start_ms": 1797043136916.786, "trace_id": "o5-sentence-k8s-080"}
+{"config_id": "o5-sentence", "dur_ms": 19.773, "ok": true, "stage": "embed", "start_ms": 1797043137028.413, "trace_id": "o5-sentence-k8s-080"}
+{"config_id": "o5-sentence", "dur_ms": 2.425, "ok": true, "stage": "search", "start_ms": 1797043137048.202, "trace_id": "o5-sentence-k8s-080"}
+{"config_id": "o5-sentence", "dur_ms": 800.107, "ok": true, "stage": "rerank", "start_ms": 1797043137050.658, "trace_id": "o5-sentence-k8s-080"}
+{"config_id": "o5-sentence", "dur_ms": 4311.624, "inline_tts_ms": 144.103, "ok": true, "stage": "llm", "start_ms": 1797043137850.928, "trace_id": "o5-sentence-k8s-080", "ttft_ms": 725.991}
+{"config_id": "o5-sentence", "dur_ms": 0.569, "ok": true, "stage": "cite", "start_ms": 1797043142162.572, "trace_id": "o5-sentence-k8s-080"}
+{"config_id": "o5-sentence", "dur_ms": 143.161, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 2555.868, "stage": "tts", "start_ms": 1797043139472.648, "trace_id": "o5-sentence-k8s-080", "ttfa_ms": 143.131}
+{"config_id": "o5-sentence", "dur_ms": 115.458, "ok": true, "stage": "asr", "start_ms": 1797043142165.643, "trace_id": "o5-sentence-k8s-081"}
+{"config_id": "o5-sentence", "dur_ms": 20.362, "ok": true, "stage": "embed", "start_ms": 1797043142281.155, "trace_id": "o5-sentence-k8s-081"}
+{"config_id": "o5-sentence", "dur_ms": 2.46, "ok": true, "stage": "search", "start_ms": 1797043142301.532, "trace_id": "o5-sentence-k8s-081"}
+{"config_id": "o5-sentence", "dur_ms": 778.852, "ok": true, "stage": "rerank", "start_ms": 1797043142304.026, "trace_id": "o5-sentence-k8s-081"}
+{"config_id": "o5-sentence", "dur_ms": 4657.875, "inline_tts_ms": 192.018, "ok": true, "stage": "llm", "start_ms": 1797043143083.08, "trace_id": "o5-sentence-k8s-081", "ttft_ms": 642.571}
+{"config_id": "o5-sentence", "dur_ms": 0.881, "ok": true, "stage": "cite", "start_ms": 1797043147740.978, "trace_id": "o5-sentence-k8s-081"}
+{"config_id": "o5-sentence", "dur_ms": 190.445, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 2850.895, "stage": "tts", "start_ms": 1797043145016.532, "trace_id": "o5-sentence-k8s-081", "ttfa_ms": 190.414}
+{"config_id": "o5-sentence", "dur_ms": 158.487, "ok": true, "stage": "asr", "start_ms": 1797043147744.38, "trace_id": "o5-sentence-k8s-082"}
+{"config_id": "o5-sentence", "dur_ms": 19.364, "ok": true, "stage": "embed", "start_ms": 1797043147902.905, "trace_id": "o5-sentence-k8s-082"}
+{"config_id": "o5-sentence", "dur_ms": 2.336, "ok": true, "stage": "search", "start_ms": 1797043147922.286, "trace_id": "o5-sentence-k8s-082"}
+{"config_id": "o5-sentence", "dur_ms": 1078.272, "ok": true, "stage": "rerank", "start_ms": 1797043147924.658, "trace_id": "o5-sentence-k8s-082"}
+{"config_id": "o5-sentence", "dur_ms": 2558.087, "inline_tts_ms": 1.2, "ok": true, "stage": "llm", "start_ms": 1797043149003.096, "trace_id": "o5-sentence-k8s-082", "ttft_ms": 1472.161}
+{"config_id": "o5-sentence", "dur_ms": 0.877, "ok": true, "stage": "cite", "start_ms": 1797043151561.207, "trace_id": "o5-sentence-k8s-082"}
+{"config_id": "o5-sentence", "dur_ms": 274.395, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3818.369, "stage": "tts", "start_ms": 1797043151562.739, "trace_id": "o5-sentence-k8s-082", "ttfa_ms": 274.347}
+{"config_id": "o5-sentence", "dur_ms": 155.418, "ok": true, "stage": "asr", "start_ms": 1797043151841.2, "trace_id": "o5-sentence-k8s-083"}
+{"config_id": "o5-sentence", "dur_ms": 20.294, "ok": true, "stage": "embed", "start_ms": 1797043151996.651, "trace_id": "o5-sentence-k8s-083"}
+{"config_id": "o5-sentence", "dur_ms": 2.521, "ok": true, "stage": "search", "start_ms": 1797043152016.962, "trace_id": "o5-sentence-k8s-083"}
+{"config_id": "o5-sentence", "dur_ms": 924.018, "ok": true, "stage": "rerank", "start_ms": 1797043152019.519, "trace_id": "o5-sentence-k8s-083"}
+{"config_id": "o5-sentence", "dur_ms": 2446.292, "inline_tts_ms": 1.269, "ok": true, "stage": "llm", "start_ms": 1797043152943.737, "trace_id": "o5-sentence-k8s-083", "ttft_ms": 1426.42}
+{"config_id": "o5-sentence", "dur_ms": 0.748, "ok": true, "stage": "cite", "start_ms": 1797043155390.05, "trace_id": "o5-sentence-k8s-083"}
+{"config_id": "o5-sentence", "dur_ms": 313.977, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3550.182, "stage": "tts", "start_ms": 1797043155391.373, "trace_id": "o5-sentence-k8s-083", "ttfa_ms": 313.938}
+{"config_id": "o5-sentence", "dur_ms": 148.456, "ok": true, "stage": "asr", "start_ms": 1797043155707.937, "trace_id": "o5-sentence-k8s-084"}
+{"config_id": "o5-sentence", "dur_ms": 21.447, "ok": true, "stage": "embed", "start_ms": 1797043155856.425, "trace_id": "o5-sentence-k8s-084"}
+{"config_id": "o5-sentence", "dur_ms": 2.437, "ok": true, "stage": "search", "start_ms": 1797043155877.889, "trace_id": "o5-sentence-k8s-084"}
+{"config_id": "o5-sentence", "dur_ms": 978.577, "ok": true, "stage": "rerank", "start_ms": 1797043155880.359, "trace_id": "o5-sentence-k8s-084"}
+{"config_id": "o5-sentence", "dur_ms": 3120.923, "inline_tts_ms": 1.651, "ok": true, "stage": "llm", "start_ms": 1797043156859.114, "trace_id": "o5-sentence-k8s-084", "ttft_ms": 1474.074}
+{"config_id": "o5-sentence", "dur_ms": 0.967, "ok": true, "stage": "cite", "start_ms": 1797043159980.057, "trace_id": "o5-sentence-k8s-084"}
+{"config_id": "o5-sentence", "dur_ms": 438.967, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 4273.87, "stage": "tts", "start_ms": 1797043159981.801, "trace_id": "o5-sentence-k8s-084", "ttfa_ms": 438.892}
+{"config_id": "o5-sentence", "dur_ms": 125.177, "ok": true, "stage": "asr", "start_ms": 1797043160424.233, "trace_id": "o5-sentence-k8s-085"}
+{"config_id": "o5-sentence", "dur_ms": 19.956, "ok": true, "stage": "embed", "start_ms": 1797043160549.441, "trace_id": "o5-sentence-k8s-085"}
+{"config_id": "o5-sentence", "dur_ms": 2.432, "ok": true, "stage": "search", "start_ms": 1797043160569.413, "trace_id": "o5-sentence-k8s-085"}
+{"config_id": "o5-sentence", "dur_ms": 1085.665, "ok": true, "stage": "rerank", "start_ms": 1797043160571.879, "trace_id": "o5-sentence-k8s-085"}
+{"config_id": "o5-sentence", "dur_ms": 4305.409, "inline_tts_ms": 657.7, "ok": true, "stage": "llm", "start_ms": 1797043161657.775, "trace_id": "o5-sentence-k8s-085", "ttft_ms": 1168.594}
+{"config_id": "o5-sentence", "dur_ms": 1.347, "ok": true, "stage": "cite", "start_ms": 1797043165963.21, "trace_id": "o5-sentence-k8s-085"}
+{"config_id": "o5-sentence", "dur_ms": 925.411, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3797.377, "stage": "tts", "start_ms": 1797043164221.602, "trace_id": "o5-sentence-k8s-085", "ttfa_ms": 374.824}
+{"config_id": "o5-sentence", "dur_ms": 124.845, "ok": true, "stage": "asr", "start_ms": 1797043166242.84, "trace_id": "o5-sentence-k8s-086"}
+{"config_id": "o5-sentence", "dur_ms": 19.341, "ok": true, "stage": "embed", "start_ms": 1797043166367.732, "trace_id": "o5-sentence-k8s-086"}
+{"config_id": "o5-sentence", "dur_ms": 2.357, "ok": true, "stage": "search", "start_ms": 1797043166387.089, "trace_id": "o5-sentence-k8s-086"}
+{"config_id": "o5-sentence", "dur_ms": 777.937, "ok": true, "stage": "rerank", "start_ms": 1797043166389.48, "trace_id": "o5-sentence-k8s-086"}
+{"config_id": "o5-sentence", "dur_ms": 1923.518, "inline_tts_ms": 1.523, "ok": true, "stage": "llm", "start_ms": 1797043167167.575, "trace_id": "o5-sentence-k8s-086", "ttft_ms": 889.836}
+{"config_id": "o5-sentence", "dur_ms": 0.339, "ok": true, "stage": "cite", "start_ms": 1797043169091.113, "trace_id": "o5-sentence-k8s-086"}
+{"config_id": "o5-sentence", "dur_ms": 331.507, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 2848.924, "stage": "tts", "start_ms": 1797043169091.756, "trace_id": "o5-sentence-k8s-086", "ttfa_ms": 331.468}
+{"config_id": "o5-sentence", "dur_ms": 127.649, "ok": true, "stage": "asr", "start_ms": 1797043169425.413, "trace_id": "o5-sentence-k8s-087"}
+{"config_id": "o5-sentence", "dur_ms": 19.18, "ok": true, "stage": "embed", "start_ms": 1797043169553.091, "trace_id": "o5-sentence-k8s-087"}
+{"config_id": "o5-sentence", "dur_ms": 2.281, "ok": true, "stage": "search", "start_ms": 1797043169572.287, "trace_id": "o5-sentence-k8s-087"}
+{"config_id": "o5-sentence", "dur_ms": 986.235, "ok": true, "stage": "rerank", "start_ms": 1797043169574.599, "trace_id": "o5-sentence-k8s-087"}
+{"config_id": "o5-sentence", "dur_ms": 4097.599, "inline_tts_ms": 793.062, "ok": true, "stage": "llm", "start_ms": 1797043170561.011, "trace_id": "o5-sentence-k8s-087", "ttft_ms": 726.928}
+{"config_id": "o5-sentence", "dur_ms": 0.648, "ok": true, "stage": "cite", "start_ms": 1797043174658.63, "trace_id": "o5-sentence-k8s-087"}
+{"config_id": "o5-sentence", "dur_ms": 1056.955, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3329.49, "stage": "tts", "start_ms": 1797043172754.896, "trace_id": "o5-sentence-k8s-087", "ttfa_ms": 546.127}
+{"config_id": "o5-sentence", "dur_ms": 115.28, "ok": true, "stage": "asr", "start_ms": 1797043174935.073, "trace_id": "o5-sentence-k8s-088"}
+{"config_id": "o5-sentence", "dur_ms": 19.772, "ok": true, "stage": "embed", "start_ms": 1797043175050.386, "trace_id": "o5-sentence-k8s-088"}
+{"config_id": "o5-sentence", "dur_ms": 2.34, "ok": true, "stage": "search", "start_ms": 1797043175070.175, "trace_id": "o5-sentence-k8s-088"}
+{"config_id": "o5-sentence", "dur_ms": 861.207, "ok": true, "stage": "rerank", "start_ms": 1797043175072.55, "trace_id": "o5-sentence-k8s-088"}
+{"config_id": "o5-sentence", "dur_ms": 2768.06, "inline_tts_ms": 1.293, "ok": true, "stage": "llm", "start_ms": 1797043175933.931, "trace_id": "o5-sentence-k8s-088", "ttft_ms": 1466.716}
+{"config_id": "o5-sentence", "dur_ms": 0.699, "ok": true, "stage": "cite", "start_ms": 1797043178702.01, "trace_id": "o5-sentence-k8s-088"}
+{"config_id": "o5-sentence", "dur_ms": 340.538, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3768.307, "stage": "tts", "start_ms": 1797043178703.372, "trace_id": "o5-sentence-k8s-088", "ttfa_ms": 340.492}
+{"config_id": "o5-sentence", "dur_ms": 136.864, "ok": true, "stage": "asr", "start_ms": 1797043179047.025, "trace_id": "o5-sentence-k8s-089"}
+{"config_id": "o5-sentence", "dur_ms": 19.509, "ok": true, "stage": "embed", "start_ms": 1797043179183.92, "trace_id": "o5-sentence-k8s-089"}
+{"config_id": "o5-sentence", "dur_ms": 2.323, "ok": true, "stage": "search", "start_ms": 1797043179203.445, "trace_id": "o5-sentence-k8s-089"}
+{"config_id": "o5-sentence", "dur_ms": 874.562, "ok": true, "stage": "rerank", "start_ms": 1797043179205.802, "trace_id": "o5-sentence-k8s-089"}
+{"config_id": "o5-sentence", "dur_ms": 4707.845, "inline_tts_ms": 196.157, "ok": true, "stage": "llm", "start_ms": 1797043180080.588, "trace_id": "o5-sentence-k8s-089", "ttft_ms": 1175.575}
+{"config_id": "o5-sentence", "dur_ms": 1.718, "ok": true, "stage": "cite", "start_ms": 1797043184788.459, "trace_id": "o5-sentence-k8s-089"}
+{"config_id": "o5-sentence", "dur_ms": 193.032, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3396.806, "stage": "tts", "start_ms": 1797043182443.824, "trace_id": "o5-sentence-k8s-089", "ttfa_ms": 192.999}
+{"config_id": "o5-sentence", "dur_ms": 128.274, "ok": true, "stage": "asr", "start_ms": 1797043184792.645, "trace_id": "o5-sentence-k8s-090"}
+{"config_id": "o5-sentence", "dur_ms": 20.04, "ok": true, "stage": "embed", "start_ms": 1797043184920.951, "trace_id": "o5-sentence-k8s-090"}
+{"config_id": "o5-sentence", "dur_ms": 2.526, "ok": true, "stage": "search", "start_ms": 1797043184941.01, "trace_id": "o5-sentence-k8s-090"}
+{"config_id": "o5-sentence", "dur_ms": 909.034, "ok": true, "stage": "rerank", "start_ms": 1797043184943.569, "trace_id": "o5-sentence-k8s-090"}
+{"config_id": "o5-sentence", "dur_ms": 1914.51, "inline_tts_ms": 1.073, "ok": true, "stage": "llm", "start_ms": 1797043185852.809, "trace_id": "o5-sentence-k8s-090", "ttft_ms": 1039.168}
+{"config_id": "o5-sentence", "dur_ms": 0.6, "ok": true, "stage": "cite", "start_ms": 1797043187767.34, "trace_id": "o5-sentence-k8s-090"}
+{"config_id": "o5-sentence", "dur_ms": 270.22, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 2975.787, "stage": "tts", "start_ms": 1797043187768.426, "trace_id": "o5-sentence-k8s-090", "ttfa_ms": 270.178}
+{"config_id": "o5-sentence", "dur_ms": 144.211, "ok": true, "stage": "asr", "start_ms": 1797043188041.312, "trace_id": "o5-sentence-k8s-091"}
+{"config_id": "o5-sentence", "dur_ms": 20.035, "ok": true, "stage": "embed", "start_ms": 1797043188185.554, "trace_id": "o5-sentence-k8s-091"}
+{"config_id": "o5-sentence", "dur_ms": 2.462, "ok": true, "stage": "search", "start_ms": 1797043188205.605, "trace_id": "o5-sentence-k8s-091"}
+{"config_id": "o5-sentence", "dur_ms": 843.191, "ok": true, "stage": "rerank", "start_ms": 1797043188208.1, "trace_id": "o5-sentence-k8s-091"}
+{"config_id": "o5-sentence", "dur_ms": 2369.09, "inline_tts_ms": 1.215, "ok": true, "stage": "llm", "start_ms": 1797043189051.486, "trace_id": "o5-sentence-k8s-091", "ttft_ms": 1182.206}
+{"config_id": "o5-sentence", "dur_ms": 0.823, "ok": true, "stage": "cite", "start_ms": 1797043191420.6, "trace_id": "o5-sentence-k8s-091"}
+{"config_id": "o5-sentence", "dur_ms": 194.237, "fallback": true, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3380.772, "stage": "tts", "start_ms": 1797043191422.076, "trace_id": "o5-sentence-k8s-091", "ttfa_ms": 194.203}
+{"config_id": "o5-sentence", "dur_ms": 162.152, "ok": true, "stage": "asr", "start_ms": 1797043191619.019, "trace_id": "o5-sentence-k8s-092"}
+{"config_id": "o5-sentence", "dur_ms": 19.66, "ok": true, "stage": "embed", "start_ms": 1797043191781.204, "trace_id": "o5-sentence-k8s-092"}
+{"config_id": "o5-sentence", "dur_ms": 2.434, "ok": true, "stage": "search", "start_ms": 1797043191800.88, "trace_id": "o5-sentence-k8s-092"}
+{"config_id": "o5-sentence", "dur_ms": 1060.07, "ok": true, "stage": "rerank", "start_ms": 1797043191803.348, "trace_id": "o5-sentence-k8s-092"}
+{"config_id": "o5-sentence", "dur_ms": 2047.818, "inline_tts_ms": 1.676, "ok": true, "stage": "llm", "start_ms": 1797043192863.612, "trace_id": "o5-sentence-k8s-092", "ttft_ms": 737.176}
+{"config_id": "o5-sentence", "dur_ms": 0.708, "ok": true, "stage": "cite", "start_ms": 1797043194911.453, "trace_id": "o5-sentence-k8s-092"}
+{"config_id": "o5-sentence", "dur_ms": 353.703, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 3293.769, "stage": "tts", "start_ms": 1797043194912.781, "trace_id": "o5-sentence-k8s-092", "ttfa_ms": 353.657}
+{"config_id": "o5-sentence", "dur_ms": 103.785, "ok": true, "stage": "asr", "start_ms": 1797043195269.027, "trace_id": "o5-sentence-k8s-093"}
+{"config_id": "o5-sentence", "dur_ms": 21.964, "ok": true, "stage": "embed", "start_ms": 1797043195372.844, "trace_id": "o5-sentence-k8s-093"}
+{"config_id": "o5-sentence", "dur_ms": 2.375, "ok": true, "stage": "search", "start_ms": 1797043195394.826, "trace_id": "o5-sentence-k8s-093"}
+{"config_id": "o5-sentence", "dur_ms": 669.126, "ok": true, "stage": "rerank", "start_ms": 1797043195397.235, "trace_id": "o5-sentence-k8s-093"}
+{"config_id": "o5-sentence", "dur_ms": 4169.937, "inline_tts_ms": 897.317, "ok": true, "stage": "llm", "start_ms": 1797043196066.528, "trace_id": "o5-sentence-k8s-093", "ttft_ms": 547.623}
+{"config_id": "o5-sentence", "dur_ms": 0.701, "ok": true, "stage": "cite", "start_ms": 1797043200236.485, "trace_id": "o5-sentence-k8s-093"}
+{"config_id": "o5-sentence", "dur_ms": 1167.508, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3228.756, "stage": "tts", "start_ms": 1797043198497.776, "trace_id": "o5-sentence-k8s-093", "ttfa_ms": 619.09}
+{"config_id": "o5-sentence", "dur_ms": 132.74, "ok": true, "stage": "asr", "start_ms": 1797043200520.635, "trace_id": "o5-sentence-k8s-094"}
+{"config_id": "o5-sentence", "dur_ms": 18.849, "ok": true, "stage": "embed", "start_ms": 1797043200653.413, "trace_id": "o5-sentence-k8s-094"}
+{"config_id": "o5-sentence", "dur_ms": 3.843, "ok": true, "stage": "search", "start_ms": 1797043200672.277, "trace_id": "o5-sentence-k8s-094"}
+{"config_id": "o5-sentence", "dur_ms": 810.679, "ok": true, "stage": "rerank", "start_ms": 1797043200676.152, "trace_id": "o5-sentence-k8s-094"}
+{"config_id": "o5-sentence", "dur_ms": 3337.426, "inline_tts_ms": 295.326, "ok": true, "stage": "llm", "start_ms": 1797043201487.005, "trace_id": "o5-sentence-k8s-094", "ttft_ms": 1467.752}
+{"config_id": "o5-sentence", "dur_ms": 1.374, "ok": true, "stage": "cite", "start_ms": 1797043204824.451, "trace_id": "o5-sentence-k8s-094"}
+{"config_id": "o5-sentence", "dur_ms": 427.254, "fallback": false, "n_spoken": 2, "ok": true, "partial": false, "speak_at_ms": 3650.965, "stage": "tts", "start_ms": 1797043204171.593, "trace_id": "o5-sentence-k8s-094", "ttfa_ms": 292.234}
+{"config_id": "o5-sentence", "dur_ms": 123.586, "ok": true, "stage": "asr", "start_ms": 1797043204965.315, "trace_id": "o5-sentence-k8s-095"}
+{"config_id": "o5-sentence", "dur_ms": 19.892, "ok": true, "stage": "embed", "start_ms": 1797043205088.933, "trace_id": "o5-sentence-k8s-095"}
+{"config_id": "o5-sentence", "dur_ms": 2.315, "ok": true, "stage": "search", "start_ms": 1797043205108.843, "trace_id": "o5-sentence-k8s-095"}
+{"config_id": "o5-sentence", "dur_ms": 1222.971, "ok": true, "stage": "rerank", "start_ms": 1797043205111.191, "trace_id": "o5-sentence-k8s-095"}
+{"config_id": "o5-sentence", "dur_ms": 5127.823, "inline_tts_ms": 739.969, "ok": true, "stage": "llm", "start_ms": 1797043206334.341, "trace_id": "o5-sentence-k8s-095", "ttft_ms": 1245.71}
+{"config_id": "o5-sentence", "dur_ms": 1.615, "ok": true, "stage": "cite", "start_ms": 1797043211462.184, "trace_id": "o5-sentence-k8s-095"}
+{"config_id": "o5-sentence", "dur_ms": 1022.875, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 3888.807, "stage": "tts", "start_ms": 1797043208854.116, "trace_id": "o5-sentence-k8s-095", "ttfa_ms": 385.237}
+{"config_id": "o5-sentence", "dur_ms": 146.805, "ok": true, "stage": "asr", "start_ms": 1797043211760.319, "trace_id": "o5-sentence-k8s-096"}
+{"config_id": "o5-sentence", "dur_ms": 19.194, "ok": true, "stage": "embed", "start_ms": 1797043211907.164, "trace_id": "o5-sentence-k8s-096"}
+{"config_id": "o5-sentence", "dur_ms": 2.414, "ok": true, "stage": "search", "start_ms": 1797043211926.375, "trace_id": "o5-sentence-k8s-096"}
+{"config_id": "o5-sentence", "dur_ms": 1032.751, "ok": true, "stage": "rerank", "start_ms": 1797043211928.822, "trace_id": "o5-sentence-k8s-096"}
+{"config_id": "o5-sentence", "dur_ms": 6915.712, "inline_tts_ms": 765.939, "ok": true, "stage": "llm", "start_ms": 1797043212961.814, "trace_id": "o5-sentence-k8s-096", "ttft_ms": 2814.261}
+{"config_id": "o5-sentence", "dur_ms": 1.797, "ok": true, "stage": "cite", "start_ms": 1797043219877.553, "trace_id": "o5-sentence-k8s-096"}
+{"config_id": "o5-sentence", "dur_ms": 1060.66, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 5457.217, "stage": "tts", "start_ms": 1797043217217.528, "trace_id": "o5-sentence-k8s-096", "ttfa_ms": 434.876}
+{"config_id": "o5-sentence", "dur_ms": 125.715, "ok": true, "stage": "asr", "start_ms": 1797043220188.084, "trace_id": "o5-sentence-k8s-097"}
+{"config_id": "o5-sentence", "dur_ms": 19.983, "ok": true, "stage": "embed", "start_ms": 1797043220313.833, "trace_id": "o5-sentence-k8s-097"}
+{"config_id": "o5-sentence", "dur_ms": 2.433, "ok": true, "stage": "search", "start_ms": 1797043220333.833, "trace_id": "o5-sentence-k8s-097"}
+{"config_id": "o5-sentence", "dur_ms": 1395.059, "ok": true, "stage": "rerank", "start_ms": 1797043220336.303, "trace_id": "o5-sentence-k8s-097"}
+{"config_id": "o5-sentence", "dur_ms": 6037.879, "inline_tts_ms": 761.905, "ok": true, "stage": "llm", "start_ms": 1797043221731.55, "trace_id": "o5-sentence-k8s-097", "ttft_ms": 2293.428}
+{"config_id": "o5-sentence", "dur_ms": 1.557, "ok": true, "stage": "cite", "start_ms": 1797043227769.447, "trace_id": "o5-sentence-k8s-097"}
+{"config_id": "o5-sentence", "dur_ms": 980.054, "fallback": false, "n_spoken": 3, "ok": true, "partial": false, "speak_at_ms": 5257.879, "stage": "tts", "start_ms": 1797043225445.955, "trace_id": "o5-sentence-k8s-097", "ttfa_ms": 424.79}
+{"config_id": "o5-sentence", "dur_ms": 120.859, "ok": true, "stage": "asr", "start_ms": 1797043228001.602, "trace_id": "o5-sentence-k8s-098"}
+{"config_id": "o5-sentence", "dur_ms": 21.376, "ok": true, "stage": "embed", "start_ms": 1797043228122.493, "trace_id": "o5-sentence-k8s-098"}
+{"config_id": "o5-sentence", "dur_ms": 2.453, "ok": true, "stage": "search", "start_ms": 1797043228143.885, "trace_id": "o5-sentence-k8s-098"}
+{"config_id": "o5-sentence", "dur_ms": 1458.761, "ok": true, "stage": "rerank", "start_ms": 1797043228146.376, "trace_id": "o5-sentence-k8s-098"}
+{"config_id": "o5-sentence", "dur_ms": 1535.68, "inline_tts_ms": 0.429, "ok": true, "stage": "llm", "start_ms": 1797043229605.301, "trace_id": "o5-sentence-k8s-098", "ttft_ms": 1163.329}
+{"config_id": "o5-sentence", "dur_ms": 0.034, "ok": true, "stage": "cite", "start_ms": 1797043231141.006, "trace_id": "o5-sentence-k8s-098"}
+{"config_id": "o5-sentence", "dur_ms": 163.098, "fallback": false, "n_spoken": 0, "ok": true, "partial": false, "speak_at_ms": 3139.491, "stage": "tts", "start_ms": 1797043231141.085, "trace_id": "o5-sentence-k8s-098", "ttfa_ms": 163.068}
+{"config_id": "o5-sentence", "dur_ms": 119.092, "ok": true, "stage": "asr", "start_ms": 1797043231305.904, "trace_id": "o5-sentence-k8s-099"}
+{"config_id": "o5-sentence", "dur_ms": 19.772, "ok": true, "stage": "embed", "start_ms": 1797043231425.025, "trace_id": "o5-sentence-k8s-099"}
+{"config_id": "o5-sentence", "dur_ms": 2.393, "ok": true, "stage": "search", "start_ms": 1797043231444.813, "trace_id": "o5-sentence-k8s-099"}
+{"config_id": "o5-sentence", "dur_ms": 987.143, "ok": true, "stage": "rerank", "start_ms": 1797043231447.238, "trace_id": "o5-sentence-k8s-099"}
+{"config_id": "o5-sentence", "dur_ms": 2803.346, "inline_tts_ms": 346.816, "ok": true, "stage": "llm", "start_ms": 1797043232434.557, "trace_id": "o5-sentence-k8s-099", "ttft_ms": 1012.554}
+{"config_id": "o5-sentence", "dur_ms": 0.924, "ok": true, "stage": "cite", "start_ms": 1797043235237.933, "trace_id": "o5-sentence-k8s-099"}
+{"config_id": "o5-sentence", "dur_ms": 572.257, "fallback": false, "n_spoken": 2, "ok": true, "partial": false, "speak_at_ms": 3011.888, "stage": "tts", "start_ms": 1797043234317.785, "trace_id": "o5-sentence-k8s-099", "ttfa_ms": 344.224}
+{"config_id": "o5-sentence", "dur_ms": 129.638, "ok": true, "stage": "asr", "start_ms": 1797043235471.371, "trace_id": "o5-sentence-k8s-100"}
+{"config_id": "o5-sentence", "dur_ms": 20.716, "ok": true, "stage": "embed", "start_ms": 1797043235601.043, "trace_id": "o5-sentence-k8s-100"}
+{"config_id": "o5-sentence", "dur_ms": 2.365, "ok": true, "stage": "search", "start_ms": 1797043235621.776, "trace_id": "o5-sentence-k8s-100"}
+{"config_id": "o5-sentence", "dur_ms": 906.769, "ok": true, "stage": "rerank", "start_ms": 1797043235624.174, "trace_id": "o5-sentence-k8s-100"}
+{"config_id": "o5-sentence", "dur_ms": 1851.366, "inline_tts_ms": 1.354, "ok": true, "stage": "llm", "start_ms": 1797043236531.11, "trace_id": "o5-sentence-k8s-100", "ttft_ms": 720.074}
+{"config_id": "o5-sentence", "dur_ms": 0.477, "ok": true, "stage": "cite", "start_ms": 1797043238382.494, "trace_id": "o5-sentence-k8s-100"}
+{"config_id": "o5-sentence", "dur_ms": 323.707, "fallback": false, "n_spoken": 1, "ok": true, "partial": false, "speak_at_ms": 2911.969, "stage": "tts", "start_ms": 1797043238383.334, "trace_id": "o5-sentence-k8s-100", "ttfa_ms": 323.668}
