@@ -9,12 +9,12 @@ from pathlib import Path
 import pytest
 from n11_fakes import fake_gpu_stack
 from n21_fakes import ROOT, make_fake_hub
-from vrag.tts_questions import PIPER_NAME, PiperQuestionTTS
 
 from vrag import evaluate, tts, tts_questions, voice_eval
 from vrag.asr import FakeASR
 from vrag.audio import concat, decode_text_audio
 from vrag.tts import TTSError
+from vrag.tts_questions import PIPER_NAME, PiperQuestionTTS
 
 QUESTIONS = ROOT / voice_eval.TEXT_REL
 SPOKEN = ROOT / voice_eval.SPOKEN_REL

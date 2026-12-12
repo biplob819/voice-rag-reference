@@ -4,10 +4,10 @@ whole-answer check's, and what it spoke is always a prefix of the whole answer's
 import random
 
 import pytest
-from vrag.speak import SentenceGate
 
 from vrag import cite
 from vrag.cite import ABSTAIN, check_citations, split_claims
+from vrag.speak import SentenceGate
 
 PASSAGES = {
     "P1": ("concepts/workloads/pods.md#restart", ("The default restartPolicy of a Pod is Always, and the kubelet "
